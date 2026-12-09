@@ -1,0 +1,1366 @@
+---
+title: "Segment API: Audiences"
+sidebarTitle: "Audiences"
+description: "Segment API reference for Audiences: 19 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`audiences.create`
+
+Create Audience. Creates Audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.create({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	name: 'example',
+	definition: { query: 'example' },
+	audienceType: 'ACCOUNTS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the audience. |
+| `enabled` | `boolean` | No | Determines whether a computation is enabled. |
+| `description` | `string` | No | Description of the audience. |
+| `definition` | `object` | Yes | Query language definition. |
+| `audienceType` | `ACCOUNTS \| LINKED \| USERS` | Yes | Denotes the type of audience product. Possible values: USERS, ACCOUNTS, LINKED. |
+| `options` | `object` | No | Represents the options of Including Anonymous users and Historical Data. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  targetEntity?: string | null,
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  includeHistoricalData?: boolean,
+  filterByExternalIds?: string[],
+  backfillEventDataDays?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Audience output for create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience?: {
+    id?: string | null,
+    spaceId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    enabled?: boolean | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null | null,
+    status?: string | null,
+    createdBy?: string | null,
+    updatedBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    audienceType?: string | null,
+    options?: {
+      includeHistoricalData?: boolean | null,
+      filterByExternalIds?: string[] | null,
+      backfillEventDataDays?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPreview
+
+`audiences.createPreview`
+
+Create Audience Preview. Previews Audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. This endpoint also has a rate limit of 700 requests per month per spaceId, which is lower than the default due to access pattern restrictions. Segment limits previews per minute and per month, and each attempt counts: the plugin sends it once and does not retry a 429 or a 5xx.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.createPreview({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	definition: { query: 'example' },
+	audienceType: 'ACCOUNTS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `definition` | `object` | Yes | Query language definition. |
+| `audienceType` | `ACCOUNTS \| LINKED \| USERS` | Yes | Denotes the type of audience product. Possible values: USERS, ACCOUNTS, LINKED. |
+| `options` | `object` | No | Options which should be applied when segmenting audiences. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  targetEntity?: string | null,
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  filterByExternalIds?: string[],
+  backfillEventDataDays?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output when creating an audience preview. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audiencePreview?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`audiences.delete`
+
+Remove Audience from Space. Deletes an Audience by id and spaceId. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.audiences.delete({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Delete audience endpoint output. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.add
+
+`audiences.destinations.add`
+
+Add Destination to Audience. Establishes a connection between an audience and a Destination. To start syncing data, you must create an Activation for the connection created here. Note that the Destination must be added to Engage through the Engage Settings page within the App before creating the connection through the API. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.destinations.add({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	audienceId: 'example',
+	destination: { id: 'doc_8f2k1x9q', type: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `destination` | `object` | Yes | The Destination. |
+| `idSyncConfiguration` | `object[]` | No | Identifier sync configuration. Defines which external ids to sync and their selection strategies. Maximum 5 items allowed. If omitted, the default will be last email and last user_id, or all email and all user_id depending on the Destination. |
+| `connectionSettings` | `any` | No | The settings that a Destination requires to create audiences on a third-party platform. These settings are Destination-specific. Use the List Supported Destinations from Audience endpoint to find the required connection settings. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  id: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="idSyncConfiguration full type">
+
+```text
+{
+  externalId: string,
+  strategy: string,
+  mapTo?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connection?: {
+    id?: string | null
+  } | null,
+  idSyncConfiguration?: {
+    externalId?: string | null,
+    strategy?: string | null,
+    mapTo?: string | null
+  }[] | null,
+  connectionSettings?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.list
+
+`audiences.destinations.list`
+
+List Destinations from Audience. Lists all Destinations from an Audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.destinations.list({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output to List all Destinations from an Audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  connections?: {
+    id?: string | null,
+    name?: string | null,
+    sourceId?: string | null,
+    enabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    settings?: {
+    } | null,
+    destinationId?: string | null,
+    metadata?: {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null
+    } | null,
+    idSyncConfiguration?: {
+      externalId?: string | null,
+      strategy?: string | null,
+      mapTo?: string | null
+    }[] | null,
+    connectionSettings?: any | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.listSupported
+
+`audiences.destinations.listSupported`
+
+List Supported Destinations from Audience. Lists the Destinations that have been reviewed and validated for activation with this audience type. Use this endpoint to discover the available action ids and the Destination fields that can be mapped before creating an Activation. Alpha in Segment's API: it may change.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.destinations.listSupported({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceType: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceType` | `string` | Yes | — |
+| `slug` | `string` | No | Optional destination slug to filter results. This parameter exists in alpha. |
+| `actionId` | `string` | No | Optional destination action id to filter results. This parameter exists in alpha. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  destinations?: {
+  } | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.remove
+
+`audiences.destinations.remove`
+
+Remove Destination from Audience. Removes a Destination from an Audience. If there are activations associated with the Destination, the request will return a 409 Conflict error. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Alpha in Segment's API: it may change. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.audiences.destinations.remove({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example', destinationId: 'fP7qoQw2HTWt9WdMr718gn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `destinationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for removing a Destination from an Audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## destinations.update
+
+`audiences.destinations.update`
+
+Update Destination for Audience. Updates a Destination for an Audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Alpha in Segment's API: it may change.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.destinations.update({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example', destinationId: 'fP7qoQw2HTWt9WdMr718gn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+| `destinationId` | `string` | Yes | — |
+| `idSyncConfiguration` | `object[]` | No | Identifier sync configuration - array of external IDs to sync with their strategies. Maximum 5 items allowed. The supplied array replaces the entire stored configuration, so include every external id that should remain. Omitting mapTo on an entry clears any value stored for it. An empty array is treated the same as omitting the field and leaves the stored configuration unchanged. |
+| `connectionSettings` | `any` | No | The settings that a Destination requires to create audiences on a third-party platform. The supplied object replaces the stored settings outright, so include every setting that should remain. Settings that are omitted are removed. An empty object is treated the same as omitting the field and leaves the stored settings unchanged. |
+
+<AccordionGroup>
+<Accordion title="idSyncConfiguration full type">
+
+```text
+{
+  externalId: string,
+  strategy: string,
+  mapTo?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for updating a Destination for an Audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  destination?: {
+    id?: string | null
+  } | null,
+  idSyncConfiguration?: {
+    externalId?: string | null,
+    strategy?: string | null,
+    mapTo?: string | null
+  }[] | null,
+  connectionSettings?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Get Audience. Returns the Audience by id and spaceId. Supports including audience schedules using ?include=schedules. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.get({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `include` | `schedules` | No | Additional resource to include, support schedules only. This parameter exists in alpha. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Audience output for get. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience?: {
+    computeCadence?: {
+      type?: string | null
+    } | null,
+    size?: {
+      count?: number | null,
+      type?: string | null,
+      uniqueCount?: number | null
+    } | null,
+    options?: {
+      filterByExternalIds?: string[] | null,
+      includeHistoricalData?: boolean | null,
+      backfillEventDataDays?: number | null
+    } | null,
+    schedules?: {
+      id?: string | null,
+      strategy?: string | null,
+      config?: {
+        interval?: string | null
+      } | {
+        days?: number[] | null,
+        hours?: number[] | null,
+        timezone?: string | null
+      } | null | null,
+      nextExecution?: string | null
+    }[] | null,
+    id?: string | null,
+    spaceId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    enabled?: boolean | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null | null,
+    status?: string | null,
+    createdBy?: string | null,
+    updatedBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    audienceType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreview
+
+`audiences.getPreview`
+
+Get Audience Preview. Reads the results of an audience preview. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.getPreview({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output when reading an audience preview. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audiencePreview?: {
+    id?: string | null,
+    audienceType?: string | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null,
+    options?: {
+      filterByExternalIds?: string[] | null,
+      includeHistoricalData?: boolean | null,
+      backfillEventDataDays?: number | null
+    } | null,
+    status?: string | null,
+    results?: (
+      {
+        id?: string | null,
+        entities?: {
+        } | null
+      } | {
+        id?: string | null
+      } | {
+        id?: string | null,
+        idProperty?: string | null,
+        relationshipSlug?: string | null,
+        properties?: {
+        } | null,
+        entities?: {
+        } | null,
+        profiles?: {
+          id?: string | null
+        }[] | null,
+        profilesTruncated?: boolean | null
+      }
+    )[] | null,
+    size?: {
+      count?: number | null,
+      type?: string | null,
+      uniqueCount?: number | null
+    } | null,
+    failureReason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+List Audiences. Returns Audiences by spaceId. Supports including audience schedules using ?include=schedules. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.list({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `search` | `object` | No | Search criteria input for list audience consumers. |
+| `pagination` | `object` | No | Fork of Autobahn's PaginationInput. Count is limited to 200 in this fork. Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `include` | `schedules` | No | Additional resource to include, support schedules only. This parameter exists in alpha. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  type: DEFINITION | KEY | NAME,
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | List audiences endpoint output. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audiences?: {
+    computeCadence?: {
+      type?: string | null
+    } | null,
+    size?: {
+      count?: number | null,
+      type?: string | null,
+      uniqueCount?: number | null
+    } | null,
+    options?: {
+      filterByExternalIds?: string[] | null,
+      includeHistoricalData?: boolean | null,
+      backfillEventDataDays?: number | null
+    } | null,
+    schedules?: {
+      id?: string | null,
+      strategy?: string | null,
+      config?: {
+        interval?: string | null
+      } | {
+        days?: number[] | null,
+        hours?: number[] | null,
+        timezone?: string | null
+      } | null | null,
+      nextExecution?: string | null
+    }[] | null,
+    id?: string | null,
+    spaceId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    enabled?: boolean | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null | null,
+    status?: string | null,
+    createdBy?: string | null,
+    updatedBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    audienceType?: string | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConsumers
+
+`audiences.listConsumers`
+
+List Audience Consumers from Space And Audience. Returns the list of consumers for the given audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.listConsumers({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+| `search` | `object` | No | Search criteria input for list audience consumers. |
+| `sort` | `object` | No | Sort criteria input for list audience consumers. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  type: DEFINITION | KEY | NAME,
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field: CREATED_AT | NAME | UPDATED_AT,
+  direction: ASC | DESC
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | List Audience consumers output. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audiences?: {
+    id?: string | null,
+    spaceId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    enabled?: boolean | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null | null,
+    status?: string | null,
+    createdBy?: string | null,
+    updatedBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    audienceType?: string | null,
+    options?: {
+      includeHistoricalData?: boolean | null,
+      filterByExternalIds?: string[] | null,
+      backfillEventDataDays?: number | null
+    } | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`audiences.run`
+
+Force Execute Audience Run. The ability to force execute a run for an Audience is limited to Linked Audiences (audienceType = LINKED). In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Recomputes the audience now and sends changes to its connected destinations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.segment.api.audiences.run({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', audienceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `audienceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output when forcing execution of an audience run. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  run?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.create
+
+`audiences.schedules.create`
+
+Add Audience Schedule to Audience. The ability to configure the run schedule for an Audience is limited to Linked Audiences (audienceType = LINKED). Note that if a Linked Audience remains disabled for 90 days Segment will delete the associated schedule and a new schedule will need to be created.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.schedules.create({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	id: 'doc_8f2k1x9q',
+	strategy: 'PERIODIC',
+	config: { interval: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `strategy` | `PERIODIC \| SPECIFIC_DAYS` | Yes | Strategy of the audience schedule (periodic or specific days). |
+| `config` | `object \| null` | Yes | Configuration for PERIODIC or SPECIFIC_DAYS strategies. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  interval: string
+} | {
+  days: number[],
+  hours: number[],
+  timezone: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of adding a schedule to an audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audienceSchedule?: {
+    id?: string | null,
+    strategy?: string | null,
+    config?: {
+      interval?: string | null
+    } | {
+      days?: number[] | null,
+      hours?: number[] | null,
+      timezone?: string | null
+    } | null | null,
+    nextExecution?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.delete
+
+`audiences.schedules.delete`
+
+Remove Audience Schedule from Audience. Deletes an audience schedule for a Linked Audience (audienceType = LINKED). In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.audiences.schedules.delete({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q', scheduleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for remove audience schedule. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.get
+
+`audiences.schedules.get`
+
+Get Audience Schedule from Space And Audience. Returns the schedule for the given audience and scheduleId. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.schedules.get({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q', scheduleId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for get audience schedule. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audienceSchedule?: {
+    id?: string | null,
+    strategy?: string | null,
+    config?: {
+      interval?: string | null
+    } | {
+      days?: number[] | null,
+      hours?: number[] | null,
+      timezone?: string | null
+    } | null | null,
+    nextExecution?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.list
+
+`audiences.schedules.list`
+
+List Audience Schedules from Space And Audience. Returns the list of schedules for the given audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.audiences.schedules.list({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output for list audience schedules. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audienceSchedules?: {
+    id?: string | null,
+    strategy?: string | null,
+    config?: {
+      interval?: string | null
+    } | {
+      days?: number[] | null,
+      hours?: number[] | null,
+      timezone?: string | null
+    } | null | null,
+    nextExecution?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.update
+
+`audiences.schedules.update`
+
+Update Audience Schedule for Audience. Updates an audience schedule for a Linked Audience (audienceType = LINKED). In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.schedules.update({
+	spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW',
+	id: 'doc_8f2k1x9q',
+	scheduleId: 'example',
+	strategy: 'PERIODIC',
+	config: { interval: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `scheduleId` | `string` | Yes | — |
+| `strategy` | `PERIODIC \| SPECIFIC_DAYS` | Yes | Strategy of the audience schedule (periodic or specific days). |
+| `config` | `object \| null` | Yes | Configuration for PERIODIC or SPECIFIC_DAYS strategies. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  interval: string
+} | {
+  days: number[],
+  hours: number[],
+  timezone: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Output of updating a schedule for an audience. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audienceSchedule?: {
+    id?: string | null,
+    strategy?: string | null,
+    config?: {
+      interval?: string | null
+    } | {
+      days?: number[] | null,
+      hours?: number[] | null,
+      timezone?: string | null
+    } | null | null,
+    nextExecution?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`audiences.update`
+
+Update Audience for Space. Updates the Audience. In order to successfully call this endpoint, the specified Workspace needs to have the Audience feature enabled. Note that when an Audience is updated, the Audience will be locked from future edits until the changes have been incorporated.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.audiences.update({ spaceId: 'spa_9aQ1Lj62S4bomZKLF4DPqW', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `enabled` | `boolean` | No | Enabled/disabled status for the audience. |
+| `name` | `string` | No | The name of the computation. |
+| `description` | `string` | No | The description of the computation. |
+| `definition` | `object` | No | Represents the Compute Query Language definition of the computation and type of computation. |
+| `options` | `object` | No | Represents the options of Including Anonymous users and Historical Data. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  query: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  includeHistoricalData?: boolean,
+  filterByExternalIds?: string[],
+  backfillEventDataDays?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Audience output for update. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audience?: {
+    id?: string | null,
+    spaceId?: string | null,
+    name?: string | null,
+    description?: string | null,
+    key?: string | null,
+    enabled?: boolean | null,
+    definition?: {
+      targetEntity?: string | null | null,
+      query?: string | null
+    } | null | null,
+    status?: string | null,
+    createdBy?: string | null,
+    updatedBy?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    audienceType?: string | null,
+    options?: {
+      includeHistoricalData?: boolean | null,
+      filterByExternalIds?: string[] | null,
+      backfillEventDataDays?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

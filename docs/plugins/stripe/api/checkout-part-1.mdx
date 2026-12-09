@@ -1,0 +1,4507 @@
+---
+title: "Stripe API: Checkout, part 1 of 2"
+sidebarTitle: "Checkout (1/2)"
+description: "Stripe API reference for Checkout, part 1 of 2: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `checkout.sessions.create` to `checkout.sessions.listLineItems`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sessions.create
+
+`checkout.sessions.create`
+
+Create a Checkout Session. Creates a Checkout Session object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.checkout.sessions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptive_pricing` | `object` | No | Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing). |
+| `after_expiration` | `object` | No | Configure actions after a Checkout Session has expired. You can't set this parameter if `ui_mode` is `elements`. |
+| `allow_promotion_codes` | `boolean` | No | Enables user redeemable promotion codes. |
+| `allowed_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boleto \| card \| cashapp \| crypto \| customer_balance \| eps \| fpx \| giropay \| grabpay \| ideal \| kakao_pay \| klarna \| konbini \| kr_card \| link \| mb_way \| mobilepay \| multibanco \| naver_pay \| nz_bank_account \| oxxo \| p24 \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| sofort \| sunbit \| swish \| twint \| upi \| us_bank_account \| wechat_pay \| zip)[]` | No | A list of the types of payment methods (e.g., `card`) this Checkout Session can accept. Unlike `payment_method_types`, this acts as a filter on the dynamically computed set of eligible payment methods rather than an explicit static list. Only payment methods that are both dynamically eligible and present in this list will be offered to the customer. |
+| `automatic_tax` | `object` | No | Settings for automatic tax lookup for this session and resulting payments, invoices, and subscriptions. |
+| `billing_address_collection` | `auto \| required` | No | Specify whether Checkout should collect the customer's billing address. Defaults to `auto`. |
+| `branding_settings` | `object` | No | The branding settings for the Checkout Session. This parameter is not allowed if ui_mode is `elements`. |
+| `cancel_url` | `string` | No | If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. This parameter is not allowed if ui_mode is `embedded_page` or `elements`. |
+| `client_reference_id` | `string` | No | A unique string to reference the Checkout Session. This can be a customer ID, a cart ID, or similar, and can be used to reconcile the session with your internal systems. |
+| `consent_collection` | `object` | No | Configure fields for the Checkout Session to gather active consent from customers. |
+| `currency` | `string` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). Required in `setup` mode when `allowed_payment_method_types` is not set. |
+| `custom_fields` | `object[]` | No | Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`. |
+| `custom_text` | `object` | No | Display additional text for your customers using custom text. You can't set this parameter if `ui_mode` is `elements`. |
+| `customer` | `string` | No | ID of an existing Customer, if one exists. In `payment` mode, the customer’s most recently saved card payment method will be used to prefill the email, name, card details, and billing address on the Checkout page. In `subscription` mode, the customer’s [default payment method](https://docs.stripe.com/api/customers/update#update_customer-invoice_settings-default_payment_method) will be used if it’s a card, otherwise the most recently saved card will be used. A valid billing address, billing name and billing email are required on the payment method for Checkout to prefill the customer's card... |
+| `customer_account` | `string` | No | ID of an existing Account, if one exists. Has the same behavior as `customer`. |
+| `customer_creation` | `always \| if_required` | No | Configure whether a Checkout Session creates a [Customer](https://docs.stripe.com/api/customers) during Session confirmation. When a Customer is not created, you can still retrieve email, address, and other customer data entered in Checkout with [customer_details](https://docs.stripe.com/api/checkout/sessions/object#checkout_session_object-customer_details). Sessions that don't create Customers instead are grouped by [guest customers](https://docs.stripe.com/payments/checkout/guest-customers) in the Dashboard. Promotion codes limited to first time customers will return invalid for these... |
+| `customer_email` | `string` | No | If provided, this value will be used when the Customer object is created. If not provided, customers will be asked to enter their email address. Use this parameter to prefill customer data if you already have an email on file. To access information about the customer once a session is complete, use the `customer` field. |
+| `customer_update` | `object` | No | Controls what fields on Customer can be updated by the Checkout Session. Can only be provided when `customer` is provided. |
+| `discounts` | `object[]` | No | The coupon or promotion code to apply to this Session. Currently, only up to one may be specified. |
+| `excluded_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boleto \| card \| cashapp \| crypto \| customer_balance \| eps \| fpx \| giropay \| grabpay \| ideal \| kakao_pay \| klarna \| konbini \| kr_card \| mb_way \| mobilepay \| multibanco \| naver_pay \| nz_bank_account \| oxxo \| p24 \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| sofort \| sunbit \| swish \| twint \| upi \| us_bank_account \| wechat_pay \| zip)[]` | No | A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `expires_at` | `number` | No | The Epoch time in seconds at which the Checkout Session will expire. It can be anywhere from 30 minutes to 24 hours after Checkout Session creation. By default, this value is 24 hours from creation. |
+| `integration_identifier` | `string` | No | The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier. |
+| `invoice_creation` | `object` | No | Generate a post-purchase Invoice for one-time payments. |
+| `line_items` | `object[]` | No | A list of items the customer is purchasing. Use this parameter to pass one-time or recurring [Prices](https://docs.stripe.com/api/prices). The parameter is required for `payment` and `subscription` mode. For `payment` mode, there is a maximum of 100 line items, however it is recommended to consolidate line items if there are more than a few dozen. For `subscription` mode, there is a maximum of 20 line items with recurring Prices and 20 line items with one-time Prices. Line items with one-time Prices will be on the initial invoice only. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-GB \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hi-IN \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW` | No | The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. |
+| `managed_payments` | `object` | No | Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object). |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `mode` | `payment \| setup \| subscription` | No | The mode of the Checkout Session. Pass `subscription` if the Checkout Session includes at least one recurring item. |
+| `name_collection` | `object` | No | Controls name collection settings for the session. You can configure Checkout to collect your customers' business names, individual names, or both. Each name field can be either required or optional. If a [Customer](https://docs.stripe.com/api/customers) is created or provided, the names can be saved to the Customer object as well. |
+| `optional_items` | `object[]` | No | A list of optional items the customer can add to their order at checkout. Use this parameter to pass one-time or recurring [Prices](https://docs.stripe.com/api/prices). There is a maximum of 10 optional items allowed on a Checkout Session, and the existing limits on the number of line items allowed on a Checkout Session apply to the combined number of line items and optional items. For `payment` mode, there is a maximum of 100 combined line items and optional items, however it is recommended to consolidate items if there are more than a few dozen. For `subscription` mode, there is a... |
+| `origin_context` | `mobile_app \| web` | No | Where the user is coming from. This informs the optimizations that are applied to the session. You can't set this parameter if `ui_mode` is `elements`. |
+| `payment_intent_data` | `object` | No | A subset of parameters to be passed to PaymentIntent creation for Checkout Sessions in `payment` mode. |
+| `payment_method_collection` | `always \| if_required` | No | Specify whether Checkout should collect a payment method. When set to `if_required`, Checkout will not collect a payment method when the total due for the session is 0. This may occur if the Checkout Session includes a free trial or a discount. Can only be set in `subscription` mode. Defaults to `always`. If you'd like information on how to collect a payment method outside of Checkout, read the guide on configuring [subscriptions with a free trial](https://docs.stripe.com/payments/checkout/free-trials). |
+| `payment_method_configuration` | `string` | No | The ID of the payment method configuration to use with this Checkout session. |
+| `payment_method_data` | `object` | No | This parameter allows you to set some attributes on the payment method created during a Checkout session. |
+| `payment_method_options` | `object` | No | Payment-method-specific configuration. |
+| `permissions` | `object` | No | This property is used to set up permissions for various actions (for example, update) on the CheckoutSession object. Can only be set when creating `embedded_page` or `elements` sessions. For specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`. |
+| `phone_number_collection` | `object` | No | Controls phone number collection settings for the session. We recommend that you review your privacy policy and check with your legal contacts before using this feature. Learn more about [collecting phone numbers with Checkout](https://docs.stripe.com/payments/checkout/phone-numbers). |
+| `redirect_on_completion` | `always \| if_required \| never` | No | This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`. |
+| `return_url` | `string` | No | The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site. This parameter is required if `ui_mode` is `embedded_page` or `elements` and redirect-based payment methods are enabled on the session. |
+| `saved_payment_method_options` | `object` | No | Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode. |
+| `setup_intent_data` | `object` | No | A subset of parameters to be passed to SetupIntent creation for Checkout Sessions in `setup` mode. |
+| `shipping_address_collection` | `object` | No | When set, provides configuration for Checkout to collect a shipping address from a customer. |
+| `shipping_options` | `object[]` | No | The shipping rate options to apply to this Session. Up to a maximum of 5. |
+| `submit_type` | `auto \| book \| donate \| pay \| subscribe` | No | Describes the type of transaction being performed by Checkout in order to customize relevant text on the page, such as the submit button. `submit_type` can only be specified on Checkout Sessions in `payment` or `subscription` mode. If blank or `auto`, `pay` is used. You can't set this parameter if `ui_mode` is `elements`. |
+| `subscription_data` | `object` | No | A subset of parameters to be passed to subscription creation for Checkout Sessions in `subscription` mode. |
+| `success_url` | `string` | No | The URL to which Stripe should send customers when payment or setup is complete. This parameter is not allowed if ui_mode is `embedded_page` or `elements`. If you'd like to use information from the successful Checkout Session on your page, read the guide on [customizing your success page](https://docs.stripe.com/payments/checkout/custom-success-page). |
+| `tax_id_collection` | `object` | No | Controls tax ID collection during checkout. |
+| `ui_mode` | `elements \| embedded_page \| form \| hosted_page` | No | The UI mode of the Session. Defaults to `hosted_page`. |
+| `wallet_options` | `object` | No | Wallet-specific configuration. |
+
+<AccordionGroup>
+<Accordion title="adaptive_pricing full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="after_expiration full type">
+
+```text
+{
+  recovery?: {
+    allow_promotion_codes?: boolean,
+    enabled: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="automatic_tax full type">
+
+```text
+{
+  address_collection_precision?: full | minimal,
+  enabled: boolean,
+  liability?: {
+    account?: string,
+    type: account | self
+  }
+}
+```
+</Accordion>
+
+<Accordion title="branding_settings full type">
+
+```text
+{
+  background_color?: string | "",
+  border_style?: "" | pill | rectangular | rounded,
+  button_color?: string | "",
+  display_name?: string,
+  font_family?: "" | be_vietnam_pro | bitter | chakra_petch | default | hahmlet | inconsolata | inter | lato | lora | m_plus_1_code | montserrat | noto_sans | noto_sans_jp | noto_serif | nunito | open_sans | pridi | pt_sans | pt_serif | raleway | roboto | roboto_slab | source_sans_pro | titillium_web | ubuntu_mono | zen_maru_gothic,
+  icon?: {
+    file?: string,
+    type: file | url,
+    url?: string
+  },
+  logo?: {
+    file?: string,
+    type: file | url,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="consent_collection full type">
+
+```text
+{
+  payment_method_reuse_agreement?: {
+    position: auto | hidden
+  },
+  promotions?: auto | none,
+  terms_of_service?: none | required
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  dropdown?: {
+    default_value?: string,
+    options: {
+      label: string,
+      value: string
+    }[]
+  },
+  key: string,
+  label: {
+    custom: string,
+    type: custom
+  },
+  numeric?: {
+    default_value?: string,
+    maximum_length?: number,
+    minimum_length?: number
+  },
+  optional?: boolean,
+  text?: {
+    default_value?: string,
+    maximum_length?: number,
+    minimum_length?: number
+  },
+  type: dropdown | numeric | text
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_text full type">
+
+```text
+{
+  after_submit?: {
+    message: string
+  } | "",
+  shipping_address?: {
+    message: string
+  } | "",
+  submit?: {
+    message: string
+  } | "",
+  terms_of_service_acceptance?: {
+    message: string
+  } | ""
+}
+```
+</Accordion>
+
+<Accordion title="customer_update full type">
+
+```text
+{
+  address?: auto | never,
+  name?: auto | never,
+  shipping?: auto | never
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  coupon?: string,
+  promotion_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice_creation full type">
+
+```text
+{
+  enabled: boolean,
+  invoice_data?: {
+    account_tax_ids?: string[] | "",
+    custom_fields?: {
+      name: string,
+      value: string
+    }[] | "",
+    description?: string,
+    footer?: string,
+    issuer?: {
+      account?: string,
+      type: account | self
+    },
+    metadata?: {
+    },
+    rendering_options?: {
+      amount_tax_display?: "" | exclude_tax | include_inclusive_tax,
+      template?: string
+    } | ""
+  }
+}
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  adjustable_quantity?: {
+    enabled: boolean,
+    maximum?: number,
+    minimum?: number
+  },
+  metadata?: {
+  },
+  price?: string,
+  price_data?: {
+    currency: string,
+    product?: string,
+    product_data?: {
+      description?: string,
+      images?: string[],
+      metadata?: {
+      },
+      name: string,
+      tax_code?: string,
+      tax_details?: {
+        performance_location?: string,
+        tax_code?: string | ""
+      },
+      unit_label?: string
+    },
+    recurring?: {
+      interval: day | month | week | year,
+      interval_count?: number
+    },
+    tax_behavior?: exclusive | inclusive | unspecified,
+    unit_amount?: number,
+    unit_amount_decimal?: string
+  },
+  quantity?: number,
+  tax_rates?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="name_collection full type">
+
+```text
+{
+  business?: {
+    enabled: boolean,
+    optional?: boolean
+  },
+  individual?: {
+    enabled: boolean,
+    optional?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="optional_items full type">
+
+```text
+{
+  adjustable_quantity?: {
+    enabled: boolean,
+    maximum?: number,
+    minimum?: number
+  },
+  price: string,
+  quantity: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_intent_data full type">
+
+```text
+{
+  application_fee_amount?: number,
+  capture_method?: automatic | automatic_async | manual,
+  description?: string,
+  metadata?: {
+  },
+  on_behalf_of?: string,
+  receipt_email?: string,
+  setup_future_usage?: off_session | on_session,
+  shipping?: {
+    address: {
+      city?: string,
+      country?: string,
+      line1: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    },
+    carrier?: string,
+    name: string,
+    phone?: string,
+    tracking_number?: string
+  },
+  statement_descriptor?: string,
+  statement_descriptor_suffix?: string,
+  transfer_data?: {
+    amount?: number,
+    destination: string
+  },
+  transfer_group?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_data full type">
+
+```text
+{
+  allow_redisplay?: always | limited | unspecified
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd,
+    mandate_options?: {
+      custom_mandate_url?: string | "",
+      default_for?: (invoice | subscription)[],
+      interval_description?: string,
+      payment_schedule?: combined | interval | sporadic,
+      transaction_type?: business | personal
+    },
+    setup_future_usage?: none | off_session | on_session,
+    target_date?: string,
+    verification_method?: automatic | instant | microdeposits
+  },
+  affirm?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  afterpay_clearpay?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  alipay?: {
+    setup_future_usage?: none
+  },
+  alma?: {
+    capture_method?: manual
+  },
+  amazon_pay?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  au_becs_debit?: {
+    setup_future_usage?: none,
+    target_date?: string
+  },
+  bacs_debit?: {
+    mandate_options?: {
+      reference_prefix?: string | ""
+    },
+    setup_future_usage?: none | off_session | on_session,
+    target_date?: string
+  },
+  bancontact?: {
+    setup_future_usage?: none | off_session
+  },
+  billie?: {
+    capture_method?: manual
+  },
+  blik?: {
+    mandate_options?: {
+      expires_at?: number
+    },
+    setup_future_usage?: "" | none | off_session
+  },
+  boleto?: {
+    expires_after_days?: number,
+    setup_future_usage?: none | off_session | on_session
+  },
+  card?: {
+    capture_method?: manual,
+    installments?: {
+      enabled?: boolean
+    },
+    request_extended_authorization?: if_available | never,
+    request_incremental_authorization?: if_available | never,
+    request_multicapture?: if_available | never,
+    request_overcapture?: if_available | never,
+    request_three_d_secure?: any | automatic | challenge,
+    restrictions?: {
+      brands_blocked?: (american_express | discover_global_network | mastercard | visa)[],
+      funding_types_blocked?: (credit | debit | prepaid)[]
+    },
+    setup_future_usage?: off_session | on_session,
+    statement_descriptor_suffix_kana?: string,
+    statement_descriptor_suffix_kanji?: string
+  },
+  cashapp?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session | on_session
+  },
+  crypto?: {
+    setup_future_usage?: none
+  },
+  customer_balance?: {
+    bank_transfer?: {
+      eu_bank_transfer?: {
+        country: string
+      },
+      requested_address_types?: (aba | iban | sepa | sort_code | spei | swift | zengin)[],
+      type: eu_bank_transfer | gb_bank_transfer | jp_bank_transfer | mx_bank_transfer | us_bank_transfer
+    },
+    funding_type?: bank_transfer,
+    setup_future_usage?: none
+  },
+  demo_pay?: {
+    setup_future_usage?: none | off_session
+  },
+  eps?: {
+    setup_future_usage?: none
+  },
+  fpx?: {
+    setup_future_usage?: none
+  },
+  giropay?: {
+    setup_future_usage?: none
+  },
+  grabpay?: {
+    setup_future_usage?: none
+  },
+  ideal?: {
+    setup_future_usage?: none
+  },
+  kakao_pay?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  klarna?: {
+    capture_method?: manual,
+    setup_future_usage?: none,
+    subscriptions?: {
+      interval: day | month | week | year,
+      interval_count?: number,
+      name?: string,
+      next_billing: {
+        amount: number,
+        date: string
+      },
+      reference: string
+    }[] | ""
+  },
+  konbini?: {
+    expires_after_days?: number,
+    setup_future_usage?: none
+  },
+  kr_card?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  link?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  mobilepay?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  multibanco?: {
+    setup_future_usage?: none
+  },
+  naver_pay?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  oxxo?: {
+    expires_after_days?: number,
+    setup_future_usage?: none
+  },
+  p24?: {
+    setup_future_usage?: none,
+    tos_shown_and_accepted?: boolean
+  },
+  pay_by_bank?: {
+  },
+  payco?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  paynow?: {
+    setup_future_usage?: none
+  },
+  paypal?: {
+    capture_method?: "" | manual,
+    preferred_locale?: cs-CZ | da-DK | de-AT | de-DE | de-LU | el-GR | en-GB | en-US | es-ES | fi-FI | fr-BE | fr-FR | fr-LU | hu-HU | it-IT | nl-BE | nl-NL | pl-PL | pt-PT | sk-SK | sv-SE,
+    reference?: string,
+    risk_correlation_id?: string,
+    setup_future_usage?: "" | none | off_session
+  },
+  payto?: {
+    mandate_options?: {
+      amount?: number | "",
+      amount_type?: "" | fixed | maximum,
+      end_date?: string | "",
+      payment_schedule?: "" | adhoc | annual | daily | fortnightly | monthly | quarterly | semi_annual | weekly,
+      payments_per_period?: number | "",
+      purpose?: "" | dependant_support | government | loan | mortgage | other | pension | personal | retail | salary | tax | utility,
+      start_date?: string | ""
+    },
+    setup_future_usage?: none | off_session
+  },
+  pix?: {
+    amount_includes_iof?: always | never,
+    expires_after_seconds?: number,
+    mandate_options?: {
+      amount?: number,
+      amount_includes_iof?: always | never,
+      amount_type?: fixed | maximum,
+      currency?: string,
+      end_date?: string,
+      payment_schedule?: halfyearly | monthly | quarterly | weekly | yearly,
+      reference?: string,
+      start_date?: string
+    },
+    setup_future_usage?: none | off_session
+  },
+  revolut_pay?: {
+    capture_method?: manual,
+    setup_future_usage?: none | off_session
+  },
+  samsung_pay?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  satispay?: {
+    capture_method?: manual
+  },
+  scalapay?: {
+    capture_method?: manual
+  },
+  sepa_debit?: {
+    mandate_options?: {
+      reference_prefix?: string | ""
+    },
+    setup_future_usage?: none | off_session | on_session,
+    target_date?: string
+  },
+  sequra?: {
+    capture_method?: manual
+  },
+  sofort?: {
+    setup_future_usage?: none
+  },
+  sunbit?: {
+    capture_method?: manual,
+    setup_future_usage?: none
+  },
+  swish?: {
+    reference?: string
+  },
+  twint?: {
+    setup_future_usage?: none | off_session
+  },
+  upi?: {
+    mandate_options?: {
+      amount?: number,
+      amount_type?: fixed | maximum,
+      description?: string,
+      end_date?: number
+    },
+    setup_future_usage?: "" | none | off_session | on_session
+  },
+  us_bank_account?: {
+    financial_connections?: {
+      permissions?: (balances | ownership | payment_method | transactions)[],
+      prefetch?: (balances | ownership | transactions)[]
+    },
+    setup_future_usage?: none | off_session | on_session,
+    target_date?: string,
+    verification_method?: automatic | instant
+  },
+  wechat_pay?: {
+    app_id?: string,
+    client: android | ios | web,
+    setup_future_usage?: none
+  }
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  update_shipping_details?: client_only | server_only
+}
+```
+</Accordion>
+
+<Accordion title="phone_number_collection full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="saved_payment_method_options full type">
+
+```text
+{
+  allow_redisplay_filters?: (always | limited | unspecified)[],
+  payment_method_remove?: disabled | enabled,
+  payment_method_save?: disabled | enabled
+}
+```
+</Accordion>
+
+<Accordion title="setup_intent_data full type">
+
+```text
+{
+  description?: string,
+  metadata?: {
+  },
+  on_behalf_of?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address_collection full type">
+
+```text
+{
+  allowed_countries: (AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MK | ML | MM | MN | MO | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TA | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | XK | YE | YT | ZA | ZM | ZW | ZZ)[]
+}
+```
+</Accordion>
+
+<Accordion title="shipping_options full type">
+
+```text
+{
+  shipping_rate?: string,
+  shipping_rate_data?: {
+    delivery_estimate?: {
+      maximum?: {
+        unit: business_day | day | hour | month | week,
+        value: number
+      },
+      minimum?: {
+        unit: business_day | day | hour | month | week,
+        value: number
+      }
+    },
+    display_name: string,
+    fixed_amount?: {
+      amount: number,
+      currency: string,
+      currency_options?: {
+      }
+    },
+    metadata?: {
+    },
+    tax_behavior?: exclusive | inclusive | unspecified,
+    tax_code?: string,
+    type?: fixed_amount
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="subscription_data full type">
+
+```text
+{
+  application_fee_percent?: number,
+  billing_cycle_anchor?: number,
+  billing_cycle_anchor_config?: {
+    day_of_month: number,
+    hour?: number,
+    minute?: number,
+    month?: number,
+    second?: number
+  },
+  billing_mode?: {
+    flexible?: {
+      proration_discounts?: included | itemized
+    },
+    type: classic | flexible
+  },
+  default_tax_rates?: string[],
+  description?: string,
+  invoice_settings?: {
+    account_tax_ids?: string[] | "",
+    custom_fields?: {
+      name: string,
+      value: string
+    }[] | "",
+    description?: string,
+    footer?: string,
+    issuer?: {
+      account?: string,
+      type: account | self
+    }
+  },
+  metadata?: {
+  },
+  on_behalf_of?: string,
+  pending_invoice_item_interval?: {
+    interval: day | month | week | year,
+    interval_count?: number
+  },
+  proration_behavior?: create_prorations | none,
+  transfer_data?: {
+    amount_percent?: number,
+    destination: string
+  },
+  trial_end?: number,
+  trial_period_days?: number,
+  trial_settings?: {
+    end_behavior: {
+      missing_payment_method: cancel | create_invoice | pause
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tax_id_collection full type">
+
+```text
+{
+  enabled: boolean,
+  required?: if_supported | never
+}
+```
+</Accordion>
+
+<Accordion title="wallet_options full type">
+
+```text
+{
+  link?: {
+    display?: auto | never
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptive_pricing` | `object \| null` | No | Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing). |
+| `after_expiration` | `object \| null` | No | When set, provides configuration for actions to take if this Checkout Session expires. |
+| `allow_promotion_codes` | `boolean \| null \| null` | No | Enables user redeemable promotion codes. |
+| `allowed_payment_method_types` | `(string \| null)[] \| null \| null` | No | A list of the types of payment methods (e.g., `card`) this Checkout Session can accept. |
+| `amount_subtotal` | `number \| null \| null` | No | Total of all items before discounts or taxes are applied. |
+| `amount_total` | `number \| null \| null` | No | Total of all items after discounts and taxes are applied. |
+| `automatic_tax` | `object \| null` | No | — |
+| `billing_address_collection` | `auto \| required \| string \| null \| null` | No | Describes whether Checkout should collect the customer's billing address. Defaults to `auto`. |
+| `branding_settings` | `object \| null` | No | — |
+| `cancel_url` | `string \| null \| null` | No | If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. |
+| `client_reference_id` | `string \| null \| null` | No | A unique string to reference the Checkout Session. This can be a customer ID, a cart ID, or similar, and can be used to reconcile the Session with your internal systems. |
+| `client_secret` | `string \| null \| null` | No | The client secret of your Checkout Session. Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. For `ui_mode: embedded_page`, the client secret is to be used when initializing Stripe.js embedded checkout. For `ui_mode: elements`, use the client secret with [initCheckout](https://docs.stripe.com/js/custom_checkout/init) on your front end. |
+| `collected_information` | `object \| null` | No | Information about the customer collected within the Checkout Session. |
+| `consent` | `object \| null` | No | Results of `consent_collection` for this session. |
+| `consent_collection` | `object \| null` | No | When set, provides configuration for the Checkout Session to gather active consent from customers. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `currency_conversion` | `object \| null` | No | Currency conversion details for [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing) sessions created before 2025-03-31. |
+| `custom_fields` | `object[] \| null` | No | Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`. |
+| `custom_text` | `object \| null` | No | — |
+| `customer` | `string \| object \| null` | No | The ID of the customer for this Session. For Checkout Sessions in `subscription` mode or Checkout Sessions with `customer_creation` set as `always` in `payment` mode, Checkout will create a new customer object based on information provided during the payment flow unless an existing customer was provided when the Session was created. |
+| `customer_account` | `string \| null \| null` | No | The ID of the account for this Session. |
+| `customer_creation` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session creates a Customer when the Checkout Session completes. |
+| `customer_details` | `object \| null` | No | The customer details including the customer's tax exempt status and the customer's tax IDs. Customer's address details are not present on Sessions in `setup` mode. |
+| `customer_email` | `string \| null \| null` | No | If provided, this value will be used when the Customer object is created. If not provided, customers will be asked to enter their email address. Use this parameter to prefill customer data if you already have an email on file. To access information about the customer once the payment flow is complete, use the `customer` attribute. |
+| `discounts` | `object[] \| null` | No | List of coupons and promotion codes attached to the Checkout Session. |
+| `excluded_payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods). |
+| `expires_at` | `number \| null` | No | The timestamp at which the Checkout Session will expire. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `integration_identifier` | `string \| null \| null` | No | The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier. |
+| `invoice` | `string \| object \| null` | No | ID of the invoice created by the Checkout Session, if it exists. |
+| `invoice_creation` | `object \| null` | No | Details on the state of invoice creation for the Checkout Session. |
+| `line_items` | `object \| null` | No | The line items purchased by the customer. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-GB \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hi-IN \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW \| string \| null \| null` | No | The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. |
+| `managed_payments` | `object \| null` | No | Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object). |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `mode` | `payment \| setup \| subscription \| string \| null` | No | The mode of the Checkout Session. |
+| `name_collection` | `object \| null` | No | — |
+| `object` | `checkout.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `optional_items` | `object[] \| null` | No | The optional items presented to the customer at checkout. |
+| `origin_context` | `mobile_app \| web \| string \| null \| null` | No | Where the user is coming from. This informs the optimizations that are applied to the session. |
+| `payment_intent` | `string \| object \| null` | No | The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `payment_link` | `string \| object \| null` | No | The ID of the Payment Link that created this Session. |
+| `payment_method_collection` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session should collect a payment method. Can only be set in `subscription` mode. Defaults to `always`. |
+| `payment_method_configuration_details` | `object \| null` | No | Information about the payment method configuration used for this Checkout session if using dynamic payment methods. |
+| `payment_method_options` | `object \| null` | No | Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession. |
+| `payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g. card) this Checkout Session is allowed to accept. |
+| `payment_status` | `no_payment_required \| paid \| unpaid \| string \| null` | No | The payment status of the Checkout Session, one of `paid`, `unpaid`, or `no_payment_required`. You can use this value to decide when to fulfill your customer's order. |
+| `permissions` | `object \| null` | No | This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object. For specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`. |
+| `phone_number_collection` | `object \| null` | No | — |
+| `presentment_details` | `object \| null` | No | — |
+| `recovered_from` | `string \| null \| null` | No | The ID of the original expired Checkout Session that triggered the recovery flow. |
+| `redirect_on_completion` | `always \| if_required \| never \| string \| null` | No | This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`. |
+| `return_url` | `string \| null` | No | Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site. |
+| `saved_payment_method_options` | `object \| null` | No | Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode. |
+| `setup_intent` | `string \| object \| null` | No | The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `shipping_address_collection` | `object \| null` | No | When set, provides configuration for Checkout to collect a shipping address from a customer. |
+| `shipping_cost` | `object \| null` | No | The details of the customer cost of shipping, including the customer chosen ShippingRate. |
+| `shipping_options` | `object[] \| null` | No | The shipping rate options applied to this Session. |
+| `status` | `complete \| expired \| open \| string \| null \| null` | No | The status of the Checkout Session, one of `open`, `complete`, or `expired`. |
+| `submit_type` | `auto \| book \| donate \| pay \| subscribe \| string \| null \| null` | No | Describes the type of transaction being performed by Checkout in order to customize relevant text on the page, such as the submit button. `submit_type` can only be specified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used. |
+| `subscription` | `string \| object \| null` | No | The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode. |
+| `success_url` | `string \| null \| null` | No | The URL the customer will be directed to after the payment or subscription creation is successful. |
+| `tax_id_collection` | `object \| null` | No | — |
+| `total_details` | `object \| null` | No | Tax and discount details for the computed total amount. |
+| `ui_mode` | `elements \| embedded_page \| form \| hosted_page \| string \| null \| null` | No | The UI mode of the Session. Defaults to `hosted_page`. |
+| `url` | `string \| null \| null` | No | The URL to the Checkout Session. Applies to Checkout Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. If you’re using [Custom Domains](https://docs.stripe.com/payments/checkout/custom-domains), the URL will use your subdomain. Otherwise, it’ll use `checkout.stripe.com.` This value is only present when the session is active. |
+| `wallet_options` | `object \| null` | No | Wallet-specific configuration for this Checkout Session. |
+
+<AccordionGroup>
+<Accordion title="adaptive_pricing full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="after_expiration full type">
+
+```text
+{
+  recovery?: {
+    allow_promotion_codes?: boolean | null,
+    enabled?: boolean | null,
+    expires_at?: number | null | null,
+    url?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_tax full type">
+
+```text
+{
+  address_collection_precision?: full | minimal | string | null | null,
+  enabled?: boolean | null,
+  liability?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: account | self | string | null
+  } | null | null,
+  provider?: string | null | null,
+  status?: complete | failed | requires_location_inputs | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branding_settings full type">
+
+```text
+{
+  background_color?: string | null,
+  border_style?: pill | rectangular | rounded | string | null,
+  button_color?: string | null,
+  display_name?: string | null,
+  font_family?: string | null,
+  icon?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null,
+  logo?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="collected_information full type">
+
+```text
+{
+  business_name?: string | null | null,
+  individual_name?: string | null | null,
+  shipping_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  promotions?: opt_in | opt_out | string | null | null,
+  terms_of_service?: accepted | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent_collection full type">
+
+```text
+{
+  payment_method_reuse_agreement?: {
+    position?: auto | hidden | string | null
+  } | null | null,
+  promotions?: auto | none | string | null | null,
+  terms_of_service?: none | required | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="currency_conversion full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_total?: number | null,
+  fx_rate?: string | null,
+  source_currency?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+(
+  {
+    dropdown?: {
+      default_value?: string | null | null,
+      options?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      value?: string | null | null
+    } | null,
+    key?: string | null,
+    label?: {
+      custom?: string | null | null,
+      type?: custom | string | null
+    } | null,
+    numeric?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    optional?: boolean | null,
+    text?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    type?: dropdown | numeric | text | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_text full type">
+
+```text
+{
+  after_submit?: {
+    message?: string | null
+  } | null | null,
+  shipping_address?: {
+    message?: string | null
+  } | null | null,
+  submit?: {
+    message?: string | null
+  } | null | null,
+  terms_of_service_acceptance?: {
+    message?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  business_name?: string | null | null,
+  email?: string | null | null,
+  individual_name?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tax_exempt?: exempt | none | reverse | string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+(
+  {
+    coupon?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    promotion_code?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_creation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  invoice_data?: {
+    account_tax_ids?: (string | {
+      id?: string | null,
+      object?: string | null
+    } | null)[] | null | null,
+    custom_fields?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    description?: string | null | null,
+    footer?: string | null | null,
+    issuer?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    rendering_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      adjustable_quantity?: {
+        enabled?: boolean | null,
+        maximum?: number | null | null,
+        minimum?: number | null | null
+      } | null | null,
+      amount_discount?: number | null,
+      amount_subtotal?: number | null,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      currency?: string | null,
+      description?: string | null | null,
+      discounts?: (
+        {
+          amount?: number | null,
+          discount?: {
+            id?: string | null,
+            object?: string | null
+          } | null
+        } | null
+      )[] | null,
+      id?: string | null,
+      metadata?: {
+      } | null | null,
+      object?: item | string | null,
+      price?: {
+        active?: boolean | null,
+        billing_scheme?: per_unit | tiered | string | null,
+        created?: number | null,
+        currency?: string | null,
+        currency_options?: {
+        } | null,
+        custom_unit_amount?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        lookup_key?: string | null | null,
+        metadata?: {
+        } | null,
+        nickname?: string | null | null,
+        object?: price | string | null,
+        product?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        recurring?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+        tiers?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        tiers_mode?: graduated | volume | string | null | null,
+        transform_quantity?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        type?: one_time | recurring | string | null,
+        unit_amount?: number | null | null,
+        unit_amount_decimal?: string | null | null
+      } | null | null,
+      quantity?: number | null | null,
+      taxes?: (
+        {
+          amount?: number | null,
+          rate?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+          taxable_amount?: number | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="name_collection full type">
+
+```text
+{
+  business?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null,
+  individual?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optional_items full type">
+
+```text
+(
+  {
+    adjustable_quantity?: {
+      enabled?: boolean | null,
+      maximum?: number | null | null,
+      minimum?: number | null | null
+    } | null | null,
+    price?: string | null,
+    quantity?: number | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration_details full type">
+
+```text
+{
+  id?: string | null,
+  parent?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd | string | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null,
+  affirm?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  afterpay_clearpay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  alipay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  alma?: {
+    capture_method?: manual | string | null
+  } | null,
+  amazon_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  au_becs_debit?: {
+    setup_future_usage?: none | string | null,
+    target_date?: string | null
+  } | null,
+  bacs_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  bancontact?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  billie?: {
+    capture_method?: manual | string | null
+  } | null,
+  boleto?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  card?: {
+    capture_method?: manual | string | null,
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    request_extended_authorization?: if_available | never | string | null,
+    request_incremental_authorization?: if_available | never | string | null,
+    request_multicapture?: if_available | never | string | null,
+    request_overcapture?: if_available | never | string | null,
+    request_three_d_secure?: any | automatic | challenge | string | null,
+    restrictions?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    statement_descriptor_suffix_kana?: string | null,
+    statement_descriptor_suffix_kanji?: string | null
+  } | null,
+  cashapp?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  customer_balance?: {
+    bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    funding_type?: bank_transfer | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  eps?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  fpx?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  giropay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  grabpay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  ideal?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  kakao_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  klarna?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  konbini?: {
+    expires_after_days?: number | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  kr_card?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  link?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  mobilepay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  multibanco?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  naver_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  oxxo?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  p24?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  payco?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  paynow?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  paypal?: {
+    capture_method?: manual | string | null,
+    preferred_locale?: string | null | null,
+    reference?: string | null | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  payto?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  pix?: {
+    amount_includes_iof?: always | never | string | null,
+    expires_after_seconds?: number | null | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  revolut_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  samsung_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  satispay?: {
+    capture_method?: manual | string | null
+  } | null,
+  scalapay?: {
+    capture_method?: manual | string | null
+  } | null,
+  sepa_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  sequra?: {
+    capture_method?: manual | string | null
+  } | null,
+  sofort?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  sunbit?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  swish?: {
+    reference?: string | null | null
+  } | null,
+  twint?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  upi?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  us_bank_account?: {
+    financial_connections?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | string | null
+  } | null,
+  wechat_pay?: {
+    app_id?: string | null | null,
+    client?: android | ios | web | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  update_shipping_details?: client_only | server_only | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number_collection full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_amount?: number | null,
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_payment_method_options full type">
+
+```text
+{
+  allow_redisplay_filters?: (always | limited | unspecified | string | null)[] | null | null,
+  payment_method_remove?: disabled | enabled | string | null | null,
+  payment_method_save?: disabled | enabled | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="setup_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_address_collection full type">
+
+```text
+{
+  allowed_countries?: (AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MK | ML | MM | MN | MO | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TA | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | XK | YE | YT | ZA | ZM | ZW | ZZ | string | null)[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  shipping_rate?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  taxes?: (
+    {
+      amount?: number | null,
+      rate?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+      taxable_amount?: number | null | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_options full type">
+
+```text
+(
+  {
+    shipping_amount?: number | null,
+    shipping_rate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_id_collection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  required?: if_supported | never | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_details full type">
+
+```text
+{
+  amount_discount?: number | null,
+  amount_shipping?: number | null | null,
+  amount_tax?: number | null,
+  breakdown?: {
+    discounts?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    taxes?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wallet_options full type">
+
+```text
+{
+  link?: {
+    display?: auto | never | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.expire
+
+`checkout.sessions.expire`
+
+Expire a Checkout Session. A Checkout Session can be expired when it is in one of these statuses: open
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.checkout.sessions.expire({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptive_pricing` | `object \| null` | No | Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing). |
+| `after_expiration` | `object \| null` | No | When set, provides configuration for actions to take if this Checkout Session expires. |
+| `allow_promotion_codes` | `boolean \| null \| null` | No | Enables user redeemable promotion codes. |
+| `allowed_payment_method_types` | `(string \| null)[] \| null \| null` | No | A list of the types of payment methods (e.g., `card`) this Checkout Session can accept. |
+| `amount_subtotal` | `number \| null \| null` | No | Total of all items before discounts or taxes are applied. |
+| `amount_total` | `number \| null \| null` | No | Total of all items after discounts and taxes are applied. |
+| `automatic_tax` | `object \| null` | No | — |
+| `billing_address_collection` | `auto \| required \| string \| null \| null` | No | Describes whether Checkout should collect the customer's billing address. Defaults to `auto`. |
+| `branding_settings` | `object \| null` | No | — |
+| `cancel_url` | `string \| null \| null` | No | If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. |
+| `client_reference_id` | `string \| null \| null` | No | A unique string to reference the Checkout Session. This can be a customer ID, a cart ID, or similar, and can be used to reconcile the Session with your internal systems. |
+| `client_secret` | `string \| null \| null` | No | The client secret of your Checkout Session. Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. For `ui_mode: embedded_page`, the client secret is to be used when initializing Stripe.js embedded checkout. For `ui_mode: elements`, use the client secret with [initCheckout](https://docs.stripe.com/js/custom_checkout/init) on your front end. |
+| `collected_information` | `object \| null` | No | Information about the customer collected within the Checkout Session. |
+| `consent` | `object \| null` | No | Results of `consent_collection` for this session. |
+| `consent_collection` | `object \| null` | No | When set, provides configuration for the Checkout Session to gather active consent from customers. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `currency_conversion` | `object \| null` | No | Currency conversion details for [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing) sessions created before 2025-03-31. |
+| `custom_fields` | `object[] \| null` | No | Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`. |
+| `custom_text` | `object \| null` | No | — |
+| `customer` | `string \| object \| null` | No | The ID of the customer for this Session. For Checkout Sessions in `subscription` mode or Checkout Sessions with `customer_creation` set as `always` in `payment` mode, Checkout will create a new customer object based on information provided during the payment flow unless an existing customer was provided when the Session was created. |
+| `customer_account` | `string \| null \| null` | No | The ID of the account for this Session. |
+| `customer_creation` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session creates a Customer when the Checkout Session completes. |
+| `customer_details` | `object \| null` | No | The customer details including the customer's tax exempt status and the customer's tax IDs. Customer's address details are not present on Sessions in `setup` mode. |
+| `customer_email` | `string \| null \| null` | No | If provided, this value will be used when the Customer object is created. If not provided, customers will be asked to enter their email address. Use this parameter to prefill customer data if you already have an email on file. To access information about the customer once the payment flow is complete, use the `customer` attribute. |
+| `discounts` | `object[] \| null` | No | List of coupons and promotion codes attached to the Checkout Session. |
+| `excluded_payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods). |
+| `expires_at` | `number \| null` | No | The timestamp at which the Checkout Session will expire. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `integration_identifier` | `string \| null \| null` | No | The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier. |
+| `invoice` | `string \| object \| null` | No | ID of the invoice created by the Checkout Session, if it exists. |
+| `invoice_creation` | `object \| null` | No | Details on the state of invoice creation for the Checkout Session. |
+| `line_items` | `object \| null` | No | The line items purchased by the customer. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-GB \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hi-IN \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW \| string \| null \| null` | No | The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. |
+| `managed_payments` | `object \| null` | No | Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object). |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `mode` | `payment \| setup \| subscription \| string \| null` | No | The mode of the Checkout Session. |
+| `name_collection` | `object \| null` | No | — |
+| `object` | `checkout.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `optional_items` | `object[] \| null` | No | The optional items presented to the customer at checkout. |
+| `origin_context` | `mobile_app \| web \| string \| null \| null` | No | Where the user is coming from. This informs the optimizations that are applied to the session. |
+| `payment_intent` | `string \| object \| null` | No | The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `payment_link` | `string \| object \| null` | No | The ID of the Payment Link that created this Session. |
+| `payment_method_collection` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session should collect a payment method. Can only be set in `subscription` mode. Defaults to `always`. |
+| `payment_method_configuration_details` | `object \| null` | No | Information about the payment method configuration used for this Checkout session if using dynamic payment methods. |
+| `payment_method_options` | `object \| null` | No | Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession. |
+| `payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g. card) this Checkout Session is allowed to accept. |
+| `payment_status` | `no_payment_required \| paid \| unpaid \| string \| null` | No | The payment status of the Checkout Session, one of `paid`, `unpaid`, or `no_payment_required`. You can use this value to decide when to fulfill your customer's order. |
+| `permissions` | `object \| null` | No | This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object. For specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`. |
+| `phone_number_collection` | `object \| null` | No | — |
+| `presentment_details` | `object \| null` | No | — |
+| `recovered_from` | `string \| null \| null` | No | The ID of the original expired Checkout Session that triggered the recovery flow. |
+| `redirect_on_completion` | `always \| if_required \| never \| string \| null` | No | This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`. |
+| `return_url` | `string \| null` | No | Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site. |
+| `saved_payment_method_options` | `object \| null` | No | Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode. |
+| `setup_intent` | `string \| object \| null` | No | The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `shipping_address_collection` | `object \| null` | No | When set, provides configuration for Checkout to collect a shipping address from a customer. |
+| `shipping_cost` | `object \| null` | No | The details of the customer cost of shipping, including the customer chosen ShippingRate. |
+| `shipping_options` | `object[] \| null` | No | The shipping rate options applied to this Session. |
+| `status` | `complete \| expired \| open \| string \| null \| null` | No | The status of the Checkout Session, one of `open`, `complete`, or `expired`. |
+| `submit_type` | `auto \| book \| donate \| pay \| subscribe \| string \| null \| null` | No | Describes the type of transaction being performed by Checkout in order to customize relevant text on the page, such as the submit button. `submit_type` can only be specified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used. |
+| `subscription` | `string \| object \| null` | No | The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode. |
+| `success_url` | `string \| null \| null` | No | The URL the customer will be directed to after the payment or subscription creation is successful. |
+| `tax_id_collection` | `object \| null` | No | — |
+| `total_details` | `object \| null` | No | Tax and discount details for the computed total amount. |
+| `ui_mode` | `elements \| embedded_page \| form \| hosted_page \| string \| null \| null` | No | The UI mode of the Session. Defaults to `hosted_page`. |
+| `url` | `string \| null \| null` | No | The URL to the Checkout Session. Applies to Checkout Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. If you’re using [Custom Domains](https://docs.stripe.com/payments/checkout/custom-domains), the URL will use your subdomain. Otherwise, it’ll use `checkout.stripe.com.` This value is only present when the session is active. |
+| `wallet_options` | `object \| null` | No | Wallet-specific configuration for this Checkout Session. |
+
+<AccordionGroup>
+<Accordion title="adaptive_pricing full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="after_expiration full type">
+
+```text
+{
+  recovery?: {
+    allow_promotion_codes?: boolean | null,
+    enabled?: boolean | null,
+    expires_at?: number | null | null,
+    url?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_tax full type">
+
+```text
+{
+  address_collection_precision?: full | minimal | string | null | null,
+  enabled?: boolean | null,
+  liability?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: account | self | string | null
+  } | null | null,
+  provider?: string | null | null,
+  status?: complete | failed | requires_location_inputs | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branding_settings full type">
+
+```text
+{
+  background_color?: string | null,
+  border_style?: pill | rectangular | rounded | string | null,
+  button_color?: string | null,
+  display_name?: string | null,
+  font_family?: string | null,
+  icon?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null,
+  logo?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="collected_information full type">
+
+```text
+{
+  business_name?: string | null | null,
+  individual_name?: string | null | null,
+  shipping_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  promotions?: opt_in | opt_out | string | null | null,
+  terms_of_service?: accepted | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent_collection full type">
+
+```text
+{
+  payment_method_reuse_agreement?: {
+    position?: auto | hidden | string | null
+  } | null | null,
+  promotions?: auto | none | string | null | null,
+  terms_of_service?: none | required | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="currency_conversion full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_total?: number | null,
+  fx_rate?: string | null,
+  source_currency?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+(
+  {
+    dropdown?: {
+      default_value?: string | null | null,
+      options?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      value?: string | null | null
+    } | null,
+    key?: string | null,
+    label?: {
+      custom?: string | null | null,
+      type?: custom | string | null
+    } | null,
+    numeric?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    optional?: boolean | null,
+    text?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    type?: dropdown | numeric | text | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_text full type">
+
+```text
+{
+  after_submit?: {
+    message?: string | null
+  } | null | null,
+  shipping_address?: {
+    message?: string | null
+  } | null | null,
+  submit?: {
+    message?: string | null
+  } | null | null,
+  terms_of_service_acceptance?: {
+    message?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  business_name?: string | null | null,
+  email?: string | null | null,
+  individual_name?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tax_exempt?: exempt | none | reverse | string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+(
+  {
+    coupon?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    promotion_code?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_creation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  invoice_data?: {
+    account_tax_ids?: (string | {
+      id?: string | null,
+      object?: string | null
+    } | null)[] | null | null,
+    custom_fields?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    description?: string | null | null,
+    footer?: string | null | null,
+    issuer?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    rendering_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      adjustable_quantity?: {
+        enabled?: boolean | null,
+        maximum?: number | null | null,
+        minimum?: number | null | null
+      } | null | null,
+      amount_discount?: number | null,
+      amount_subtotal?: number | null,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      currency?: string | null,
+      description?: string | null | null,
+      discounts?: (
+        {
+          amount?: number | null,
+          discount?: {
+            id?: string | null,
+            object?: string | null
+          } | null
+        } | null
+      )[] | null,
+      id?: string | null,
+      metadata?: {
+      } | null | null,
+      object?: item | string | null,
+      price?: {
+        active?: boolean | null,
+        billing_scheme?: per_unit | tiered | string | null,
+        created?: number | null,
+        currency?: string | null,
+        currency_options?: {
+        } | null,
+        custom_unit_amount?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        lookup_key?: string | null | null,
+        metadata?: {
+        } | null,
+        nickname?: string | null | null,
+        object?: price | string | null,
+        product?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        recurring?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+        tiers?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        tiers_mode?: graduated | volume | string | null | null,
+        transform_quantity?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        type?: one_time | recurring | string | null,
+        unit_amount?: number | null | null,
+        unit_amount_decimal?: string | null | null
+      } | null | null,
+      quantity?: number | null | null,
+      taxes?: (
+        {
+          amount?: number | null,
+          rate?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+          taxable_amount?: number | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="name_collection full type">
+
+```text
+{
+  business?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null,
+  individual?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optional_items full type">
+
+```text
+(
+  {
+    adjustable_quantity?: {
+      enabled?: boolean | null,
+      maximum?: number | null | null,
+      minimum?: number | null | null
+    } | null | null,
+    price?: string | null,
+    quantity?: number | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration_details full type">
+
+```text
+{
+  id?: string | null,
+  parent?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd | string | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null,
+  affirm?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  afterpay_clearpay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  alipay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  alma?: {
+    capture_method?: manual | string | null
+  } | null,
+  amazon_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  au_becs_debit?: {
+    setup_future_usage?: none | string | null,
+    target_date?: string | null
+  } | null,
+  bacs_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  bancontact?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  billie?: {
+    capture_method?: manual | string | null
+  } | null,
+  boleto?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  card?: {
+    capture_method?: manual | string | null,
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    request_extended_authorization?: if_available | never | string | null,
+    request_incremental_authorization?: if_available | never | string | null,
+    request_multicapture?: if_available | never | string | null,
+    request_overcapture?: if_available | never | string | null,
+    request_three_d_secure?: any | automatic | challenge | string | null,
+    restrictions?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    statement_descriptor_suffix_kana?: string | null,
+    statement_descriptor_suffix_kanji?: string | null
+  } | null,
+  cashapp?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  customer_balance?: {
+    bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    funding_type?: bank_transfer | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  eps?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  fpx?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  giropay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  grabpay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  ideal?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  kakao_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  klarna?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  konbini?: {
+    expires_after_days?: number | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  kr_card?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  link?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  mobilepay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  multibanco?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  naver_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  oxxo?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  p24?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  payco?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  paynow?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  paypal?: {
+    capture_method?: manual | string | null,
+    preferred_locale?: string | null | null,
+    reference?: string | null | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  payto?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  pix?: {
+    amount_includes_iof?: always | never | string | null,
+    expires_after_seconds?: number | null | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  revolut_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  samsung_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  satispay?: {
+    capture_method?: manual | string | null
+  } | null,
+  scalapay?: {
+    capture_method?: manual | string | null
+  } | null,
+  sepa_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  sequra?: {
+    capture_method?: manual | string | null
+  } | null,
+  sofort?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  sunbit?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  swish?: {
+    reference?: string | null | null
+  } | null,
+  twint?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  upi?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  us_bank_account?: {
+    financial_connections?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | string | null
+  } | null,
+  wechat_pay?: {
+    app_id?: string | null | null,
+    client?: android | ios | web | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  update_shipping_details?: client_only | server_only | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number_collection full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_amount?: number | null,
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_payment_method_options full type">
+
+```text
+{
+  allow_redisplay_filters?: (always | limited | unspecified | string | null)[] | null | null,
+  payment_method_remove?: disabled | enabled | string | null | null,
+  payment_method_save?: disabled | enabled | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="setup_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_address_collection full type">
+
+```text
+{
+  allowed_countries?: (AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MK | ML | MM | MN | MO | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TA | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | XK | YE | YT | ZA | ZM | ZW | ZZ | string | null)[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  shipping_rate?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  taxes?: (
+    {
+      amount?: number | null,
+      rate?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+      taxable_amount?: number | null | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_options full type">
+
+```text
+(
+  {
+    shipping_amount?: number | null,
+    shipping_rate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_id_collection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  required?: if_supported | never | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_details full type">
+
+```text
+{
+  amount_discount?: number | null,
+  amount_shipping?: number | null | null,
+  amount_tax?: number | null,
+  breakdown?: {
+    discounts?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    taxes?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wallet_options full type">
+
+```text
+{
+  link?: {
+    display?: auto | never | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.get
+
+`checkout.sessions.get`
+
+Retrieve a Checkout Session. Retrieves a Checkout Session object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.checkout.sessions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `session` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptive_pricing` | `object \| null` | No | Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing). |
+| `after_expiration` | `object \| null` | No | When set, provides configuration for actions to take if this Checkout Session expires. |
+| `allow_promotion_codes` | `boolean \| null \| null` | No | Enables user redeemable promotion codes. |
+| `allowed_payment_method_types` | `(string \| null)[] \| null \| null` | No | A list of the types of payment methods (e.g., `card`) this Checkout Session can accept. |
+| `amount_subtotal` | `number \| null \| null` | No | Total of all items before discounts or taxes are applied. |
+| `amount_total` | `number \| null \| null` | No | Total of all items after discounts and taxes are applied. |
+| `automatic_tax` | `object \| null` | No | — |
+| `billing_address_collection` | `auto \| required \| string \| null \| null` | No | Describes whether Checkout should collect the customer's billing address. Defaults to `auto`. |
+| `branding_settings` | `object \| null` | No | — |
+| `cancel_url` | `string \| null \| null` | No | If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. |
+| `client_reference_id` | `string \| null \| null` | No | A unique string to reference the Checkout Session. This can be a customer ID, a cart ID, or similar, and can be used to reconcile the Session with your internal systems. |
+| `client_secret` | `string \| null \| null` | No | The client secret of your Checkout Session. Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. For `ui_mode: embedded_page`, the client secret is to be used when initializing Stripe.js embedded checkout. For `ui_mode: elements`, use the client secret with [initCheckout](https://docs.stripe.com/js/custom_checkout/init) on your front end. |
+| `collected_information` | `object \| null` | No | Information about the customer collected within the Checkout Session. |
+| `consent` | `object \| null` | No | Results of `consent_collection` for this session. |
+| `consent_collection` | `object \| null` | No | When set, provides configuration for the Checkout Session to gather active consent from customers. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `currency_conversion` | `object \| null` | No | Currency conversion details for [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing) sessions created before 2025-03-31. |
+| `custom_fields` | `object[] \| null` | No | Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`. |
+| `custom_text` | `object \| null` | No | — |
+| `customer` | `string \| object \| null` | No | The ID of the customer for this Session. For Checkout Sessions in `subscription` mode or Checkout Sessions with `customer_creation` set as `always` in `payment` mode, Checkout will create a new customer object based on information provided during the payment flow unless an existing customer was provided when the Session was created. |
+| `customer_account` | `string \| null \| null` | No | The ID of the account for this Session. |
+| `customer_creation` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session creates a Customer when the Checkout Session completes. |
+| `customer_details` | `object \| null` | No | The customer details including the customer's tax exempt status and the customer's tax IDs. Customer's address details are not present on Sessions in `setup` mode. |
+| `customer_email` | `string \| null \| null` | No | If provided, this value will be used when the Customer object is created. If not provided, customers will be asked to enter their email address. Use this parameter to prefill customer data if you already have an email on file. To access information about the customer once the payment flow is complete, use the `customer` attribute. |
+| `discounts` | `object[] \| null` | No | List of coupons and promotion codes attached to the Checkout Session. |
+| `excluded_payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods). |
+| `expires_at` | `number \| null` | No | The timestamp at which the Checkout Session will expire. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `integration_identifier` | `string \| null \| null` | No | The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier. |
+| `invoice` | `string \| object \| null` | No | ID of the invoice created by the Checkout Session, if it exists. |
+| `invoice_creation` | `object \| null` | No | Details on the state of invoice creation for the Checkout Session. |
+| `line_items` | `object \| null` | No | The line items purchased by the customer. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `locale` | `auto \| bg \| cs \| da \| de \| el \| en \| en-GB \| es \| es-419 \| et \| fi \| fil \| fr \| fr-CA \| hi-IN \| hr \| hu \| id \| it \| ja \| ko \| lt \| lv \| ms \| mt \| nb \| nl \| pl \| pt \| pt-BR \| ro \| ru \| sk \| sl \| sv \| th \| tr \| vi \| zh \| zh-HK \| zh-TW \| string \| null \| null` | No | The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. |
+| `managed_payments` | `object \| null` | No | Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object). |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `mode` | `payment \| setup \| subscription \| string \| null` | No | The mode of the Checkout Session. |
+| `name_collection` | `object \| null` | No | — |
+| `object` | `checkout.session \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `optional_items` | `object[] \| null` | No | The optional items presented to the customer at checkout. |
+| `origin_context` | `mobile_app \| web \| string \| null \| null` | No | Where the user is coming from. This informs the optimizations that are applied to the session. |
+| `payment_intent` | `string \| object \| null` | No | The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `payment_link` | `string \| object \| null` | No | The ID of the Payment Link that created this Session. |
+| `payment_method_collection` | `always \| if_required \| string \| null \| null` | No | Configure whether a Checkout Session should collect a payment method. Can only be set in `subscription` mode. Defaults to `always`. |
+| `payment_method_configuration_details` | `object \| null` | No | Information about the payment method configuration used for this Checkout session if using dynamic payment methods. |
+| `payment_method_options` | `object \| null` | No | Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession. |
+| `payment_method_types` | `(string \| null)[] \| null` | No | A list of the types of payment methods (e.g. card) this Checkout Session is allowed to accept. |
+| `payment_status` | `no_payment_required \| paid \| unpaid \| string \| null` | No | The payment status of the Checkout Session, one of `paid`, `unpaid`, or `no_payment_required`. You can use this value to decide when to fulfill your customer's order. |
+| `permissions` | `object \| null` | No | This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object. For specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`. |
+| `phone_number_collection` | `object \| null` | No | — |
+| `presentment_details` | `object \| null` | No | — |
+| `recovered_from` | `string \| null \| null` | No | The ID of the original expired Checkout Session that triggered the recovery flow. |
+| `redirect_on_completion` | `always \| if_required \| never \| string \| null` | No | This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`. |
+| `return_url` | `string \| null` | No | Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site. |
+| `saved_payment_method_options` | `object \| null` | No | Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode. |
+| `setup_intent` | `string \| object \| null` | No | The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead. |
+| `shipping_address_collection` | `object \| null` | No | When set, provides configuration for Checkout to collect a shipping address from a customer. |
+| `shipping_cost` | `object \| null` | No | The details of the customer cost of shipping, including the customer chosen ShippingRate. |
+| `shipping_options` | `object[] \| null` | No | The shipping rate options applied to this Session. |
+| `status` | `complete \| expired \| open \| string \| null \| null` | No | The status of the Checkout Session, one of `open`, `complete`, or `expired`. |
+| `submit_type` | `auto \| book \| donate \| pay \| subscribe \| string \| null \| null` | No | Describes the type of transaction being performed by Checkout in order to customize relevant text on the page, such as the submit button. `submit_type` can only be specified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used. |
+| `subscription` | `string \| object \| null` | No | The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode. |
+| `success_url` | `string \| null \| null` | No | The URL the customer will be directed to after the payment or subscription creation is successful. |
+| `tax_id_collection` | `object \| null` | No | — |
+| `total_details` | `object \| null` | No | Tax and discount details for the computed total amount. |
+| `ui_mode` | `elements \| embedded_page \| form \| hosted_page \| string \| null \| null` | No | The UI mode of the Session. Defaults to `hosted_page`. |
+| `url` | `string \| null \| null` | No | The URL to the Checkout Session. Applies to Checkout Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. If you’re using [Custom Domains](https://docs.stripe.com/payments/checkout/custom-domains), the URL will use your subdomain. Otherwise, it’ll use `checkout.stripe.com.` This value is only present when the session is active. |
+| `wallet_options` | `object \| null` | No | Wallet-specific configuration for this Checkout Session. |
+
+<AccordionGroup>
+<Accordion title="adaptive_pricing full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="after_expiration full type">
+
+```text
+{
+  recovery?: {
+    allow_promotion_codes?: boolean | null,
+    enabled?: boolean | null,
+    expires_at?: number | null | null,
+    url?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_tax full type">
+
+```text
+{
+  address_collection_precision?: full | minimal | string | null | null,
+  enabled?: boolean | null,
+  liability?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: account | self | string | null
+  } | null | null,
+  provider?: string | null | null,
+  status?: complete | failed | requires_location_inputs | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branding_settings full type">
+
+```text
+{
+  background_color?: string | null,
+  border_style?: pill | rectangular | rounded | string | null,
+  button_color?: string | null,
+  display_name?: string | null,
+  font_family?: string | null,
+  icon?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null,
+  logo?: {
+    file?: string | null,
+    type?: file | url | string | null,
+    url?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="collected_information full type">
+
+```text
+{
+  business_name?: string | null | null,
+  individual_name?: string | null | null,
+  shipping_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    name?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent full type">
+
+```text
+{
+  promotions?: opt_in | opt_out | string | null | null,
+  terms_of_service?: accepted | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="consent_collection full type">
+
+```text
+{
+  payment_method_reuse_agreement?: {
+    position?: auto | hidden | string | null
+  } | null | null,
+  promotions?: auto | none | string | null | null,
+  terms_of_service?: none | required | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="currency_conversion full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_total?: number | null,
+  fx_rate?: string | null,
+  source_currency?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+(
+  {
+    dropdown?: {
+      default_value?: string | null | null,
+      options?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null,
+      value?: string | null | null
+    } | null,
+    key?: string | null,
+    label?: {
+      custom?: string | null | null,
+      type?: custom | string | null
+    } | null,
+    numeric?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    optional?: boolean | null,
+    text?: {
+      default_value?: string | null | null,
+      maximum_length?: number | null | null,
+      minimum_length?: number | null | null,
+      value?: string | null | null
+    } | null,
+    type?: dropdown | numeric | text | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_text full type">
+
+```text
+{
+  after_submit?: {
+    message?: string | null
+  } | null | null,
+  shipping_address?: {
+    message?: string | null
+  } | null | null,
+  submit?: {
+    message?: string | null
+  } | null | null,
+  terms_of_service_acceptance?: {
+    message?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  business_name?: string | null | null,
+  email?: string | null | null,
+  individual_name?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tax_exempt?: exempt | none | reverse | string | null | null,
+  tax_ids?: (
+    {
+      type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+      value?: string | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+(
+  {
+    coupon?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    promotion_code?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="invoice_creation full type">
+
+```text
+{
+  enabled?: boolean | null,
+  invoice_data?: {
+    account_tax_ids?: (string | {
+      id?: string | null,
+      object?: string | null
+    } | null)[] | null | null,
+    custom_fields?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    description?: string | null | null,
+    footer?: string | null | null,
+    issuer?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    rendering_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  data?: (
+    {
+      adjustable_quantity?: {
+        enabled?: boolean | null,
+        maximum?: number | null | null,
+        minimum?: number | null | null
+      } | null | null,
+      amount_discount?: number | null,
+      amount_subtotal?: number | null,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      currency?: string | null,
+      description?: string | null | null,
+      discounts?: (
+        {
+          amount?: number | null,
+          discount?: {
+            id?: string | null,
+            object?: string | null
+          } | null
+        } | null
+      )[] | null,
+      id?: string | null,
+      metadata?: {
+      } | null | null,
+      object?: item | string | null,
+      price?: {
+        active?: boolean | null,
+        billing_scheme?: per_unit | tiered | string | null,
+        created?: number | null,
+        currency?: string | null,
+        currency_options?: {
+        } | null,
+        custom_unit_amount?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        lookup_key?: string | null | null,
+        metadata?: {
+        } | null,
+        nickname?: string | null | null,
+        object?: price | string | null,
+        product?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        recurring?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+        tiers?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        tiers_mode?: graduated | volume | string | null | null,
+        transform_quantity?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        type?: one_time | recurring | string | null,
+        unit_amount?: number | null | null,
+        unit_amount_decimal?: string | null | null
+      } | null | null,
+      quantity?: number | null | null,
+      taxes?: (
+        {
+          amount?: number | null,
+          rate?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+          taxable_amount?: number | null | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="name_collection full type">
+
+```text
+{
+  business?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null,
+  individual?: {
+    enabled?: boolean | null,
+    optional?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optional_items full type">
+
+```text
+(
+  {
+    adjustable_quantity?: {
+      enabled?: boolean | null,
+      maximum?: number | null | null,
+      minimum?: number | null | null
+    } | null | null,
+    price?: string | null,
+    quantity?: number | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_link full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration_details full type">
+
+```text
+{
+  id?: string | null,
+  parent?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd | string | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null,
+  affirm?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  afterpay_clearpay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  alipay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  alma?: {
+    capture_method?: manual | string | null
+  } | null,
+  amazon_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  au_becs_debit?: {
+    setup_future_usage?: none | string | null,
+    target_date?: string | null
+  } | null,
+  bacs_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  bancontact?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  billie?: {
+    capture_method?: manual | string | null
+  } | null,
+  boleto?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  card?: {
+    capture_method?: manual | string | null,
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    request_extended_authorization?: if_available | never | string | null,
+    request_incremental_authorization?: if_available | never | string | null,
+    request_multicapture?: if_available | never | string | null,
+    request_overcapture?: if_available | never | string | null,
+    request_three_d_secure?: any | automatic | challenge | string | null,
+    restrictions?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    statement_descriptor_suffix_kana?: string | null,
+    statement_descriptor_suffix_kanji?: string | null
+  } | null,
+  cashapp?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  customer_balance?: {
+    bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    funding_type?: bank_transfer | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  eps?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  fpx?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  giropay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  grabpay?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  ideal?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  kakao_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  klarna?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  konbini?: {
+    expires_after_days?: number | null | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  kr_card?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  link?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  mobilepay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  multibanco?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  naver_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  oxxo?: {
+    expires_after_days?: number | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  p24?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  payco?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  paynow?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  paypal?: {
+    capture_method?: manual | string | null,
+    preferred_locale?: string | null | null,
+    reference?: string | null | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  payto?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  pix?: {
+    amount_includes_iof?: always | never | string | null,
+    expires_after_seconds?: number | null | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  revolut_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  samsung_pay?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  satispay?: {
+    capture_method?: manual | string | null
+  } | null,
+  scalapay?: {
+    capture_method?: manual | string | null
+  } | null,
+  sepa_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null
+  } | null,
+  sequra?: {
+    capture_method?: manual | string | null
+  } | null,
+  sofort?: {
+    setup_future_usage?: none | string | null
+  } | null,
+  sunbit?: {
+    capture_method?: manual | string | null,
+    setup_future_usage?: none | string | null
+  } | null,
+  swish?: {
+    reference?: string | null | null
+  } | null,
+  twint?: {
+    setup_future_usage?: none | off_session | string | null
+  } | null,
+  upi?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null
+  } | null,
+  us_bank_account?: {
+    financial_connections?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_future_usage?: none | off_session | on_session | string | null,
+    target_date?: string | null,
+    verification_method?: automatic | instant | string | null
+  } | null,
+  wechat_pay?: {
+    app_id?: string | null | null,
+    client?: android | ios | web | string | null | null,
+    setup_future_usage?: none | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  update_shipping_details?: client_only | server_only | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="phone_number_collection full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_amount?: number | null,
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_payment_method_options full type">
+
+```text
+{
+  allow_redisplay_filters?: (always | limited | unspecified | string | null)[] | null | null,
+  payment_method_remove?: disabled | enabled | string | null | null,
+  payment_method_save?: disabled | enabled | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="setup_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_address_collection full type">
+
+```text
+{
+  allowed_countries?: (AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MK | ML | MM | MN | MO | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TA | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | XK | YE | YT | ZA | ZM | ZW | ZZ | string | null)[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_cost full type">
+
+```text
+{
+  amount_subtotal?: number | null,
+  amount_tax?: number | null,
+  amount_total?: number | null,
+  shipping_rate?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  taxes?: (
+    {
+      amount?: number | null,
+      rate?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+      taxable_amount?: number | null | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping_options full type">
+
+```text
+(
+  {
+    shipping_amount?: number | null,
+    shipping_rate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tax_id_collection full type">
+
+```text
+{
+  enabled?: boolean | null,
+  required?: if_supported | never | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_details full type">
+
+```text
+{
+  amount_discount?: number | null,
+  amount_shipping?: number | null | null,
+  amount_tax?: number | null,
+  breakdown?: {
+    discounts?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    taxes?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wallet_options full type">
+
+```text
+{
+  link?: {
+    display?: auto | never | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.list
+
+`checkout.sessions.list`
+
+List all Checkout Sessions. Returns a list of Checkout Sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.checkout.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| number` | No | Only return Checkout Sessions that were created during the given date interval. |
+| `customer` | `string` | No | Only return the Checkout Sessions for the Customer specified. |
+| `customer_account` | `string` | No | Only return the Checkout Sessions for the Account specified. |
+| `customer_details` | `object` | No | Only return the Checkout Sessions for the Customer details specified. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `payment_intent` | `string` | No | Only return the Checkout Session for the PaymentIntent specified. |
+| `payment_link` | `string` | No | Only return the Checkout Sessions for the Payment Link specified. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `complete \| expired \| open` | No | Only return the Checkout Sessions matching the given status. |
+| `subscription` | `string` | No | Only return the Checkout Session for the subscription specified. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    adaptive_pricing?: {
+      enabled?: boolean | null
+    } | null | null,
+    after_expiration?: {
+      recovery?: {
+        allow_promotion_codes?: boolean | null,
+        enabled?: boolean | null,
+        expires_at?: number | null | null,
+        url?: string | null | null
+      } | null | null
+    } | null | null,
+    allow_promotion_codes?: boolean | null | null,
+    allowed_payment_method_types?: (string | null)[] | null | null,
+    amount_subtotal?: number | null | null,
+    amount_total?: number | null | null,
+    automatic_tax?: {
+      address_collection_precision?: full | minimal | string | null | null,
+      enabled?: boolean | null,
+      liability?: {
+        account?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: account | self | string | null
+      } | null | null,
+      provider?: string | null | null,
+      status?: complete | failed | requires_location_inputs | string | null | null
+    } | null,
+    billing_address_collection?: auto | required | string | null | null,
+    branding_settings?: {
+      background_color?: string | null,
+      border_style?: pill | rectangular | rounded | string | null,
+      button_color?: string | null,
+      display_name?: string | null,
+      font_family?: string | null,
+      icon?: {
+        file?: string | null,
+        type?: file | url | string | null,
+        url?: string | null
+      } | null | null,
+      logo?: {
+        file?: string | null,
+        type?: file | url | string | null,
+        url?: string | null
+      } | null | null
+    } | null,
+    cancel_url?: string | null | null,
+    client_reference_id?: string | null | null,
+    client_secret?: string | null | null,
+    collected_information?: {
+      business_name?: string | null | null,
+      individual_name?: string | null | null,
+      shipping_details?: {
+        address?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    consent?: {
+      promotions?: opt_in | opt_out | string | null | null,
+      terms_of_service?: accepted | string | null | null
+    } | null | null,
+    consent_collection?: {
+      payment_method_reuse_agreement?: {
+        position?: auto | hidden | string | null
+      } | null | null,
+      promotions?: auto | none | string | null | null,
+      terms_of_service?: none | required | string | null | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null | null,
+    currency_conversion?: {
+      amount_subtotal?: number | null,
+      amount_total?: number | null,
+      fx_rate?: string | null,
+      source_currency?: string | null
+    } | null | null,
+    custom_fields?: (
+      {
+        dropdown?: {
+          default_value?: string | null | null,
+          options?: (
+            {
+              id?: string | null,
+              object?: string | null
+            } | null
+          )[] | null,
+          value?: string | null | null
+        } | null,
+        key?: string | null,
+        label?: {
+          custom?: string | null | null,
+          type?: custom | string | null
+        } | null,
+        numeric?: {
+          default_value?: string | null | null,
+          maximum_length?: number | null | null,
+          minimum_length?: number | null | null,
+          value?: string | null | null
+        } | null,
+        optional?: boolean | null,
+        text?: {
+          default_value?: string | null | null,
+          maximum_length?: number | null | null,
+          minimum_length?: number | null | null,
+          value?: string | null | null
+        } | null,
+        type?: dropdown | numeric | text | string | null
+      } | null
+    )[] | null,
+    custom_text?: {
+      after_submit?: {
+        message?: string | null
+      } | null | null,
+      shipping_address?: {
+        message?: string | null
+      } | null | null,
+      submit?: {
+        message?: string | null
+      } | null | null,
+      terms_of_service_acceptance?: {
+        message?: string | null
+      } | null | null
+    } | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    customer_creation?: always | if_required | string | null | null,
+    customer_details?: {
+      address?: {
+        city?: string | null | null,
+        country?: string | null | null,
+        line1?: string | null | null,
+        line2?: string | null | null,
+        postal_code?: string | null | null,
+        state?: string | null | null
+      } | null | null,
+      business_name?: string | null | null,
+      email?: string | null | null,
+      individual_name?: string | null | null,
+      name?: string | null | null,
+      phone?: string | null | null,
+      tax_exempt?: exempt | none | reverse | string | null | null,
+      tax_ids?: (
+        {
+          type?: ad_nrt | ae_trn | al_tin | am_tin | ao_tin | ar_cuit | au_abn | au_acn | au_arn | au_wpn | aw_tin | az_tin | ba_tin | bb_tin | bd_bin | bf_ifu | bg_uic | bh_vat | bj_ifu | bo_tin | br_cnpj | br_cpf | bs_tin | bw_vat | by_tin | ca_bn | ca_gst_hst | ca_pst_bc | ca_pst_mb | ca_pst_sk | ca_qst | cd_nif | ch_uid | ch_vat | ci_vat | cl_tin | cm_niu | cn_tin | co_nit | cr_tin | cv_nif | cz_dic | de_stn | do_rcn | ec_ruc | eg_tin | es_cif | et_tin | eu_oss_vat | eu_vat | fo_vat | fr_siren | fr_siret | fr_spi | gb_vat | ge_vat | gh_tin | gi_tin | gn_nif | hk_br | hr_oib | hu_tin | ic_nif | id_npwp | il_vat | in_gst | is_kt | is_vat | it_cf | jp_cn | jp_rn | jp_trn | ke_pin | kg_tin | kh_tin | kr_brn | kz_bin | la_tin | li_uid | li_vat | lk_vat | ma_vat | md_cf | md_vat | me_pib | mk_vat | mr_nif | mu_vat | mx_rfc | my_frp | my_itn | my_sst | mz_nuit | ng_tin | no_vat | no_voec | np_pan | nz_bn | nz_gst | om_vat | pe_ruc | ph_tin | pl_nip | pt_nif | py_ruc | ro_tin | rs_pib | ru_inn | ru_kpp | sa_vat | sg_gst | sg_uen | si_tin | sm_coe | sn_ninea | sr_fin | sv_nit | th_vat | tj_tin | tr_tin | tt_bir | tt_vat | tw_vat | tz_vat | ua_vat | ug_tin | unknown | us_ein | uy_ruc | uz_tin | uz_vat | ve_rif | vn_tin | za_vat | zm_tin | zw_tin | string | null,
+          value?: string | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    customer_email?: string | null | null,
+    discounts?: (
+      {
+        coupon?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        promotion_code?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null
+    )[] | null | null,
+    excluded_payment_method_types?: (string | null)[] | null,
+    expires_at?: number | null,
+    id?: string | null,
+    integration_identifier?: string | null | null,
+    invoice?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    invoice_creation?: {
+      enabled?: boolean | null,
+      invoice_data?: {
+        account_tax_ids?: (string | {
+          id?: string | null,
+          object?: string | null
+        } | null)[] | null | null,
+        custom_fields?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null | null,
+        description?: string | null | null,
+        footer?: string | null | null,
+        issuer?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        metadata?: {
+        } | null | null,
+        rendering_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null
+    } | null | null,
+    line_items?: {
+      data?: (
+        {
+          adjustable_quantity?: {
+            enabled?: boolean | null,
+            maximum?: number | null | null,
+            minimum?: number | null | null
+          } | null | null,
+          amount_discount?: number | null,
+          amount_subtotal?: number | null,
+          amount_tax?: number | null,
+          amount_total?: number | null,
+          currency?: string | null,
+          description?: string | null | null,
+          discounts?: (
+            {
+              amount?: number | null,
+              discount?: {
+                id?: string | null,
+                object?: string | null
+              } | null
+            } | null
+          )[] | null,
+          id?: string | null,
+          metadata?: {
+          } | null | null,
+          object?: item | string | null,
+          price?: {
+            active?: boolean | null,
+            billing_scheme?: per_unit | tiered | string | null,
+            created?: number | null,
+            currency?: string | null,
+            currency_options?: {
+            } | null,
+            custom_unit_amount?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            id?: string | null,
+            livemode?: boolean | null,
+            lookup_key?: string | null | null,
+            metadata?: {
+            } | null,
+            nickname?: string | null | null,
+            object?: price | string | null,
+            product?: string | {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            recurring?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+            tiers?: (
+              {
+                id?: string | null,
+                object?: string | null
+              } | null
+            )[] | null,
+            tiers_mode?: graduated | volume | string | null | null,
+            transform_quantity?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            type?: one_time | recurring | string | null,
+            unit_amount?: number | null | null,
+            unit_amount_decimal?: string | null | null
+          } | null | null,
+          quantity?: number | null | null,
+          taxes?: (
+            {
+              amount?: number | null,
+              rate?: {
+                id?: string | null,
+                object?: string | null
+              } | null,
+              taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+              taxable_amount?: number | null | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      has_more?: boolean | null,
+      object?: list | string | null,
+      url?: string | null
+    } | null,
+    livemode?: boolean | null,
+    locale?: auto | bg | cs | da | de | el | en | en-GB | es | es-419 | et | fi | fil | fr | fr-CA | hi-IN | hr | hu | id | it | ja | ko | lt | lv | ms | mt | nb | nl | pl | pt | pt-BR | ro | ru | sk | sl | sv | th | tr | vi | zh | zh-HK | zh-TW | string | null | null,
+    managed_payments?: {
+      enabled?: boolean | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    mode?: payment | setup | subscription | string | null,
+    name_collection?: {
+      business?: {
+        enabled?: boolean | null,
+        optional?: boolean | null
+      } | null,
+      individual?: {
+        enabled?: boolean | null,
+        optional?: boolean | null
+      } | null
+    } | null,
+    object?: checkout.session | string | null,
+    optional_items?: (
+      {
+        adjustable_quantity?: {
+          enabled?: boolean | null,
+          maximum?: number | null | null,
+          minimum?: number | null | null
+        } | null | null,
+        price?: string | null,
+        quantity?: number | null
+      } | null
+    )[] | null | null,
+    origin_context?: mobile_app | web | string | null | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_link?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_collection?: always | if_required | string | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      parent?: string | null | null
+    } | null | null,
+    payment_method_options?: {
+      acss_debit?: {
+        currency?: cad | usd | string | null,
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null,
+        target_date?: string | null,
+        verification_method?: automatic | instant | microdeposits | string | null
+      } | null,
+      affirm?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      afterpay_clearpay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      alipay?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      alma?: {
+        capture_method?: manual | string | null
+      } | null,
+      amazon_pay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      au_becs_debit?: {
+        setup_future_usage?: none | string | null,
+        target_date?: string | null
+      } | null,
+      bacs_debit?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null,
+        target_date?: string | null
+      } | null,
+      bancontact?: {
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      billie?: {
+        capture_method?: manual | string | null
+      } | null,
+      boleto?: {
+        expires_after_days?: number | null,
+        setup_future_usage?: none | off_session | on_session | string | null
+      } | null,
+      card?: {
+        capture_method?: manual | string | null,
+        installments?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        request_extended_authorization?: if_available | never | string | null,
+        request_incremental_authorization?: if_available | never | string | null,
+        request_multicapture?: if_available | never | string | null,
+        request_overcapture?: if_available | never | string | null,
+        request_three_d_secure?: any | automatic | challenge | string | null,
+        restrictions?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null,
+        statement_descriptor_suffix_kana?: string | null,
+        statement_descriptor_suffix_kanji?: string | null
+      } | null,
+      cashapp?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      customer_balance?: {
+        bank_transfer?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        funding_type?: bank_transfer | string | null | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      eps?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      fpx?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      giropay?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      grabpay?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      ideal?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      kakao_pay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      klarna?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | on_session | string | null
+      } | null,
+      konbini?: {
+        expires_after_days?: number | null | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      kr_card?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      link?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      mobilepay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      multibanco?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      naver_pay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      oxxo?: {
+        expires_after_days?: number | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      p24?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      payco?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      paynow?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      paypal?: {
+        capture_method?: manual | string | null,
+        preferred_locale?: string | null | null,
+        reference?: string | null | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      payto?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      pix?: {
+        amount_includes_iof?: always | never | string | null,
+        expires_after_seconds?: number | null | null,
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      revolut_pay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      samsung_pay?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      satispay?: {
+        capture_method?: manual | string | null
+      } | null,
+      scalapay?: {
+        capture_method?: manual | string | null
+      } | null,
+      sepa_debit?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null,
+        target_date?: string | null
+      } | null,
+      sequra?: {
+        capture_method?: manual | string | null
+      } | null,
+      sofort?: {
+        setup_future_usage?: none | string | null
+      } | null,
+      sunbit?: {
+        capture_method?: manual | string | null,
+        setup_future_usage?: none | string | null
+      } | null,
+      swish?: {
+        reference?: string | null | null
+      } | null,
+      twint?: {
+        setup_future_usage?: none | off_session | string | null
+      } | null,
+      upi?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null
+      } | null,
+      us_bank_account?: {
+        financial_connections?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        setup_future_usage?: none | off_session | on_session | string | null,
+        target_date?: string | null,
+        verification_method?: automatic | instant | string | null
+      } | null,
+      wechat_pay?: {
+        app_id?: string | null | null,
+        client?: android | ios | web | string | null | null,
+        setup_future_usage?: none | string | null
+      } | null
+    } | null | null,
+    payment_method_types?: (string | null)[] | null,
+    payment_status?: no_payment_required | paid | unpaid | string | null,
+    permissions?: {
+      update_shipping_details?: client_only | server_only | string | null | null
+    } | null | null,
+    phone_number_collection?: {
+      enabled?: boolean | null
+    } | null,
+    presentment_details?: {
+      presentment_amount?: number | null,
+      presentment_currency?: string | null
+    } | null,
+    recovered_from?: string | null | null,
+    redirect_on_completion?: always | if_required | never | string | null,
+    return_url?: string | null,
+    saved_payment_method_options?: {
+      allow_redisplay_filters?: (always | limited | unspecified | string | null)[] | null | null,
+      payment_method_remove?: disabled | enabled | string | null | null,
+      payment_method_save?: disabled | enabled | string | null | null
+    } | null | null,
+    setup_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    shipping_address_collection?: {
+      allowed_countries?: (AC | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MK | ML | MM | MN | MO | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TA | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | XK | YE | YT | ZA | ZM | ZW | ZZ | string | null)[] | null
+    } | null | null,
+    shipping_cost?: {
+      amount_subtotal?: number | null,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      shipping_rate?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      taxes?: (
+        {
+          amount?: number | null,
+          rate?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+          taxable_amount?: number | null | null
+        } | null
+      )[] | null
+    } | null | null,
+    shipping_options?: (
+      {
+        shipping_amount?: number | null,
+        shipping_rate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null
+    )[] | null,
+    status?: complete | expired | open | string | null | null,
+    submit_type?: auto | book | donate | pay | subscribe | string | null | null,
+    subscription?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    success_url?: string | null | null,
+    tax_id_collection?: {
+      enabled?: boolean | null,
+      required?: if_supported | never | string | null
+    } | null,
+    total_details?: {
+      amount_discount?: number | null,
+      amount_shipping?: number | null | null,
+      amount_tax?: number | null,
+      breakdown?: {
+        discounts?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        taxes?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    ui_mode?: elements | embedded_page | form | hosted_page | string | null | null,
+    url?: string | null | null,
+    wallet_options?: {
+      link?: {
+        display?: auto | never | string | null
+      } | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.listLineItems
+
+`checkout.sessions.listLineItems`
+
+Retrieve a Checkout Session's line items. When retrieving a Checkout Session, there is an includable line_items property containing the first handful of those items. There is also a URL where you can retrieve the full (paginated) list of line items.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.checkout.sessions.listLineItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `session` | `string` | Yes | Unique identifier for the object. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Details about each object. |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    adjustable_quantity?: {
+      enabled?: boolean | null,
+      maximum?: number | null | null,
+      minimum?: number | null | null
+    } | null | null,
+    amount_discount?: number | null,
+    amount_subtotal?: number | null,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    currency?: string | null,
+    description?: string | null | null,
+    discounts?: (
+      {
+        amount?: number | null,
+        discount?: {
+          checkout_session?: string | null | null,
+          customer?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          customer_account?: string | null | null,
+          end?: number | null | null,
+          id?: string | null,
+          invoice?: string | null | null,
+          invoice_item?: string | null | null,
+          object?: discount | string | null,
+          promotion_code?: string | {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          source?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          start?: number | null,
+          subscription?: string | null | null,
+          subscription_item?: string | null | null
+        } | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    metadata?: {
+    } | null | null,
+    object?: item | string | null,
+    price?: {
+      active?: boolean | null,
+      billing_scheme?: per_unit | tiered | string | null,
+      created?: number | null,
+      currency?: string | null,
+      currency_options?: {
+      } | null,
+      custom_unit_amount?: {
+        maximum?: number | null | null,
+        minimum?: number | null | null,
+        preset?: number | null | null
+      } | null | null,
+      id?: string | null,
+      livemode?: boolean | null,
+      lookup_key?: string | null | null,
+      metadata?: {
+      } | null,
+      nickname?: string | null | null,
+      object?: price | string | null,
+      product?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      recurring?: {
+        interval?: day | month | week | year | string | null,
+        interval_count?: number | null,
+        meter?: string | null | null,
+        trial_period_days?: number | null | null,
+        usage_type?: licensed | metered | string | null
+      } | null | null,
+      tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+      tiers?: (
+        {
+          flat_amount?: number | null | null,
+          flat_amount_decimal?: string | null | null,
+          unit_amount?: number | null | null,
+          unit_amount_decimal?: string | null | null,
+          up_to?: number | null | null
+        } | null
+      )[] | null,
+      tiers_mode?: graduated | volume | string | null | null,
+      transform_quantity?: {
+        divide_by?: number | null,
+        round?: down | up | string | null
+      } | null | null,
+      type?: one_time | recurring | string | null,
+      unit_amount?: number | null | null,
+      unit_amount_decimal?: string | null | null
+    } | null | null,
+    quantity?: number | null | null,
+    taxes?: (
+      {
+        amount?: number | null,
+        rate?: {
+          active?: boolean | null,
+          country?: string | null | null,
+          created?: number | null,
+          description?: string | null | null,
+          display_name?: string | null,
+          effective_percentage?: number | null | null,
+          flat_amount?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          id?: string | null,
+          inclusive?: boolean | null,
+          jurisdiction?: string | null | null,
+          jurisdiction_level?: city | country | county | district | multiple | state | string | null | null,
+          livemode?: boolean | null,
+          metadata?: {
+          } | null | null,
+          object?: tax_rate | string | null,
+          percentage?: number | null,
+          rate_type?: flat_amount | percentage | string | null | null,
+          state?: string | null | null,
+          tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+        } | null,
+        taxability_reason?: customer_exempt | not_collecting | not_subject_to_tax | not_supported | portion_product_exempt | portion_reduced_rated | portion_standard_rated | product_exempt | product_exempt_holiday | proportionally_rated | reduced_rated | reverse_charge | standard_rated | taxable_basis_reduced | zero_rated | string | null | null,
+        taxable_amount?: number | null | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

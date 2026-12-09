@@ -1,0 +1,2894 @@
+---
+title: "Cloudsmith API: Upstreams, part 1 of 3"
+sidebarTitle: "Upstreams (1/3)"
+description: "Cloudsmith API reference for Upstreams, part 1 of 3: 46 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `upstreams.alpine.create` to `upstreams.docker.list`. Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## alpine.create
+
+`upstreams.alpine.create`
+
+Adds a Alpine upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The RSA signature verification mode for this upstream. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_inline` | `string \| null \| null` | No | A base64-encoded RSA public key in PEM format used to verify package signatures. |
+| `rsa_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `string \| null` | No | The RSA signature verification mode for this upstream. |
+| `rsa_verification_status` | `string \| null` | No | The RSA signature verification status for this upstream. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## alpine.delete
+
+`upstreams.alpine.delete`
+
+Removes a Alpine upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## alpine.get
+
+`upstreams.alpine.get`
+
+Returns one Alpine upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_inline` | `string \| null \| null` | No | A base64-encoded RSA public key in PEM format used to verify package signatures. |
+| `rsa_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `string \| null` | No | The RSA signature verification mode for this upstream. |
+| `rsa_verification_status` | `string \| null` | No | The RSA signature verification status for this upstream. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## alpine.list
+
+`upstreams.alpine.list`
+
+Lists the Alpine upstreams of a repository: each upstream is a remote Alpine source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  rsa_key_inline?: string | null | null,
+  rsa_key_url?: string | null | null,
+  rsa_verification?: string | null,
+  rsa_verification_status?: string | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## alpine.replace
+
+`upstreams.alpine.replace`
+
+Replaces a Alpine upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.alpine.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The RSA signature verification mode for this upstream. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_inline` | `string \| null \| null` | No | A base64-encoded RSA public key in PEM format used to verify package signatures. |
+| `rsa_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `string \| null` | No | The RSA signature verification mode for this upstream. |
+| `rsa_verification_status` | `string \| null` | No | The RSA signature verification status for this upstream. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## alpine.update
+
+`upstreams.alpine.update`
+
+Changes the given fields of a Alpine upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.alpine.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The RSA signature verification mode for this upstream. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `rsa_key_inline` | `string \| null \| null` | No | A base64-encoded RSA public key in PEM format used to verify package signatures. |
+| `rsa_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch and validate the RSA public key at this URL and use it to verify package signatures from this upstream. |
+| `rsa_verification` | `string \| null` | No | The RSA signature verification mode for this upstream. |
+| `rsa_verification_status` | `string \| null` | No | The RSA signature verification status for this upstream. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cargo.create
+
+`upstreams.cargo.create`
+
+Adds a Cargo upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cargo.delete
+
+`upstreams.cargo.delete`
+
+Removes a Cargo upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## cargo.get
+
+`upstreams.cargo.get`
+
+Returns one Cargo upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cargo.list
+
+`upstreams.cargo.list`
+
+Lists the Cargo upstreams of a repository: each upstream is a remote Cargo source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cargo.replace
+
+`upstreams.cargo.replace`
+
+Replaces a Cargo upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.cargo.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cargo.update
+
+`upstreams.cargo.update`
+
+Changes the given fields of a Cargo upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cargo.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## composer.create
+
+`upstreams.composer.create`
+
+Adds a Composer upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## composer.delete
+
+`upstreams.composer.delete`
+
+Removes a Composer upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## composer.get
+
+`upstreams.composer.get`
+
+Returns one Composer upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## composer.list
+
+`upstreams.composer.list`
+
+Lists the Composer upstreams of a repository: each upstream is a remote Composer source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## composer.replace
+
+`upstreams.composer.replace`
+
+Replaces a Composer upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.composer.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## composer.update
+
+`upstreams.composer.update`
+
+Changes the given fields of a Composer upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.composer.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## conda.create
+
+`upstreams.conda.create`
+
+Adds a Conda upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## conda.delete
+
+`upstreams.conda.delete`
+
+Removes a Conda upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## conda.get
+
+`upstreams.conda.get`
+
+Returns one Conda upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## conda.list
+
+`upstreams.conda.list`
+
+Lists the Conda upstreams of a repository: each upstream is a remote Conda source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## conda.replace
+
+`upstreams.conda.replace`
+
+Replaces a Conda upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.conda.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## conda.update
+
+`upstreams.conda.update`
+
+Changes the given fields of a Conda upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.conda.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cran.create
+
+`upstreams.cran.create`
+
+Adds a CRAN upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cran.delete
+
+`upstreams.cran.delete`
+
+Removes a CRAN upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## cran.get
+
+`upstreams.cran.get`
+
+Returns one CRAN upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cran.list
+
+`upstreams.cran.list`
+
+Lists the CRAN upstreams of a repository: each upstream is a remote CRAN source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cran.replace
+
+`upstreams.cran.replace`
+
+Replaces a CRAN upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.cran.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## cran.update
+
+`upstreams.cran.update`
+
+Changes the given fields of a CRAN upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.cran.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## dart.create
+
+`upstreams.dart.create`
+
+Adds a Dart upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## dart.delete
+
+`upstreams.dart.delete`
+
+Removes a Dart upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## dart.get
+
+`upstreams.dart.get`
+
+Returns one Dart upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## dart.list
+
+`upstreams.dart.list`
+
+Lists the Dart upstreams of a repository: each upstream is a remote Dart source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dart.replace
+
+`upstreams.dart.replace`
+
+Replaces a Dart upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.dart.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## dart.update
+
+`upstreams.dart.update`
+
+Changes the given fields of a Dart upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.dart.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## deb.create
+
+`upstreams.deb.create`
+
+Adds a Debian upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	distro_versions: ['debian/bookworm'],
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `component` | `string` | No | The component to fetch from the upstream |
+| `distro_versions` | `string[]` | Yes | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_inline` | `string \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The GPG signature verification mode for this upstream. |
+| `include_sources` | `boolean` | No | When true, source packages will be available from this upstream. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_distribution` | `string \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `component` | `string \| null` | No | The component to fetch from the upstream |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `distro_versions` | `string[] \| null` | No | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_fingerprint_short` | `string \| null` | No | — |
+| `gpg_key_inline` | `string \| null \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `string \| null` | No | The GPG signature verification mode for this upstream. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `include_sources` | `boolean \| null` | No | When true, source packages will be available from this upstream. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_distribution` | `string \| null \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verification_status` | `string \| null` | No | The signature verification status for this upstream. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## deb.delete
+
+`upstreams.deb.delete`
+
+Removes a Debian upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## deb.get
+
+`upstreams.deb.get`
+
+Returns one Debian upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `component` | `string \| null` | No | The component to fetch from the upstream |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `distro_versions` | `string[] \| null` | No | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_fingerprint_short` | `string \| null` | No | — |
+| `gpg_key_inline` | `string \| null \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `string \| null` | No | The GPG signature verification mode for this upstream. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `include_sources` | `boolean \| null` | No | When true, source packages will be available from this upstream. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_distribution` | `string \| null \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verification_status` | `string \| null` | No | The signature verification status for this upstream. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## deb.list
+
+`upstreams.deb.list`
+
+Lists the Debian upstreams of a repository: each upstream is a remote Debian source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  can_reindex?: boolean | null,
+  component?: string | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  distro_versions?: string[] | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  gpg_key_fingerprint_short?: string | null,
+  gpg_key_inline?: string | null | null,
+  gpg_key_url?: string | null | null,
+  gpg_verification?: string | null,
+  has_failed_signature_verification?: boolean | null,
+  include_sources?: boolean | null,
+  index_package_count?: number | null | null,
+  index_status?: string | null | null,
+  is_active?: boolean | null,
+  last_indexed?: string | null | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_distribution?: string | null | null,
+  upstream_url?: string | null,
+  verification_status?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deb.replace
+
+`upstreams.deb.replace`
+
+Replaces a Debian upstream (PUT): every field is sent again, and fields left out go back to their defaults. upstreams.deb.update changes only the fields given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.replace({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	slug_perm: 'a1B2c3D4e5F6',
+	distro_versions: ['debian/bookworm'],
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `component` | `string` | No | The component to fetch from the upstream |
+| `distro_versions` | `string[]` | Yes | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_inline` | `string \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The GPG signature verification mode for this upstream. |
+| `include_sources` | `boolean` | No | When true, source packages will be available from this upstream. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_distribution` | `string \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `component` | `string \| null` | No | The component to fetch from the upstream |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `distro_versions` | `string[] \| null` | No | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_fingerprint_short` | `string \| null` | No | — |
+| `gpg_key_inline` | `string \| null \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `string \| null` | No | The GPG signature verification mode for this upstream. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `include_sources` | `boolean \| null` | No | When true, source packages will be available from this upstream. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_distribution` | `string \| null \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verification_status` | `string \| null` | No | The signature verification status for this upstream. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## deb.update
+
+`upstreams.deb.update`
+
+Changes the given fields of a Debian upstream (PATCH), such as its URL, credentials, priority or whether it is active. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.deb.update({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+| `auth_mode` | `None \| Username and Password` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `component` | `string` | No | The component to fetch from the upstream |
+| `distro_versions` | `string[]` | No | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_inline` | `string \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `Allow All \| Warn on Invalid \| Reject Invalid` | No | The GPG signature verification mode for this upstream. |
+| `include_sources` | `boolean` | No | When true, source packages will be available from this upstream. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_distribution` | `string \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `can_reindex` | `boolean \| null` | No | Whether the upstream can be reindexed. |
+| `component` | `string \| null` | No | The component to fetch from the upstream |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `distro_versions` | `string[] \| null` | No | The distribution version that packages found on this upstream could be associated with. |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `gpg_key_fingerprint_short` | `string \| null` | No | — |
+| `gpg_key_inline` | `string \| null \| null` | No | A public GPG key to associate with packages found on this upstream. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_key_url` | `string \| null \| null` | No | When provided, Cloudsmith will fetch, validate, and associate a public GPG key found at the provided URL. When using the Cloudsmith setup script, this GPG key will be automatically imported on your deployment machines to allow upstream packages to validate and install. |
+| `gpg_verification` | `string \| null` | No | The GPG signature verification mode for this upstream. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `include_sources` | `boolean \| null` | No | When true, source packages will be available from this upstream. |
+| `index_package_count` | `number \| null \| null` | No | The number of packages available in this upstream source |
+| `index_status` | `string \| null \| null` | No | The current indexing status of this upstream source |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `last_indexed` | `string \| null \| null` | No | The last time this upstream source was indexed |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_distribution` | `string \| null \| null` | No | The distribution to fetch from the upstream |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verification_status` | `string \| null` | No | The signature verification status for this upstream. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## docker.create
+
+`upstreams.docker.create`
+
+Adds a Docker upstream to a repository: name and upstream_url, plus how to authenticate to it (auth_mode, auth_username, auth_secret or extra headers), mode (Proxy Only or Cache and Proxy), priority among upstreams, trust level and SSL verification. Returns the upstream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.docker.create({
+	owner: 'acme-corp',
+	identifier: 'packages',
+	name: 'release-artifacts',
+	upstream_url: 'https://cloudsmith.com/callback',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `auth_certificate` | `string` | No | X.509 Certificate to use for mTLS authentication against the upstream |
+| `auth_certificate_key` | `string` | No | Certificate key to use for mTLS authentication against the upstream |
+| `auth_mode` | `None \| Username and Password \| Certificate and Key` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null` | No | Username to provide with requests to upstream. |
+| `extra_header_1` | `string \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `is_active` | `boolean` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `Proxy Only \| Cache and Proxy \| Cache Only` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string` | Yes | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `priority` | `number` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `upstream_url` | `string` | Yes | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## docker.delete
+
+`upstreams.docker.delete`
+
+Removes a Docker upstream from a repository. Packages already cached from it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.upstreams.docker.delete({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## docker.get
+
+`upstreams.docker.get`
+
+Returns one Docker upstream of a repository by its slug_perm, including its custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.docker.get({ owner: 'acme-corp', identifier: 'packages', slug_perm: 'a1B2c3D4e5F6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `slug_perm` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_mode` | `string \| null` | No | The authentication mode to use when accessing this upstream. |
+| `auth_secret` | `string \| null \| null` | No | Secret to provide with requests to upstream. |
+| `auth_username` | `string \| null \| null` | No | Username to provide with requests to upstream. |
+| `available` | `boolean \| null` | No | Whether the upstream is available for use. |
+| `created_at` | `string \| null` | No | The datetime the upstream source was created. |
+| `disable_reason` | `string \| null` | No | — |
+| `disable_reason_text` | `string \| null` | No | Human-readable explanation of why this upstream is disabled |
+| `extra_header_1` | `string \| null \| null` | No | The key for extra header #1 to send to upstream. |
+| `extra_header_2` | `string \| null \| null` | No | The key for extra header #2 to send to upstream. |
+| `extra_value_1` | `string \| null \| null` | No | The value for extra header #1 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `extra_value_2` | `string \| null \| null` | No | The value for extra header #2 to send to upstream. This is stored as plaintext, and is NOT encrypted. |
+| `has_failed_signature_verification` | `boolean \| null` | No | Whether the upstream has failed signature verification. |
+| `is_active` | `boolean \| null` | No | Whether or not this upstream is active and ready for requests. |
+| `mode` | `string \| null` | No | The mode that this upstream should operate in. Upstream sources can be used to proxy resolved packages, as well as operate in a proxy/cache or cache only mode. |
+| `name` | `string \| null` | No | A descriptive name for this upstream source. A shortened version of this name will be used for tagging cached packages retrieved from this upstream. |
+| `pending_validation` | `boolean \| null` | No | When true, this upstream source is pending validation. |
+| `priority` | `number \| null` | No | Upstream sources are selected for resolving requests by sequential order (1..n), followed by creation date. |
+| `slug_perm` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `upstream_url` | `string \| null` | No | The URL for this upstream source. This must be a fully qualified URL including any path elements required to reach the root of the repository. |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates are verified when requests are made to this upstream. It's recommended to leave this enabled for all public sources to help mitigate Man-In-The-Middle (MITM) attacks. Please note this only applies to HTTPS upstreams. |
+
+
+
+---
+
+## docker.list
+
+`upstreams.docker.list`
+
+Lists the Docker upstreams of a repository: each upstream is a remote Docker source Cloudsmith proxies or caches packages from. Answers include the custom request headers (extra_header_1/2 with extra_value_1/2, such as an Authorization value) in clear; auth_secret is never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.upstreams.docker.list({ owner: 'acme-corp', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  auth_mode?: string | null,
+  auth_secret?: string | null | null,
+  auth_username?: string | null | null,
+  available?: boolean | null,
+  created_at?: string | null,
+  disable_reason?: string | null,
+  disable_reason_text?: string | null,
+  extra_header_1?: string | null | null,
+  extra_header_2?: string | null | null,
+  extra_value_1?: string | null | null,
+  extra_value_2?: string | null | null,
+  has_failed_signature_verification?: boolean | null,
+  is_active?: boolean | null,
+  mode?: string | null,
+  name?: string | null,
+  pending_validation?: boolean | null,
+  priority?: number | null,
+  slug_perm?: string | null,
+  updated_at?: string | null,
+  upstream_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,208 @@
+---
+title: "Boat API: Named Snapshots"
+sidebarTitle: "Named Snapshots"
+description: "Boat API reference for Named Snapshots: 4 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`namedSnapshots.delete`
+
+Remove a named snapshot. Remove a named snapshot and release its storage (boat snapshot rm &lt;name&gt; in the CLI). Sandboxes already deployed from it are unaffected. The older name of the savedSnapshots routes (hidden in the spec, still served). Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.namedSnapshots.delete({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`namedSnapshots.get`
+
+Get a named snapshot. The older name of the savedSnapshots routes (hidden in the spec, still served).
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.namedSnapshots.get({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshot` | `object \| null` | No | A named snapshot: a frozen copy of a sandbox's disk at one moment, saved under a name you pick. Independent of the source sandbox's later life: the sandbox can change, stop, or be deleted and the named snapshot still deploys. Named snapshots never expire; re-saving a name replaces its artifact. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`namedSnapshots.list`
+
+List named snapshots. List your named snapshots, newest first. The older name of the savedSnapshots routes (hidden in the spec, still served).
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.namedSnapshots.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+| `allowance` | `object \| null` | No | What the request's wallet (your active organization, `?org=`, or personal) pays for named snapshots. The plan includes some; each one above costs $0.056 a day from the wallet. An organization's count includes every member's names billed to it. |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowance full type">
+
+```text
+{
+  org?: string | null | null,
+  orgName?: string | null | null,
+  free?: number | null,
+  used?: number | null,
+  extra?: number | null,
+  extraMonthlyDollars?: number | null,
+  extraDailyDollars?: number | null,
+  pricePerExtraMonthlyDollars?: number | null,
+  pricePerExtraDailyDollars?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`namedSnapshots.save`
+
+Save a named snapshot. Freeze a sandbox's current state under a name (boat snapshot &lt;id&gt; &lt;name&gt; in the CLI). Answers 202 immediately with the snapshot in saving; a running sandbox takes a fresh capture first, which can run minutes. Poll GET /named-snapshots/&#123;name&#125; until the status settles at ready or failed. The older name of the savedSnapshots routes (hidden in the spec, still served). Snapshots past the plan allowance bill monthly. The free trial refuses it: 403 (live 11-28).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.boat.api.namedSnapshots.save({ sandboxId: 'bx_23456789', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | The sandbox whose current state to freeze. |
+| `name` | `string` | Yes | Name to save under. 1-63 lowercase letters, digits, or dashes, starting with a letter or digit. Reusing one of your existing names replaces that snapshot's artifact. `latest`, `tree`, `pull`, `rm`, `save`, `current`, `self`, and `new` are reserved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `snapshot` | `object \| null` | No | A named snapshot: a frozen copy of a sandbox's disk at one moment, saved under a name you pick. Independent of the source sandbox's later life: the sandbox can change, stop, or be deleted and the named snapshot still deploys. Named snapshots never expire; re-saving a name replaces its artifact. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

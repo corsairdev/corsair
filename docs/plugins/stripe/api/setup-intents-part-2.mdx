@@ -1,0 +1,2571 @@
+---
+title: "Stripe API: Setup Intents, part 2 of 2"
+sidebarTitle: "Setup Intents (2/2)"
+description: "Stripe API reference for Setup Intents, part 2 of 2: 3 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `setupIntents.list` to `setupIntents.verifyMicrodeposits`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`setupIntents.list`
+
+List all SetupIntents. Returns a list of SetupIntents.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.setupIntents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attach_to_self` | `boolean` | No | If present, the SetupIntent's payment method will be attached to the in-context Stripe Account. It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. |
+| `created` | `object \| number` | No | A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp, or it can be a dictionary with a number of different query options. |
+| `customer` | `string` | No | Only return SetupIntents for the customer specified by this customer ID. |
+| `customer_account` | `string` | No | Only return SetupIntents for the account specified by this customer ID. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `payment_method` | `string` | No | Only return SetupIntents that associate with the specified payment method. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    attach_to_self?: boolean | null,
+    automatic_payment_methods?: {
+      allow_redirects?: always | never | string | null,
+      enabled?: boolean | null | null
+    } | null | null,
+    cancellation_reason?: abandoned | duplicate | requested_by_customer | string | null | null,
+    client_secret?: string | null | null,
+    created?: number | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null | null,
+    excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+    flow_directions?: (inbound | outbound | string | null)[] | null | null,
+    id?: string | null,
+    last_setup_error?: {
+      advice_code?: string | null,
+      charge?: string | null,
+      code?: account_closed | account_country_invalid_address | account_error_country_change_requires_additional_steps | account_information_mismatch | account_invalid | account_number_invalid | account_token_required_for_v2_account | acss_debit_session_incomplete | action_blocked | alipay_upgrade_required | amount_too_large | amount_too_small | anomalous_money_movement_request | api_key_expired | application_fees_not_allowed | approval_required | authentication_failure | authentication_required | balance_insufficient | balance_invalid_parameter | bank_account_bad_routing_numbers | bank_account_declined | bank_account_exists | bank_account_restricted | bank_account_unusable | bank_account_unverified | bank_account_verification_failed | billing_invalid_mandate | bitcoin_upgrade_required | capability_not_active | capture_charge_authorization_expired | capture_unauthorized_payment | card_decline_rate_limit_exceeded | card_declined | cardholder_phone_number_required | charge_already_captured | charge_already_refunded | charge_disputed | charge_exceeds_source_limit | charge_exceeds_transaction_limit | charge_expired_for_capture | charge_invalid_parameter | charge_not_refundable | clearing_code_unsupported | country_code_invalid | country_unsupported | coupon_expired | customer_max_payment_methods | customer_max_subscriptions | customer_session_expired | customer_tax_location_invalid | debit_not_authorized | dispute_evidence_page_limit_exceeded | email_invalid | expired_card | expired_payment_method | failed_tax_calculation | financial_account_balance_does_not_support_currency | financial_account_capability_not_enabled | financial_account_capability_restricted | financial_connections_account_inactive | financial_connections_account_pending_account_numbers | financial_connections_account_unavailable_account_numbers | financial_connections_consent_locale_invalid | financial_connections_consent_locale_unsupported | financial_connections_no_successful_transaction_refresh | forwarding_api_inactive | forwarding_api_invalid_parameter | forwarding_api_retryable_upstream_error | forwarding_api_upstream_connection_error | forwarding_api_upstream_connection_timeout | forwarding_api_upstream_error | idempotency_key_in_use | inactive_api_operation_confirmation_required | incorrect_address | incorrect_cvc | incorrect_number | incorrect_postal_code | incorrect_zip | india_recurring_payment_mandate_canceled | instant_payouts_config_disabled | instant_payouts_currency_disabled | instant_payouts_limit_exceeded | instant_payouts_unsupported | insufficient_funds | intent_invalid_state | intent_verification_method_missing | invalid_canceled_subscription_fields | invalid_card_type | invalid_characters | invalid_charge_amount | invalid_cvc | invalid_expiry_month | invalid_expiry_year | invalid_mandate_reference_prefix_format | invalid_number | invalid_source_usage | invalid_tax_location | invoice_no_customer_line_items | invoice_no_payment_method_types | invoice_no_subscription_line_items | invoice_not_editable | invoice_on_behalf_of_not_editable | invoice_payment_intent_requires_action | invoice_upcoming_none | livemode_mismatch | lock_timeout | missing | no_account | not_allowed_on_standard_account | out_of_inventory | ownership_declaration_not_allowed | parameter_invalid_empty | parameter_invalid_integer | parameter_invalid_string_blank | parameter_invalid_string_empty | parameter_missing | parameter_unknown | parameters_exclusive | payment_evaluation_on_api_version_not_supported | payment_intent_action_required | payment_intent_authentication_failure | payment_intent_incompatible_payment_method | payment_intent_invalid_parameter | payment_intent_konbini_rejected_confirmation_number | payment_intent_mandate_invalid | payment_intent_payment_attempt_expired | payment_intent_payment_attempt_failed | payment_intent_rate_limit_exceeded | payment_intent_unexpected_state | payment_method_bank_account_already_verified | payment_method_bank_account_blocked | payment_method_billing_details_address_missing | payment_method_configuration_failures | payment_method_currency_mismatch | payment_method_customer_decline | payment_method_invalid_parameter | payment_method_invalid_parameter_testmode | payment_method_microdeposit_failed | payment_method_microdeposit_processing_error | payment_method_microdeposit_verification_amounts_invalid | payment_method_microdeposit_verification_amounts_mismatch | payment_method_microdeposit_verification_attempts_exceeded | payment_method_microdeposit_verification_descriptor_code_mismatch | payment_method_microdeposit_verification_timeout | payment_method_not_available | payment_method_provider_decline | payment_method_provider_timeout | payment_method_restricted | payment_method_unactivated | payment_method_unexpected_state | payment_method_unsupported_type | payout_reconciliation_not_ready | payouts_limit_exceeded | payouts_not_allowed | platform_account_required | platform_api_key_expired | postal_code_invalid | processing_error | product_inactive | progressive_onboarding_limit_exceeded | rate_limit | refer_to_customer | refund_disputed_payment | request_blocked | resource_already_exists | resource_missing | return_intent_already_processed | routing_number_invalid | secret_key_required | sepa_unsupported_account | service_period_coupon_with_metered_tiered_item_unsupported | setup_attempt_failed | setup_intent_authentication_failure | setup_intent_invalid_parameter | setup_intent_mandate_invalid | setup_intent_mobile_wallet_unsupported | setup_intent_setup_attempt_expired | setup_intent_unexpected_state | shipping_address_invalid | shipping_calculation_failed | siret_invalid | sku_inactive | smart_disputes_not_available | state_unsupported | status_transition_invalid | storer_capability_missing | storer_capability_not_active | stripe_tax_inactive | subscription_update_trial_after_billing_cycle_anchor | tax_id_invalid | tax_id_prohibited | taxes_calculation_failed | terminal_location_country_unsupported | terminal_reader_busy | terminal_reader_hardware_fault | terminal_reader_invalid_location_for_activation | terminal_reader_invalid_location_for_payment | terminal_reader_offline | terminal_reader_timeout | testmode_charges_only | three_d_secure_authentication_not_supported | three_d_secure_authentication_upstream_error | tls_version_unsupported | token_already_used | token_card_network_invalid | token_in_use | transfer_source_balance_parameters_mismatch | transfers_not_allowed | url_invalid | string | null,
+      decline_code?: string | null,
+      doc_url?: string | null,
+      message?: string | null,
+      network_advice_code?: string | null,
+      network_decline_code?: string | null,
+      param?: string | null,
+      payment_intent?: {
+        allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+        amount?: number | null,
+        amount_capturable?: number | null,
+        amount_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        amount_received?: number | null,
+        application?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        application_fee_amount?: number | null | null,
+        automatic_payment_methods?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        canceled_at?: number | null | null,
+        cancellation_reason?: abandoned | automatic | duplicate | expired | failed_invoice | fraudulent | requested_by_customer | void_invoice | string | null | null,
+        capture_method?: automatic | automatic_async | manual | string | null,
+        client_secret?: string | null | null,
+        confirmation_method?: automatic | manual | string | null,
+        created?: number | null,
+        currency?: string | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        customer_account?: string | null | null,
+        description?: string | null | null,
+        excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+        hooks?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        id?: string | null,
+        last_payment_error?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        latest_charge?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        livemode?: boolean | null,
+        managed_payments?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        metadata?: {
+        } | null,
+        next_action?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        object?: payment_intent | string | null,
+        on_behalf_of?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        payment_method?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_configuration_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_types?: (string | null)[] | null,
+        payment_record?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        presentment_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        processing?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        receipt_email?: string | null | null,
+        review?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        setup_future_usage?: off_session | on_session | string | null | null,
+        shipping?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        source?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        statement_descriptor?: string | null | null,
+        statement_descriptor_suffix?: string | null | null,
+        status?: canceled | processing | requires_action | requires_capture | requires_confirmation | requires_payment_method | succeeded | string | null,
+        transfer_data?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        transfer_group?: string | null | null
+      } | null,
+      payment_method?: {
+        acss_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        affirm?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        afterpay_clearpay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        alipay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        allow_redisplay?: always | limited | unspecified | string | null,
+        alma?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        amazon_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        au_becs_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        bacs_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        bancontact?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        billie?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        billing_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        bizum?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        blik?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        boleto?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        card?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        card_present?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        cashapp?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        created?: number | null,
+        crypto?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        custom?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        customer_account?: string | null | null,
+        customer_balance?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        eps?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        fpx?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        giropay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        grabpay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        id?: string | null,
+        ideal?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        interac_present?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        kakao_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        klarna?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        konbini?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        kr_card?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        link?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        livemode?: boolean | null,
+        mb_way?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        metadata?: {
+        } | null | null,
+        mobilepay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        multibanco?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        naver_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        nz_bank_account?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        object?: payment_method | string | null,
+        oxxo?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        p24?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        pay_by_bank?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        payco?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        paynow?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        paypal?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        paypay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        payto?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        pix?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        promptpay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        radar_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        revolut_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        samsung_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        satispay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        scalapay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        sepa_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        sequra?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        sofort?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        sunbit?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        swish?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        twint?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | card_present | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | interac_present | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null,
+        upi?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        us_bank_account?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        wechat_pay?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        zip?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      payment_method_type?: string | null,
+      request_log_url?: string | null,
+      setup_intent?: {
+        allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+        application?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        attach_to_self?: boolean | null,
+        automatic_payment_methods?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        cancellation_reason?: abandoned | duplicate | requested_by_customer | string | null | null,
+        client_secret?: string | null | null,
+        created?: number | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        customer_account?: string | null | null,
+        description?: string | null | null,
+        excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+        flow_directions?: (inbound | outbound | string | null)[] | null | null,
+        id?: string | null,
+        last_setup_error?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        latest_attempt?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        livemode?: boolean | null,
+        managed_payments?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        metadata?: {
+        } | null | null,
+        next_action?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        object?: setup_intent | string | null,
+        on_behalf_of?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_configuration_details?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payment_method_types?: (string | null)[] | null,
+        single_use_mandate?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        status?: canceled | processing | requires_action | requires_confirmation | requires_payment_method | succeeded | string | null,
+        usage?: string | null
+      } | null,
+      source?: {
+        id?: string | null,
+        object?: string | null
+      } | {
+        id?: string | null,
+        object?: string | null
+      } | {
+        id?: string | null,
+        object?: string | null
+      } | {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      type?: api_error | card_error | idempotency_error | invalid_request_error | string | null
+    } | null | null,
+    latest_attempt?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      enabled?: boolean | null
+    } | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    next_action?: {
+      blik_authorize?: {
+      } | null,
+      cashapp_handle_redirect_or_display_qr_code?: {
+        hosted_instructions_url?: string | null,
+        mobile_auth_url?: string | null,
+        qr_code?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      pix_display_qr_code?: {
+        data?: string | null,
+        expires_at?: number | null,
+        hosted_instructions_url?: string | null,
+        image_url_png?: string | null,
+        image_url_svg?: string | null
+      } | null,
+      redirect_to_url?: {
+        return_url?: string | null | null,
+        url?: string | null | null
+      } | null,
+      type?: string | null,
+      upi_handle_redirect_or_display_qr_code?: {
+        hosted_instructions_url?: string | null,
+        qr_code?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      use_stripe_sdk?: {
+      } | null,
+      verify_with_microdeposits?: {
+        arrival_date?: number | null,
+        hosted_verification_url?: string | null,
+        microdeposit_type?: amounts | descriptor_code | string | null | null
+      } | null
+    } | null | null,
+    object?: setup_intent | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      parent?: string | null | null
+    } | null | null,
+    payment_method_options?: {
+      acss_debit?: {
+        currency?: cad | usd | string | null | null,
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        verification_method?: automatic | instant | microdeposits | string | null
+      } | null,
+      amazon_pay?: {
+      } | null,
+      bacs_debit?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      bizum?: {
+      } | null,
+      blik?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      card?: {
+        mandate_options?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+… 61 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`setupIntents.update`
+
+Update a SetupIntent. Updates a SetupIntent object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.setupIntents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent` | `string` | Yes | Unique identifier for the object. |
+| `allowed_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boku_promptpay \| boleto \| capchase_pay \| card \| card_present \| cashapp \| check_scan \| click_to_pay \| crypto \| customer_balance \| demo_pay \| duitnow \| dummy_auth_push \| dummy_passthrough_card \| edenred \| eps \| fpx \| gcash \| getbalance \| gift_card \| giropay \| gopay \| grabpay \| id_bank_transfer \| ideal \| interac_present \| kakao_pay \| klarna \| knet \| konbini \| kr_card \| kr_market \| kriya \| link \| mb_way \| mobilepay \| momo \| mondu \| multibanco \| naver_pay \| netbanking \| ng_bank \| ng_bank_transfer \| ng_card \| ng_market \| ng_ussd \| ng_wallet \| nz_bank_account \| octopus \| oxxo \| p24 \| paper_check \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| qris \| rechnung \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| shop_pay \| shopeepay \| sofort \| south_korea_market \| stripe_balance \| sunbit \| swish \| tamara \| test_pay \| touch_n_go \| truemoney \| twint \| upi \| us_bank_account \| us_cash_voucher \| vipps \| wechat_pay \| wero \| zip)[] \| ""` | No | The list of payment method types to allow for this SetupIntent. Stripe will only use methods in this list when determining the payment methods to offer. A list of valid payment method types can be found [here](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type). |
+| `attach_to_self` | `boolean` | No | If present, the SetupIntent's payment method will be attached to the in-context Stripe Account. It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. |
+| `customer` | `string` | No | ID of the Customer this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Customer on successful setup. Payment methods attached to other Customers cannot be used with this SetupIntent. |
+| `customer_account` | `string` | No | ID of the Account this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Account on successful setup. Payment methods attached to other Accounts cannot be used with this SetupIntent. |
+| `description` | `string` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `excluded_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boleto \| card \| cashapp \| crypto \| customer_balance \| eps \| fpx \| giropay \| grabpay \| ideal \| kakao_pay \| klarna \| konbini \| kr_card \| mb_way \| mobilepay \| multibanco \| naver_pay \| nz_bank_account \| oxxo \| p24 \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| sofort \| sunbit \| swish \| twint \| upi \| us_bank_account \| wechat_pay \| zip)[] \| ""` | No | The list of payment method types to exclude from use with this SetupIntent. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `flow_directions` | `(inbound \| outbound)[]` | No | Indicates the directions of money movement for which this payment method is intended to be used. Include `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `payment_method` | `string` | No | The ID of a PaymentMethod to attach to this SetupIntent. To unset this field to null, pass in an empty string. |
+| `payment_method_configuration` | `string` | No | The ID of the [payment method configuration](https://docs.stripe.com/api/payment_method_configurations) to use with this SetupIntent. |
+| `payment_method_data` | `object` | No | When included, this hash creates a PaymentMethod that is set as the [`payment_method`](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-payment_method) value in the SetupIntent. |
+| `payment_method_options` | `object` | No | Payment method-specific configuration for this SetupIntent. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+
+<Accordion title="payment_method_data full type">
+
+```text
+{
+  acss_debit?: {
+    account_number: string,
+    institution_number: string,
+    transit_number: string
+  },
+  affirm?: {
+  },
+  afterpay_clearpay?: {
+  },
+  alipay?: {
+  },
+  allow_redisplay?: always | limited | unspecified,
+  alma?: {
+  },
+  amazon_pay?: {
+  },
+  au_becs_debit?: {
+    account_number: string,
+    bsb_number: string
+  },
+  bacs_debit?: {
+    account_number?: string,
+    sort_code?: string
+  },
+  bancontact?: {
+  },
+  billie?: {
+  },
+  billing_details?: {
+    address?: {
+      city?: string,
+      country?: string,
+      line1?: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    } | "",
+    email?: string | "",
+    name?: string | "",
+    phone?: string | "",
+    tax_id?: string
+  },
+  bizum?: {
+  },
+  blik?: {
+  },
+  boleto?: {
+    tax_id: string
+  },
+  cashapp?: {
+  },
+  crypto?: {
+  },
+  customer_balance?: {
+  },
+  eps?: {
+    bank?: arzte_und_apotheker_bank | austrian_anadi_bank_ag | bank_austria | bankhaus_carl_spangler | bankhaus_schelhammer_und_schattera_ag | bawag_psk_ag | bks_bank_ag | brull_kallmus_bank_ag | btv_vier_lander_bank | capital_bank_grawe_gruppe_ag | deutsche_bank_ag | dolomitenbank | easybank_ag | erste_bank_und_sparkassen | hypo_alpeadriabank_international_ag | hypo_bank_burgenland_aktiengesellschaft | hypo_noe_lb_fur_niederosterreich_u_wien | hypo_oberosterreich_salzburg_steiermark | hypo_tirol_bank_ag | hypo_vorarlberg_bank_ag | marchfelder_bank | oberbank_ag | raiffeisen_bankengruppe_osterreich | schoellerbank_ag | sparda_bank_wien | volksbank_gruppe | volkskreditbank_ag | vr_bank_braunau
+  },
+  fpx?: {
+    account_holder_type?: company | individual,
+    bank: affin_bank | agrobank | alliance_bank | ambank | bank_islam | bank_muamalat | bank_of_china | bank_rakyat | bnp_paribas | bsn | cimb | citibank | deutsche_bank | hong_leong_bank | hsbc | kfh | maybank2e | maybank2u | mbsb_bank | ocbc | pb_enterprise | public_bank | rhb | standard_chartered | uob
+  },
+  giropay?: {
+  },
+  grabpay?: {
+  },
+  ideal?: {
+    bank?: abn_amro | adyen | asn_bank | bunq | buut | finom | handelsbanken | ing | knab | mollie | moneyou | n26 | nn | rabobank | regiobank | revolut | sns_bank | triodos_bank | van_lanschot | yoursafe
+  },
+  interac_present?: {
+  },
+  kakao_pay?: {
+  },
+  klarna?: {
+    dob?: {
+      day: number,
+      month: number,
+      year: number
+    }
+  },
+  konbini?: {
+  },
+  kr_card?: {
+  },
+  link?: {
+  },
+  mb_way?: {
+  },
+  metadata?: {
+  },
+  mobilepay?: {
+  },
+  multibanco?: {
+  },
+  naver_pay?: {
+    funding?: card | points
+  },
+  nz_bank_account?: {
+    account_holder_name?: string,
+    account_number: string,
+    bank_code: string,
+    branch_code: string,
+    reference?: string,
+    suffix: string
+  },
+  oxxo?: {
+  },
+  p24?: {
+    bank?: alior_bank | bank_millennium | bank_nowy_bfg_sa | bank_pekao_sa | banki_spbdzielcze | blik | bnp_paribas | boz | citi_handlowy | credit_agricole | envelobank | etransfer_pocztowy24 | getin_bank | ideabank | ing | inteligo | mbank_mtransfer | nest_przelew | noble_pay | pbac_z_ipko | plus_bank | santander_przelew24 | tmobile_usbugi_bankowe | toyota_bank | velobank | volkswagen_bank
+  },
+  pay_by_bank?: {
+  },
+  payco?: {
+  },
+  paynow?: {
+  },
+  paypal?: {
+  },
+  paypay?: {
+  },
+  payto?: {
+    account_number?: string,
+    bsb_number?: string,
+    pay_id?: string
+  },
+  pix?: {
+  },
+  promptpay?: {
+  },
+  radar_options?: {
+    session?: string
+  },
+  revolut_pay?: {
+  },
+  samsung_pay?: {
+  },
+  satispay?: {
+  },
+  scalapay?: {
+  },
+  sepa_debit?: {
+    iban: string
+  },
+  sequra?: {
+  },
+  sofort?: {
+    country: AT | BE | DE | ES | IT | NL
+  },
+  sunbit?: {
+  },
+  swish?: {
+  },
+  twint?: {
+  },
+  type: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip,
+  upi?: {
+    mandate_options?: {
+      amount?: number,
+      amount_type?: fixed | maximum,
+      description?: string,
+      end_date?: number
+    }
+  },
+  us_bank_account?: {
+    account_holder_type?: company | individual,
+    account_number?: string,
+    account_type?: checking | savings,
+    financial_connections_account?: string,
+    routing_number?: string
+  },
+  wechat_pay?: {
+  },
+  zip?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd,
+    mandate_options?: {
+      custom_mandate_url?: string | "",
+      default_for?: (invoice | subscription)[],
+      interval_description?: string,
+      payment_schedule?: combined | interval | sporadic,
+      transaction_type?: business | personal
+    },
+    verification_method?: automatic | instant | microdeposits
+  },
+  amazon_pay?: {
+  },
+  bacs_debit?: {
+    mandate_options?: {
+      reference_prefix?: string | ""
+    }
+  },
+  bizum?: {
+  },
+  blik?: {
+    code?: string,
+    mandate_options?: {
+      expires_at?: number
+    }
+  },
+  card?: {
+    mandate_options?: {
+      amount: number,
+      amount_type: fixed | maximum,
+      currency: string,
+      description?: string,
+      end_date?: number,
+      interval: day | month | sporadic | week | year,
+      interval_count?: number,
+      reference: string,
+      start_date: number,
+      supported_types?: india[]
+    },
+    moto?: boolean,
+    network?: amex | cartes_bancaires | diners | discover | eftpos_au | girocard | interac | jcb | link | mastercard | unionpay | unknown | visa,
+    request_three_d_secure?: any | automatic | challenge,
+    setup_credential_usage?: installment | recurring | unscheduled,
+    three_d_secure?: {
+      ares_trans_status?: A | C | I | N | R | U | Y,
+      cryptogram?: string,
+      electronic_commerce_indicator?: 01 | 02 | 05 | 06 | 07,
+      network_options?: {
+        cartes_bancaires?: {
+          cb_avalgo: 0 | 1 | 2 | 3 | 4 | A,
+          cb_exemption?: string,
+          cb_score?: number
+        }
+      },
+      requestor_challenge_indicator?: string,
+      transaction_id?: string,
+      version?: 1.0.2 | 2.1.0 | 2.2.0 | 2.3.0 | 2.3.1
+    }
+  },
+  card_present?: {
+  },
+  klarna?: {
+    currency?: string,
+    on_demand?: {
+      average_amount?: number,
+      maximum_amount?: number,
+      minimum_amount?: number,
+      purchase_interval?: day | month | week | year,
+      purchase_interval_count?: number
+    },
+    preferred_locale?: cs-CZ | da-DK | de-AT | de-CH | de-DE | el-GR | en-AT | en-AU | en-BE | en-CA | en-CH | en-CZ | en-DE | en-DK | en-ES | en-FI | en-FR | en-GB | en-GR | en-IE | en-IT | en-NL | en-NO | en-NZ | en-PL | en-PT | en-RO | en-SE | en-US | es-ES | es-US | fi-FI | fr-BE | fr-CA | fr-CH | fr-FR | it-CH | it-IT | nb-NO | nl-BE | nl-NL | pl-PL | pt-PT | ro-RO | sv-FI | sv-SE,
+    subscriptions?: {
+      interval: day | month | week | year,
+      interval_count?: number,
+      name?: string,
+      next_billing: {
+        amount: number,
+        date: string
+      },
+      reference: string
+    }[] | ""
+  },
+  link?: {
+    persistent_token?: string
+  },
+  paypal?: {
+    billing_agreement_id?: string
+  },
+  payto?: {
+    mandate_options?: {
+      amount?: number | "",
+      amount_type?: "" | fixed | maximum,
+      end_date?: string | "",
+      payment_schedule?: "" | adhoc | annual | daily | fortnightly | monthly | quarterly | semi_annual | weekly,
+      payments_per_period?: number | "",
+      purpose?: "" | dependant_support | government | loan | mortgage | other | pension | personal | retail | salary | tax | utility,
+      start_date?: string | ""
+    }
+  },
+  pix?: {
+    mandate_options?: {
+      amount?: number,
+      amount_includes_iof?: always | never,
+      amount_type?: fixed | maximum,
+      currency?: string,
+      end_date?: string,
+      payment_schedule?: halfyearly | monthly | quarterly | weekly | yearly,
+      reference?: string,
+      start_date?: string
+    }
+  },
+  sepa_debit?: {
+    mandate_options?: {
+      reference_prefix?: string | ""
+    }
+  },
+  upi?: {
+    mandate_options?: {
+      amount?: number,
+      amount_type?: fixed | maximum,
+      description?: string,
+      end_date?: number
+    },
+    setup_future_usage?: "" | none | off_session | on_session
+  },
+  us_bank_account?: {
+    financial_connections?: {
+      filters?: {
+        account_subcategories?: (checking | savings)[]
+      },
+      permissions?: (balances | ownership | payment_method | transactions)[],
+      prefetch?: (balances | ownership | transactions)[],
+      return_url?: string
+    },
+    mandate_options?: {
+      collection_method?: "" | paper
+    },
+    networks?: {
+      requested?: (ach | us_domestic_wire)[]
+    },
+    verification_method?: automatic | instant | microdeposits
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boku_promptpay \| boleto \| capchase_pay \| card \| card_present \| cashapp \| check_scan \| click_to_pay \| crypto \| customer_balance \| demo_pay \| duitnow \| dummy_auth_push \| dummy_passthrough_card \| edenred \| eps \| fpx \| gcash \| getbalance \| gift_card \| giropay \| gopay \| grabpay \| id_bank_transfer \| ideal \| interac_present \| kakao_pay \| klarna \| knet \| konbini \| kr_card \| kr_market \| kriya \| link \| mb_way \| mobilepay \| momo \| mondu \| multibanco \| naver_pay \| netbanking \| ng_bank \| ng_bank_transfer \| ng_card \| ng_market \| ng_ussd \| ng_wallet \| nz_bank_account \| octopus \| oxxo \| p24 \| paper_check \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| qris \| rechnung \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| shop_pay \| shopeepay \| sofort \| south_korea_market \| stripe_balance \| sunbit \| swish \| tamara \| test_pay \| touch_n_go \| truemoney \| twint \| upi \| us_bank_account \| us_cash_voucher \| vipps \| wechat_pay \| wero \| zip \| string \| null)[] \| null \| null` | No | The list of payment method types to allow for this SetupIntent. Stripe will only use methods in this list when determining the payment methods to offer. |
+| `application` | `string \| object \| null` | No | ID of the Connect application that created the SetupIntent. |
+| `attach_to_self` | `boolean \| null` | No | If present, the SetupIntent's payment method will be attached to the in-context Stripe Account. It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. |
+| `automatic_payment_methods` | `object \| null` | No | Settings for dynamic payment methods compatible with this Setup Intent |
+| `cancellation_reason` | `abandoned \| duplicate \| requested_by_customer \| string \| null \| null` | No | Reason for cancellation of this SetupIntent, one of `abandoned`, `requested_by_customer`, or `duplicate`. |
+| `client_secret` | `string \| null \| null` | No | The client secret of this SetupIntent. Used for client-side retrieval using a publishable key. The client secret can be used to complete payment setup from your frontend. It should not be stored, logged, or exposed to anyone other than the customer. Make sure that you have TLS enabled on any page that includes the client secret. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `customer` | `string \| object \| null` | No | ID of the Customer this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Customer on successful setup. Payment methods attached to other Customers cannot be used with this SetupIntent. |
+| `customer_account` | `string \| null \| null` | No | ID of the Account this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Account on successful setup. Payment methods attached to other Accounts cannot be used with this SetupIntent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `excluded_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boleto \| card \| cashapp \| crypto \| customer_balance \| eps \| fpx \| giropay \| grabpay \| ideal \| kakao_pay \| klarna \| konbini \| kr_card \| mb_way \| mobilepay \| multibanco \| naver_pay \| nz_bank_account \| oxxo \| p24 \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| sofort \| sunbit \| swish \| twint \| upi \| us_bank_account \| wechat_pay \| zip \| string \| null)[] \| null \| null` | No | Payment method types that are excluded from this SetupIntent. |
+| `flow_directions` | `(inbound \| outbound \| string \| null)[] \| null \| null` | No | Indicates the directions of money movement for which this payment method is intended to be used. Include `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `last_setup_error` | `object \| null` | No | The error encountered in the previous SetupIntent confirmation. |
+| `latest_attempt` | `string \| object \| null` | No | The most recent SetupAttempt for this SetupIntent. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `managed_payments` | `object \| null` | No | — |
+| `mandate` | `string \| object \| null` | No | ID of the multi use Mandate generated by the SetupIntent. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `next_action` | `object \| null` | No | If present, this property tells you what actions you need to take in order for your customer to continue payment setup. |
+| `object` | `setup_intent \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `on_behalf_of` | `string \| object \| null` | No | The account (if any) for which the setup is intended. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method used with this SetupIntent. If the payment method is `card_present` and isn't a digital wallet, then the [generated_card](https://docs.stripe.com/api/setup_attempts/object#setup_attempt_object-payment_method_details-card_present-generated_card) associated with the `latest_attempt` is attached to the Customer instead. |
+| `payment_method_configuration_details` | `object \| null` | No | Information about the [payment method configuration](https://docs.stripe.com/api/payment_method_configurations) used for this Setup Intent. |
+| `payment_method_options` | `object \| null` | No | Payment method-specific configuration for this SetupIntent. |
+| `payment_method_types` | `(string \| null)[] \| null` | No | The list of payment method types (e.g. card) that this SetupIntent is allowed to set up. A list of valid payment method types can be found [here](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type). |
+| `single_use_mandate` | `string \| object \| null` | No | ID of the single_use Mandate generated by the SetupIntent. |
+| `status` | `canceled \| processing \| requires_action \| requires_confirmation \| requires_payment_method \| succeeded \| string \| null` | No | [Status](https://docs.stripe.com/payments/intents#intent-statuses) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`. |
+| `usage` | `string \| null` | No | Indicates how the payment method is intended to be used in the future. Use `on_session` if you intend to only reuse the payment method when the customer is in your checkout flow. Use `off_session` if your customer may or may not be in your checkout flow. If not provided, this value defaults to `off_session`. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_payment_methods full type">
+
+```text
+{
+  allow_redirects?: always | never | string | null,
+  enabled?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_setup_error full type">
+
+```text
+{
+  advice_code?: string | null,
+  charge?: string | null,
+  code?: account_closed | account_country_invalid_address | account_error_country_change_requires_additional_steps | account_information_mismatch | account_invalid | account_number_invalid | account_token_required_for_v2_account | acss_debit_session_incomplete | action_blocked | alipay_upgrade_required | amount_too_large | amount_too_small | anomalous_money_movement_request | api_key_expired | application_fees_not_allowed | approval_required | authentication_failure | authentication_required | balance_insufficient | balance_invalid_parameter | bank_account_bad_routing_numbers | bank_account_declined | bank_account_exists | bank_account_restricted | bank_account_unusable | bank_account_unverified | bank_account_verification_failed | billing_invalid_mandate | bitcoin_upgrade_required | capability_not_active | capture_charge_authorization_expired | capture_unauthorized_payment | card_decline_rate_limit_exceeded | card_declined | cardholder_phone_number_required | charge_already_captured | charge_already_refunded | charge_disputed | charge_exceeds_source_limit | charge_exceeds_transaction_limit | charge_expired_for_capture | charge_invalid_parameter | charge_not_refundable | clearing_code_unsupported | country_code_invalid | country_unsupported | coupon_expired | customer_max_payment_methods | customer_max_subscriptions | customer_session_expired | customer_tax_location_invalid | debit_not_authorized | dispute_evidence_page_limit_exceeded | email_invalid | expired_card | expired_payment_method | failed_tax_calculation | financial_account_balance_does_not_support_currency | financial_account_capability_not_enabled | financial_account_capability_restricted | financial_connections_account_inactive | financial_connections_account_pending_account_numbers | financial_connections_account_unavailable_account_numbers | financial_connections_consent_locale_invalid | financial_connections_consent_locale_unsupported | financial_connections_no_successful_transaction_refresh | forwarding_api_inactive | forwarding_api_invalid_parameter | forwarding_api_retryable_upstream_error | forwarding_api_upstream_connection_error | forwarding_api_upstream_connection_timeout | forwarding_api_upstream_error | idempotency_key_in_use | inactive_api_operation_confirmation_required | incorrect_address | incorrect_cvc | incorrect_number | incorrect_postal_code | incorrect_zip | india_recurring_payment_mandate_canceled | instant_payouts_config_disabled | instant_payouts_currency_disabled | instant_payouts_limit_exceeded | instant_payouts_unsupported | insufficient_funds | intent_invalid_state | intent_verification_method_missing | invalid_canceled_subscription_fields | invalid_card_type | invalid_characters | invalid_charge_amount | invalid_cvc | invalid_expiry_month | invalid_expiry_year | invalid_mandate_reference_prefix_format | invalid_number | invalid_source_usage | invalid_tax_location | invoice_no_customer_line_items | invoice_no_payment_method_types | invoice_no_subscription_line_items | invoice_not_editable | invoice_on_behalf_of_not_editable | invoice_payment_intent_requires_action | invoice_upcoming_none | livemode_mismatch | lock_timeout | missing | no_account | not_allowed_on_standard_account | out_of_inventory | ownership_declaration_not_allowed | parameter_invalid_empty | parameter_invalid_integer | parameter_invalid_string_blank | parameter_invalid_string_empty | parameter_missing | parameter_unknown | parameters_exclusive | payment_evaluation_on_api_version_not_supported | payment_intent_action_required | payment_intent_authentication_failure | payment_intent_incompatible_payment_method | payment_intent_invalid_parameter | payment_intent_konbini_rejected_confirmation_number | payment_intent_mandate_invalid | payment_intent_payment_attempt_expired | payment_intent_payment_attempt_failed | payment_intent_rate_limit_exceeded | payment_intent_unexpected_state | payment_method_bank_account_already_verified | payment_method_bank_account_blocked | payment_method_billing_details_address_missing | payment_method_configuration_failures | payment_method_currency_mismatch | payment_method_customer_decline | payment_method_invalid_parameter | payment_method_invalid_parameter_testmode | payment_method_microdeposit_failed | payment_method_microdeposit_processing_error | payment_method_microdeposit_verification_amounts_invalid | payment_method_microdeposit_verification_amounts_mismatch | payment_method_microdeposit_verification_attempts_exceeded | payment_method_microdeposit_verification_descriptor_code_mismatch | payment_method_microdeposit_verification_timeout | payment_method_not_available | payment_method_provider_decline | payment_method_provider_timeout | payment_method_restricted | payment_method_unactivated | payment_method_unexpected_state | payment_method_unsupported_type | payout_reconciliation_not_ready | payouts_limit_exceeded | payouts_not_allowed | platform_account_required | platform_api_key_expired | postal_code_invalid | processing_error | product_inactive | progressive_onboarding_limit_exceeded | rate_limit | refer_to_customer | refund_disputed_payment | request_blocked | resource_already_exists | resource_missing | return_intent_already_processed | routing_number_invalid | secret_key_required | sepa_unsupported_account | service_period_coupon_with_metered_tiered_item_unsupported | setup_attempt_failed | setup_intent_authentication_failure | setup_intent_invalid_parameter | setup_intent_mandate_invalid | setup_intent_mobile_wallet_unsupported | setup_intent_setup_attempt_expired | setup_intent_unexpected_state | shipping_address_invalid | shipping_calculation_failed | siret_invalid | sku_inactive | smart_disputes_not_available | state_unsupported | status_transition_invalid | storer_capability_missing | storer_capability_not_active | stripe_tax_inactive | subscription_update_trial_after_billing_cycle_anchor | tax_id_invalid | tax_id_prohibited | taxes_calculation_failed | terminal_location_country_unsupported | terminal_reader_busy | terminal_reader_hardware_fault | terminal_reader_invalid_location_for_activation | terminal_reader_invalid_location_for_payment | terminal_reader_offline | terminal_reader_timeout | testmode_charges_only | three_d_secure_authentication_not_supported | three_d_secure_authentication_upstream_error | tls_version_unsupported | token_already_used | token_card_network_invalid | token_in_use | transfer_source_balance_parameters_mismatch | transfers_not_allowed | url_invalid | string | null,
+  decline_code?: string | null,
+  doc_url?: string | null,
+  message?: string | null,
+  network_advice_code?: string | null,
+  network_decline_code?: string | null,
+  param?: string | null,
+  payment_intent?: {
+    allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+    amount?: number | null,
+    amount_capturable?: number | null,
+    amount_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    amount_received?: number | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee_amount?: number | null | null,
+    automatic_payment_methods?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    canceled_at?: number | null | null,
+    cancellation_reason?: abandoned | automatic | duplicate | expired | failed_invoice | fraudulent | requested_by_customer | void_invoice | string | null | null,
+    capture_method?: automatic | automatic_async | manual | string | null,
+    client_secret?: string | null | null,
+    confirmation_method?: automatic | manual | string | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null | null,
+    excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+    hooks?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    id?: string | null,
+    last_payment_error?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    latest_charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null,
+    next_action?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    object?: payment_intent | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_types?: (string | null)[] | null,
+    payment_record?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    presentment_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    processing?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    receipt_email?: string | null | null,
+    review?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    setup_future_usage?: off_session | on_session | string | null | null,
+    shipping?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    statement_descriptor?: string | null | null,
+    statement_descriptor_suffix?: string | null | null,
+    status?: canceled | processing | requires_action | requires_capture | requires_confirmation | requires_payment_method | succeeded | string | null,
+    transfer_data?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    transfer_group?: string | null | null
+  } | null,
+  payment_method?: {
+    acss_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    affirm?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    afterpay_clearpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    alipay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    allow_redisplay?: always | limited | unspecified | string | null,
+    alma?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    amazon_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    au_becs_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bacs_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bancontact?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    billie?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    billing_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bizum?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    blik?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    boleto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    card_present?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cashapp?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    created?: number | null,
+    crypto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    custom?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    customer_balance?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    eps?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    fpx?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    giropay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    grabpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    id?: string | null,
+    ideal?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interac_present?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    kakao_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    klarna?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    konbini?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    kr_card?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    link?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    livemode?: boolean | null,
+    mb_way?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    metadata?: {
+    } | null | null,
+    mobilepay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    multibanco?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    naver_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    nz_bank_account?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    object?: payment_method | string | null,
+    oxxo?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    p24?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    pay_by_bank?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payco?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paynow?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paypal?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paypay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    pix?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    promptpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    radar_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    revolut_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    samsung_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    satispay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    scalapay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sepa_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sequra?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sofort?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sunbit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    swish?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    twint?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | card_present | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | interac_present | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null,
+    upi?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    us_bank_account?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    wechat_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    zip?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payment_method_type?: string | null,
+  request_log_url?: string | null,
+  setup_intent?: {
+    allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    attach_to_self?: boolean | null,
+    automatic_payment_methods?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    cancellation_reason?: abandoned | duplicate | requested_by_customer | string | null | null,
+    client_secret?: string | null | null,
+    created?: number | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null | null,
+    excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+    flow_directions?: (inbound | outbound | string | null)[] | null | null,
+    id?: string | null,
+    last_setup_error?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    latest_attempt?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    next_action?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    object?: setup_intent | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_types?: (string | null)[] | null,
+    single_use_mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: canceled | processing | requires_action | requires_confirmation | requires_payment_method | succeeded | string | null,
+    usage?: string | null
+  } | null,
+  source?: {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  type?: api_error | card_error | idempotency_error | invalid_request_error | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_attempt full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  blik_authorize?: {
+  } | null,
+  cashapp_handle_redirect_or_display_qr_code?: {
+    hosted_instructions_url?: string | null,
+    mobile_auth_url?: string | null,
+    qr_code?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  pix_display_qr_code?: {
+    data?: string | null,
+    expires_at?: number | null,
+    hosted_instructions_url?: string | null,
+    image_url_png?: string | null,
+    image_url_svg?: string | null
+  } | null,
+  redirect_to_url?: {
+    return_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  type?: string | null,
+  upi_handle_redirect_or_display_qr_code?: {
+    hosted_instructions_url?: string | null,
+    qr_code?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  use_stripe_sdk?: {
+  } | null,
+  verify_with_microdeposits?: {
+    arrival_date?: number | null,
+    hosted_verification_url?: string | null,
+    microdeposit_type?: amounts | descriptor_code | string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="on_behalf_of full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration_details full type">
+
+```text
+{
+  id?: string | null,
+  parent?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd | string | null | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null,
+  amazon_pay?: {
+  } | null,
+  bacs_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  bizum?: {
+  } | null,
+  blik?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  card?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    network?: amex | cartes_bancaires | diners | discover | eftpos_au | girocard | interac | jcb | link | mastercard | unionpay | unknown | visa | string | null | null,
+    request_three_d_secure?: any | automatic | challenge | string | null | null,
+    setup_credential_usage?: installment | recurring | unscheduled | string | null
+  } | null,
+  card_present?: {
+  } | null,
+  klarna?: {
+    currency?: string | null | null,
+    preferred_locale?: string | null | null
+  } | null,
+  link?: {
+    persistent_token?: string | null | null
+  } | null,
+  paypal?: {
+    billing_agreement_id?: string | null | null
+  } | null,
+  payto?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  pix?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  sepa_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  upi?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  us_bank_account?: {
+    financial_connections?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="single_use_mandate full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyMicrodeposits
+
+`setupIntents.verifyMicrodeposits`
+
+Verify microdeposits on a SetupIntent. Verifies microdeposits on a SetupIntent object.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.setupIntents.verifyMicrodeposits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `intent` | `string` | Yes | Unique identifier for the object. |
+| `amounts` | `number[]` | No | Two positive integers, in *cents*, equal to the values of the microdeposits sent to the bank account. |
+| `descriptor_code` | `string` | No | A six-character code starting with SM present in the microdeposit sent to the bank account. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowed_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boku_promptpay \| boleto \| capchase_pay \| card \| card_present \| cashapp \| check_scan \| click_to_pay \| crypto \| customer_balance \| demo_pay \| duitnow \| dummy_auth_push \| dummy_passthrough_card \| edenred \| eps \| fpx \| gcash \| getbalance \| gift_card \| giropay \| gopay \| grabpay \| id_bank_transfer \| ideal \| interac_present \| kakao_pay \| klarna \| knet \| konbini \| kr_card \| kr_market \| kriya \| link \| mb_way \| mobilepay \| momo \| mondu \| multibanco \| naver_pay \| netbanking \| ng_bank \| ng_bank_transfer \| ng_card \| ng_market \| ng_ussd \| ng_wallet \| nz_bank_account \| octopus \| oxxo \| p24 \| paper_check \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| qris \| rechnung \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| shop_pay \| shopeepay \| sofort \| south_korea_market \| stripe_balance \| sunbit \| swish \| tamara \| test_pay \| touch_n_go \| truemoney \| twint \| upi \| us_bank_account \| us_cash_voucher \| vipps \| wechat_pay \| wero \| zip \| string \| null)[] \| null \| null` | No | The list of payment method types to allow for this SetupIntent. Stripe will only use methods in this list when determining the payment methods to offer. |
+| `application` | `string \| object \| null` | No | ID of the Connect application that created the SetupIntent. |
+| `attach_to_self` | `boolean \| null` | No | If present, the SetupIntent's payment method will be attached to the in-context Stripe Account. It can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer. |
+| `automatic_payment_methods` | `object \| null` | No | Settings for dynamic payment methods compatible with this Setup Intent |
+| `cancellation_reason` | `abandoned \| duplicate \| requested_by_customer \| string \| null \| null` | No | Reason for cancellation of this SetupIntent, one of `abandoned`, `requested_by_customer`, or `duplicate`. |
+| `client_secret` | `string \| null \| null` | No | The client secret of this SetupIntent. Used for client-side retrieval using a publishable key. The client secret can be used to complete payment setup from your frontend. It should not be stored, logged, or exposed to anyone other than the customer. Make sure that you have TLS enabled on any page that includes the client secret. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `customer` | `string \| object \| null` | No | ID of the Customer this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Customer on successful setup. Payment methods attached to other Customers cannot be used with this SetupIntent. |
+| `customer_account` | `string \| null \| null` | No | ID of the Account this SetupIntent belongs to, if one exists. If present, the SetupIntent's payment method will be attached to the Account on successful setup. Payment methods attached to other Accounts cannot be used with this SetupIntent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `excluded_payment_method_types` | `(acss_debit \| affirm \| afterpay_clearpay \| alipay \| alma \| amazon_pay \| au_becs_debit \| bacs_debit \| bancontact \| billie \| bizum \| blik \| boleto \| card \| cashapp \| crypto \| customer_balance \| eps \| fpx \| giropay \| grabpay \| ideal \| kakao_pay \| klarna \| konbini \| kr_card \| mb_way \| mobilepay \| multibanco \| naver_pay \| nz_bank_account \| oxxo \| p24 \| pay_by_bank \| payco \| paynow \| paypal \| paypay \| payto \| pix \| promptpay \| revolut_pay \| samsung_pay \| satispay \| scalapay \| sepa_debit \| sequra \| sofort \| sunbit \| swish \| twint \| upi \| us_bank_account \| wechat_pay \| zip \| string \| null)[] \| null \| null` | No | Payment method types that are excluded from this SetupIntent. |
+| `flow_directions` | `(inbound \| outbound \| string \| null)[] \| null \| null` | No | Indicates the directions of money movement for which this payment method is intended to be used. Include `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `last_setup_error` | `object \| null` | No | The error encountered in the previous SetupIntent confirmation. |
+| `latest_attempt` | `string \| object \| null` | No | The most recent SetupAttempt for this SetupIntent. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `managed_payments` | `object \| null` | No | — |
+| `mandate` | `string \| object \| null` | No | ID of the multi use Mandate generated by the SetupIntent. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `next_action` | `object \| null` | No | If present, this property tells you what actions you need to take in order for your customer to continue payment setup. |
+| `object` | `setup_intent \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `on_behalf_of` | `string \| object \| null` | No | The account (if any) for which the setup is intended. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method used with this SetupIntent. If the payment method is `card_present` and isn't a digital wallet, then the [generated_card](https://docs.stripe.com/api/setup_attempts/object#setup_attempt_object-payment_method_details-card_present-generated_card) associated with the `latest_attempt` is attached to the Customer instead. |
+| `payment_method_configuration_details` | `object \| null` | No | Information about the [payment method configuration](https://docs.stripe.com/api/payment_method_configurations) used for this Setup Intent. |
+| `payment_method_options` | `object \| null` | No | Payment method-specific configuration for this SetupIntent. |
+| `payment_method_types` | `(string \| null)[] \| null` | No | The list of payment method types (e.g. card) that this SetupIntent is allowed to set up. A list of valid payment method types can be found [here](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type). |
+| `single_use_mandate` | `string \| object \| null` | No | ID of the single_use Mandate generated by the SetupIntent. |
+| `status` | `canceled \| processing \| requires_action \| requires_confirmation \| requires_payment_method \| succeeded \| string \| null` | No | [Status](https://docs.stripe.com/payments/intents#intent-statuses) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`. |
+| `usage` | `string \| null` | No | Indicates how the payment method is intended to be used in the future. Use `on_session` if you intend to only reuse the payment method when the customer is in your checkout flow. Use `off_session` if your customer may or may not be in your checkout flow. If not provided, this value defaults to `off_session`. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_payment_methods full type">
+
+```text
+{
+  allow_redirects?: always | never | string | null,
+  enabled?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="last_setup_error full type">
+
+```text
+{
+  advice_code?: string | null,
+  charge?: string | null,
+  code?: account_closed | account_country_invalid_address | account_error_country_change_requires_additional_steps | account_information_mismatch | account_invalid | account_number_invalid | account_token_required_for_v2_account | acss_debit_session_incomplete | action_blocked | alipay_upgrade_required | amount_too_large | amount_too_small | anomalous_money_movement_request | api_key_expired | application_fees_not_allowed | approval_required | authentication_failure | authentication_required | balance_insufficient | balance_invalid_parameter | bank_account_bad_routing_numbers | bank_account_declined | bank_account_exists | bank_account_restricted | bank_account_unusable | bank_account_unverified | bank_account_verification_failed | billing_invalid_mandate | bitcoin_upgrade_required | capability_not_active | capture_charge_authorization_expired | capture_unauthorized_payment | card_decline_rate_limit_exceeded | card_declined | cardholder_phone_number_required | charge_already_captured | charge_already_refunded | charge_disputed | charge_exceeds_source_limit | charge_exceeds_transaction_limit | charge_expired_for_capture | charge_invalid_parameter | charge_not_refundable | clearing_code_unsupported | country_code_invalid | country_unsupported | coupon_expired | customer_max_payment_methods | customer_max_subscriptions | customer_session_expired | customer_tax_location_invalid | debit_not_authorized | dispute_evidence_page_limit_exceeded | email_invalid | expired_card | expired_payment_method | failed_tax_calculation | financial_account_balance_does_not_support_currency | financial_account_capability_not_enabled | financial_account_capability_restricted | financial_connections_account_inactive | financial_connections_account_pending_account_numbers | financial_connections_account_unavailable_account_numbers | financial_connections_consent_locale_invalid | financial_connections_consent_locale_unsupported | financial_connections_no_successful_transaction_refresh | forwarding_api_inactive | forwarding_api_invalid_parameter | forwarding_api_retryable_upstream_error | forwarding_api_upstream_connection_error | forwarding_api_upstream_connection_timeout | forwarding_api_upstream_error | idempotency_key_in_use | inactive_api_operation_confirmation_required | incorrect_address | incorrect_cvc | incorrect_number | incorrect_postal_code | incorrect_zip | india_recurring_payment_mandate_canceled | instant_payouts_config_disabled | instant_payouts_currency_disabled | instant_payouts_limit_exceeded | instant_payouts_unsupported | insufficient_funds | intent_invalid_state | intent_verification_method_missing | invalid_canceled_subscription_fields | invalid_card_type | invalid_characters | invalid_charge_amount | invalid_cvc | invalid_expiry_month | invalid_expiry_year | invalid_mandate_reference_prefix_format | invalid_number | invalid_source_usage | invalid_tax_location | invoice_no_customer_line_items | invoice_no_payment_method_types | invoice_no_subscription_line_items | invoice_not_editable | invoice_on_behalf_of_not_editable | invoice_payment_intent_requires_action | invoice_upcoming_none | livemode_mismatch | lock_timeout | missing | no_account | not_allowed_on_standard_account | out_of_inventory | ownership_declaration_not_allowed | parameter_invalid_empty | parameter_invalid_integer | parameter_invalid_string_blank | parameter_invalid_string_empty | parameter_missing | parameter_unknown | parameters_exclusive | payment_evaluation_on_api_version_not_supported | payment_intent_action_required | payment_intent_authentication_failure | payment_intent_incompatible_payment_method | payment_intent_invalid_parameter | payment_intent_konbini_rejected_confirmation_number | payment_intent_mandate_invalid | payment_intent_payment_attempt_expired | payment_intent_payment_attempt_failed | payment_intent_rate_limit_exceeded | payment_intent_unexpected_state | payment_method_bank_account_already_verified | payment_method_bank_account_blocked | payment_method_billing_details_address_missing | payment_method_configuration_failures | payment_method_currency_mismatch | payment_method_customer_decline | payment_method_invalid_parameter | payment_method_invalid_parameter_testmode | payment_method_microdeposit_failed | payment_method_microdeposit_processing_error | payment_method_microdeposit_verification_amounts_invalid | payment_method_microdeposit_verification_amounts_mismatch | payment_method_microdeposit_verification_attempts_exceeded | payment_method_microdeposit_verification_descriptor_code_mismatch | payment_method_microdeposit_verification_timeout | payment_method_not_available | payment_method_provider_decline | payment_method_provider_timeout | payment_method_restricted | payment_method_unactivated | payment_method_unexpected_state | payment_method_unsupported_type | payout_reconciliation_not_ready | payouts_limit_exceeded | payouts_not_allowed | platform_account_required | platform_api_key_expired | postal_code_invalid | processing_error | product_inactive | progressive_onboarding_limit_exceeded | rate_limit | refer_to_customer | refund_disputed_payment | request_blocked | resource_already_exists | resource_missing | return_intent_already_processed | routing_number_invalid | secret_key_required | sepa_unsupported_account | service_period_coupon_with_metered_tiered_item_unsupported | setup_attempt_failed | setup_intent_authentication_failure | setup_intent_invalid_parameter | setup_intent_mandate_invalid | setup_intent_mobile_wallet_unsupported | setup_intent_setup_attempt_expired | setup_intent_unexpected_state | shipping_address_invalid | shipping_calculation_failed | siret_invalid | sku_inactive | smart_disputes_not_available | state_unsupported | status_transition_invalid | storer_capability_missing | storer_capability_not_active | stripe_tax_inactive | subscription_update_trial_after_billing_cycle_anchor | tax_id_invalid | tax_id_prohibited | taxes_calculation_failed | terminal_location_country_unsupported | terminal_reader_busy | terminal_reader_hardware_fault | terminal_reader_invalid_location_for_activation | terminal_reader_invalid_location_for_payment | terminal_reader_offline | terminal_reader_timeout | testmode_charges_only | three_d_secure_authentication_not_supported | three_d_secure_authentication_upstream_error | tls_version_unsupported | token_already_used | token_card_network_invalid | token_in_use | transfer_source_balance_parameters_mismatch | transfers_not_allowed | url_invalid | string | null,
+  decline_code?: string | null,
+  doc_url?: string | null,
+  message?: string | null,
+  network_advice_code?: string | null,
+  network_decline_code?: string | null,
+  param?: string | null,
+  payment_intent?: {
+    allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+    amount?: number | null,
+    amount_capturable?: number | null,
+    amount_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    amount_received?: number | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee_amount?: number | null | null,
+    automatic_payment_methods?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    canceled_at?: number | null | null,
+    cancellation_reason?: abandoned | automatic | duplicate | expired | failed_invoice | fraudulent | requested_by_customer | void_invoice | string | null | null,
+    capture_method?: automatic | automatic_async | manual | string | null,
+    client_secret?: string | null | null,
+    confirmation_method?: automatic | manual | string | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null | null,
+    excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+    hooks?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    id?: string | null,
+    last_payment_error?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    latest_charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null,
+    next_action?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    object?: payment_intent | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_types?: (string | null)[] | null,
+    payment_record?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    presentment_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    processing?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    receipt_email?: string | null | null,
+    review?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    setup_future_usage?: off_session | on_session | string | null | null,
+    shipping?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    statement_descriptor?: string | null | null,
+    statement_descriptor_suffix?: string | null | null,
+    status?: canceled | processing | requires_action | requires_capture | requires_confirmation | requires_payment_method | succeeded | string | null,
+    transfer_data?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    transfer_group?: string | null | null
+  } | null,
+  payment_method?: {
+    acss_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    affirm?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    afterpay_clearpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    alipay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    allow_redisplay?: always | limited | unspecified | string | null,
+    alma?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    amazon_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    au_becs_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bacs_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bancontact?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    billie?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    billing_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    bizum?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    blik?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    boleto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    card_present?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cashapp?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    created?: number | null,
+    crypto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    custom?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    customer_balance?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    eps?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    fpx?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    giropay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    grabpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    id?: string | null,
+    ideal?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interac_present?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    kakao_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    klarna?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    konbini?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    kr_card?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    link?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    livemode?: boolean | null,
+    mb_way?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    metadata?: {
+    } | null | null,
+    mobilepay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    multibanco?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    naver_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    nz_bank_account?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    object?: payment_method | string | null,
+    oxxo?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    p24?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    pay_by_bank?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payco?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paynow?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paypal?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    paypay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payto?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    pix?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    promptpay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    radar_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    revolut_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    samsung_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    satispay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    scalapay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sepa_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sequra?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sofort?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    sunbit?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    swish?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    twint?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | card_present | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | interac_present | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null,
+    upi?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    us_bank_account?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    wechat_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    zip?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  payment_method_type?: string | null,
+  request_log_url?: string | null,
+  setup_intent?: {
+    allowed_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boku_promptpay | boleto | capchase_pay | card | card_present | cashapp | check_scan | click_to_pay | crypto | customer_balance | demo_pay | duitnow | dummy_auth_push | dummy_passthrough_card | edenred | eps | fpx | gcash | getbalance | gift_card | giropay | gopay | grabpay | id_bank_transfer | ideal | interac_present | kakao_pay | klarna | knet | konbini | kr_card | kr_market | kriya | link | mb_way | mobilepay | momo | mondu | multibanco | naver_pay | netbanking | ng_bank | ng_bank_transfer | ng_card | ng_market | ng_ussd | ng_wallet | nz_bank_account | octopus | oxxo | p24 | paper_check | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | qris | rechnung | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | shop_pay | shopeepay | sofort | south_korea_market | stripe_balance | sunbit | swish | tamara | test_pay | touch_n_go | truemoney | twint | upi | us_bank_account | us_cash_voucher | vipps | wechat_pay | wero | zip | string | null)[] | null | null,
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    attach_to_self?: boolean | null,
+    automatic_payment_methods?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    cancellation_reason?: abandoned | duplicate | requested_by_customer | string | null | null,
+    client_secret?: string | null | null,
+    created?: number | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    description?: string | null | null,
+    excluded_payment_method_types?: (acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null)[] | null | null,
+    flow_directions?: (inbound | outbound | string | null)[] | null | null,
+    id?: string | null,
+    last_setup_error?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    latest_attempt?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    next_action?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    object?: setup_intent | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_configuration_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payment_method_types?: (string | null)[] | null,
+    single_use_mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: canceled | processing | requires_action | requires_confirmation | requires_payment_method | succeeded | string | null,
+    usage?: string | null
+  } | null,
+  source?: {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  type?: api_error | card_error | idempotency_error | invalid_request_error | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_attempt full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  blik_authorize?: {
+  } | null,
+  cashapp_handle_redirect_or_display_qr_code?: {
+    hosted_instructions_url?: string | null,
+    mobile_auth_url?: string | null,
+    qr_code?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  pix_display_qr_code?: {
+    data?: string | null,
+    expires_at?: number | null,
+    hosted_instructions_url?: string | null,
+    image_url_png?: string | null,
+    image_url_svg?: string | null
+  } | null,
+  redirect_to_url?: {
+    return_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  type?: string | null,
+  upi_handle_redirect_or_display_qr_code?: {
+    hosted_instructions_url?: string | null,
+    qr_code?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  use_stripe_sdk?: {
+  } | null,
+  verify_with_microdeposits?: {
+    arrival_date?: number | null,
+    hosted_verification_url?: string | null,
+    microdeposit_type?: amounts | descriptor_code | string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="on_behalf_of full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_configuration_details full type">
+
+```text
+{
+  id?: string | null,
+  parent?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  acss_debit?: {
+    currency?: cad | usd | string | null | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null,
+  amazon_pay?: {
+  } | null,
+  bacs_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  bizum?: {
+  } | null,
+  blik?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  card?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    network?: amex | cartes_bancaires | diners | discover | eftpos_au | girocard | interac | jcb | link | mastercard | unionpay | unknown | visa | string | null | null,
+    request_three_d_secure?: any | automatic | challenge | string | null | null,
+    setup_credential_usage?: installment | recurring | unscheduled | string | null
+  } | null,
+  card_present?: {
+  } | null,
+  klarna?: {
+    currency?: string | null | null,
+    preferred_locale?: string | null | null
+  } | null,
+  link?: {
+    persistent_token?: string | null | null
+  } | null,
+  paypal?: {
+    billing_agreement_id?: string | null | null
+  } | null,
+  payto?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  pix?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  sepa_debit?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  upi?: {
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  us_bank_account?: {
+    financial_connections?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    mandate_options?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    verification_method?: automatic | instant | microdeposits | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="single_use_mandate full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

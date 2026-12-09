@@ -1,0 +1,7122 @@
+---
+title: "Okta API: Users, part 1 of 2"
+sidebarTitle: "Users (1/2)"
+description: "Okta API reference for Users, part 1 of 2: 36 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `users.activate` to `users.factorsQuestions.list`. Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`users.activate`
+
+Activate a user (POST /api/v1/users/&#123;id&#125;/lifecycle/activate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.activate({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+| `sendEmail` | `boolean` | No | Sends an activation email to the user if `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activationToken` | `string \| null` | No | Token received as part of an activation user request. If a password was set before the user was activated, then user must sign in with their password or the `activationToken` and not the activation link. More information about using the `activationToken` to login can be found in the [Authentication API](https://developer.okta.com/docs/reference/api/authn/#primary-authentication-with-activation-token). |
+| `activationUrl` | `string \| null` | No | If `sendEmail` is `false`, returns an activation link for the user to set up their account. You can use the activation token to create a custom activation link. &gt; **Note:** The `activationUrl` varies depending on if you are on a Classic or Identity Engine org. &gt; - For Identity Engine orgs, the activation link is in this format: `https://{yourOktaDomain}/tokens/{activationToken}/verify` &gt; - For Classic orgs, the activation link is in this format: `https://{yourOktaDomain}/welcome/{activationToken}` |
+
+
+
+---
+
+## appLinks.list
+
+`users.appLinks.list`
+
+List all assigned app links.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.appLinks.list({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  appAssignmentId?: string | null,
+  appInstanceId?: string | null,
+  appName?: string | null,
+  credentialsSetup?: boolean | null,
+  hidden?: boolean | null,
+  id?: string | null,
+  label?: string | null,
+  linkUrl?: string | null,
+  logoUrl?: string | null,
+  sortOrder?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## authenticatorEnrollments.delete
+
+`users.authenticatorEnrollments.delete`
+
+Delete an authenticator enrollment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.authenticatorEnrollments.delete({ userId: '00ub0oNGTSWTBKOLGLNR', enrollmentId: 'sms8lqwuzSpWT4kVs0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `enrollmentId` | `string` | Yes | Unique identifier of an enrollment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## authenticatorEnrollments.get
+
+`users.authenticatorEnrollments.get`
+
+Retrieve an authenticator enrollment.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.authenticatorEnrollments.get({ userId: '00ub0oNGTSWTBKOLGLNR', enrollmentId: 'sms8lqwuzSpWT4kVs0g4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `enrollmentId` | `string` | Yes | Unique identifier of an enrollment |
+| `discloseIdentifiers` | `phone[]` | No | Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the authenticator enrollment was created |
+| `id` | `string \| null` | No | The unique identifier of the authenticator enrollment |
+| `key` | `string \| null` | No | A human-readable string that identifies the authenticator |
+| `lastUpdated` | `string \| null` | No | Timestamp when the authenticator enrollment was last updated |
+| `name` | `string \| null` | No | The authenticator display name |
+| `profile` | `object \| null` | No | Defines the authenticator specific parameters |
+| `status` | `string \| null` | No | Status of the enrollment |
+| `type` | `string \| null` | No | The type of authenticator |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authenticator?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authenticatorEnrollments.list
+
+`users.authenticatorEnrollments.list`
+
+List all authenticator enrollments.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.authenticatorEnrollments.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `discloseIdentifiers` | `phone[]` | No | Indicates whether or not the identifier of an authenticator enrollment is disclosed or anonymized. If it's included in the operation query, then the identifier of the authenticator enrollment (the actual phone number, for example) is included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the authenticator enrollment was created |
+| `id` | `string \| null` | No | The unique identifier of the authenticator enrollment |
+| `key` | `string \| null` | No | A human-readable string that identifies the authenticator |
+| `lastUpdated` | `string \| null` | No | Timestamp when the authenticator enrollment was last updated |
+| `name` | `string \| null` | No | The authenticator display name |
+| `profile` | `object \| null` | No | Defines the authenticator specific parameters |
+| `status` | `string \| null` | No | Status of the enrollment |
+| `type` | `string \| null` | No | The type of authenticator |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authenticator?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authenticatorEnrollmentsPhone.create
+
+`users.authenticatorEnrollmentsPhone.create`
+
+Create an auto-activated Phone authenticator enrollment.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.users.authenticatorEnrollmentsPhone.create({
+	userId: '00ub0oNGTSWTBKOLGLNR',
+	authenticatorId: 'aut5l4ttFyGEWdy6V0k7',
+	profile: { phoneNumber: '+1234567890' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `authenticatorId` | `string` | Yes | Unique identifier of the `phone` authenticator |
+| `profile` | `object` | Yes | Defines the authenticator specific parameters |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the authenticator enrollment was created |
+| `id` | `string \| null` | No | The unique identifier of the authenticator enrollment |
+| `key` | `string \| null` | No | A human-readable string that identifies the authenticator |
+| `lastUpdated` | `string \| null` | No | Timestamp when the authenticator enrollment was last updated |
+| `name` | `string \| null` | No | The authenticator display name |
+| `profile` | `object \| null` | No | Defines the authenticator specific parameters |
+| `status` | `string \| null` | No | Status of the enrollment |
+| `type` | `string \| null` | No | The type of authenticator |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authenticator?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authenticatorEnrollmentsTac.create
+
+`users.authenticatorEnrollmentsTac.create`
+
+Create an auto-activated TAC authenticator enrollment.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.users.authenticatorEnrollmentsTac.create({ userId: '00ub0oNGTSWTBKOLGLNR', authenticatorId: 'aut5l4ttFyGEWdy6V0k7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `authenticatorId` | `string` | Yes | Unique identifier of the TAC authenticator |
+| `profile` | `object` | No | Defines the authenticator specific parameters |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  multiUse?: boolean,
+  ttl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the authenticator enrollment was created |
+| `id` | `string \| null` | No | A unique identifier of the authenticator enrollment |
+| `key` | `string \| null` | No | A human-readable string that identifies the authenticator |
+| `lastUpdated` | `string \| null` | No | Timestamp when the authenticator enrollment was last updated |
+| `name` | `string \| null` | No | The authenticator display name |
+| `nickname` | `string \| null` | No | A user-friendly name for the authenticator enrollment |
+| `profile` | `object \| null` | No | Defines the authenticator specific parameters |
+| `status` | `string \| null` | No | Status of the enrollment |
+| `type` | `string \| null` | No | The type of authenticator |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  expiresAt?: string | null,
+  multiUse?: boolean | null,
+  tac?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  authenticator?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## blocks.list
+
+`users.blocks.list`
+
+List all user blocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.blocks.list({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  appliesTo?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## classification.get
+
+`users.classification.get`
+
+Retrieve a user's classification.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.classification.get({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastUpdated` | `string \| null` | No | The timestamp when the user classification was last updated |
+| `type` | `string \| null` | No | The type of user classification |
+
+
+
+---
+
+## classification.replace
+
+`users.classification.replace`
+
+Replace the user's classification.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.users.classification.replace({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `type` | `LITE \| STANDARD` | No | The type of user classification |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastUpdated` | `string \| null` | No | The timestamp when the user classification was last updated |
+| `type` | `string \| null` | No | The type of user classification |
+
+
+
+---
+
+## clients.list
+
+`users.clients.list`
+
+List all clients (GET /api/v1/users/&#123;userId&#125;/clients).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.clients.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: string | null,
+  client_name?: string | null,
+  client_uri?: string | null,
+  logo_uri?: string | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    grants?: {
+      href?: string | null
+    } | null,
+    tokens?: {
+      href?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clientsGrants.deleteAll
+
+`users.clientsGrants.deleteAll`
+
+Revoke all grants for a client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.clientsGrants.deleteAll({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## clientsGrants.list
+
+`users.clientsGrants.list`
+
+List all grants for a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.clientsGrants.list({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+| `expand` | `string` | No | Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). |
+| `limit` | `number` | No | Specifies the number of tokens to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | null,
+  created?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  issuer?: string | null,
+  lastUpdated?: string | null,
+  scopeId?: string | null,
+  source?: string | null,
+  status?: string | null,
+  userId?: string | null,
+  _embedded?: {
+    scope?: {
+      id?: string | null
+    } | null
+  } | null,
+  _links?: (
+    {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null
+    }& {
+      app?: {
+        href?: string | null,
+        title?: string | null
+      } | null,
+      client?: {
+        href?: string | null,
+        title?: string | null
+      } | null,
+      scope?: {
+        href?: string | null,
+        title?: string | null
+      } | null,
+      user?: {
+        href?: string | null,
+        title?: string | null
+      } | null,
+      authorizationServer?: {
+        href?: string | null,
+        title?: string | null
+      } | null
+    }
+  )& any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientsTokens.deleteAll
+
+`users.clientsTokens.deleteAll`
+
+Revoke all refresh tokens for a client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.clientsTokens.deleteAll({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## clientsTokens.get
+
+`users.clientsTokens.get`
+
+Retrieve a refresh token for a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.clientsTokens.get({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD', tokenId: 'sHHSth53yJAyNSTQKDJZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+| `tokenId` | `string` | Yes | `id` of Token |
+| `expand` | `string` | No | Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| null` | No | Client ID |
+| `created` | `string \| null` | No | Timestamp when the object was created |
+| `expiresAt` | `string \| null` | No | Expiration time of the OAuth 2.0 Token |
+| `id` | `string \| null` | No | ID of the Token object |
+| `issuer` | `string \| null` | No | The complete URL of the authorization server that issued the Token |
+| `lastUpdated` | `string \| null` | No | Timestamp when the object was last updated |
+| `scopes` | `string[] \| null` | No | The scope names attached to the Token |
+| `status` | `string \| null` | No | Status |
+| `userId` | `string \| null` | No | The ID of the user associated with the Token |
+| `_embedded` | `object \| null` | No | The embedded resources related to the object if the `expand` query parameter is specified |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  scopes?: {
+    description?: string | null,
+    displayName?: string | null,
+    id?: string | null,
+    name?: string | null,
+    _links?: {
+      scope?: {
+        href?: string | null,
+        title?: string | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  app?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  revoke?: {
+    href?: string | null,
+    hints?: {
+      allow?: any | null
+    } | null
+  } | null,
+  client?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  user?: {
+    href?: string | null,
+    title?: string | null
+  } | null,
+  authorizationServer?: {
+    href?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientsTokens.list
+
+`users.clientsTokens.list`
+
+List all refresh tokens for a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.clientsTokens.list({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+| `expand` | `string` | No | Valid value: `scope`. If specified, scope details are included in the `_embedded` attribute. |
+| `after` | `string` | No | The cursor to use for pagination. It is an opaque string that specifies your current location in the list and is obtained from the `Link` response header. See [Pagination](https://developer.okta.com/docs/api/#pagination). |
+| `limit` | `number` | No | Specifies the number of tokens to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as after to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientId?: string | null,
+  created?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  issuer?: string | null,
+  lastUpdated?: string | null,
+  scopes?: string[] | null,
+  status?: string | null,
+  userId?: string | null,
+  _embedded?: {
+    scopes?: {
+      description?: string | null,
+      displayName?: string | null,
+      id?: string | null,
+      name?: string | null,
+      _links?: {
+        scope?: {
+          href?: string | null,
+          title?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  _links?: {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    app?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    revoke?: {
+      href?: string | null,
+      hints?: {
+        allow?: any | null
+      } | null
+    } | null,
+    client?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      href?: string | null,
+      title?: string | null
+    } | null,
+    authorizationServer?: {
+      href?: string | null,
+      title?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clientsTokens.revoke
+
+`users.clientsTokens.revoke`
+
+Revoke a token for a client.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.clientsTokens.revoke({ userId: '00ub0oNGTSWTBKOLGLNR', clientId: '52Uy4BUWVBOjFItcg2jWsmnd83Ad8dD', tokenId: 'sHHSth53yJAyNSTQKDJZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `clientId` | `string` | Yes | `client_id` of the app |
+| `tokenId` | `string` | Yes | `id` of Token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user (POST /api/v1/users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.create({
+	profile: {
+		login: 'ada@northwind.test',
+		email: 'ada@northwind.test',
+		firstName: 'Ada',
+		lastName: 'Lovelace',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activate` | `boolean` | No | Executes an [activation lifecycle](https://developer.okta.com/docs/api/openapi/okta-management/management/userlifecycle/activateuser) operation when creating the user |
+| `provider` | `boolean` | No | Indicates whether to create a user with a specified authentication provider. |
+| `nextLogin` | `changePassword` | No | — |
+| `credentials` | `object` | No | Specifies primary authentication and recovery credentials for a user. Credential types and requirements vary depending on the provider and security policy of the org. |
+| `groupIds` | `string[]` | No | The list of group IDs of groups that the user is added to at the time of creation |
+| `profile` | `object` | Yes | Specifies the default and custom profile properties for a user. The default user profile is based on the [System for Cross-domain Identity Management: Core Schema](https://datatracker.ietf.org/doc/html/rfc7643). The only permitted customizations of the default profile are to update permissions, change whether the `firstName` and `lastName` properties are nullable, and specify a [pattern](https://developer.okta.com/docs/reference/api/schemas/#login-pattern-validation) for `login`. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to make schema modifications. You can extend user profiles with custom properties. You must first add the custom property to the user profile schema before you reference it. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to manage schema extensions. Custom attributes can contain HTML tags. It's the client's responsibility to escape or encode this data before displaying it. Use [best-practices](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) to prevent cross-site scripting. |
+| `realmId` | `string` | No | The ID of the realm in which the user is residing. See [Realms](/openapi/okta-management/management/tags/realm). |
+| `type` | `object` | No | The ID of the user type. Add this value if you want to create a user with a non-default [User Type](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/). The user type determines which [schema](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Schema/) applies to that user. After a user has been created, the user can only be assigned a different user type by an administrator through a full replacement (`PUT`) operation. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    hash?: {
+      algorithm?: BCRYPT | MD5 | PBKDF2 | SHA-1 | SHA-256 | SHA-512,
+      digestAlgorithm?: SHA256_HMAC | SHA512_HMAC,
+      iterationCount?: number,
+      keySize?: number,
+      salt?: string,
+      saltOrder?: string,
+      value?: string,
+      workFactor?: number
+    },
+    hook?: {
+      type?: string
+    },
+    value?: string
+  },
+  provider?: {
+    name?: string,
+    type?: ACTIVE_DIRECTORY | FEDERATION | IMPORT | LDAP | OKTA | SOCIAL
+  },
+  recovery_question?: {
+    answer?: string,
+    question?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  city?: string | null,
+  costCenter?: string | null,
+  countryCode?: string | null,
+  department?: string,
+  displayName?: string | null,
+  division?: string | null,
+  email?: string,
+  employeeNumber?: string,
+  firstName?: string | null,
+  honorificPrefix?: string | null,
+  honorificSuffix?: string | null,
+  lastName?: string | null,
+  locale?: string,
+  login?: string,
+  manager?: string | null,
+  managerId?: string | null,
+  middleName?: string | null,
+  mobilePhone?: string | null,
+  nickName?: string | null,
+  organization?: string | null,
+  postalAddress?: string | null,
+  preferredLanguage?: string | null,
+  primaryPhone?: string | null,
+  profileUrl?: string | null,
+  secondEmail?: string | null,
+  state?: string | null,
+  streetAddress?: string | null,
+  timezone?: string | null,
+  title?: string | null,
+  userType?: string | null,
+  zipCode?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `string \| null \| null` | No | The timestamp when the user status transitioned to `ACTIVE` |
+| `created` | `string \| null` | No | The timestamp when the user was created |
+| `credentials` | `object \| null` | No | Specifies primary authentication and recovery credentials for a user. Credential types and requirements vary depending on the provider and security policy of the org. |
+| `id` | `string \| null` | No | The unique key for the user |
+| `lastLogin` | `string \| null \| null` | No | The timestamp of the last login |
+| `lastUpdated` | `string \| null` | No | The timestamp when the user was last updated |
+| `passwordChanged` | `string \| null \| null` | No | The timestamp when the user's password was last updated |
+| `profile` | `object \| null` | No | Specifies the default and custom profile properties for a user. The default user profile is based on the [System for Cross-domain Identity Management: Core Schema](https://datatracker.ietf.org/doc/html/rfc7643). The only permitted customizations of the default profile are to update permissions, change whether the `firstName` and `lastName` properties are nullable, and specify a [pattern](https://developer.okta.com/docs/reference/api/schemas/#login-pattern-validation) for `login`. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to make schema modifications. You can extend user profiles with custom properties. You must first add the custom property to the user profile schema before you reference it. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to manage schema extensions. Custom attributes can contain HTML tags. It's the client's responsibility to escape or encode this data before displaying it. Use [best-practices](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) to prevent cross-site scripting. |
+| `realmId` | `string \| null` | No | The ID of the realm in which the user is residing. See [Realms](/openapi/okta-management/management/tags/realm). |
+| `status` | `string \| null` | No | The current status of the user. The status of a user changes in response to explicit events, such as admin-driven lifecycle changes, user login, or self-service password recovery. Okta doesn't asynchronously sweep through users and update their password expiry state, for example. Instead, Okta evaluates password policy at login time, notices the password has expired, and moves the user to the expired state. When running reports, remember that the data is valid as of the last login or lifecycle event for that user. &gt; **Note:** The `ACTIVATING` status is a transitional status that occurs when a user is being activated but hasn't completed the activation process. This status isn't directly settable through the API, nor should you use it for any of your user management workflows. |
+| `statusChanged` | `string \| null \| null` | No | The timestamp when the status of the user last changed |
+| `transitioningToStatus` | `string \| null \| null` | No | The target status of an in-progress asynchronous status transition. This property is only returned if the user's state is transitioning. |
+| `type` | `object \| null` | No | The user type that determines the schema for the user's profile. The `type` property is a map that identifies the [User Types](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/#tag/UserType). Currently it contains a single element, `id`. It can be specified when creating a new user, and can be updated by an admin on a full replace of an existing user (but not a partial update). |
+| `_embedded` | `object \| null` | No | Embedded resources related to the user using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://datatracker.ietf.org/doc/html/rfc8288) available for the current status of a user. The links object is used for dynamic discovery of related resources, lifecycle operations, and credential operations. The links object is read-only. For an individual user result, the links object contains a full set of link relations available for that user as determined by your policies. For a collection of users, the links object contains only the `self` link. Operations that return a collection of users include [List all users](https://developer.okta.com/docs/api/openapi/okta-management/management/user/listusers) and [List all group member users](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Group/#tag/Group/operation/listGroupUsers). |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    hash?: {
+      algorithm?: string | null,
+      digestAlgorithm?: string | null,
+      iterationCount?: number | null,
+      keySize?: number | null,
+      salt?: string | null,
+      saltOrder?: string | null,
+      value?: string | null,
+      workFactor?: number | null
+    } | null,
+    hook?: {
+      type?: string | null
+    } | null,
+    value?: string | null
+  } | null,
+  provider?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  recovery_question?: {
+    answer?: string | null,
+    question?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  city?: string | null | null,
+  costCenter?: string | null | null,
+  countryCode?: string | null | null,
+  department?: string | null,
+  displayName?: string | null | null,
+  division?: string | null | null,
+  email?: string | null,
+  employeeNumber?: string | null,
+  firstName?: string | null | null,
+  honorificPrefix?: string | null | null,
+  honorificSuffix?: string | null | null,
+  lastName?: string | null | null,
+  locale?: string | null,
+  login?: string | null,
+  manager?: string | null | null,
+  managerId?: string | null | null,
+  middleName?: string | null | null,
+  mobilePhone?: string | null | null,
+  nickName?: string | null | null,
+  organization?: string | null | null,
+  postalAddress?: string | null | null,
+  preferredLanguage?: string | null | null,
+  primaryPhone?: string | null | null,
+  profileUrl?: string | null | null,
+  secondEmail?: string | null | null,
+  state?: string | null | null,
+  streetAddress?: string | null | null,
+  timezone?: string | null | null,
+  title?: string | null | null,
+  userType?: string | null | null,
+  zipCode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+(
+  {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  }& {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resetPassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resetFactors?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    expirePassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    forgotPassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    changeRecoveryQuestion?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    reactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    changePassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    schema?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    suspend?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    unsuspend?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    unlock?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    type?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  }
+)& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentials.changePassword
+
+`users.credentials.changePassword`
+
+Update password (POST /api/v1/users/&#123;userId&#125;/credentials/change_password).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.credentials.changePassword({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `strict` | `boolean` | No | If true, validates against the password minimum age policy |
+| `newPassword` | `object` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `oldPassword` | `object` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `revokeSessions` | `boolean` | No | When set to `true`, revokes all user sessions, except for the current session |
+
+<AccordionGroup>
+<Accordion title="newPassword full type">
+
+```text
+{
+  hash?: {
+    algorithm?: BCRYPT | MD5 | PBKDF2 | SHA-1 | SHA-256 | SHA-512,
+    digestAlgorithm?: SHA256_HMAC | SHA512_HMAC,
+    iterationCount?: number,
+    keySize?: number,
+    salt?: string,
+    saltOrder?: string,
+    value?: string,
+    workFactor?: number
+  },
+  hook?: {
+    type?: string
+  },
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="oldPassword full type">
+
+```text
+{
+  hash?: {
+    algorithm?: BCRYPT | MD5 | PBKDF2 | SHA-1 | SHA-256 | SHA-512,
+    digestAlgorithm?: SHA256_HMAC | SHA512_HMAC,
+    iterationCount?: number,
+    keySize?: number,
+    salt?: string,
+    saltOrder?: string,
+    value?: string,
+    workFactor?: number
+  },
+  hook?: {
+    type?: string
+  },
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `object \| null` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `provider` | `object \| null` | No | Specifies the authentication provider that validates the user's password credential. The user's current provider is managed by the **Delegated Authentication** settings for your org. The provider object is **read-only**. |
+| `recovery_question` | `object \| null` | No | Specifies a secret question and answer that's validated (case insensitive) when a user forgets their password or unlocks their account. The answer property is write-only. |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  hash?: {
+    algorithm?: string | null,
+    digestAlgorithm?: string | null,
+    iterationCount?: number | null,
+    keySize?: number | null,
+    salt?: string | null,
+    saltOrder?: string | null,
+    value?: string | null,
+    workFactor?: number | null
+  } | null,
+  hook?: {
+    type?: string | null
+  } | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recovery_question full type">
+
+```text
+{
+  answer?: string | null,
+  question?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentials.changeRecoveryQuestion
+
+`users.credentials.changeRecoveryQuestion`
+
+Update recovery question.
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.users.credentials.changeRecoveryQuestion({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `password` | `object` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `provider` | `object` | No | Specifies the authentication provider that validates the user's password credential. The user's current provider is managed by the **Delegated Authentication** settings for your org. The provider object is **read-only**. |
+| `recovery_question` | `object` | No | Specifies a secret question and answer that's validated (case insensitive) when a user forgets their password or unlocks their account. The answer property is write-only. |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  hash?: {
+    algorithm?: BCRYPT | MD5 | PBKDF2 | SHA-1 | SHA-256 | SHA-512,
+    digestAlgorithm?: SHA256_HMAC | SHA512_HMAC,
+    iterationCount?: number,
+    keySize?: number,
+    salt?: string,
+    saltOrder?: string,
+    value?: string,
+    workFactor?: number
+  },
+  hook?: {
+    type?: string
+  },
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  type?: ACTIVE_DIRECTORY | FEDERATION | IMPORT | LDAP | OKTA | SOCIAL
+}
+```
+</Accordion>
+
+<Accordion title="recovery_question full type">
+
+```text
+{
+  answer?: string,
+  question?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `object \| null` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `provider` | `object \| null` | No | Specifies the authentication provider that validates the user's password credential. The user's current provider is managed by the **Delegated Authentication** settings for your org. The provider object is **read-only**. |
+| `recovery_question` | `object \| null` | No | Specifies a secret question and answer that's validated (case insensitive) when a user forgets their password or unlocks their account. The answer property is write-only. |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  hash?: {
+    algorithm?: string | null,
+    digestAlgorithm?: string | null,
+    iterationCount?: number | null,
+    keySize?: number | null,
+    salt?: string | null,
+    saltOrder?: string | null,
+    value?: string | null,
+    workFactor?: number | null
+  } | null,
+  hook?: {
+    type?: string | null
+  } | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recovery_question full type">
+
+```text
+{
+  answer?: string | null,
+  question?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## credentialsForgotPassword.recover
+
+`users.credentialsForgotPassword.recover`
+
+Start forgot password flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.credentialsForgotPassword.recover({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `sendEmail` | `boolean` | No | Sends a forgot password email to the user if `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resetPasswordUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## credentialsForgotPasswordRecoveryQuestion.recover
+
+`users.credentialsForgotPasswordRecoveryQuestion.recover`
+
+Reset password with recovery question.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.credentialsForgotPasswordRecoveryQuestion.recover({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `sendEmail` | `boolean` | No | — |
+| `password` | `object` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `provider` | `object` | No | Specifies the authentication provider that validates the user's password credential. The user's current provider is managed by the **Delegated Authentication** settings for your org. The provider object is **read-only**. |
+| `recovery_question` | `object` | No | Specifies a secret question and answer that's validated (case insensitive) when a user forgets their password or unlocks their account. The answer property is write-only. |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  hash?: {
+    algorithm?: BCRYPT | MD5 | PBKDF2 | SHA-1 | SHA-256 | SHA-512,
+    digestAlgorithm?: SHA256_HMAC | SHA512_HMAC,
+    iterationCount?: number,
+    keySize?: number,
+    salt?: string,
+    saltOrder?: string,
+    value?: string,
+    workFactor?: number
+  },
+  hook?: {
+    type?: string
+  },
+  value?: string
+}
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  type?: ACTIVE_DIRECTORY | FEDERATION | IMPORT | LDAP | OKTA | SOCIAL
+}
+```
+</Accordion>
+
+<Accordion title="recovery_question full type">
+
+```text
+{
+  answer?: string,
+  question?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `password` | `object \| null` | No | Specifies a password for a user. When a user has a valid password, imported hashed password, or password hook, and a response object contains a password credential, then the password object is a bare object without the value property defined (for example, `password: {}`). This indicates that a password value exists. You can modify password policy requirements in the Admin Console by editing the Password authenticator: **Security** &gt; **Authenticators** &gt; **Password** (or for Okta Classic orgs, use **Security** &gt; **Authentication** &gt; **Password**). For information on defaults and configuring your password policies, see [Configure the password authenticator](https://help.okta.com/okta_help.htm?type=oie&id=ext-configure-password) in the help documentation. |
+| `provider` | `object \| null` | No | Specifies the authentication provider that validates the user's password credential. The user's current provider is managed by the **Delegated Authentication** settings for your org. The provider object is **read-only**. |
+| `recovery_question` | `object \| null` | No | Specifies a secret question and answer that's validated (case insensitive) when a user forgets their password or unlocks their account. The answer property is write-only. |
+
+<AccordionGroup>
+<Accordion title="password full type">
+
+```text
+{
+  hash?: {
+    algorithm?: string | null,
+    digestAlgorithm?: string | null,
+    iterationCount?: number | null,
+    keySize?: number | null,
+    salt?: string | null,
+    saltOrder?: string | null,
+    value?: string | null,
+    workFactor?: number | null
+  } | null,
+  hook?: {
+    type?: string | null
+  } | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="provider full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recovery_question full type">
+
+```text
+{
+  answer?: string | null,
+  question?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Deactivate a user (POST /api/v1/users/&#123;id&#125;/lifecycle/deactivate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.deactivate({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+| `sendEmail` | `boolean` | No | Sends a deactivation email to the admin if `true` |
+| `prefer` | `respond-async` | No | Request asynchronous processing |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user (DELETE /api/v1/users/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.delete({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+| `sendEmail` | `boolean` | No | Sends a deactivation email to the admin if `true` |
+| `prefer` | `respond-async` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## devices.list
+
+`users.devices.list`
+
+List all devices for an enrolled user.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.devices.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  device?: {
+    created?: string | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      diskEncryptionType?: string | null,
+      displayName?: string | null,
+      imei?: string | null,
+      integrityJailbreak?: boolean | null,
+      managed?: boolean | null,
+      manufacturer?: string | null,
+      meid?: string | null,
+      model?: string | null,
+      osVersion?: string | null,
+      platform?: string | null,
+      registered?: boolean | null,
+      secureHardwarePresent?: boolean | null,
+      serialNumber?: string | null,
+      sid?: string | null,
+      tpmPublicKeyHash?: string | null,
+      udid?: string | null
+    } | null,
+    resourceAlternateId?: string | null,
+    resourceDisplayName?: {
+      sensitive?: boolean | null,
+      value?: string | null
+    } | null,
+    resourceId?: string | null,
+    resourceType?: string | null,
+    status?: string | null,
+    _links?: {
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      activate?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      deactivate?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      suspend?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      unsuspend?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      users?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  deviceUserId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## expirePassword
+
+`users.expirePassword`
+
+Expire the password (POST /api/v1/users/&#123;id&#125;/lifecycle/expire_password).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.expirePassword({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `string \| null \| null` | No | The timestamp when the user status transitioned to `ACTIVE` |
+| `created` | `string \| null` | No | The timestamp when the user was created |
+| `credentials` | `object \| null` | No | Specifies primary authentication and recovery credentials for a user. Credential types and requirements vary depending on the provider and security policy of the org. |
+| `id` | `string \| null` | No | The unique key for the user |
+| `lastLogin` | `string \| null \| null` | No | The timestamp of the last login |
+| `lastUpdated` | `string \| null` | No | The timestamp when the user was last updated |
+| `passwordChanged` | `string \| null \| null` | No | The timestamp when the user's password was last updated |
+| `profile` | `object \| null` | No | Specifies the default and custom profile properties for a user. The default user profile is based on the [System for Cross-domain Identity Management: Core Schema](https://datatracker.ietf.org/doc/html/rfc7643). The only permitted customizations of the default profile are to update permissions, change whether the `firstName` and `lastName` properties are nullable, and specify a [pattern](https://developer.okta.com/docs/reference/api/schemas/#login-pattern-validation) for `login`. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to make schema modifications. You can extend user profiles with custom properties. You must first add the custom property to the user profile schema before you reference it. You can use the Profile Editor in the Admin Console or the [Schemas API](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UISchema/#tag/UISchema) to manage schema extensions. Custom attributes can contain HTML tags. It's the client's responsibility to escape or encode this data before displaying it. Use [best-practices](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) to prevent cross-site scripting. |
+| `realmId` | `string \| null` | No | The ID of the realm in which the user is residing. See [Realms](/openapi/okta-management/management/tags/realm). |
+| `status` | `string \| null` | No | The current status of the user. The status of a user changes in response to explicit events, such as admin-driven lifecycle changes, user login, or self-service password recovery. Okta doesn't asynchronously sweep through users and update their password expiry state, for example. Instead, Okta evaluates password policy at login time, notices the password has expired, and moves the user to the expired state. When running reports, remember that the data is valid as of the last login or lifecycle event for that user. &gt; **Note:** The `ACTIVATING` status is a transitional status that occurs when a user is being activated but hasn't completed the activation process. This status isn't directly settable through the API, nor should you use it for any of your user management workflows. |
+| `statusChanged` | `string \| null \| null` | No | The timestamp when the status of the user last changed |
+| `transitioningToStatus` | `string \| null \| null` | No | The target status of an in-progress asynchronous status transition. This property is only returned if the user's state is transitioning. |
+| `type` | `object \| null` | No | The user type that determines the schema for the user's profile. The `type` property is a map that identifies the [User Types](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/UserType/#tag/UserType). Currently it contains a single element, `id`. It can be specified when creating a new user, and can be updated by an admin on a full replace of an existing user (but not a partial update). |
+| `_embedded` | `object \| null` | No | Embedded resources related to the user using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+| `_links` | `object \| null` | No | Specifies link relations (see [Web Linking](https://datatracker.ietf.org/doc/html/rfc8288) available for the current status of a user. The links object is used for dynamic discovery of related resources, lifecycle operations, and credential operations. The links object is read-only. For an individual user result, the links object contains a full set of link relations available for that user as determined by your policies. For a collection of users, the links object contains only the `self` link. Operations that return a collection of users include [List all users](https://developer.okta.com/docs/api/openapi/okta-management/management/user/listusers) and [List all group member users](https://developer.okta.com/docs/api/openapi/okta-management/management/tag/Group/#tag/Group/operation/listGroupUsers). |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  password?: {
+    hash?: {
+      algorithm?: string | null,
+      digestAlgorithm?: string | null,
+      iterationCount?: number | null,
+      keySize?: number | null,
+      salt?: string | null,
+      saltOrder?: string | null,
+      value?: string | null,
+      workFactor?: number | null
+    } | null,
+    hook?: {
+      type?: string | null
+    } | null,
+    value?: string | null
+  } | null,
+  provider?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  recovery_question?: {
+    answer?: string | null,
+    question?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  city?: string | null | null,
+  costCenter?: string | null | null,
+  countryCode?: string | null | null,
+  department?: string | null,
+  displayName?: string | null | null,
+  division?: string | null | null,
+  email?: string | null,
+  employeeNumber?: string | null,
+  firstName?: string | null | null,
+  honorificPrefix?: string | null | null,
+  honorificSuffix?: string | null | null,
+  lastName?: string | null | null,
+  locale?: string | null,
+  login?: string | null,
+  manager?: string | null | null,
+  managerId?: string | null | null,
+  middleName?: string | null | null,
+  mobilePhone?: string | null | null,
+  nickName?: string | null | null,
+  organization?: string | null | null,
+  postalAddress?: string | null | null,
+  preferredLanguage?: string | null | null,
+  primaryPhone?: string | null | null,
+  profileUrl?: string | null | null,
+  secondEmail?: string | null | null,
+  state?: string | null | null,
+  streetAddress?: string | null | null,
+  timezone?: string | null | null,
+  title?: string | null | null,
+  userType?: string | null | null,
+  zipCode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+(
+  {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null
+  }& {
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    activate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resetPassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resetFactors?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    expirePassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    forgotPassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    changeRecoveryQuestion?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    reactivate?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    changePassword?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    schema?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    suspend?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    unsuspend?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    unlock?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    type?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  }
+)& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expirePasswordWithTempPassword
+
+`users.expirePasswordWithTempPassword`
+
+Expire the password with a temporary password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.expirePasswordWithTempPassword({ id: '0oa72lrepvp4WqEET1d9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | An ID, login, or login shortname (as long as the shortname is unambiguous) of an existing Okta user |
+| `revokeSessions` | `boolean` | No | Revokes the user's existing sessions if `true` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tempPassword` | `string \| null` | No | A temporary password that the user can sign in with. This is only returned when expiring a password with a temporary password. |
+
+
+
+---
+
+## factors.activate
+
+`users.factors.activate`
+
+Activate a factor (POST /api/v1/users/&#123;userId&#125;/factors/&#123;factorId&#125;/lifecycle/activate).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.factors.activate({ userId: '00ub0oNGTSWTBKOLGLNR', factorId: 'zAgrsaBe0wVGRugDYtdv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `factorId` | `string` | Yes | ID of an existing user factor |
+| `passCode` | `string` | No | OTP for the current time window |
+| `useNumberMatchingChallenge` | `boolean` | No | Select whether to use a number matching challenge for a `push` factor. &gt; **Note:** Sending a request with a body is required when you verify a `push` factor with a number matching challenge. |
+| `clientData` | `string \| string` | No | — |
+| `registrationData` | `string` | No | Base64-encoded registration data from the U2F token |
+| `attestation` | `string` | No | Base64-encoded attestation from the Passkey (FIDO2 WebAuthn) authenticator |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneExtension?: string | null | null,
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    email?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null,
+    deviceToken?: string | null,
+    deviceType?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    version?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    authenticatorName?: string | null,
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factors.enroll
+
+`users.factors.enroll`
+
+Enroll a factor (POST /api/v1/users/&#123;userId&#125;/factors).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.factors.enroll({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `updatePhone` | `boolean` | No | If `true`, indicates that you are replacing the currently registered phone number for the specified user. This parameter is ignored if the existing phone number is used by an activated factor. |
+| `templateId` | `string` | No | ID of an existing custom SMS template. See the [SMS Templates API](../Template). This parameter is only used by `sms` factors. If the provided ID doesn't exist, the default template is used instead. |
+| `tokenLifetimeSeconds` | `number` | No | Defines how long the token remains valid |
+| `activate` | `boolean` | No | If `true`, the factor is immediately activated as part of the enrollment. An activation process isn't required. Currently auto-activation is supported by `sms`, `call`, `email` and `token:hotp` (Custom TOTP) factors. |
+| `acceptLanguage` | `string` | No | An ISO 639-1 two-letter language code that defines a localized message to send. This parameter is only used by `sms` factors. If a localized message doesn't exist or the `templateId` is incorrect, the default template is used instead. |
+| `factorType` | `any \| any \| call \| email \| push \| question \| signed_nonce \| sms \| token \| token:hardware \| token:hotp \| token:software:totp \| u2f \| web \| webauthn \| any \| any \| any \| any \| any \| any \| any \| any \| any` | No | — |
+| `profile` | `object` | No | — |
+| `provider` | `OKTA \| RSA \| SYMANTEC \| YUBICO \| CUSTOM \| GOOGLE \| FIDO \| DUO` | No | — |
+| `status` | `ACTIVE \| DISABLED \| ENROLLED \| EXPIRED \| INACTIVE \| NOT_SETUP \| PENDING_ACTIVATION` | No | Status of the factor |
+| `_links` | `object` | No | — |
+| `verify` | `object` | No | — |
+| `factorProfileId` | `string` | No | ID of an existing Custom TOTP factor profile. To create this, see [Custom TOTP factor](https://help.okta.com/okta_help.htm?id=ext-mfa-totp). |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneExtension?: string | null,
+  phoneNumber?: string
+} | {
+  email?: string
+} | {
+  credentialId?: string,
+  deviceToken?: string,
+  deviceType?: string,
+  name?: string,
+  platform?: string,
+  version?: string
+} | {
+  answer?: string,
+  question?: disliked_food | name_of_first_plush_toy | first_award | favorite_security_question | favorite_toy | first_computer_game | favorite_movie_quote | first_sports_team_mascot | first_music_purchase | favorite_art_piece | grandmother_favorite_desert | first_thing_cooked | childhood_dream_job | first_kiss_location | place_where_significant_other_was_met | favorite_vacation_location | new_years_two_thousand | favorite_speaker_actor | favorite_book_movie_character | favorite_sports_player
+} | {
+  phoneNumber?: string
+} | {
+  credentialId?: string
+} | {
+  sharedSecret?: string
+} | {
+  credentialId?: string
+} | {
+  credentialId?: string
+} | {
+  authenticatorName?: string,
+  credentialId?: string
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  activate?: any & {
+    href: string
+  },
+  cancel?: any & {
+    href: string
+  },
+  deactivate?: any & {
+    href: string
+  },
+  enroll?: any & {
+    href: string
+  },
+  factor?: any & {
+    href: string
+  },
+  poll?: any & {
+    href: string
+  },
+  qrcode?: any & {
+    href: string
+  },
+  question?: any & {
+    href: string
+  },
+  resend?: any & {
+    href: string
+  },
+  send?: any & {
+    href: string
+  },
+  self?: {
+    href: string
+  }& any,
+  user?: any & {
+    href: string
+  },
+  verify?: any & {
+    href: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="verify full type">
+
+```text
+{
+  passCode?: string
+} | {
+  nextPassCode?: number,
+  passCode?: string
+} | {
+  passCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneExtension?: string | null | null,
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    email?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null,
+    deviceToken?: string | null,
+    deviceType?: string | null,
+    name?: string | null,
+    platform?: string | null,
+    version?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    answer?: string | null,
+    question?: string | null,
+    questionText?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  verify?: {
+    passCode?: string | null
+  } | {
+    nextPassCode?: number | null,
+    passCode?: string | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  verify?: {
+    passCode?: string | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    sharedSecret?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  factorProfileId?: string | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    credentialId?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+… 347 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factors.get
+
+`users.factors.get`
+
+Retrieve a factor (GET /api/v1/users/&#123;userId&#125;/factors/&#123;factorId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.factors.get({ userId: '00ub0oNGTSWTBKOLGLNR', factorId: 'zAgrsaBe0wVGRugDYtdv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `factorId` | `string` | Yes | ID of an existing user factor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | Timestamp when the factor was enrolled |
+| `factorType` | `string \| null` | No | Type of factor |
+| `id` | `string \| null` | No | ID of the factor |
+| `lastUpdated` | `string \| null` | No | Timestamp when the factor was last updated |
+| `profile` | `object \| null` | No | Specific attributes related to the factor |
+| `provider` | `string \| null` | No | Provider for the factor. Each provider can support a subset of factor types. |
+| `status` | `string \| null` | No | Status of the factor |
+| `vendorName` | `string \| null` | No | Name of the factor vendor. This is usually the same as the provider except for On-Prem MFA, which depends on admin settings. |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  activate?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  cancel?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  deactivate?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  enroll?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  factor?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  poll?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  qrcode?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  question?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  resend?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  send?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  self?: {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  }& any | null,
+  user?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null,
+  verify?: any & {
+    hints?: {
+      allow?: string[] | null
+    } | null,
+    href?: string | null,
+    name?: string | null,
+    templated?: boolean | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## factors.list
+
+`users.factors.list`
+
+List all enrolled factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.factors.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      phoneExtension?: string | null | null,
+      phoneNumber?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      email?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      credentialId?: string | null,
+      deviceToken?: string | null,
+      deviceType?: string | null,
+      name?: string | null,
+      platform?: string | null,
+      version?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      answer?: string | null,
+      question?: string | null,
+      questionText?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      phoneNumber?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      credentialId?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null,
+    verify?: {
+      passCode?: string | null
+    } | {
+      nextPassCode?: number | null,
+      passCode?: string | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      credentialId?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null,
+    verify?: {
+      passCode?: string | null
+    } | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      sharedSecret?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      resend?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      send?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      self?: {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      }& any | null,
+      user?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      verify?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null
+    } | null,
+    factorProfileId?: string | null
+  } | {
+    created?: string | null,
+    factorType?: string & any | null,
+    id?: string | null,
+    lastUpdated?: string | null,
+    profile?: {
+      credentialId?: string | null
+    } | null,
+    provider?: string & string | null,
+    status?: string | null,
+    vendorName?: string | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      activate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      cancel?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      deactivate?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      enroll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      factor?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      poll?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      qrcode?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+        type?: string | null
+      } | null,
+      question?: any & {
+        hints?: {
+          allow?: string[] | null
+        } | null,
+        href?: string | null,
+        name?: string | null,
+        templated?: boolean | null,
+… 447 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factors.resend
+
+`users.factors.resend`
+
+Resend a factor enrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.factors.resend({ userId: '00ub0oNGTSWTBKOLGLNR', factorId: 'zAgrsaBe0wVGRugDYtdv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `factorId` | `string` | Yes | ID of an existing user factor |
+| `templateId` | `string` | No | ID of an existing custom SMS template. See the [SMS Templates API](../Template). This parameter is only used by `sms` factors. |
+| `factorType` | `any` | No | — |
+| `profile` | `object` | No | — |
+| `provider` | `OKTA` | No | — |
+| `status` | `ACTIVE \| DISABLED \| ENROLLED \| EXPIRED \| INACTIVE \| NOT_SETUP \| PENDING_ACTIVATION` | No | Status of the factor |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  phoneExtension?: string | null,
+  phoneNumber?: string
+} | {
+  email?: string
+} | {
+  phoneNumber?: string
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  activate?: any & {
+    href: string
+  },
+  cancel?: any & {
+    href: string
+  },
+  deactivate?: any & {
+    href: string
+  },
+  enroll?: any & {
+    href: string
+  },
+  factor?: any & {
+    href: string
+  },
+  poll?: any & {
+    href: string
+  },
+  qrcode?: any & {
+    href: string
+  },
+  question?: any & {
+    href: string
+  },
+  resend?: any & {
+    href: string
+  },
+  send?: any & {
+    href: string
+  },
+  self?: {
+    href: string
+  }& any,
+  user?: any & {
+    href: string
+  },
+  verify?: any & {
+    href: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneExtension?: string | null | null,
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    email?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  created?: string | null,
+  factorType?: string & any | null,
+  id?: string | null,
+  lastUpdated?: string | null,
+  profile?: {
+    phoneNumber?: string | null
+  } | null,
+  provider?: string & string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factors.unenroll
+
+`users.factors.unenroll`
+
+Unenroll a factor (DELETE /api/v1/users/&#123;userId&#125;/factors/&#123;factorId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.users.factors.unenroll({ userId: '00ub0oNGTSWTBKOLGLNR', factorId: 'zAgrsaBe0wVGRugDYtdv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `factorId` | `string` | Yes | ID of an existing user factor |
+| `removeRecoveryEnrollment` | `boolean` | No | If `true`, removes the phone number as both a recovery method and a factor. This parameter is only used for the `sms` and `call` factors. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## factors.verify
+
+`users.factors.verify`
+
+Verify a factor (POST /api/v1/users/&#123;userId&#125;/factors/&#123;factorId&#125;/verify).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.users.factors.verify({ userId: '00ub0oNGTSWTBKOLGLNR', factorId: 'zAgrsaBe0wVGRugDYtdv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+| `factorId` | `string` | Yes | ID of an existing user factor |
+| `templateId` | `string` | No | ID of an existing custom SMS template. See the [SMS Templates API](../Template). This parameter is only used by `sms` factors. |
+| `tokenLifetimeSeconds` | `number` | No | Defines how long the token remains valid |
+| `xForwardedFor` | `string` | No | Public IP address for the user agent |
+| `userAgent` | `string` | No | Type of user agent detected when the request is made. Required to verify `push` factors. |
+| `acceptLanguage` | `string` | No | An ISO 639-1 two-letter language code that defines a localized message to send. This parameter is only used by `sms` factors. If a localized message doesn't exist or the `templateId` is incorrect, the default template is used instead. |
+| `passCode` | `string` | No | OTP for the current time window |
+| `useNumberMatchingChallenge` | `boolean` | No | Select whether to use a number matching challenge for a `push` factor. &gt; **Note:** Sending a request with a body is required when you verify a `push` factor with a number matching challenge. |
+| `answer` | `string` | No | Answer to the question |
+| `clientData` | `string \| string` | No | — |
+| `signatureData` | `any \| string` | No | — |
+| `authenticatorData` | `string` | No | Base64-encoded authenticator data from the Passkey (FIDO2 WebAuthn) authenticator |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  expiresAt?: string | null,
+  factorMessage?: string | null | null,
+  factorResult?: string | null,
+  profile?: Record<string, {
+  }> | null,
+  _embedded?: Record<string, {
+  } | null> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+} | {
+  expiresAt?: string | null,
+  factorMessage?: string | null | null,
+  factorResult?: string | null,
+  profile?: Record<string, {
+  }> | null,
+  _embedded?: {
+    challenge?: {
+      correctAnswer?: number | null
+    } | null | null
+  }& Record<string, {
+  } | null> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factorsCatalog.list
+
+`users.factorsCatalog.list`
+
+List all supported factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.factorsCatalog.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  enrollment?: string | null,
+  factorType?: string | null,
+  provider?: string | null,
+  status?: string | null,
+  vendorName?: string | null,
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    activate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    cancel?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    deactivate?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    enroll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    factor?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    poll?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    qrcode?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    question?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    resend?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    send?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    self?: {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    }& any | null,
+    user?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null,
+    verify?: any & {
+      hints?: {
+        allow?: string[] | null
+      } | null,
+      href?: string | null,
+      name?: string | null,
+      templated?: boolean | null,
+      type?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## factorsQuestions.list
+
+`users.factorsQuestions.list`
+
+List all supported security questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.users.factorsQuestions.list({ userId: '00ub0oNGTSWTBKOLGLNR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of an existing Okta user |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answer?: string | null,
+  question?: string | null,
+  questionText?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

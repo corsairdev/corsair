@@ -1,0 +1,1031 @@
+---
+title: "Elasticsearch API: Ml Anomaly, part 2 of 2"
+sidebarTitle: "Ml Anomaly (2/2)"
+description: "Elasticsearch API reference for Ml Anomaly, part 2 of 2: 3 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `mlAnomaly.updateJob` to `mlAnomaly.upgradeJobSnapshot`. Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateJob
+
+`mlAnomaly.updateJob`
+
+Update an anomaly detection job.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlAnomaly.updateJob({ job_id: 'checkout-latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `allow_lazy_open` | `boolean` | No | Advanced configuration option. Specifies whether this job can open when there is insufficient machine learning node capacity for it to be immediately assigned to a node. If `false` and a machine learning node with capacity to run the job cannot immediately be found, the open anomaly detection jobs API returns an error. However, this is also subject to the cluster-wide `xpack.ml.max_lazy_ml_nodes` setting. If this option is set to `true`, the open anomaly detection jobs API does not return an error and the job waits in the opening state until sufficient machine learning node capacity is available. |
+| `analysis_limits` | `object` | No | — |
+| `background_persist_interval` | `string \| -1 \| 0` | No | Advanced configuration option. The time between each periodic persistence of the model. The default value is a randomized value between 3 to 4 hours, which avoids all jobs persisting at exactly the same time. The smallest allowed value is 1 hour. For very large models (several GB), persistence could take 10-20 minutes, so do not set the value too low. If the job is open when you make the update, you must stop the datafeed, close the job, then reopen the job and restart the datafeed for the changes to take effect. |
+| `custom_settings` | `object` | No | Advanced configuration option. Contains custom meta data about the job. For example, it can contain custom URL information as shown in Adding custom URLs to machine learning results. |
+| `categorization_filters` | `string[]` | No | — |
+| `description` | `string` | No | A description of the job. |
+| `model_plot_config` | `object` | No | — |
+| `model_prune_window` | `string \| -1 \| 0` | No | — |
+| `daily_model_snapshot_retention_after_days` | `number` | No | Advanced configuration option, which affects the automatic removal of old model snapshots for this job. It specifies a period of time (in days) after which only the first snapshot per day is retained. This period is relative to the timestamp of the most recent snapshot for this job. Valid values range from 0 to `model_snapshot_retention_days`. For jobs created before version 7.8.0, the default value matches `model_snapshot_retention_days`. |
+| `model_snapshot_retention_days` | `number` | No | Advanced configuration option, which affects the automatic removal of old model snapshots for this job. It specifies the maximum period of time (in days) that snapshots are retained. This period is relative to the timestamp of the most recent snapshot for this job. |
+| `renormalization_window_days` | `number` | No | Advanced configuration option. The period over which adjustments to the score are applied, as new data is seen. |
+| `results_retention_days` | `number` | No | Advanced configuration option. The period of time (in days) that results are retained. Age is calculated relative to the timestamp of the latest bucket result. If this property has a non-null value, once per day at 00:30 (server time), results that are the specified number of days older than the latest bucket result are deleted from Elasticsearch. The default value is null, which means all results are retained. |
+| `groups` | `string[]` | No | A list of job groups. A job can belong to no groups or many. |
+| `detectors` | `object \| object[]` | No | A detector update object or an array of detector update objects. |
+| `per_partition_categorization` | `object` | No | Settings related to how categorization interacts with partition fields. |
+
+<AccordionGroup>
+<Accordion title="analysis_limits full type">
+
+```text
+{
+  model_memory_limit: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_settings full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="model_plot_config full type">
+
+```text
+{
+  annotations_enabled?: boolean,
+  enabled?: boolean,
+  terms?: string
+}
+```
+</Accordion>
+
+<Accordion title="detectors full type">
+
+```text
+{
+  detector_index: number,
+  description?: string,
+  custom_rules?: {
+    actions?: (skip_result | skip_model_update)[],
+    conditions?: {
+      applies_to: actual | typical | diff_from_typical | time,
+      operator: gt | gte | lt | lte,
+      value: number
+    }[],
+    scope?: Record<string, {
+      filter_id: string,
+      filter_type?: include | exclude
+    }>
+  }[]
+} | {
+  detector_index: number,
+  description?: string,
+  custom_rules?: {
+    actions?: (skip_result | skip_model_update)[],
+    conditions?: {
+      applies_to: actual | typical | diff_from_typical | time,
+      operator: gt | gte | lt | lte,
+      value: number
+    }[],
+    scope?: Record<string, {
+      filter_id: string,
+      filter_type?: include | exclude
+    }>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="per_partition_categorization full type">
+
+```text
+{
+  enabled?: boolean,
+  stop_on_warn?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_lazy_open` | `boolean \| null` | No | — |
+| `analysis_config` | `object \| null` | No | — |
+| `analysis_limits` | `object \| null` | No | — |
+| `background_persist_interval` | `string \| string \| string \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `finished_time` | `number \| null` | No | — |
+| `custom_settings` | `Record<string, string> \| null` | No | — |
+| `daily_model_snapshot_retention_after_days` | `number \| null` | No | — |
+| `data_description` | `object \| null` | No | — |
+| `datafeed_config` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `groups` | `string[] \| null` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `job_type` | `string \| null` | No | — |
+| `job_version` | `string \| null` | No | — |
+| `model_plot_config` | `object \| null` | No | — |
+| `model_snapshot_id` | `string \| null` | No | — |
+| `model_snapshot_retention_days` | `number \| null` | No | — |
+| `renormalization_window_days` | `number \| null` | No | — |
+| `results_index_name` | `string \| null` | No | — |
+| `results_retention_days` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="analysis_config full type">
+
+```text
+{
+  bucket_span?: string | string | string | null,
+  detectors?: {
+    function?: string | null,
+    by_field_name?: string | null,
+    custom_rules?: {
+      actions?: string[] | null,
+      conditions?: {
+        applies_to?: string | null,
+        operator?: string | null,
+        value?: number | null
+      }[] | null,
+      scope?: Record<string, {
+        filter_id?: string | null,
+        filter_type?: string | null
+      }> | null
+    }[] | null,
+    detector_description?: string | null,
+    detector_index?: number | null,
+    exclude_frequent?: string | null,
+    field_name?: string | null,
+    over_field_name?: string | null,
+    partition_field_name?: string | null,
+    use_null?: boolean | null
+  }[] | null,
+  influencers?: string[] | null,
+  categorization_analyzer?: string | {
+    char_filter?: (string | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      escaped_tags?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      mappings?: string[] | null,
+      mappings_path?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      flags?: string | null,
+      pattern?: string | null,
+      replacement?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      mode?: string | null,
+      name?: string | null,
+      unicode_set_filter?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      normalize_kana?: boolean | null,
+      normalize_kanji?: boolean | null
+    })[] | null,
+    filter?: (string | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      preserve_original?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      ignored_scripts?: string[] | null,
+      output_unigrams?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      common_words?: string | string[] | null,
+      common_words_path?: string | null,
+      ignore_case?: boolean | null,
+      query_mode?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      filter?: string[] | null,
+      script?: any | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      delimiter?: string | null,
+      encoding?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_gram?: number | null,
+      min_gram?: number | null,
+      side?: string | null,
+      preserve_original?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      articles?: string | string[] | null,
+      articles_path?: string | null,
+      articles_case?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_output_size?: number | null,
+      separator?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      dedup?: boolean | null,
+      dictionary?: string | null,
+      locale?: string | null,
+      longest_only?: boolean | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        max_subword_size?: number | null,
+        min_subword_size?: number | null,
+        min_word_size?: number | null,
+        only_longest_match?: boolean | null,
+        word_list?: string[] | null,
+        word_list_path?: string | null
+      }
+    )& {
+      type?: string | null,
+      hyphenation_patterns_path?: string | null,
+      no_sub_matches?: boolean | null,
+      no_overlapping_matches?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      mode?: string | null,
+      types?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      keep_words?: string[] | null,
+      keep_words_case?: boolean | null,
+      keep_words_path?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      ignore_case?: boolean | null,
+      keywords?: string | string[] | null,
+      keywords_path?: string | null,
+      keywords_pattern?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max?: number | null,
+      min?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      consume_all_tokens?: boolean | null,
+      max_token_count?: number | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      language?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      bucket_count?: number | null,
+      hash_count?: number | null,
+      hash_set_size?: number | null,
+      with_rotation?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      filters?: string[] | null,
+      preserve_original?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_gram?: number | null,
+      min_gram?: number | null,
+      preserve_original?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      stoptags?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      patterns?: string[] | null,
+      preserve_original?: boolean | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      all?: boolean | null,
+      flags?: string | null,
+      pattern?: string | null,
+      replacement?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      script?: any | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      filler_token?: string | null,
+      max_shingle_size?: number | string | null,
+      min_shingle_size?: number | string | null,
+      output_unigrams?: boolean | null,
+      output_unigrams_if_no_shingles?: boolean | null,
+      token_separator?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      language?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      rules?: string[] | null,
+      rules_path?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      language?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      ignore_case?: boolean | null,
+      remove_trailing?: boolean | null,
+      stopwords?: string | string | string[] | null,
+      stopwords_path?: string | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        expand?: boolean | null,
+        format?: string | null,
+        lenient?: boolean | null,
+        synonyms?: string[] | null,
+        synonyms_path?: string | null,
+        synonyms_set?: string | string[] | null,
+        tokenizer?: string | null,
+        updateable?: boolean | null
+      }
+    )& {
+      type?: string | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        expand?: boolean | null,
+        format?: string | null,
+        lenient?: boolean | null,
+        synonyms?: string[] | null,
+        synonyms_path?: string | null,
+        synonyms_set?: string | string[] | null,
+        tokenizer?: string | null,
+        updateable?: boolean | null
+      }
+    )& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      only_on_same_position?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        catenate_all?: boolean | null,
+        catenate_numbers?: boolean | null,
+        catenate_words?: boolean | null,
+        generate_number_parts?: boolean | null,
+        generate_word_parts?: boolean | null,
+        preserve_original?: boolean | string | null,
+        protected_words?: string[] | null,
+        protected_words_path?: string | null,
+        split_on_case_change?: boolean | null,
+        split_on_numerics?: boolean | null,
+        stem_english_possessive?: boolean | null,
+        type_table?: string[] | null,
+        type_table_path?: string | null
+      }
+    )& {
+      type?: string | null,
+      adjust_offsets?: boolean | null,
+      ignore_keywords?: boolean | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        catenate_all?: boolean | null,
+        catenate_numbers?: boolean | null,
+        catenate_words?: boolean | null,
+        generate_number_parts?: boolean | null,
+        generate_word_parts?: boolean | null,
+        preserve_original?: boolean | string | null,
+        protected_words?: string[] | null,
+        protected_words_path?: string | null,
+        split_on_case_change?: boolean | null,
+        split_on_numerics?: boolean | null,
+        stem_english_possessive?: boolean | null,
+        type_table?: string[] | null,
+        type_table_path?: string | null
+      }
+    )& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      stopwords?: string | string | string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      minimum_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      use_romaji?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      stoptags?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      alternate?: string | null,
+      caseFirst?: string | null,
+      caseLevel?: boolean | null,
+      country?: string | null,
+      decomposition?: string | null,
+      hiraganaQuaternaryMode?: boolean | null,
+      language?: string | null,
+      numeric?: boolean | null,
+      rules?: string | null,
+      strength?: string | null,
+      variableTop?: string | null,
+      variant?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      unicode_set_filter?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      name?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      dir?: string | null,
+      id?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      encoder?: string | null,
+      languageset?: string | string[] | null,
+      max_code_len?: number | null,
+      name_type?: string | null,
+      replace?: boolean | null,
+      rule_type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      stopwords?: string | string | string[] | null,
+      stopwords_path?: string | null,
+      ignore_case?: boolean | null,
+      remove_trailing?: boolean | null
+    } | (
+      {
+        version?: string | null
+      }& {
+        max_subword_size?: number | null,
+        min_subword_size?: number | null,
+        min_word_size?: number | null,
+        only_longest_match?: boolean | null,
+        word_list?: string[] | null,
+        word_list_path?: string | null
+      }
+    )& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      stopwords?: string | string | string[] | null,
+      stopwords_path?: string | null,
+      ignore_case?: boolean | null,
+      remove_trailing?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    })[] | null,
+    tokenizer?: string | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      tokenize_on_chars?: string[] | null,
+      max_token_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_token_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      custom_token_chars?: string | null,
+      max_gram?: number | null,
+      min_gram?: number | null,
+      token_chars?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      buffer_size?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      custom_token_chars?: string | null,
+      max_gram?: number | null,
+      min_gram?: number | null,
+      token_chars?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      buffer_size?: number | string | null,
+      delimiter?: string | null,
+      replacement?: string | null,
+      reverse?: boolean | string | null,
+      skip?: number | string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      flags?: string | null,
+      group?: number | null,
+      pattern?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      pattern?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      pattern?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_token_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_token_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      max_token_length?: number | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      rule_files?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      discard_punctuation?: boolean | null,
+      mode?: string | null,
+      nbest_cost?: number | null,
+      nbest_examples?: string | null,
+      user_dictionary?: string | null,
+      user_dictionary_rules?: string[] | null,
+      discard_compound_token?: boolean | null,
+      lenient?: boolean | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null,
+      decompound_mode?: string | null,
+      discard_punctuation?: boolean | null,
+      user_dictionary?: string | null,
+      user_dictionary_rules?: string[] | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | {
+      version?: string | null
+    }& {
+      type?: string | null
+    } | null
+  } | null,
+  categorization_field_name?: string | null,
+  categorization_filters?: string[] | null,
+  latency?: string | string | string | null,
+  model_prune_window?: string | string | string | null,
+  multivariate_by_fields?: boolean | null,
+  per_partition_categorization?: {
+    enabled?: boolean | null,
+    stop_on_warn?: boolean | null
+  } | null,
+  summary_count_field_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="analysis_limits full type">
+
+```text
+{
+  categorization_examples_limit?: number | null,
+  model_memory_limit?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_description full type">
+
+```text
+{
+  format?: string | null,
+  time_field?: string | null,
+  time_format?: string | null,
+  field_delimiter?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="datafeed_config full type">
+
+```text
+{
+  aggregations?: Record<string, any> | null,
+  authorization?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    roles?: string[] | null,
+    service_account?: string | null
+  } | null,
+  chunking_config?: {
+    mode?: string | null,
+    time_span?: string | string | string | null
+  } | null,
+  datafeed_id?: string | null,
+  frequency?: string | string | string | null,
+  indices?: string[] | null,
+  indexes?: string[] | null,
+  job_id?: string | null,
+  max_empty_searches?: number | null,
+  query?: any | null,
+  query_delay?: string | string | string | null,
+  script_fields?: Record<string, any> | null,
+  scroll_size?: number | null,
+  delayed_data_check_config?: {
+    check_window?: string | string | string | null,
+    enabled?: boolean | null
+  } | null,
+  runtime_mappings?: any | null,
+  indices_options?: {
+    allow_no_indices?: boolean | null,
+    expand_wildcards?: string | string[] | null,
+    ignore_unavailable?: boolean | null,
+    ignore_throttled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="model_plot_config full type">
+
+```text
+{
+  annotations_enabled?: boolean | null,
+  enabled?: boolean | null,
+  terms?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModelSnapshot
+
+`mlAnomaly.updateModelSnapshot`
+
+Update a snapshot (POST /_ml/anomaly_detectors/&#123;job_id&#125;/model_snapshots/&#123;snapshot_id&#125;/_update).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlAnomaly.updateModelSnapshot({ job_id: 'checkout-latency', snapshot_id: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `snapshot_id` | `string` | Yes | — |
+| `description` | `string` | No | A description of the model snapshot. |
+| `retain` | `boolean` | No | If `true`, this snapshot will not be deleted during automatic cleanup of snapshots older than `model_snapshot_retention_days`. However, this snapshot will be deleted when the job is deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | — |
+| `model` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  description?: string | null,
+  job_id?: string | null,
+  latest_record_time_stamp?: number | null,
+  latest_result_time_stamp?: number | null,
+  min_version?: string | null,
+  model_size_stats?: {
+    bucket_allocation_failures_count?: number | null,
+    job_id?: string | null,
+    log_time?: string | number | null,
+    memory_status?: string | null,
+    model_bytes?: number | string | null,
+    model_bytes_exceeded?: number | string | null,
+    model_bytes_memory_limit?: number | string | null,
+    output_memory_allocator_bytes?: number | string | null,
+    peak_model_bytes?: number | string | null,
+    assignment_memory_basis?: string | null,
+    result_type?: string | null,
+    total_by_field_count?: number | null,
+    total_over_field_count?: number | null,
+    total_partition_field_count?: number | null,
+    categorization_status?: string | null,
+    categorized_doc_count?: number | null,
+    dead_category_count?: number | null,
+    failed_category_count?: number | null,
+    frequent_category_count?: number | null,
+    rare_category_count?: number | null,
+    total_category_count?: number | null,
+    timestamp?: number | null
+  } | null,
+  retain?: boolean | null,
+  snapshot_doc_count?: number | null,
+  snapshot_id?: string | null,
+  timestamp?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgradeJobSnapshot
+
+`mlAnomaly.upgradeJobSnapshot`
+
+Upgrade a snapshot (POST /_ml/anomaly_detectors/&#123;job_id&#125;/model_snapshots/&#123;snapshot_id&#125;/_upgrade).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.mlAnomaly.upgradeJobSnapshot({ job_id: 'checkout-latency', snapshot_id: 'checkout-2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `snapshot_id` | `string` | Yes | — |
+| `wait_for_completion` | `boolean` | No | When true, the API won’t respond until the upgrade is complete. Otherwise, it responds as soon as the upgrade task is assigned to a node. |
+| `timeout` | `string \| -1 \| 0` | No | Controls the time to wait for the request to complete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string \| null` | No | The ID of the node that the upgrade task was started on if it is still running. In serverless this will be the "serverless". |
+| `completed` | `boolean \| null` | No | When true, this means the task is complete. When false, it is still running. |
+
+
+
+---
+

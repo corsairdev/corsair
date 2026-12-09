@@ -1,0 +1,1259 @@
+---
+title: "Moneybird API: Documents, part 2 of 2"
+sidebarTitle: "Documents (2/2)"
+description: "Moneybird API reference for Documents, part 2 of 2: 10 `moneybird.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `documents.receipts.update` to `documents.typelessDocuments.listVersions`. Part of the [Moneybird API reference](/plugins/moneybird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## receipts.update
+
+`documents.receipts.update`
+
+Update a receipt (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.documents.receipts.update({
+	id: '458026356994737217',
+	receipt: { reference: 'PO-42' },
+	payment: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `receipt` | `object` | No | — |
+| `payment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  contact_id?: string | number,
+  reference?: string,
+  date?: string,
+  currency?: string,
+  prices_are_incl_tax?: boolean | string,
+  details_attributes?: Record<string, {
+    id?: string | number,
+    description?: string,
+    period?: string,
+    price?: string | number | null,
+    amount?: number | string,
+    tax_rate_id?: string | number,
+    ledger_account_id?: string | number,
+    project_id?: string | number,
+    product_id?: string | number,
+    row_order?: number | string,
+    is_optional?: boolean | string,
+    is_selected?: boolean | string,
+    _destroy?: boolean | string,
+    automated_tax_enabled?: boolean | string
+  }> | {
+    id?: string | number,
+    description?: string,
+    period?: string,
+    price?: string | number | null,
+    amount?: number | string,
+    tax_rate_id?: string | number,
+    ledger_account_id?: string | number,
+    project_id?: string | number,
+    product_id?: string | number,
+    row_order?: number | string,
+    is_optional?: boolean | string,
+    is_selected?: boolean | string,
+    _destroy?: boolean | string,
+    automated_tax_enabled?: boolean | string
+  }[],
+  fiscal_allocations_attributes?: Record<string, {
+    id?: string | number,
+    ledger_account_id?: string | number,
+    private_ledger_account_id?: string | number,
+    percentage?: string | number | null,
+    _destroy?: boolean | string
+  }> | {
+    id?: string | number,
+    ledger_account_id?: string | number,
+    private_ledger_account_id?: string | number,
+    percentage?: string | number | null,
+    _destroy?: boolean | string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  financial_account_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact` | `object \| null` | No | — |
+| `reference` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | The date of the record itself. It does not say which periods the amounts belong to, because a detail can carry its own `period` and a record dated in one month can cover another. Read `details[].period` for the periods; only a detail without a period of its own lands on this date. |
+| `due_date` | `string \| null \| null` | No | — |
+| `entry_number` | `number \| null \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `currency` | `string \| null \| null` | No | — |
+| `exchange_rate` | `string \| number \| null \| null` | No | — |
+| `revenue_invoice` | `boolean \| null \| null` | No | — |
+| `prices_are_incl_tax` | `boolean \| null \| null` | No | — |
+| `origin` | `string \| null \| null` | No | — |
+| `paid_at` | `string \| null \| null` | No | — |
+| `tax_number` | `string \| null \| null` | No | — |
+| `total_price_excl_tax` | `string \| null \| null` | No | — |
+| `total_price_excl_tax_base` | `string \| null \| null` | No | — |
+| `total_price_incl_tax` | `string \| null \| null` | No | — |
+| `total_price_incl_tax_base` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `details` | `object[] \| null` | No | — |
+| `fiscal_allocations` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: string | null | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  tax_rate_id?: string | number | null,
+  ledger_account_id?: string | number | null,
+  project_id?: string | number | null | null,
+  product_id?: string | number | null | null,
+  amount?: string | null | null,
+  amount_decimal?: string | null | null,
+  description?: string | null,
+  price?: string | null,
+  period?: string | null | null,
+  row_order?: number | null,
+  total_price_excl_tax_with_discount?: string | number | null | null,
+  total_price_excl_tax_with_discount_base?: string | number | null | null,
+  tax_report_reference?: (string | null)[] | null,
+  mandatory_tax_text?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  is_optional?: boolean | null,
+  is_selected?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fiscal_allocations full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  ledger_account_id?: string | number | null,
+  private_ledger_account_id?: string | number | null,
+  percentage?: string | number | null | null,
+  price?: string | number | null | null,
+  price_base?: string | number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  invoice_type?: string | null,
+  invoice_id?: string | number | null,
+  financial_account_id?: string | number | null | null,
+  user_id?: string | number | null,
+  payment_transaction_id?: string | number | null | null,
+  transaction_identifier?: string | null | null,
+  price?: string | number | null | null,
+  price_base?: string | number | null | null,
+  payment_date?: string | null,
+  credit_invoice_id?: string | number | null | null,
+  financial_mutation_id?: string | number | null | null,
+  ledger_account_id?: string | number | null | null,
+  linked_payment_id?: string | number | null | null,
+  manual_payment_action?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  entity_id?: string | number | null | null,
+  entity_type?: string | null,
+  user_id?: string | number | null,
+  assignee_id?: string | number | null | null,
+  todo?: boolean | string | null | null,
+  note?: string | null | null,
+  completed_at?: string | null | null,
+  completed_by_id?: string | number | null | null,
+  todo_type?: string | null | null,
+  data?: {
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  rotation?: number | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## typelessDocuments.attachments.create
+
+`documents.typelessDocuments.attachments.create`
+
+Add attachment to typeless document: add an attachment to a typeless document (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.attachments.create({
+	id: '458026356994737217',
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'invoice.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `file` | `string \| object \| custom` | No | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## typelessDocuments.attachments.delete
+
+`documents.typelessDocuments.attachments.delete`
+
+Delete an attachment (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.attachments.delete({ id: '458026356994737217', attachment_id: '442001234567000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `attachment_id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Moneybird accepted the call; it answered with no body. |
+
+
+
+---
+
+## typelessDocuments.attachments.download
+
+`documents.typelessDocuments.attachments.download`
+
+Download attachment: download the attachment (returned as a file) (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.attachments.download({ id: '458026356994737217', attachment_id: '442001234567000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+| `attachment_id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## typelessDocuments.create
+
+`documents.typelessDocuments.create`
+
+Create a new typeless document (scope: documents)
+
+**Risk:** `write`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.create({
+	typeless_document: { reference: 'PO-42' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `typeless_document` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="typeless_document full type">
+
+```text
+{
+  reference?: string,
+  date?: string,
+  contact_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact` | `object \| null` | No | — |
+| `reference` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `origin` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: string | null | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  rotation?: number | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## typelessDocuments.delete
+
+`documents.typelessDocuments.delete`
+
+Delete a typeless document (scope: documents)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.delete({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output:** `number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## typelessDocuments.fetchByIds
+
+`documents.typelessDocuments.fetchByIds`
+
+Fetch typeless documents with given ids: given a list of document ids, returns the document information belonging to the documents (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.fetchByIds({
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `ids` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  contact_id?: string | number | null | null,
+  contact?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    company_name?: string | null | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    address1?: string | null | null,
+    address2?: string | null | null,
+    zipcode?: string | null | null,
+    city?: string | null | null,
+    country?: string | null,
+    phone?: string | null | null,
+    delivery_method?: string | null | null,
+    customer_id?: string | null,
+    tax_number?: string | null | null,
+    chamber_of_commerce?: string | null | null,
+    bank_account?: string | null | null,
+    is_trusted?: boolean | null,
+    max_transfer_amount?: string | null | null,
+    attention?: string | null | null,
+    email?: string | null | null,
+    email_ubl?: boolean | null,
+    send_invoices_to_attention?: string | null | null,
+    send_invoices_to_email?: string | null | null,
+    send_estimates_to_attention?: string | null | null,
+    send_estimates_to_email?: string | null | null,
+    send_reminders_to_attention?: string | null | null,
+    send_reminders_to_email?: string | null | null,
+    direct_debit?: boolean | null,
+    sepa_active?: boolean | null | null,
+    sepa_iban?: string | null | null,
+    sepa_iban_account_name?: string | null | null,
+    sepa_bic?: string | null | null,
+    sepa_mandate_id?: string | null | null,
+    sepa_mandate_date?: string | null | null,
+    sepa_sequence_type?: string | null,
+    credit_card_number?: string | null | null,
+    credit_card_reference?: string | null | null,
+    credit_card_type?: string | null | null,
+    tax_number_validated_at?: string | null | null,
+    tax_number_valid?: boolean | null | null,
+    invoice_workflow_id?: string | number | null | null,
+    estimate_workflow_id?: string | number | null | null,
+    si_identifier?: string | null | null,
+    si_identifier_type?: string | null | null,
+    moneybird_payments_mandate?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null,
+    sales_invoices_url?: string | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    custom_fields?: {
+      id?: string | number | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    contact_people?: {
+      id?: string | number | null | null,
+      contact_id?: string | number | null | null,
+      administration_id?: string | number | null,
+      firstname?: string | null | null,
+      lastname?: string | null | null,
+      phone?: string | null | null,
+      email?: string | null | null,
+      department?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      version?: number | null
+    }[] | null,
+    archived?: boolean | null
+  } | null | null,
+  reference?: string | null | null,
+  date?: string | null,
+  state?: string | null,
+  origin?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  attachments?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    attachable_id?: string | number | null,
+    attachable_type?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    rotation?: number | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## typelessDocuments.get
+
+`documents.typelessDocuments.get`
+
+Get a typeless document (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.get({ id: '458026356994737217' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `id` | `string \| number` | Yes | A unique record identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | A unique record identifier |
+| `administration_id` | `string \| number \| null` | No | A unique record identifier |
+| `contact_id` | `string \| number \| null \| null` | No | A unique record identifier |
+| `contact` | `object \| null` | No | — |
+| `reference` | `string \| null \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `origin` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `events` | `object[] \| null` | No | Use `GET /{administration_id}/events` with `entity_type` and `entity_id` instead. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  company_name?: string | null | null,
+  firstname?: string | null | null,
+  lastname?: string | null | null,
+  address1?: string | null | null,
+  address2?: string | null | null,
+  zipcode?: string | null | null,
+  city?: string | null | null,
+  country?: string | null,
+  phone?: string | null | null,
+  delivery_method?: string | null | null,
+  customer_id?: string | null,
+  tax_number?: string | null | null,
+  chamber_of_commerce?: string | null | null,
+  bank_account?: string | null | null,
+  is_trusted?: boolean | null,
+  max_transfer_amount?: string | null | null,
+  attention?: string | null | null,
+  email?: string | null | null,
+  email_ubl?: boolean | null,
+  send_invoices_to_attention?: string | null | null,
+  send_invoices_to_email?: string | null | null,
+  send_estimates_to_attention?: string | null | null,
+  send_estimates_to_email?: string | null | null,
+  send_reminders_to_attention?: string | null | null,
+  send_reminders_to_email?: string | null | null,
+  direct_debit?: boolean | null,
+  sepa_active?: boolean | null | null,
+  sepa_iban?: string | null | null,
+  sepa_iban_account_name?: string | null | null,
+  sepa_bic?: string | null | null,
+  sepa_mandate_id?: string | null | null,
+  sepa_mandate_date?: string | null | null,
+  sepa_sequence_type?: string | null,
+  credit_card_number?: string | null | null,
+  credit_card_reference?: string | null | null,
+  credit_card_type?: string | null | null,
+  tax_number_validated_at?: string | null | null,
+  tax_number_valid?: boolean | null | null,
+  invoice_workflow_id?: string | number | null | null,
+  estimate_workflow_id?: string | number | null | null,
+  si_identifier?: string | null | null,
+  si_identifier_type?: string | null | null,
+  moneybird_payments_mandate?: boolean | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  version?: number | null,
+  sales_invoices_url?: string | null,
+  notes?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    entity_id?: string | number | null | null,
+    entity_type?: string | null,
+    user_id?: string | number | null,
+    assignee_id?: string | number | null | null,
+    todo?: boolean | string | null | null,
+    note?: string | null | null,
+    completed_at?: string | null | null,
+    completed_by_id?: string | number | null | null,
+    todo_type?: string | null | null,
+    data?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | number | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  contact_people?: {
+    id?: string | number | null | null,
+    contact_id?: string | number | null | null,
+    administration_id?: string | number | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    department?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null
+  }[] | null,
+  archived?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  rotation?: number | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null | null,
+  user_id?: string | number | null,
+  action?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | number | null | null,
+  link_entity_id?: string | number | null | null,
+  link_entity_type?: string | null | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## typelessDocuments.list
+
+`documents.typelessDocuments.list`
+
+Get typeless documents, one page at a time (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Filters are `key:value` terms separated by commas (e.g. `period:this_year,state:open`). Any filter you pass replaces the defaults below entirely, so include every key you need. Available filters: \| **Filter** \| **Type** \| **Default** \| **Description** \| \| - \| - \| - \| - \| \| period \| `String` \| `this_year` \| A named period (`this_week`, `prev_week`, `next_week`, `this_month`, `prev_month`, `next_month`, `this_quarter`, `prev_quarter`, `next_quarter`, `this_year`, `prev_year`, `next_year`) or a custom range (`201301..201302`, `20130101..20130131`). A custom period must have a start and an end date. It must not be longer than 10 years and must be between `20000101` and `21000101`. For one month, use `202401..202401`, not `202401`. Without `period`, the filter does not limit the dates. The default `this_year` applies only when you send no `filter`. \| \| state \| `String` \| `all` \| `all`, `new`, `saved`, `open`, `paid`, `late` or `pending_payment`. `paid`, `late` and `pending_payment` only apply to documents with a payment lifecycle (purchase invoices and receipts) \| \| recurring \| `String` \| `all` \| `all`, `enabled` or `disabled` \| \| attachment \| `String` \| `all` \| `all`, `with` or `without` \| \| reference \| `String` \| \| Documents with the given reference value \| \| contact_id \| `Integer` \| \| Documents belonging to the given contact \| \| ledger_account_id \| `Integer` \| \| Documents booking against the given ledger account \| \| updated_after \| `String` \| \| ISO 8601 timestamp in UTC; documents updated strictly after this time \| Multiple values for `state`, `recurring` and `attachment` can be combined with a pipe, e.g. `state:open\|paid`. |
+| `new_filter` | `string` | No | String terms, example: `key1:value1,key2:value2`. |
+| `page` | `number \| string` | No | — |
+| `sort` | `date_desc \| date_asc` | No | Sorts the list on date, so the newest (`date_desc`) or the oldest (`date_asc`) items come first. |
+| `per_page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while this page came back full (per_page; 100 when left out), null once it came back short. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  administration_id?: string | number | null,
+  contact_id?: string | number | null | null,
+  contact?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    company_name?: string | null | null,
+    firstname?: string | null | null,
+    lastname?: string | null | null,
+    address1?: string | null | null,
+    address2?: string | null | null,
+    zipcode?: string | null | null,
+    city?: string | null | null,
+    country?: string | null,
+    phone?: string | null | null,
+    delivery_method?: string | null | null,
+    customer_id?: string | null,
+    tax_number?: string | null | null,
+    chamber_of_commerce?: string | null | null,
+    bank_account?: string | null | null,
+    is_trusted?: boolean | null,
+    max_transfer_amount?: string | null | null,
+    attention?: string | null | null,
+    email?: string | null | null,
+    email_ubl?: boolean | null,
+    send_invoices_to_attention?: string | null | null,
+    send_invoices_to_email?: string | null | null,
+    send_estimates_to_attention?: string | null | null,
+    send_estimates_to_email?: string | null | null,
+    send_reminders_to_attention?: string | null | null,
+    send_reminders_to_email?: string | null | null,
+    direct_debit?: boolean | null,
+    sepa_active?: boolean | null | null,
+    sepa_iban?: string | null | null,
+    sepa_iban_account_name?: string | null | null,
+    sepa_bic?: string | null | null,
+    sepa_mandate_id?: string | null | null,
+    sepa_mandate_date?: string | null | null,
+    sepa_sequence_type?: string | null,
+    credit_card_number?: string | null | null,
+    credit_card_reference?: string | null | null,
+    credit_card_type?: string | null | null,
+    tax_number_validated_at?: string | null | null,
+    tax_number_valid?: boolean | null | null,
+    invoice_workflow_id?: string | number | null | null,
+    estimate_workflow_id?: string | number | null | null,
+    si_identifier?: string | null | null,
+    si_identifier_type?: string | null | null,
+    moneybird_payments_mandate?: boolean | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    version?: number | null,
+    sales_invoices_url?: string | null,
+    notes?: {
+      id?: string | number | null,
+      administration_id?: string | number | null,
+      entity_id?: string | number | null | null,
+      entity_type?: string | null,
+      user_id?: string | number | null,
+      assignee_id?: string | number | null | null,
+      todo?: boolean | string | null | null,
+      note?: string | null | null,
+      completed_at?: string | null | null,
+      completed_by_id?: string | number | null | null,
+      todo_type?: string | null | null,
+      data?: {
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    custom_fields?: {
+      id?: string | number | null,
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    contact_people?: {
+      id?: string | number | null | null,
+      contact_id?: string | number | null | null,
+      administration_id?: string | number | null,
+      firstname?: string | null | null,
+      lastname?: string | null | null,
+      phone?: string | null | null,
+      email?: string | null | null,
+      department?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      version?: number | null
+    }[] | null,
+    archived?: boolean | null
+  } | null | null,
+  reference?: string | null | null,
+  date?: string | null,
+  state?: string | null,
+  origin?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  version?: number | null,
+  attachments?: {
+    id?: string | number | null,
+    administration_id?: string | number | null,
+    attachable_id?: string | number | null,
+    attachable_type?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    rotation?: number | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null,
+  events?: {
+    id?: string | number | null,
+    administration_id?: string | number | null | null,
+    user_id?: string | number | null,
+    action?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | number | null | null,
+    link_entity_id?: string | number | null | null,
+    link_entity_type?: string | null | null,
+    data?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## typelessDocuments.listVersions
+
+`documents.typelessDocuments.listVersions`
+
+List ids and versions of typeless documents (scope: documents)
+
+**Risk:** `read`
+
+```ts
+await corsair.moneybird.api.documents.typelessDocuments.listVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `administration_id` | `string \| number` | No | A unique record identifier |
+| `filter` | `string` | No | Comma-separated `key:value` filter terms. Same syntax as `GET /documents/typeless_documents` — see that operation's description for the available keys. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  version?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

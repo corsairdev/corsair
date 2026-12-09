@@ -1,0 +1,7240 @@
+---
+title: "Dialpad API: Powerdialer, part 1 of 2"
+sidebarTitle: "Powerdialer (1/2)"
+description: "Dialpad API reference for Powerdialer, part 1 of 2: 93 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `powerdialer.bulkUpdateLeadItems` to `powerdialer.getRules`. Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateLeadItems
+
+`powerdialer.bulkUpdateLeadItems`
+
+Bulk update LeadListItems. Update multiple LeadListItems in a single operation. Only updates items in 'pending' state.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.bulkUpdateLeadItems({ body: {"item_ids":[],"state":"cancelled"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_ids: string[],
+  state: cancelled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipped` | `object[]` | Yes | — |
+| `successful_ids` | `string[]` | Yes | — |
+| `summary` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="skipped full type">
+
+```text
+{
+  actual_state?: string | any | null,
+  expected_state?: string | any | null,
+  id: string,
+  reason: string
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  successful_count: number | string,
+  total_processed: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createApiKey
+
+`powerdialer.createApiKey`
+
+Create API Key. Issue a key acting as the caller, or as a service account (admins only). This is the only response that ever includes the secret, as `token_full` - store it
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createApiKey({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | any | null,
+  service_account_id?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| any \| null` | No | — |
+| `service_account_id` | `string` | No | — |
+| `service_account_key` | `string` | No | — |
+| `tags` | `any[]` | No | — |
+| `token` | `string` | No | — |
+| `token_full` | `string` | Yes | — |
+| `token_hash` | `string \| any \| null` | No | — |
+| `token_tail` | `string` | No | — |
+| `type` | `base \| public \| dialer \| string` | Yes | — |
+| `user_id` | `string` | No | — |
+| `user_key` | `string` | No | — |
+
+
+
+---
+
+## createAudience
+
+`powerdialer.createAudience`
+
+Create an Audience. Create an Audience
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createAudience({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | any | null,
+  query?: {
+    field: string,
+    op: = | ~= | != |
+  > | < |>= | <= | ^= | $= | !! | ~~, value?: string | number | string | any | null} | {
+    combiner: AND | OR,
+    conditions: (any | any)[]
+  },
+  state?: pending | active | deleted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `query` | `object \| < \| >= \| <= \| ^= \| $= \| !! \| ~~ \| string, value?: string \| number \| string \| any \| null }` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `pending \| active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  field: string,
+  op: = | ~= | != |
+> | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+  combiner: AND | OR | string,
+  conditions: (any | any)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBot
+
+`powerdialer.createBot`
+
+Create Bot. Create a new Bot representing a kare widget
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createBot({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id?: string,
+  name?: string,
+  template?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `bot_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `org_id` | `string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `tags` | `any[]` | No | — |
+| `template` | `string \| any \| null` | No | — |
+
+
+
+---
+
+## createBotDialog
+
+`powerdialer.createBotDialog`
+
+Create Bot Dialog. Create a pending BotDialog and start the dialog job: init a kare converse conversation, connect its websocket, and send `text` as the first message
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createBotDialog({ body: {"bot_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bot_id: string,
+  template_data?: {
+  },
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `bot_dialog_id` | `string` | Yes | — |
+| `bot_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `conv_id` | `string \| any \| null` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_last_message` | `number \| string` | No | — |
+| `date_last_message_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `state` | `pending \| active \| ended \| error \| string` | No | — |
+| `template_data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="template_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBotMessage
+
+`powerdialer.createBotMessage`
+
+Create Bot Message. Queue a new user message on an open BotDialog. The dialog job sends pending messages into the socket and marks them sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createBotMessage({ body: {"bot_dialog_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bot_dialog_id: string,
+  text?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_dialog_id` | `string` | Yes | — |
+| `bot_message_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `direction` | `in \| out \| string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `state` | `pending \| sent \| received \| error \| string` | No | — |
+| `text` | `string \| any \| null` | No | — |
+
+
+
+---
+
+## createCampaign
+
+`powerdialer.createCampaign`
+
+Create Campaign. Create a new Campaign associated with a Dialpad Target
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createCampaign({ body: {"group_id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ai_agent_settings?: {
+    agent_id?: string | any | null,
+    provider_name?: kare | any | null
+  } | any | null,
+  auto_create?: boolean,
+  caller_id?: string | any | null,
+  date_scheduled_end?: string | any | null,
+  date_scheduled_start?: string | any | null,
+  description?: string,
+  group_id: number | string,
+  is_dynamic?: boolean,
+  name?: string,
+  office_id?: number | string | any | null,
+  post_bot_id?: string | any | null,
+  queries?: (
+    {
+      field: string,
+      op: = | ~= | != |
+    > | < |>= | <= | ^= | $= | !! | ~~, value?: any | any | any} | {
+      combiner: AND | OR,
+      conditions: any[]
+    }
+  )[],
+  set_timegate?: boolean,
+  settings?: string | any | null,
+  shared_list?: string | any | null,
+  strategy?: progressive | predictive | preview | ai_progressive | ai_predictive
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `caller_id` | `string \| any \| null` | No | — |
+| `campaign_group_id` | `string` | No | — |
+| `campaign_group_key` | `string` | No | — |
+| `campaign_group_order` | `number \| string \| any \| null` | No | — |
+| `campaign_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_archived` | `number \| string` | No | — |
+| `date_archived_iso` | `string` | No | — |
+| `date_audience_computed` | `number \| string` | No | — |
+| `date_audience_computed_iso` | `string` | No | — |
+| `date_computed` | `number \| string` | No | — |
+| `date_computed_iso` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_ended` | `number \| string` | No | — |
+| `date_ended_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_paused` | `number \| string` | No | — |
+| `date_paused_iso` | `string` | No | — |
+| `date_scheduled_end` | `number \| string` | No | — |
+| `date_scheduled_end_iso` | `string` | No | — |
+| `date_scheduled_start` | `number \| string` | No | — |
+| `date_scheduled_start_iso` | `string` | No | — |
+| `date_started` | `number \| string` | No | — |
+| `date_started_iso` | `string` | No | — |
+| `description` | `string` | No | — |
+| `event_logs_gcs_filename` | `string` | No | — |
+| `flow_id` | `string` | No | — |
+| `flow_key` | `string` | No | — |
+| `gcs_filename` | `string` | No | — |
+| `group_id` | `number \| string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dynamic` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `lead_list_id` | `string` | No | — |
+| `lead_list_key` | `string` | No | — |
+| `name` | `string` | No | — |
+| `num_items` | `number \| string` | No | — |
+| `num_pending` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `priority` | `number \| string \| any \| null` | No | — |
+| `progress` | `number \| any \| null` | No | — |
+| `queries` | `object[]` | No | — |
+| `settings_id` | `string` | No | — |
+| `settings_key` | `string` | No | — |
+| `shared_list_id` | `string` | No | — |
+| `shared_list_key` | `string` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `source_list_ids` | `any[]` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `strategy` | `progressive \| predictive \| preview \| ai_progressive \| ai_predictive \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+(
+  {
+    field: string,
+    op: = | ~= | != |
+  > | < |>= | <= | ^= | $= | !! | ~~ | string, value?: any | any | any} | {
+    combiner: AND | OR | string,
+    conditions: any[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCampaignGroup
+
+`powerdialer.createCampaignGroup`
+
+Create Campaign Group. Create Campaign Group
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createCampaignGroup({ body: {"group_id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  group_id: number | string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `campaign_group_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_computed` | `number \| string` | No | — |
+| `date_computed_iso` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `description` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+| `wrr_credits` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="wrr_credits full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCustomProperties
+
+`powerdialer.createCustomProperties`
+
+Create or Update Custom Properties. Create or update custom properties in bulk. Uses upsert semantics: if a property with the same name already exists, it will be updated with the new values. Otherwise, a new property will be created. Property names must contain only alphanumeric characters and underscores.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createCustomProperties({ body: {"properties":[]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  properties: {
+    display_name?: string | any | null,
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  display_name?: string | any | null,
+  id: string,
+  key: string,
+  name: string,
+  sort_name?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createLeadList
+
+`powerdialer.createLeadList`
+
+Create a shared LeadList. Create a new shared LeadList
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createLeadList({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience_ids?: any[],
+  csv_ids?: any[],
+  is_shared?: boolean,
+  lead_order?: any[],
+  name?: string,
+  office_id?: number | string | any | null,
+  salesforce_listview_id?: string | any | null,
+  static_list_ids?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `any[]` | No | — |
+| `audience_keys` | `any[]` | No | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `csv_columns` | `any[]` | No | — |
+| `csv_ids` | `any[]` | No | — |
+| `csv_keys` | `any[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_user_modified` | `number \| string` | No | — |
+| `date_user_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_shared` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id_id` | `string` | No | — |
+| `last_author_id_key` | `string` | No | — |
+| `lead_order` | `any[]` | No | — |
+| `list_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `num_csv_rows` | `number \| string` | No | — |
+| `num_manual_rows` | `number \| string` | No | — |
+| `num_query_rows` | `number \| string` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `num_snapshot_rows` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `salesforce_listview_id` | `string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `static_list_ids` | `any[]` | No | — |
+| `static_list_keys` | `any[]` | No | — |
+| `tags` | `any[]` | No | — |
+
+
+
+---
+
+## createLeads
+
+`powerdialer.createLeads`
+
+Create Lead. Create a Lead, and optionally add it to a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createLeads({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addresses?: {
+    city?: string | any | null,
+    country?: string | any | null,
+    line1?: string | any | null,
+    line2?: string | any | null,
+    name?: string | any | null,
+    postal_code?: string | any | null,
+    region?: string | any | null
+  }[],
+  campaign_id?: string,
+  custom?: {
+  },
+  department?: string | any | null,
+  emails?: {
+    domain?: string | any | null,
+    email: string,
+    label?: string | any | null
+  }[],
+  engagement_score?: number | string | any | null,
+  external_id?: string | any | null,
+  first_name?: string | any | null,
+  industry?: string | any | null,
+  job_title?: string | any | null,
+  lang?: string | any | null,
+  last_name?: string | any | null,
+  lead_company_id?: string | any | null,
+  lead_score?: number | string | any | null,
+  lead_source?: api | receptionist | any | null,
+  phone_number?: string,
+  phones?: {
+    country?: string | any | null,
+    display?: string | any | null,
+    label?: string | any | null,
+    number: string
+  }[],
+  preferred_medium?: string | any | null,
+  role?: string | any | null,
+  tags?: any[],
+  timezone?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `contact_id` | `string \| any \| null` | No | — |
+| `contact_type` | `string \| any \| null` | No | — |
+| `csv_id` | `string \| any \| null` | No | — |
+| `csv_line` | `number \| string \| any \| null` | No | — |
+| `custom` | `object` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_first_contacted` | `number \| string` | No | — |
+| `date_first_contacted_iso` | `string` | No | — |
+| `date_last_contacted` | `number \| string` | No | — |
+| `date_last_contacted_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `department` | `string \| any \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `engagement_score` | `number \| string \| any \| null` | No | — |
+| `external_id` | `string \| any \| null` | No | — |
+| `first_name` | `string \| any \| null` | No | — |
+| `home_phone` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `image_url` | `string` | No | — |
+| `industry` | `string \| any \| null` | No | — |
+| `job_title` | `string \| any \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `lang` | `string \| any \| null` | No | — |
+| `last_medium` | `string \| any \| null` | No | — |
+| `last_name` | `string \| any \| null` | No | — |
+| `lead_company_id` | `string \| any \| null` | No | — |
+| `lead_id` | `string` | Yes | — |
+| `lead_score` | `number \| string \| any \| null` | No | — |
+| `lead_source` | `hubspot \| csv \| callback \| api \| salesforce \| receptionist \| string` | No | — |
+| `mobile_phone` | `string \| any \| null` | No | — |
+| `name` | `string` | No | — |
+| `owner_id` | `string \| any \| null` | No | — |
+| `owner_type` | `string \| any \| null` | No | — |
+| `phones` | `object[]` | No | — |
+| `preferred_medium` | `string \| any \| null` | No | — |
+| `primary_address` | `object \| any \| null` | No | — |
+| `primary_email` | `string \| any \| null` | No | — |
+| `primary_phone` | `string \| any \| null` | No | — |
+| `remote_id` | `string \| any \| null` | No | — |
+| `role` | `string \| any \| null` | No | — |
+| `secondary_email` | `string \| any \| null` | No | — |
+| `secondary_phone` | `string \| any \| null` | No | — |
+| `state` | `pending \| active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `timezone` | `string \| any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  city?: string | any | null,
+  country?: string | any | null,
+  line1?: string | any | null,
+  line2?: string | any | null,
+  name?: string | any | null,
+  postal_code?: string | any | null,
+  region?: string | any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  domain?: string | any | null,
+  email: string,
+  label?: string | any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  country?: string | any | null,
+  display?: string | any | null,
+  label?: string | any | null,
+  number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="primary_address full type">
+
+```text
+{
+} | any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPhone
+
+`powerdialer.createPhone`
+
+Create a Phone. Create a Phone entry to the company DNC/DNT table
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createPhone({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  consent?: implied | consent | written_consent | revoked,
+  date_dnc_expires?: string | any | null,
+  date_dnc_opt_out?: string | any | null,
+  date_dnt_expires?: string | any | null,
+  date_dnt_opt_out?: string | any | null,
+  dnc?: boolean | any | null,
+  dnc_scope?: powerdialer | ever,
+  dnt?: boolean | any | null,
+  dnt_scope?: powerdialer | ever,
+  e164?: string,
+  label?: mobile | work | home | other,
+  state?: active | deleted,
+  tags?: any[],
+  validity?: good | unverified | disconnected | fax | spam | wrong_number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `consent` | `implied \| consent \| written_consent \| revoked \| string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_dnc_expires` | `number \| string` | No | — |
+| `date_dnc_expires_iso` | `string` | No | — |
+| `date_dnc_opt_out` | `number \| string` | No | — |
+| `date_dnc_opt_out_iso` | `string` | No | — |
+| `date_dnt_expires` | `number \| string` | No | — |
+| `date_dnt_expires_iso` | `string` | No | — |
+| `date_dnt_opt_out` | `number \| string` | No | — |
+| `date_dnt_opt_out_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dnc` | `boolean \| any \| null` | No | — |
+| `dnc_scope` | `powerdialer \| ever \| string` | No | — |
+| `dnt` | `boolean \| any \| null` | No | — |
+| `dnt_scope` | `powerdialer \| ever \| string` | No | — |
+| `e164` | `string` | Yes | — |
+| `formatted_phone` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dnc_expired` | `boolean` | No | — |
+| `is_dnt_expired` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `label` | `mobile \| work \| home \| other \| string` | No | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id` | `string \| any \| null` | No | — |
+| `last_csv_id` | `string \| any \| null` | No | — |
+| `last_source` | `api \| csv \| dp_contact \| string` | No | — |
+| `state` | `active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `timezone` | `string \| any \| null` | No | — |
+| `validity` | `good \| unverified \| disconnected \| fax \| spam \| wrong_number \| string` | No | — |
+
+
+
+---
+
+## createRule
+
+`powerdialer.createRule`
+
+Create rule for a campaign. Create a rule for a campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createRule({ body: {"type":"call"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  campaign_id?: string,
+  conditions?: {
+    action: complete | next | retry | flow | drop_vm,
+    config?: {
+      custom_ivr_details_id?: any,
+      delay?: any,
+      flow_id?: any,
+      max_attempts?: any
+    },
+    states?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number)[]
+  }[],
+  settings?: {
+    phone_field?: string,
+    text: string
+  } | {
+    ai_agent_settings?: {
+      agent_id?: any,
+      provider_name?: any
+    },
+    phone_field?: string
+  },
+  type: call | sms
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `conditions` | `object[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `flow_ids` | `any[]` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `parent_id` | `string` | No | — |
+| `parent_key` | `string` | No | — |
+| `rule_id` | `string` | Yes | — |
+| `settings` | `object` | No | — |
+| `type` | `call \| sms \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  action: complete | next | retry | flow | drop_vm | string,
+  config?: {
+    custom_ivr_details_id?: any,
+    delay?: any,
+    flow_id?: any,
+    max_attempts?: any
+  },
+  states?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  phone_field?: string,
+  text: string
+} | {
+  ai_agent_settings?: {
+    agent_id?: any,
+    provider_name?: any
+  },
+  phone_field?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSalesforceListViewImport
+
+`powerdialer.createSalesforceListViewImport`
+
+Import Salesforce ListView records into Leads. Import a Salesforce list view into Dialbunny database
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createSalesforceListViewImport({ query: {}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  object_mapping_id?: string,
+  use_default_mapping?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  campaign_id?: string | any | null,
+  listview_id?: string | any | null,
+  object_mapping_id?: string,
+  sobject_type?: Lead | Contact | Opportunity | Account,
+  strategy?: skip | merge,
+  use_default_mapping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `campaign_id` | `string \| any \| null` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `import_id` | `string` | Yes | — |
+| `import_results` | `object` | No | — |
+| `key` | `string` | Yes | — |
+| `listview_id` | `string \| any \| null` | No | — |
+| `object_mapping_id` | `string \| any \| null` | No | — |
+| `sobject_type` | `Lead \| Contact \| Opportunity \| Account \| string` | No | — |
+| `state` | `pending \| active \| complete \| error \| string` | No | — |
+| `strategy` | `skip \| merge \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="import_results full type">
+
+```text
+{
+  collisions?: number | string,
+  created?: number | string,
+  duplicates?: number | string,
+  failed_batches?: number | string,
+  skipped?: number | string,
+  total?: number | string,
+  updated?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSalesforceObjectMapping
+
+`powerdialer.createSalesforceObjectMapping`
+
+Create Salesforce Object Mapping. Create a new Salesforce object mapping for the company or a specific campaign
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createSalesforceObjectMapping({ query: {}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  campaign_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  campaign_id?: string | any | null,
+  custom_mapping?: {
+  },
+  lead_mapping?: {
+  },
+  sobject_type?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| any \| null` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `custom_mapping` | `Record<string, string>` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `lead_mapping` | `Record<string, do_not_import \| first_name \| last_name \| job_title \| industry \| role \| department \| external_id \| timezone \| lang \| primary_phone \| secondary_phone \| primary_email \| secondary_email \| address_name \| address_line1 \| address_line2 \| city \| region \| postal_code \| country \| company_name \| company_phone \| company_address_line1 \| company_address_line2 \| company_city \| company_region \| company_postal_code \| company_country \| company_sic_code \| company_naics_code \| company_blacklisted \| company_annual_revenue \| company_currency \| company_num_employees \| primary_phone_fallback \| string>` | No | — |
+| `object_mapping_id` | `string` | Yes | — |
+| `sobject_type` | `string \| any \| null` | No | — |
+| `tags` | `any[]` | No | — |
+
+
+
+---
+
+## createServiceAccount
+
+`powerdialer.createServiceAccount`
+
+Create Service Account. Create a service account with a role ('admin' or 'read_only'). Company admins only
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createServiceAccount({ body: {"name":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  role?: admin | read_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | No | — |
+| `company_key` | `string` | No | — |
+| `csr_permissions` | `any[]` | No | — |
+| `csr_roles` | `any[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dialpad_user_id` | `number \| string \| any \| null` | No | — |
+| `experiments` | `any[]` | No | — |
+| `id` | `string` | Yes | — |
+| `is_company_admin` | `boolean` | No | — |
+| `is_default` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `role` | `admin \| read_only \| string` | No | — |
+| `roles` | `any[]` | No | — |
+| `target_key` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `user_key` | `string` | No | — |
+
+
+
+---
+
+## createStaticList
+
+`powerdialer.createStaticList`
+
+Create a Static List. Create a Static List
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.createStaticList({ body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | any | null,
+  state?: active | importing | clearing | error
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_query` | `number \| string` | No | — |
+| `date_query_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `last_query` | `object \| < \| >= \| <= \| ^= \| $= \| !! \| ~~ \| string, value?: string \| number \| string \| any \| null }` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_manual_rows` | `number \| string` | No | — |
+| `num_rows` | `string \| any \| null` | No | — |
+| `num_snapshot_rows` | `number \| string` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `active \| importing \| clearing \| error \| string` | No | — |
+| `static_list_id` | `string` | Yes | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_query full type">
+
+```text
+{
+  field: string,
+  op: = | ~= | != |
+> | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+  combiner: AND | OR | string,
+  conditions: (any | any)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteApiKey
+
+`powerdialer.deleteApiKey`
+
+Delete API Key. Revoke a key
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteApiKey({ path: {"key_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  key_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteAudience
+
+`powerdialer.deleteAudience`
+
+Delete an Audience. Delete a Audience
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteAudience({ path: {"audience_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  audience_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteBot
+
+`powerdialer.deleteBot`
+
+Delete Bot. Delete a Bot
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteBot({ path: {"bot_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteBotDialog
+
+`powerdialer.deleteBotDialog`
+
+Delete Bot Dialog. Delete a BotDialog and all of its messages
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteBotDialog({ path: {"bot_dialog_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_dialog_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteBotMessage
+
+`powerdialer.deleteBotMessage`
+
+Delete Bot Message. Delete a BotMessage
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteBotMessage({ path: {"bot_message_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_message_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteCampaign
+
+`powerdialer.deleteCampaign`
+
+Delete Campaign. Delete a campaign entity
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteCampaign({ path: {"campaign_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteCampaignGroup
+
+`powerdialer.deleteCampaignGroup`
+
+Delete Campaign Group, unlink member campaigns. Delete Campaign Group, unlink member campaigns
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteCampaignGroup({ path: {"campaign_group_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_group_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteCsv
+
+`powerdialer.deleteCsv`
+
+Delete CSV. Delete a Csv Entity
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteCsv({ path: {"csv_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  csv_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteCustomProperty
+
+`powerdialer.deleteCustomProperty`
+
+Delete Custom Property. Delete a custom property
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteCustomProperty({ path: {"id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteLeadList
+
+`powerdialer.deleteLeadList`
+
+Delete a LeadList. Delete a shared LeadList and its associated Audiences and StaticLists
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteLeadList({ path: {"list_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  list_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteLeadListItem
+
+`powerdialer.deleteLeadListItem`
+
+Delete a LeadListItem. Delete a LeadListItem
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteLeadListItem({ path: {"item_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  item_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteModelsByKeysOfKind
+
+`powerdialer.deleteModelsByKeysOfKind`
+
+Bulk delete entities of a single kind by short keys. Bulk delete entities of a single kind by a list of ids or short keys
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteModelsByKeysOfKind({ path: {"kind":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  kind: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  ids?: string,
+  keys?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deletePhone
+
+`powerdialer.deletePhone`
+
+Soft Delete Phone. Soft Delete a Phone Entity
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deletePhone({ path: {"e164":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  e164: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `consent` | `implied \| consent \| written_consent \| revoked \| string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_dnc_expires` | `number \| string` | No | — |
+| `date_dnc_expires_iso` | `string` | No | — |
+| `date_dnc_opt_out` | `number \| string` | No | — |
+| `date_dnc_opt_out_iso` | `string` | No | — |
+| `date_dnt_expires` | `number \| string` | No | — |
+| `date_dnt_expires_iso` | `string` | No | — |
+| `date_dnt_opt_out` | `number \| string` | No | — |
+| `date_dnt_opt_out_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dnc` | `boolean \| any \| null` | No | — |
+| `dnc_scope` | `powerdialer \| ever \| string` | No | — |
+| `dnt` | `boolean \| any \| null` | No | — |
+| `dnt_scope` | `powerdialer \| ever \| string` | No | — |
+| `e164` | `string` | Yes | — |
+| `formatted_phone` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dnc_expired` | `boolean` | No | — |
+| `is_dnt_expired` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `label` | `mobile \| work \| home \| other \| string` | No | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id` | `string \| any \| null` | No | — |
+| `last_csv_id` | `string \| any \| null` | No | — |
+| `last_source` | `api \| csv \| dp_contact \| string` | No | — |
+| `state` | `active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `timezone` | `string \| any \| null` | No | — |
+| `validity` | `good \| unverified \| disconnected \| fax \| spam \| wrong_number \| string` | No | — |
+
+
+
+---
+
+## deletePhoneCsv
+
+`powerdialer.deletePhoneCsv`
+
+Delete Phone CSV. Delete a Phone Csv Entity
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deletePhoneCsv({ path: {"csv_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  csv_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteRule
+
+`powerdialer.deleteRule`
+
+Delete a rule. Delete a rule belonging to a campaign with campaign_id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteRule({ path: {"rule_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  rule_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteSalesforceObjectMapping
+
+`powerdialer.deleteSalesforceObjectMapping`
+
+Delete Salesforce Object Mapping. Delete a Salesforce object mapping
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteSalesforceObjectMapping({ path: {"object_mapping_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  object_mapping_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteServiceAccount
+
+`powerdialer.deleteServiceAccount`
+
+Delete Service Account. Delete a service account and revoke every key issued for it. The company's default account cannot be deleted. Company admins only
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteServiceAccount({ path: {"account_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  account_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteStaticList
+
+`powerdialer.deleteStaticList`
+
+Delete a Static List. Delete a Static List
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.powerdialer.deleteStaticList({ path: {"static_list_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  static_list_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## duplicateAudience
+
+`powerdialer.duplicateAudience`
+
+Duplicate an Audience. Create a new audience from an existing one
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.duplicateAudience({ path: {"audience_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  audience_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `query` | `object \| < \| >= \| <= \| ^= \| $= \| !! \| ~~ \| string, value?: string \| number \| string \| any \| null }` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `pending \| active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  field: string,
+  op: = | ~= | != |
+> | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+  combiner: AND | OR | string,
+  conditions: (any | any)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicateCampaign
+
+`powerdialer.duplicateCampaign`
+
+Duplicate a Campaign. Create a new campaign from an existing one
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.duplicateCampaign({ path: {"campaign_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `caller_id` | `string \| any \| null` | No | — |
+| `campaign_group_id` | `string` | No | — |
+| `campaign_group_key` | `string` | No | — |
+| `campaign_group_order` | `number \| string \| any \| null` | No | — |
+| `campaign_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_archived` | `number \| string` | No | — |
+| `date_archived_iso` | `string` | No | — |
+| `date_audience_computed` | `number \| string` | No | — |
+| `date_audience_computed_iso` | `string` | No | — |
+| `date_computed` | `number \| string` | No | — |
+| `date_computed_iso` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_ended` | `number \| string` | No | — |
+| `date_ended_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_paused` | `number \| string` | No | — |
+| `date_paused_iso` | `string` | No | — |
+| `date_scheduled_end` | `number \| string` | No | — |
+| `date_scheduled_end_iso` | `string` | No | — |
+| `date_scheduled_start` | `number \| string` | No | — |
+| `date_scheduled_start_iso` | `string` | No | — |
+| `date_started` | `number \| string` | No | — |
+| `date_started_iso` | `string` | No | — |
+| `description` | `string` | No | — |
+| `event_logs_gcs_filename` | `string` | No | — |
+| `flow_id` | `string` | No | — |
+| `flow_key` | `string` | No | — |
+| `gcs_filename` | `string` | No | — |
+| `group_id` | `number \| string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dynamic` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `lead_list_id` | `string` | No | — |
+| `lead_list_key` | `string` | No | — |
+| `name` | `string` | No | — |
+| `num_items` | `number \| string` | No | — |
+| `num_pending` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `priority` | `number \| string \| any \| null` | No | — |
+| `progress` | `number \| any \| null` | No | — |
+| `queries` | `object[]` | No | — |
+| `settings_id` | `string` | No | — |
+| `settings_key` | `string` | No | — |
+| `shared_list_id` | `string` | No | — |
+| `shared_list_key` | `string` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `source_list_ids` | `any[]` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `strategy` | `progressive \| predictive \| preview \| ai_progressive \| ai_predictive \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+(
+  {
+    field: string,
+    op: = | ~= | != |
+  > | < |>= | <= | ^= | $= | !! | ~~ | string, value?: any | any | any} | {
+    combiner: AND | OR | string,
+    conditions: any[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicateLeadList
+
+`powerdialer.duplicateLeadList`
+
+Duplicate a LeadList. Create a new shared LeadList from an existing one, including duplicating its Audiences and StaticLists
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.duplicateLeadList({ path: {"list_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  list_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `any[]` | No | — |
+| `audience_keys` | `any[]` | No | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `csv_columns` | `any[]` | No | — |
+| `csv_ids` | `any[]` | No | — |
+| `csv_keys` | `any[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_user_modified` | `number \| string` | No | — |
+| `date_user_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_shared` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id_id` | `string` | No | — |
+| `last_author_id_key` | `string` | No | — |
+| `lead_order` | `any[]` | No | — |
+| `list_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `num_csv_rows` | `number \| string` | No | — |
+| `num_manual_rows` | `number \| string` | No | — |
+| `num_query_rows` | `number \| string` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `num_snapshot_rows` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `salesforce_listview_id` | `string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `static_list_ids` | `any[]` | No | — |
+| `static_list_keys` | `any[]` | No | — |
+| `tags` | `any[]` | No | — |
+
+
+
+---
+
+## duplicateStaticList
+
+`powerdialer.duplicateStaticList`
+
+Duplicate a Static List. Create a new static list from an existing one
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.duplicateStaticList({ path: {"static_list_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  static_list_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_query` | `number \| string` | No | — |
+| `date_query_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `last_query` | `object \| < \| >= \| <= \| ^= \| $= \| !! \| ~~ \| string, value?: string \| number \| string \| any \| null }` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_manual_rows` | `number \| string` | No | — |
+| `num_rows` | `string \| any \| null` | No | — |
+| `num_snapshot_rows` | `number \| string` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `active \| importing \| clearing \| error \| string` | No | — |
+| `static_list_id` | `string` | Yes | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_query full type">
+
+```text
+{
+  field: string,
+  op: = | ~= | != |
+> | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+  combiner: AND | OR | string,
+  conditions: (any | any)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editCampaignSettings
+
+`powerdialer.editCampaignSettings`
+
+Edit Settings for a Campaign. Edit a Campaign Settings object
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.powerdialer.editCampaignSettings({ path: {"campaign_settings_id":"sample-value"}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_settings_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  agent_multiplier?: number | string,
+  classification?: marketing | informational,
+  current_dial_rate?: number | string | any | null,
+  custom_ivr_details_id?: number | string | any | null,
+  dial_rate?: number | string,
+  enable_internal_dnc?: boolean,
+  enable_national_dnc?: boolean,
+  enable_screen_pop?: boolean,
+  hours?: {
+  },
+  max_call_attempt_settings?: {
+    delay_in_seconds?: number | string,
+    enabled?: boolean,
+    last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown)[],
+    max_attempts?: number | string
+  },
+  max_call_attempts?: number | string,
+  max_sms_attempt_settings?: {
+    delay_in_seconds?: number | string,
+    enabled?: boolean,
+    last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown)[],
+    max_attempts?: number | string
+  },
+  playbook_id?: number | string | any | null,
+  post_bot_id?: string | any | null,
+  screen_pop_fields?: {
+    display_name?: string,
+    display_order?: number | string,
+    name: string
+  }[],
+  timegate_settings?: {
+    hours?: {
+    },
+    timezone?: string,
+    timezone_mode?: string
+  },
+  timezone_mode?: phone | lead | address | address_and_phone
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_multiplier` | `number \| string` | No | — |
+| `campaign_settings_id` | `string` | Yes | — |
+| `classification` | `marketing \| informational \| string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `current_dial_rate` | `number \| string \| any \| null` | No | — |
+| `custom_ivr_details_id` | `number \| string \| any \| null` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dial_rate` | `number \| string` | No | — |
+| `enable_internal_dnc` | `boolean` | No | — |
+| `enable_national_dnc` | `boolean` | No | — |
+| `enable_screen_pop` | `boolean` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `max_call_attempt_settings` | `object` | No | — |
+| `max_call_attempts` | `number \| string` | No | — |
+| `max_sms_attempt_settings` | `object` | No | — |
+| `playbook_id` | `number \| string \| any \| null` | No | — |
+| `post_bot_id` | `string \| any \| null` | No | — |
+| `screen_pop_fields` | `object[]` | No | — |
+| `timegate_settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="max_call_attempt_settings full type">
+
+```text
+{
+  delay_in_seconds?: number | string,
+  enabled?: boolean,
+  last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | string)[],
+  max_attempts?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="max_sms_attempt_settings full type">
+
+```text
+{
+  delay_in_seconds?: number | string,
+  enabled?: boolean,
+  last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | string)[],
+  max_attempts?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="screen_pop_fields full type">
+
+```text
+{
+  display_name?: string,
+  display_order?: number | string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="timegate_settings full type">
+
+```text
+{
+  hours?: Record<string, any[][]>,
+  timezone?: string,
+  timezone_mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAblyToken
+
+`powerdialer.getAblyToken`
+
+Ably Auth Endpoint. Auth endpoint for ably js client
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getAblyToken({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capability` | `string` | Yes | — |
+| `clientId` | `string` | Yes | — |
+| `expires` | `number \| string` | Yes | — |
+| `issued` | `number \| string` | Yes | — |
+| `keyName` | `string` | Yes | — |
+| `token` | `string` | Yes | — |
+
+
+
+---
+
+## getApiKey
+
+`powerdialer.getApiKey`
+
+Get API Key. Get a key by its id (the token's hash). The token itself is not returned
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getApiKey({ path: {"key_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  key_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| any \| null` | No | — |
+| `service_account_id` | `string` | No | — |
+| `service_account_key` | `string` | No | — |
+| `tags` | `any[]` | No | — |
+| `token` | `string` | No | — |
+| `token_hash` | `string \| any \| null` | No | — |
+| `token_tail` | `string` | No | — |
+| `type` | `base \| public \| dialer \| string` | Yes | — |
+| `user_id` | `string` | No | — |
+| `user_key` | `string` | No | — |
+
+
+
+---
+
+## getApiKeys
+
+`powerdialer.getApiKeys`
+
+List API Keys. List the keys issued for the company. Tokens are never returned - each key is identified by `id` (the token's hash) and `token` is its tail. Admins see every key, everyone else only keys acting as themselves
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getApiKeys({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  mine?: boolean,
+  service_account_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  key: string,
+  name?: string | any | null,
+  service_account_id?: string,
+  service_account_key?: string,
+  tags?: any[],
+  token?: string,
+  token_hash?: string | any | null,
+  token_tail?: string,
+  type: base | public | dialer | string,
+  user_id?: string,
+  user_key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAudience
+
+`powerdialer.getAudience`
+
+Get Audience. Get a single Audience by id
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getAudience({ path: {"audience_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  audience_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string` | Yes | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `query` | `object \| < \| >= \| <= \| ^= \| $= \| !! \| ~~ \| string, value?: string \| number \| string \| any \| null }` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `pending \| active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  field: string,
+  op: = | ~= | != |
+> | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+  combiner: AND | OR | string,
+  conditions: (any | any)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudiences
+
+`powerdialer.getAudiences`
+
+Get Audiences. Get a list of Audiences
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getAudiences({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  target_ids?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  audience_id: string,
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  key: string,
+  name?: string | any | null,
+  num_rows?: number | string,
+  query?: {
+    field: string,
+    op: = | ~= | != |
+  > | < |>= | <= | ^= | $= | !! | ~~ | string, value?: string | number | string | any | null} | {
+    combiner: AND | OR | string,
+    conditions: (any | any)[]
+  },
+  sort_name?: string | any | null,
+  state?: pending | active | deleted | string,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBot
+
+`powerdialer.getBot`
+
+Get Bot. Get a single Bot by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBot({ path: {"bot_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | No | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `bot_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `org_id` | `string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `tags` | `any[]` | No | — |
+| `template` | `string \| any \| null` | No | — |
+
+
+
+---
+
+## getBotDialog
+
+`powerdialer.getBotDialog`
+
+Get Bot Dialog. Get a single BotDialog by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBotDialog({ path: {"bot_dialog_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_dialog_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `bot_dialog_id` | `string` | Yes | — |
+| `bot_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `conv_id` | `string \| any \| null` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_last_message` | `number \| string` | No | — |
+| `date_last_message_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `state` | `pending \| active \| ended \| error \| string` | No | — |
+| `template_data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="template_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBotDialogs
+
+`powerdialer.getBotDialogs`
+
+List Bot Dialogs. Get all BotDialogs for the company, optionally filtered by bot_id
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBotDialogs({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  bot_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  bot_dialog_id: string,
+  bot_id: string,
+  company_id: number | string,
+  conv_id?: string | any | null,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_last_message?: number | string,
+  date_last_message_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  key: string,
+  state?: pending | active | ended | error | string,
+  template_data?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBotMessage
+
+`powerdialer.getBotMessage`
+
+Get Bot Message. Get a single BotMessage by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBotMessage({ path: {"bot_message_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  bot_message_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_dialog_id` | `string` | Yes | — |
+| `bot_message_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `direction` | `in \| out \| string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `state` | `pending \| sent \| received \| error \| string` | No | — |
+| `text` | `string \| any \| null` | No | — |
+
+
+
+---
+
+## getBotMessages
+
+`powerdialer.getBotMessages`
+
+List Bot Messages. Get the transcript of a BotDialog, oldest message first
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBotMessages({ query: {"bot_dialog_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  state?: string,
+  bot_dialog_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  bot_dialog_id: string,
+  bot_message_id: string,
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  direction: in | out | string,
+  id: string,
+  key: string,
+  state?: pending | sent | received | error | string,
+  text?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBots
+
+`powerdialer.getBots`
+
+List Bots. Get all Bots (kare widgets) for the company
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getBots({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  app_id?: string,
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  bot_id: string,
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  key: string,
+  name?: string,
+  org_id?: string | any | null,
+  sort_name?: string | any | null,
+  tags?: any[],
+  template?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCampaign
+
+`powerdialer.getCampaign`
+
+Get Campaign. Get an individual Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaign({ path: {"campaign_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `caller_id` | `string \| any \| null` | No | — |
+| `campaign_group_id` | `string` | No | — |
+| `campaign_group_key` | `string` | No | — |
+| `campaign_group_order` | `number \| string \| any \| null` | No | — |
+| `campaign_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_archived` | `number \| string` | No | — |
+| `date_archived_iso` | `string` | No | — |
+| `date_audience_computed` | `number \| string` | No | — |
+| `date_audience_computed_iso` | `string` | No | — |
+| `date_computed` | `number \| string` | No | — |
+| `date_computed_iso` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_ended` | `number \| string` | No | — |
+| `date_ended_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_paused` | `number \| string` | No | — |
+| `date_paused_iso` | `string` | No | — |
+| `date_scheduled_end` | `number \| string` | No | — |
+| `date_scheduled_end_iso` | `string` | No | — |
+| `date_scheduled_start` | `number \| string` | No | — |
+| `date_scheduled_start_iso` | `string` | No | — |
+| `date_started` | `number \| string` | No | — |
+| `date_started_iso` | `string` | No | — |
+| `description` | `string` | No | — |
+| `event_logs_gcs_filename` | `string` | No | — |
+| `flow_id` | `string` | No | — |
+| `flow_key` | `string` | No | — |
+| `gcs_filename` | `string` | No | — |
+| `group_id` | `number \| string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dynamic` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `lead_list_id` | `string` | No | — |
+| `lead_list_key` | `string` | No | — |
+| `name` | `string` | No | — |
+| `num_items` | `number \| string` | No | — |
+| `num_pending` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `priority` | `number \| string \| any \| null` | No | — |
+| `progress` | `number \| any \| null` | No | — |
+| `queries` | `object[]` | No | — |
+| `settings_id` | `string` | No | — |
+| `settings_key` | `string` | No | — |
+| `shared_list_id` | `string` | No | — |
+| `shared_list_key` | `string` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `source_list_ids` | `any[]` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `strategy` | `progressive \| predictive \| preview \| ai_progressive \| ai_predictive \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+(
+  {
+    field: string,
+    op: = | ~= | != |
+  > | < |>= | <= | ^= | $= | !! | ~~ | string, value?: any | any | any} | {
+    combiner: AND | OR | string,
+    conditions: any[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaignGroup
+
+`powerdialer.getCampaignGroup`
+
+Get A Campaign Group. Get A Campaign Group
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaignGroup({ path: {"campaign_group_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_group_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `campaign_group_id` | `string` | Yes | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_computed` | `number \| string` | No | — |
+| `date_computed_iso` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `description` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+| `wrr_credits` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="wrr_credits full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaignGroups
+
+`powerdialer.getCampaignGroups`
+
+List Campaign Groups. List Campaign Groups
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaignGroups({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | all | visible | archived,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  campaign_group_id: string,
+  company_id: number | string,
+  date_computed?: number | string,
+  date_computed_iso?: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  description?: string,
+  id: string,
+  key: string,
+  name?: string,
+  office_id?: number | string | any | null,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | string,
+  tags?: any[],
+  target_id?: string,
+  target_key?: string,
+  wrr_credits?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCampaignResultExportUrl
+
+`powerdialer.getCampaignResultExportUrl`
+
+Get campaign result export url. Get a presigned url to download campaign result export
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaignResultExportUrl({ path: {"campaign_id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  event_type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## getCampaigns
+
+`powerdialer.getCampaigns`
+
+List of Campaigns. Fetch a list of Campaign entities assoicated with the company
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaigns({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  date_modified_to?: string,
+  date_modified_from?: string,
+  date_created_to?: string,
+  date_created_from?: string,
+  audience_ids?: string,
+  static_list_ids?: string,
+  csv_ids?: string,
+  list_ids?: string,
+  states?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | all | visible | archived,
+  target_ids?: string,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  caller_id?: string | any | null,
+  campaign_group_id?: string,
+  campaign_group_key?: string,
+  campaign_group_order?: number | string | any | null,
+  campaign_id: string,
+  company_id: number | string,
+  date_archived?: number | string,
+  date_archived_iso?: string,
+  date_audience_computed?: number | string,
+  date_audience_computed_iso?: string,
+  date_computed?: number | string,
+  date_computed_iso?: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_ended?: number | string,
+  date_ended_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  date_paused?: number | string,
+  date_paused_iso?: string,
+  date_scheduled_end?: number | string,
+  date_scheduled_end_iso?: string,
+  date_scheduled_start?: number | string,
+  date_scheduled_start_iso?: string,
+  date_started?: number | string,
+  date_started_iso?: string,
+  description?: string,
+  event_logs_gcs_filename?: string,
+  flow_id?: string,
+  flow_key?: string,
+  gcs_filename?: string,
+  group_id?: number | string,
+  id: string,
+  is_dynamic?: boolean,
+  key: string,
+  lead_list_id?: string,
+  lead_list_key?: string,
+  name?: string,
+  num_items?: number | string,
+  num_pending?: number | string,
+  office_id?: number | string | any | null,
+  priority?: number | string | any | null,
+  progress?: number | any | null,
+  queries?: (
+    {
+      field: string,
+      op: = | ~= | != |
+    > | < |>= | <= | ^= | $= | !! | ~~ | string, value?: any | any | any} | {
+      combiner: AND | OR | string,
+      conditions: any[]
+    }
+  )[],
+  settings_id?: string,
+  settings_key?: string,
+  shared_list_id?: string,
+  shared_list_key?: string,
+  sort_name?: string | any | null,
+  source_list_ids?: any[],
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | string,
+  strategy?: progressive | predictive | preview | ai_progressive | ai_predictive | string,
+  tags?: any[],
+  target_id?: string,
+  target_key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCampaignSettings
+
+`powerdialer.getCampaignSettings`
+
+Get a Campaign Settings object. Settings for a Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCampaignSettings({ path: {"campaign_settings_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  campaign_settings_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_multiplier` | `number \| string` | No | — |
+| `campaign_settings_id` | `string` | Yes | — |
+| `classification` | `marketing \| informational \| string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `current_dial_rate` | `number \| string \| any \| null` | No | — |
+| `custom_ivr_details_id` | `number \| string \| any \| null` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dial_rate` | `number \| string` | No | — |
+| `enable_internal_dnc` | `boolean` | No | — |
+| `enable_national_dnc` | `boolean` | No | — |
+| `enable_screen_pop` | `boolean` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `max_call_attempt_settings` | `object` | No | — |
+| `max_call_attempts` | `number \| string` | No | — |
+| `max_sms_attempt_settings` | `object` | No | — |
+| `playbook_id` | `number \| string \| any \| null` | No | — |
+| `post_bot_id` | `string \| any \| null` | No | — |
+| `screen_pop_fields` | `object[]` | No | — |
+| `timegate_settings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="max_call_attempt_settings full type">
+
+```text
+{
+  delay_in_seconds?: number | string,
+  enabled?: boolean,
+  last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | string)[],
+  max_attempts?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="max_sms_attempt_settings full type">
+
+```text
+{
+  delay_in_seconds?: number | string,
+  enabled?: boolean,
+  last_result_criteria?: (call:powerdialer_no_available_agent | call:powerdialer_vm_drop | call:machine_detected | call:cancelled | call:missed | call:abandoned | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | string)[],
+  max_attempts?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="screen_pop_fields full type">
+
+```text
+{
+  display_name?: string,
+  display_order?: number | string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="timegate_settings full type">
+
+```text
+{
+  hours?: Record<string, any[][]>,
+  timezone?: string,
+  timezone_mode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContact
+
+`powerdialer.getContact`
+
+Get a Contact. Get a Contact
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getContact({ path: {"contact_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  contact_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string \| any \| null` | No | — |
+| `company_name` | `string \| any \| null` | No | — |
+| `contact_id` | `string` | Yes | — |
+| `contact_type` | `string` | Yes | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `email` | `string \| any \| null` | No | — |
+| `emails` | `any[]` | No | — |
+| `first_name` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `job_title` | `string \| any \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `last_name` | `string \| any \| null` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `phone_number` | `string \| any \| null` | No | — |
+| `phones` | `any[]` | No | — |
+
+
+
+---
+
+## getCsv
+
+`powerdialer.getCsv`
+
+Get CSV. Get an individual CSV entity
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCsv({ path: {"csv_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  csv_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `columns` | `any[]` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `csv_id` | `string` | Yes | — |
+| `custom_mapping` | `Record<string, string>` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `download_url` | `string` | No | — |
+| `file_type` | `CSV \| XLSX \| string` | No | — |
+| `filename` | `string` | No | — |
+| `gcs_filename` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `import_results` | `object` | No | — |
+| `key` | `string` | Yes | — |
+| `labels` | `any[]` | No | — |
+| `lead_mapping` | `Record<string, do_not_import \| first_name \| last_name \| job_title \| industry \| role \| department \| external_id \| timezone \| lang \| primary_phone \| secondary_phone \| primary_email \| secondary_email \| address_name \| address_line1 \| address_line2 \| city \| region \| postal_code \| country \| company_name \| company_phone \| company_address_line1 \| company_address_line2 \| company_city \| company_region \| company_postal_code \| company_country \| company_sic_code \| company_naics_code \| company_blacklisted \| company_annual_revenue \| company_currency \| company_num_employees \| primary_phone_fallback \| string>` | No | — |
+| `name` | `string` | No | — |
+| `num_rows` | `number \| string \| any \| null` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `strategy` | `skip \| merge \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="import_results full type">
+
+```text
+{
+  collisions?: number | string,
+  created?: number | string,
+  duplicates?: number | string,
+  failed_batches?: number | string,
+  skipped?: number | string,
+  total?: number | string,
+  updated?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCsvPresignedUrl
+
+`powerdialer.getCsvPresignedUrl`
+
+Generate a presigned url to download a CSV file with TTL=30s. Generate a presigned url to download a CSV file with TTL=30s
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCsvPresignedUrl({ path: {"csv_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  csv_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## getCsvs
+
+`powerdialer.getCsvs`
+
+Get List of CSVs. Get a list of Csv entities
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCsvs({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  target_ids?: string,
+  tag?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | all | visible | archived,
+  states?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  columns?: any[],
+  company_id: number | string,
+  csv_id: string,
+  custom_mapping?: Record<string, string>,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  download_url?: string,
+  file_type?: CSV | XLSX | string,
+  filename?: string,
+  gcs_filename?: string | any | null,
+  id: string,
+  import_results?: {
+    collisions?: number | string,
+    created?: number | string,
+    duplicates?: number | string,
+    failed_batches?: number | string,
+    skipped?: number | string,
+    total?: number | string,
+    updated?: number | string
+  },
+  key: string,
+  labels?: any[],
+  lead_mapping?: Record<string, do_not_import | first_name | last_name | job_title | industry | role | department | external_id | timezone | lang | primary_phone | secondary_phone | primary_email | secondary_email | address_name | address_line1 | address_line2 | city | region | postal_code | country | company_name | company_phone | company_address_line1 | company_address_line2 | company_city | company_region | company_postal_code | company_country | company_sic_code | company_naics_code | company_blacklisted | company_annual_revenue | company_currency | company_num_employees | primary_phone_fallback | string>,
+  name?: string,
+  num_rows?: number | string | any | null,
+  office_id?: number | string | any | null,
+  sort_name?: string | any | null,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | string,
+  strategy?: skip | merge | string,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrentUser
+
+`powerdialer.getCurrentUser`
+
+The Current User. JSON representation of the logged in user
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCurrentUser({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string \| any \| null` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `duty_status_reason` | `string \| any \| null` | No | — |
+| `emails` | `any[]` | No | — |
+| `group_details` | `object` | No | — |
+| `group_ids` | `any[]` | No | — |
+| `id` | `string` | Yes | — |
+| `image_url` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `max_wrap_up_seconds` | `number \| string \| any \| null` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `on_duty_group_ids` | `any[]` | No | — |
+| `on_duty_status` | `string \| any \| null` | No | — |
+| `phones` | `any[]` | No | — |
+| `ring_seconds` | `number \| string \| any \| null` | No | — |
+| `role` | `string \| any \| null` | No | — |
+| `state` | `string \| any \| null` | No | — |
+| `target_id` | `string` | Yes | — |
+| `target_type` | `user \| room \| callcenter \| department \| office \| company \| service_account \| string` | Yes | — |
+| `timezone` | `string \| any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group_details full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomProperties
+
+`powerdialer.getCustomProperties`
+
+List Custom Properties. Get a list of custom properties for the company
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCustomProperties({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  display_name?: string | any | null,
+  id: string,
+  key: string,
+  name: string,
+  sort_name?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCustomProperty
+
+`powerdialer.getCustomProperty`
+
+Get Custom Property. Get a single custom property by id
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getCustomProperty({ path: {"id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `display_name` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `sort_name` | `string \| any \| null` | No | — |
+
+
+
+---
+
+## getDialpadOAuthService
+
+`powerdialer.getDialpadOAuthService`
+
+Get Dialpad OAuth Service. Get a Dialpad OAuth Service record by service name
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getDialpadOAuthService({ path: {"service":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  service: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_expiration` | `number \| string` | No | — |
+| `access_expiration_iso` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `instance_url` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `organization_id` | `string \| any \| null` | No | — |
+| `service` | `salesforce \| string` | Yes | — |
+| `target_id` | `string` | No | — |
+| `target_key` | `string` | No | — |
+
+
+
+---
+
+## getEventLogs
+
+`powerdialer.getEventLogs`
+
+Get EventLogs. Get a list of EventLog's for a Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getEventLogs({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  order?: string,
+  subject_id?: string,
+  campaign_id?: string,
+  tags?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_id?: string | any | null,
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  details?: {
+  },
+  event_id: string,
+  id: string,
+  key: string,
+  message?: string | any | null,
+  severity?: info | warn | error | string,
+  subject?: {
+    addresses?: {
+      city?: any,
+      country?: any,
+      line1?: any,
+      line2?: any,
+      name?: any,
+      postal_code?: any,
+      region?: any
+    }[],
+    company_id: number | string,
+    contact_id?: string | any | null,
+    contact_type?: string | any | null,
+    csv_id?: string | any | null,
+    csv_line?: number | string | any | null,
+    custom?: {
+    },
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_first_contacted?: number | string,
+    date_first_contacted_iso?: string,
+    date_last_contacted?: number | string,
+    date_last_contacted_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    department?: string | any | null,
+    emails?: {
+      domain?: any,
+      email: any,
+      label?: any
+    }[],
+    engagement_score?: number | string | any | null,
+    external_id?: string | any | null,
+    first_name?: string | any | null,
+    home_phone?: string | any | null,
+    id: string,
+    image_url?: string,
+    industry?: string | any | null,
+    job_title?: string | any | null,
+    key: string,
+    lang?: string | any | null,
+    last_medium?: string | any | null,
+    last_name?: string | any | null,
+    lead_company_id?: string | any | null,
+    lead_id: string,
+    lead_score?: number | string | any | null,
+    lead_source?: hubspot | csv | callback | api | salesforce | receptionist | string,
+    mobile_phone?: string | any | null,
+    name?: string,
+    owner_id?: string | any | null,
+    owner_type?: string | any | null,
+    phones?: {
+      country?: any,
+      display?: any,
+      label?: any,
+      number: any
+    }[],
+    preferred_medium?: string | any | null,
+    primary_address?: {
+    } | any | null,
+    primary_email?: string | any | null,
+    primary_phone?: string | any | null,
+    remote_id?: string | any | null,
+    role?: string | any | null,
+    secondary_email?: string | any | null,
+    secondary_phone?: string | any | null,
+    state?: pending | active | deleted | string,
+    tags?: any[],
+    timezone?: string | any | null
+  } | {
+    company_id: number | string,
+    consent?: implied | consent | written_consent | revoked | string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_dnc_expires?: number | string,
+    date_dnc_expires_iso?: string,
+    date_dnc_opt_out?: number | string,
+    date_dnc_opt_out_iso?: string,
+    date_dnt_expires?: number | string,
+    date_dnt_expires_iso?: string,
+    date_dnt_opt_out?: number | string,
+    date_dnt_opt_out_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    dnc?: boolean | any | null,
+    dnc_scope?: powerdialer | ever | string,
+    dnt?: boolean | any | null,
+    dnt_scope?: powerdialer | ever | string,
+    e164: string,
+    formatted_phone?: string | any | null,
+    id: string,
+    is_dnc_expired?: boolean,
+    is_dnt_expired?: boolean,
+    key: string,
+    label?: mobile | work | home | other | string,
+    last_author_dp_key?: string | any | null,
+    last_author_id?: string | any | null,
+    last_csv_id?: string | any | null,
+    last_source?: api | csv | dp_contact | string,
+    state?: active | deleted | string,
+    tags?: any[],
+    timezone?: string | any | null,
+    validity?: good | unverified | disconnected | fax | spam | wrong_number | string
+  } | {
+    call_id?: string,
+    call_key?: string,
+    campaign_id?: string | any | null,
+    company_id: number | string,
+    contact_id?: string,
+    contact_key?: string,
+    csv?: {
+    },
+    current_rule_id?: string,
+    current_rule_key?: string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_estimate?: number | string,
+    date_estimate_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    history?: {
+      call_attempts?: number | string,
+      last_call_id?: number | string | any | null,
+      last_categories?: any[] | any | null,
+      last_error_id?: string | any | null,
+      rules?: Record<string, any>
+    },
+    id: string,
+    index?: number,
+    item_id: string,
+    key: string,
+    lead_id?: string,
+    lead_key?: string,
+    list_id: string,
+    result_code?: call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | call:dnc | call:timegate_failed | call:fdcpa_max_attempted | call:fdcpa_max_connected | call:no_consent | call:skipped | sms:dnt | sms:timegate_failed | sms:no_consent | sms:skipped | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string,
+    sms_id?: string,
+    sms_key?: string,
+    state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | incomplete | string,
+    status?: Upcoming | In Progress | Rescheduled | Complete | Error | Excluded | Incomplete | string,
+    tags?: any[]
+  } | {
+    audience_ids?: any[],
+    audience_keys?: any[],
+    author_dp_key?: string | any | null,
+    author_id?: string,
+    author_key?: string,
+    company_id: number | string,
+    csv_columns?: any[],
+    csv_ids?: any[],
+    csv_keys?: any[],
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    date_user_modified?: number | string,
+    date_user_modified_iso?: string,
+    id: string,
+    is_shared?: boolean,
+    key: string,
+    last_author_dp_key?: string | any | null,
+    last_author_id_id?: string,
+    last_author_id_key?: string,
+    lead_order?: any[],
+    list_id: string,
+    name?: string,
+    num_csv_rows?: number | string,
+    num_manual_rows?: number | string,
+    num_query_rows?: number | string,
+    num_rows?: number | string,
+    num_snapshot_rows?: number | string,
+    office_id?: number | string | any | null,
+    salesforce_listview_id?: string | any | null,
+    sort_name?: string | any | null,
+    static_list_ids?: any[],
+    static_list_keys?: any[],
+    tags?: any[]
+  } | any | null,
+  subject_id?: string | any | null,
+  subject_type?: Lead | Phone | LeadListItem | LeadList | string | null,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGlobalSettings
+
+`powerdialer.getGlobalSettings`
+
+Get Company GlobalSettings. Get company GlobalSettings with only modified fields
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getGlobalSettings({ path: {"company_id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  company_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_attempt_limits` | `object` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `contact_attempt_limits` | `object` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `fdcpa_settings` | `object` | No | — |
+| `id` | `string` | Yes | — |
+| `idle_boost_threshold_seconds` | `number \| string` | No | — |
+| `key` | `string` | Yes | — |
+| `phone_attempt_limits` | `object` | No | — |
+| `salesforce` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_attempt_limits full type">
+
+```text
+{
+  all_campaigns?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string
+  },
+  per_campaign?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string,
+    total_limit?: number | string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="contact_attempt_limits full type">
+
+```text
+{
+  all_campaigns?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string
+  },
+  per_campaign?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string,
+    total_limit?: number | string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fdcpa_settings full type">
+
+```text
+{
+  attempted_call_rolling_days?: number | string,
+  connected_call_rolling_days?: number | string,
+  enabled?: boolean,
+  max_attempted_calls?: number | string,
+  max_connected_calls?: number | string
+}
+```
+</Accordion>
+
+<Accordion title="phone_attempt_limits full type">
+
+```text
+{
+  all_campaigns?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string
+  },
+  per_campaign?: {
+    daily_limit?: number | string,
+    enabled?: boolean,
+    rolling_in_days?: number | string,
+    rolling_limit?: number | string,
+    total_limit?: number | string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="salesforce full type">
+
+```text
+{
+  sfdc_contact?: {
+    custom_mapping?: any,
+    lead_mapping?: any
+  },
+  sfdc_lead?: {
+    custom_mapping?: any,
+    lead_mapping?: any
+  },
+  sfdc_opportunity?: {
+    custom_mapping?: any,
+    lead_mapping?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`powerdialer.getJob`
+
+Get Job. Get a single Job by ID, including its reduced results
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getJob({ path: {"job_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  job_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `job_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `labels` | `any[]` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `results` | `any \| any \| null` | No | — |
+| `runner` | `any \| any \| null` | No | — |
+| `state` | `pending \| mapping \| batching \| reducing \| complete \| error \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+
+
+---
+
+## getJobs
+
+`powerdialer.getJobs`
+
+List Jobs. Get all background Jobs for the company, newest first
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getJobs({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  job_id: string,
+  key: string,
+  labels?: any[],
+  name?: string | any | null,
+  results?: any | any | null,
+  runner?: any | any | null,
+  state?: pending | mapping | batching | reducing | complete | error | string,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLead
+
+`powerdialer.getLead`
+
+Get Lead. Get an individual lead
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLead({ path: {"lead_id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  lead_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  include_deleted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[]` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `contact_id` | `string \| any \| null` | No | — |
+| `contact_type` | `string \| any \| null` | No | — |
+| `csv_id` | `string \| any \| null` | No | — |
+| `csv_line` | `number \| string \| any \| null` | No | — |
+| `custom` | `object` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_first_contacted` | `number \| string` | No | — |
+| `date_first_contacted_iso` | `string` | No | — |
+| `date_last_contacted` | `number \| string` | No | — |
+| `date_last_contacted_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `department` | `string \| any \| null` | No | — |
+| `emails` | `object[]` | No | — |
+| `engagement_score` | `number \| string \| any \| null` | No | — |
+| `external_id` | `string \| any \| null` | No | — |
+| `first_name` | `string \| any \| null` | No | — |
+| `home_phone` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `image_url` | `string` | No | — |
+| `industry` | `string \| any \| null` | No | — |
+| `job_title` | `string \| any \| null` | No | — |
+| `key` | `string` | Yes | — |
+| `lang` | `string \| any \| null` | No | — |
+| `last_medium` | `string \| any \| null` | No | — |
+| `last_name` | `string \| any \| null` | No | — |
+| `lead_company_id` | `string \| any \| null` | No | — |
+| `lead_id` | `string` | Yes | — |
+| `lead_score` | `number \| string \| any \| null` | No | — |
+| `lead_source` | `hubspot \| csv \| callback \| api \| salesforce \| receptionist \| string` | No | — |
+| `mobile_phone` | `string \| any \| null` | No | — |
+| `name` | `string` | No | — |
+| `owner_id` | `string \| any \| null` | No | — |
+| `owner_type` | `string \| any \| null` | No | — |
+| `phones` | `object[]` | No | — |
+| `preferred_medium` | `string \| any \| null` | No | — |
+| `primary_address` | `object \| any \| null` | No | — |
+| `primary_email` | `string \| any \| null` | No | — |
+| `primary_phone` | `string \| any \| null` | No | — |
+| `remote_id` | `string \| any \| null` | No | — |
+| `role` | `string \| any \| null` | No | — |
+| `secondary_email` | `string \| any \| null` | No | — |
+| `secondary_phone` | `string \| any \| null` | No | — |
+| `state` | `pending \| active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `timezone` | `string \| any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  city?: string | any | null,
+  country?: string | any | null,
+  line1?: string | any | null,
+  line2?: string | any | null,
+  name?: string | any | null,
+  postal_code?: string | any | null,
+  region?: string | any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="custom full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  domain?: string | any | null,
+  email: string,
+  label?: string | any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  country?: string | any | null,
+  display?: string | any | null,
+  label?: string | any | null,
+  number: string
+}[]
+```
+</Accordion>
+
+<Accordion title="primary_address full type">
+
+```text
+{
+} | any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeadCompanies
+
+`powerdialer.getLeadCompanies`
+
+List of LeadCompanies. Get a list of LeadCompany entities, with optional search and ordering
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadCompanies({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  order?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address?: {
+    city?: string | any | null,
+    country?: string | any | null,
+    line1?: string | any | null,
+    line2?: string | any | null,
+    name?: string | any | null,
+    postal_code?: string | any | null,
+    region?: string | any | null
+  },
+  annual_revenue?: number | string | any | null,
+  blacklisted?: boolean | any | null,
+  company_id: number | string,
+  currency?: string | any | null,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  id: string,
+  key: string,
+  lead_company_id: string,
+  naics_code?: number | string | any | null,
+  name?: string | any | null,
+  num_employees?: number | string | any | null,
+  phone?: string | any | null,
+  sanitized_name?: string | any | null,
+  sic_code?: number | string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadCompany
+
+`powerdialer.getLeadCompany`
+
+Get LeadCompany. Get an individual LeadCompany
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadCompany({ path: {"lead_company_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  lead_company_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | No | — |
+| `annual_revenue` | `number \| string \| any \| null` | No | — |
+| `blacklisted` | `boolean \| any \| null` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `currency` | `string \| any \| null` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `lead_company_id` | `string` | Yes | — |
+| `naics_code` | `number \| string \| any \| null` | No | — |
+| `name` | `string \| any \| null` | No | — |
+| `num_employees` | `number \| string \| any \| null` | No | — |
+| `phone` | `string \| any \| null` | No | — |
+| `sanitized_name` | `string \| any \| null` | No | — |
+| `sic_code` | `number \| string \| any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  city?: string | any | null,
+  country?: string | any | null,
+  line1?: string | any | null,
+  line2?: string | any | null,
+  name?: string | any | null,
+  postal_code?: string | any | null,
+  region?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeadExport
+
+`powerdialer.getLeadExport`
+
+Get a Lead CSV export. Poll an export started with POST /api/lead_export. While it is still running there is no 'url'; on success 'url' is a short-lived signed download link; on failure 'error' says why.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadExport({ path: {"export_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  export_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `error` | `string \| any \| null` | No | — |
+| `gcs_filename` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `lead_export_id` | `string` | Yes | — |
+| `lead_source` | `string \| any \| null` | No | — |
+| `request_user_id` | `string` | Yes | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+## getLeadItem
+
+`powerdialer.getLeadItem`
+
+Get LeadItem. Get a LeadItem
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadItem({ path: {"item_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  item_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object` | Yes | — |
+| `item_id` | `string` | Yes | — |
+| `last_call` | `object \| any \| null` | Yes | — |
+| `lead` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  call_id?: string,
+  call_key?: string,
+  campaign_id?: string | any | null,
+  company_id: number | string,
+  contact_id?: string,
+  contact_key?: string,
+  csv?: {
+  },
+  current_rule_id?: string,
+  current_rule_key?: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_estimate?: number | string,
+  date_estimate_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  history?: {
+    call_attempts?: number | string,
+    last_call_id?: number | string | any | null,
+    last_categories?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | string | string)[] | any | null,
+    last_error_id?: string | any | null,
+    rules?: Record<string, {
+      attempts?: Record<string, any>,
+      rule_type?: string
+    }>
+  },
+  id: string,
+  index?: number,
+  item_id: string,
+  key: string,
+  lead_id?: string,
+  lead_key?: string,
+  list_id: string,
+  result_code?: call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | call:dnc | call:timegate_failed | call:fdcpa_max_attempted | call:fdcpa_max_connected | call:no_consent | call:skipped | sms:dnt | sms:timegate_failed | sms:no_consent | sms:skipped | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string,
+  sms_id?: string,
+  sms_key?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | incomplete | string,
+  status?: Upcoming | In Progress | Rescheduled | Complete | Error | Excluded | Incomplete | string,
+  tags?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="last_call full type">
+
+```text
+{
+  analytics_categories?: any[],
+  call_id: number | string,
+  call_result?: connected | missed | voicemail | called | string,
+  campaign_id?: string | any | null,
+  company_id: number | string,
+  contact_id?: string | any | null,
+  contact_type?: string | any | null,
+  date_connected?: number | string,
+  date_connected_iso?: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_ended?: number | string,
+  date_ended_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  device_type?: string | any | null,
+  direction?: inbound | outbound | string,
+  dispositions?: any[],
+  external_endpoint?: string | any | null,
+  external_leg_id?: string | any | null,
+  id: string,
+  internal_leg_ids?: any[],
+  is_recording?: boolean | any | null,
+  key: string,
+  lead_company_id?: string | any | null,
+  machine_detection_confidence?: number | any | null,
+  machine_detection_type?: string | any | null,
+  operator_call_id?: number | string | any | null,
+  operator_id?: string | any | null,
+  operator_type?: string | any | null,
+  powerdial_info?: {
+  },
+  state: preanswer | calling | ringing | connected | merged | hold | queued | voicemail | eavesdrop | monitor | barge | hangup | blocked | admin | parked | takeover | postcall | transcription | recording | csat | dispositions | missed | voicemail_uploaded | admin_recording | string,
+  target_id?: string | any | null,
+  target_type?: string | any | null
+} | any | null
+```
+</Accordion>
+
+<Accordion title="lead full type">
+
+```text
+{
+  addresses?: {
+    city?: string | any | null,
+    country?: string | any | null,
+    line1?: string | any | null,
+    line2?: string | any | null,
+    name?: string | any | null,
+    postal_code?: string | any | null,
+    region?: string | any | null
+  }[],
+  company_id: number | string,
+  contact_id?: string | any | null,
+  contact_type?: string | any | null,
+  csv_id?: string | any | null,
+  csv_line?: number | string | any | null,
+  custom?: {
+  },
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_first_contacted?: number | string,
+  date_first_contacted_iso?: string,
+  date_last_contacted?: number | string,
+  date_last_contacted_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  department?: string | any | null,
+  emails?: {
+    domain?: string | any | null,
+    email: string,
+    label?: string | any | null
+  }[],
+  engagement_score?: number | string | any | null,
+  external_id?: string | any | null,
+  first_name?: string | any | null,
+  home_phone?: string | any | null,
+  id: string,
+  image_url?: string,
+  industry?: string | any | null,
+  job_title?: string | any | null,
+  key: string,
+  lang?: string | any | null,
+  last_medium?: string | any | null,
+  last_name?: string | any | null,
+  lead_company_id?: string | any | null,
+  lead_id: string,
+  lead_score?: number | string | any | null,
+  lead_source?: hubspot | csv | callback | api | salesforce | receptionist | string,
+  mobile_phone?: string | any | null,
+  name?: string,
+  owner_id?: string | any | null,
+  owner_type?: string | any | null,
+  phones?: {
+    country?: string | any | null,
+    display?: string | any | null,
+    label?: string | any | null,
+    number: string
+  }[],
+  preferred_medium?: string | any | null,
+  primary_address?: {
+  } | any | null,
+  primary_email?: string | any | null,
+  primary_phone?: string | any | null,
+  remote_id?: string | any | null,
+  role?: string | any | null,
+  secondary_email?: string | any | null,
+  secondary_phone?: string | any | null,
+  state?: pending | active | deleted | string,
+  tags?: any[],
+  timezone?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeadItems
+
+`powerdialer.getLeadItems`
+
+List of LeadListItem + Lead. A mashup api to return a sortable, searchable list for campaign details
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadItems({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  search?: string,
+  order?: string,
+  list_id?: string,
+  campaign_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  item: {
+    call_id?: string,
+    call_key?: string,
+    campaign_id?: string | any | null,
+    company_id: number | string,
+    contact_id?: string,
+    contact_key?: string,
+    csv?: {
+    },
+    current_rule_id?: string,
+    current_rule_key?: string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_estimate?: number | string,
+    date_estimate_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    history?: {
+      call_attempts?: number | string,
+      last_call_id?: number | string | any | null,
+      last_categories?: (any | any | any | any)[] | any | null,
+      last_error_id?: string | any | null,
+      rules?: Record<string, {
+        attempts?: any,
+        rule_type?: any
+      }>
+    },
+    id: string,
+    index?: number,
+    item_id: string,
+    key: string,
+    lead_id?: string,
+    lead_key?: string,
+    list_id: string,
+    result_code?: call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | call:dnc | call:timegate_failed | call:fdcpa_max_attempted | call:fdcpa_max_connected | call:no_consent | call:skipped | sms:dnt | sms:timegate_failed | sms:no_consent | sms:skipped | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string,
+    sms_id?: string,
+    sms_key?: string,
+    state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | incomplete | string,
+    status?: Upcoming | In Progress | Rescheduled | Complete | Error | Excluded | Incomplete | string,
+    tags?: any[]
+  },
+  item_id: string,
+  last_call: {
+    analytics_categories?: any[],
+    call_id: number | string,
+    call_result?: connected | missed | voicemail | called | string,
+    campaign_id?: string | any | null,
+    company_id: number | string,
+    contact_id?: string | any | null,
+    contact_type?: string | any | null,
+    date_connected?: number | string,
+    date_connected_iso?: string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_ended?: number | string,
+    date_ended_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    device_type?: string | any | null,
+    direction?: inbound | outbound | string,
+    dispositions?: any[],
+    external_endpoint?: string | any | null,
+    external_leg_id?: string | any | null,
+    id: string,
+    internal_leg_ids?: any[],
+    is_recording?: boolean | any | null,
+    key: string,
+    lead_company_id?: string | any | null,
+    machine_detection_confidence?: number | any | null,
+    machine_detection_type?: string | any | null,
+    operator_call_id?: number | string | any | null,
+    operator_id?: string | any | null,
+    operator_type?: string | any | null,
+    powerdial_info?: {
+    },
+    state: preanswer | calling | ringing | connected | merged | hold | queued | voicemail | eavesdrop | monitor | barge | hangup | blocked | admin | parked | takeover | postcall | transcription | recording | csat | dispositions | missed | voicemail_uploaded | admin_recording | string,
+    target_id?: string | any | null,
+    target_type?: string | any | null
+  } | any | null,
+  lead: {
+    addresses?: {
+      city?: any | any,
+      country?: any | any,
+      line1?: any | any,
+      line2?: any | any,
+      name?: any | any,
+      postal_code?: any | any,
+      region?: any | any
+    }[],
+    company_id: number | string,
+    contact_id?: string | any | null,
+    contact_type?: string | any | null,
+    csv_id?: string | any | null,
+    csv_line?: number | string | any | null,
+    custom?: {
+    },
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_first_contacted?: number | string,
+    date_first_contacted_iso?: string,
+    date_last_contacted?: number | string,
+    date_last_contacted_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    department?: string | any | null,
+    emails?: {
+      domain?: any | any,
+      email: string,
+      label?: any | any
+    }[],
+    engagement_score?: number | string | any | null,
+    external_id?: string | any | null,
+    first_name?: string | any | null,
+    home_phone?: string | any | null,
+    id: string,
+    image_url?: string,
+    industry?: string | any | null,
+    job_title?: string | any | null,
+    key: string,
+    lang?: string | any | null,
+    last_medium?: string | any | null,
+    last_name?: string | any | null,
+    lead_company_id?: string | any | null,
+    lead_id: string,
+    lead_score?: number | string | any | null,
+    lead_source?: hubspot | csv | callback | api | salesforce | receptionist | string,
+    mobile_phone?: string | any | null,
+    name?: string,
+    owner_id?: string | any | null,
+    owner_type?: string | any | null,
+    phones?: {
+      country?: any | any,
+      display?: any | any,
+      label?: any | any,
+      number: string
+    }[],
+    preferred_medium?: string | any | null,
+    primary_address?: {
+    } | any | null,
+    primary_email?: string | any | null,
+    primary_phone?: string | any | null,
+    remote_id?: string | any | null,
+    role?: string | any | null,
+    secondary_email?: string | any | null,
+    secondary_phone?: string | any | null,
+    state?: pending | active | deleted | string,
+    tags?: any[],
+    timezone?: string | any | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadListItem
+
+`powerdialer.getLeadListItem`
+
+Get a LeadListItem. Get a single LeadListItem by id
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadListItem({ path: {"item_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  item_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | No | — |
+| `call_key` | `string` | No | — |
+| `campaign_id` | `string \| any \| null` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `contact_id` | `string` | No | — |
+| `contact_key` | `string` | No | — |
+| `csv` | `object` | No | — |
+| `current_rule_id` | `string` | No | — |
+| `current_rule_key` | `string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_estimate` | `number \| string` | No | — |
+| `date_estimate_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `history` | `object` | No | — |
+| `id` | `string` | Yes | — |
+| `index` | `number` | No | — |
+| `item_id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `lead_id` | `string` | No | — |
+| `lead_key` | `string` | No | — |
+| `list_id` | `string` | Yes | — |
+| `result_code` | `call:powerdialer_no_available_agent \| call:human_agent \| call:ai_agent \| call:outbound_connected \| call:powerdialer_vm_drop \| call:machine_detected \| call:powerdialer_call \| call:active \| call:outbound \| call:cancelled \| call:inbound \| call:missed \| call:abandoned \| call:user_initiated \| call:max_attempts_item \| call:max_attempts_delay_not_met \| call:max_attempts_criteria_not_met \| call:max_attempts_campaign_phone_total \| call:max_attempts_campaign_phone_daily \| call:max_attempts_campaign_phone_rolling \| call:max_attempts_campaign_contact_total \| call:max_attempts_campaign_contact_daily \| call:max_attempts_campaign_contact_rolling \| call:max_attempts_campaign_company_total \| call:max_attempts_campaign_company_daily \| call:max_attempts_campaign_company_rolling \| call:max_attempts_global_phone_daily \| call:max_attempts_global_phone_rolling \| call:max_attempts_global_contact_daily \| call:max_attempts_global_contact_rolling \| call:max_attempts_global_company_daily \| call:max_attempts_global_company_rolling \| call:dnc \| call:timegate_failed \| call:fdcpa_max_attempted \| call:fdcpa_max_connected \| call:no_consent \| call:skipped \| sms:dnt \| sms:timegate_failed \| sms:no_consent \| sms:skipped \| sms:accepted \| sms:invalid_destination \| sms:invalid_source \| sms:no_route \| sms:rejected_spam \| sms:internal_error \| sms:rejected \| sms:not_supported \| sms:time_out \| sms:error \| sms:unknown \| sms:forbidden \| sms:owner_no_international_messaging \| sms:unregistered_a2p_not_allowed \| sms:owner_not_enough_sms_credits \| sms:owner_not_enough_credits \| sms:messaging_disabled \| sms:owner_free_user \| sms:contact_missing_number \| sms:contact_is_room \| sms:contact_is_shared_line \| sms:staff_contact \| sms:company_affinity \| sms:not_in_free_company \| sms:invalid_number \| string` | No | — |
+| `sms_id` | `string` | No | — |
+| `sms_key` | `string` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| incomplete \| string` | No | — |
+| `status` | `Upcoming \| In Progress \| Rescheduled \| Complete \| Error \| Excluded \| Incomplete \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="csv full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="history full type">
+
+```text
+{
+  call_attempts?: number | string,
+  last_call_id?: number | string | any | null,
+  last_categories?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | string | string)[] | any | null,
+  last_error_id?: string | any | null,
+  rules?: Record<string, {
+    attempts?: Record<string, any>,
+    rule_type?: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeadLists
+
+`powerdialer.getLeadLists`
+
+List of LeadList. Get a list of LeadLists
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadLists({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  audience_ids?: any[],
+  audience_keys?: any[],
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  company_id: number | string,
+  csv_columns?: any[],
+  csv_ids?: any[],
+  csv_keys?: any[],
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  date_user_modified?: number | string,
+  date_user_modified_iso?: string,
+  id: string,
+  is_shared?: boolean,
+  key: string,
+  last_author_dp_key?: string | any | null,
+  last_author_id_id?: string,
+  last_author_id_key?: string,
+  lead_order?: any[],
+  list_id: string,
+  name?: string,
+  num_csv_rows?: number | string,
+  num_manual_rows?: number | string,
+  num_query_rows?: number | string,
+  num_rows?: number | string,
+  num_snapshot_rows?: number | string,
+  office_id?: number | string | any | null,
+  salesforce_listview_id?: string | any | null,
+  sort_name?: string | any | null,
+  static_list_ids?: any[],
+  static_list_keys?: any[],
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadListView
+
+`powerdialer.getLeadListView`
+
+Search shared LeadLists. Search shared LeadLists with optional campaign counts
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadListView({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  shared_only?: boolean,
+  campaign_counts?: boolean,
+  tags?: string,
+  target_ids?: string,
+  order?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign_counts?: {
+    active_campaigns?: number | string,
+    all_campaigns?: number | string,
+    paused_campaigns?: number | string
+  } | any | null,
+  lead_list: {
+    audience_ids?: any[],
+    audience_keys?: any[],
+    author_dp_key?: string | any | null,
+    author_id?: string,
+    author_key?: string,
+    company_id: number | string,
+    csv_columns?: any[],
+    csv_ids?: any[],
+    csv_keys?: any[],
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    date_user_modified?: number | string,
+    date_user_modified_iso?: string,
+    id: string,
+    is_shared?: boolean,
+    key: string,
+    last_author_dp_key?: string | any | null,
+    last_author_id_id?: string,
+    last_author_id_key?: string,
+    lead_order?: any[],
+    list_id: string,
+    name?: string,
+    num_csv_rows?: number | string,
+    num_manual_rows?: number | string,
+    num_query_rows?: number | string,
+    num_rows?: number | string,
+    num_snapshot_rows?: number | string,
+    office_id?: number | string | any | null,
+    salesforce_listview_id?: string | any | null,
+    sort_name?: string | any | null,
+    static_list_ids?: any[],
+    static_list_keys?: any[],
+    tags?: any[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLeadListViewById
+
+`powerdialer.getLeadListViewById`
+
+Get a LeadList view. Get a single LeadList with optional campaign counts
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeadListViewById({ path: {"list_id":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  list_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  campaign_counts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_counts` | `object \| any \| null` | No | — |
+| `lead_list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign_counts full type">
+
+```text
+{
+  active_campaigns?: number | string,
+  all_campaigns?: number | string,
+  paused_campaigns?: number | string
+} | any | null
+```
+</Accordion>
+
+<Accordion title="lead_list full type">
+
+```text
+{
+  audience_ids?: any[],
+  audience_keys?: any[],
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  company_id: number | string,
+  csv_columns?: any[],
+  csv_ids?: any[],
+  csv_keys?: any[],
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  date_user_modified?: number | string,
+  date_user_modified_iso?: string,
+  id: string,
+  is_shared?: boolean,
+  key: string,
+  last_author_dp_key?: string | any | null,
+  last_author_id_id?: string,
+  last_author_id_key?: string,
+  lead_order?: any[],
+  list_id: string,
+  name?: string,
+  num_csv_rows?: number | string,
+  num_manual_rows?: number | string,
+  num_query_rows?: number | string,
+  num_rows?: number | string,
+  num_snapshot_rows?: number | string,
+  office_id?: number | string | any | null,
+  salesforce_listview_id?: string | any | null,
+  sort_name?: string | any | null,
+  static_list_ids?: any[],
+  static_list_keys?: any[],
+  tags?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeads
+
+`powerdialer.getLeads`
+
+List of Leads. Get a list of Leads, including searching for leads by filter, sql, and ai
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLeads({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  include_deleted?: boolean,
+  order?: string,
+  static_list_id?: string,
+  audience_id?: string,
+  csv_id?: string,
+  filters?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  addresses?: {
+    city?: string | any | null,
+    country?: string | any | null,
+    line1?: string | any | null,
+    line2?: string | any | null,
+    name?: string | any | null,
+    postal_code?: string | any | null,
+    region?: string | any | null
+  }[],
+  company_id: number | string,
+  contact_id?: string | any | null,
+  contact_type?: string | any | null,
+  csv_id?: string | any | null,
+  csv_line?: number | string | any | null,
+  custom?: {
+  },
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_first_contacted?: number | string,
+  date_first_contacted_iso?: string,
+  date_last_contacted?: number | string,
+  date_last_contacted_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  department?: string | any | null,
+  emails?: {
+    domain?: string | any | null,
+    email: string,
+    label?: string | any | null
+  }[],
+  engagement_score?: number | string | any | null,
+  external_id?: string | any | null,
+  first_name?: string | any | null,
+  home_phone?: string | any | null,
+  id: string,
+  image_url?: string,
+  industry?: string | any | null,
+  job_title?: string | any | null,
+  key: string,
+  lang?: string | any | null,
+  last_medium?: string | any | null,
+  last_name?: string | any | null,
+  lead_company_id?: string | any | null,
+  lead_id: string,
+  lead_score?: number | string | any | null,
+  lead_source?: hubspot | csv | callback | api | salesforce | receptionist | string,
+  mobile_phone?: string | any | null,
+  name?: string,
+  owner_id?: string | any | null,
+  owner_type?: string | any | null,
+  phones?: {
+    country?: string | any | null,
+    display?: string | any | null,
+    label?: string | any | null,
+    number: string
+  }[],
+  preferred_medium?: string | any | null,
+  primary_address?: {
+  } | any | null,
+  primary_email?: string | any | null,
+  primary_phone?: string | any | null,
+  remote_id?: string | any | null,
+  role?: string | any | null,
+  secondary_email?: string | any | null,
+  secondary_phone?: string | any | null,
+  state?: pending | active | deleted | string,
+  tags?: any[],
+  timezone?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getListItems
+
+`powerdialer.getListItems`
+
+List of LeadListItem. List of LeadListItem belonging to a Campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getListItems({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  tag?: string,
+  list_id?: string,
+  campaign_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  call_id?: string,
+  call_key?: string,
+  campaign_id?: string | any | null,
+  company_id: number | string,
+  contact_id?: string,
+  contact_key?: string,
+  csv?: {
+  },
+  current_rule_id?: string,
+  current_rule_key?: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_estimate?: number | string,
+  date_estimate_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  history?: {
+    call_attempts?: number | string,
+    last_call_id?: number | string | any | null,
+    last_categories?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | string | string)[] | any | null,
+    last_error_id?: string | any | null,
+    rules?: Record<string, {
+      attempts?: Record<string, any>,
+      rule_type?: string
+    }>
+  },
+  id: string,
+  index?: number,
+  item_id: string,
+  key: string,
+  lead_id?: string,
+  lead_key?: string,
+  list_id: string,
+  result_code?: call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | call:max_attempts_item | call:max_attempts_delay_not_met | call:max_attempts_criteria_not_met | call:max_attempts_campaign_phone_total | call:max_attempts_campaign_phone_daily | call:max_attempts_campaign_phone_rolling | call:max_attempts_campaign_contact_total | call:max_attempts_campaign_contact_daily | call:max_attempts_campaign_contact_rolling | call:max_attempts_campaign_company_total | call:max_attempts_campaign_company_daily | call:max_attempts_campaign_company_rolling | call:max_attempts_global_phone_daily | call:max_attempts_global_phone_rolling | call:max_attempts_global_contact_daily | call:max_attempts_global_contact_rolling | call:max_attempts_global_company_daily | call:max_attempts_global_company_rolling | call:dnc | call:timegate_failed | call:fdcpa_max_attempted | call:fdcpa_max_connected | call:no_consent | call:skipped | sms:dnt | sms:timegate_failed | sms:no_consent | sms:skipped | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string,
+  sms_id?: string,
+  sms_key?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | incomplete | string,
+  status?: Upcoming | In Progress | Rescheduled | Complete | Error | Excluded | Incomplete | string,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getListList
+
+`powerdialer.getListList`
+
+Get a LeadList. Get a LeadList
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getListList({ path: {"list_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  list_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_ids` | `any[]` | No | — |
+| `audience_keys` | `any[]` | No | — |
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `csv_columns` | `any[]` | No | — |
+| `csv_ids` | `any[]` | No | — |
+| `csv_keys` | `any[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `date_user_modified` | `number \| string` | No | — |
+| `date_user_modified_iso` | `string` | No | — |
+| `id` | `string` | Yes | — |
+| `is_shared` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id_id` | `string` | No | — |
+| `last_author_id_key` | `string` | No | — |
+| `lead_order` | `any[]` | No | — |
+| `list_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `num_csv_rows` | `number \| string` | No | — |
+| `num_manual_rows` | `number \| string` | No | — |
+| `num_query_rows` | `number \| string` | No | — |
+| `num_rows` | `number \| string` | No | — |
+| `num_snapshot_rows` | `number \| string` | No | — |
+| `office_id` | `number \| string \| any \| null` | No | — |
+| `salesforce_listview_id` | `string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `static_list_ids` | `any[]` | No | — |
+| `static_list_keys` | `any[]` | No | — |
+| `tags` | `any[]` | No | — |
+
+
+
+---
+
+## getListView
+
+`powerdialer.getListView`
+
+Get Combined List View. Get a combined list of Csv, Audience, and StaticList entities
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getListView({ query: {"types":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  list_ids?: string,
+  campaign_counts?: boolean,
+  target_ids?: string,
+  tags?: string,
+  search?: string,
+  order?: string,
+  types: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active_campaigns: number | string | any | null,
+  all_campaigns: number | string | any | null,
+  audience: {
+    audience_id: string,
+    author_dp_key?: string | any | null,
+    author_id?: string,
+    author_key?: string,
+    company_id: number | string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    id: string,
+    key: string,
+    name?: string | any | null,
+    num_rows?: number | string,
+    query?: {
+      field: any,
+      op: any,
+      value?: any
+    } | {
+      combiner: any,
+      conditions: any
+    },
+    sort_name?: string | any | null,
+    state?: pending | active | deleted | string,
+    tags?: any[]
+  } | any | null,
+  csv: {
+    author_dp_key?: string | any | null,
+    author_id?: string,
+    author_key?: string,
+    columns?: any[],
+    company_id: number | string,
+    csv_id: string,
+    custom_mapping?: Record<string, string>,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    download_url?: string,
+    file_type?: CSV | XLSX | string,
+    filename?: string,
+    gcs_filename?: string | any | null,
+    id: string,
+    import_results?: {
+      collisions?: number | string,
+      created?: number | string,
+      duplicates?: number | string,
+      failed_batches?: number | string,
+      skipped?: number | string,
+      total?: number | string,
+      updated?: number | string
+    },
+    key: string,
+    labels?: any[],
+    lead_mapping?: Record<string, do_not_import | first_name | last_name | job_title | industry | role | department | external_id | timezone | lang | primary_phone | secondary_phone | primary_email | secondary_email | address_name | address_line1 | address_line2 | city | region | postal_code | country | company_name | company_phone | company_address_line1 | company_address_line2 | company_city | company_region | company_postal_code | company_country | company_sic_code | company_naics_code | company_blacklisted | company_annual_revenue | company_currency | company_num_employees | primary_phone_fallback | string>,
+    name?: string,
+    num_rows?: number | string | any | null,
+    office_id?: number | string | any | null,
+    sort_name?: string | any | null,
+    state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | string,
+    strategy?: skip | merge | string,
+    tags?: any[]
+  } | any | null,
+  key: string,
+  paused_campaigns: number | string | any | null,
+  static_list: {
+    author_dp_key?: string | any | null,
+    author_id?: string,
+    author_key?: string,
+    company_id: number | string,
+    date_created?: number | string,
+    date_created_iso?: string,
+    date_modified?: number | string,
+    date_modified_iso?: string,
+    date_query?: number | string,
+    date_query_iso?: string,
+    id: string,
+    key: string,
+    last_query?: {
+      field: any,
+      op: any,
+      value?: any
+    } | {
+      combiner: any,
+      conditions: any
+    },
+    name?: string | any | null,
+    num_manual_rows?: number | string,
+    num_rows?: string | any | null,
+    num_snapshot_rows?: number | string,
+    sort_name?: string | any | null,
+    state?: active | importing | clearing | error | string,
+    static_list_id: string,
+    tags?: any[]
+  } | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLogin
+
+`powerdialer.getLogin`
+
+Initial endpoint to hit after oauth. Returns all initial values for user, company, config, etc
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getLogin({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `object` | Yes | — |
+| `config` | `any` | Yes | — |
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  account_type?: string | any | null,
+  call_center_sku?: string | any | null,
+  company_id: number | string,
+  country?: string | any | null,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  display_name?: string | any | null,
+  id: string,
+  key: string,
+  name?: string | any | null
+}
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  company_id?: number | string | any | null,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  duty_status_reason?: string | any | null,
+  emails?: any[],
+  group_details?: {
+  },
+  group_ids?: any[],
+  id: string,
+  image_url: string,
+  key: string,
+  max_wrap_up_seconds?: number | string | any | null,
+  name?: string | any | null,
+  office_id?: number | string | any | null,
+  on_duty_group_ids?: any[],
+  on_duty_status?: string | any | null,
+  phones?: any[],
+  ring_seconds?: number | string | any | null,
+  role?: string | any | null,
+  state?: string | any | null,
+  target_id: string,
+  target_type: user | room | callcenter | department | office | company | service_account | string,
+  timezone?: string | any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModelsByKeys
+
+`powerdialer.getModelsByKeys`
+
+Bulk fetch entities by short keys. Bulk fetch entity short keys by comma-delimited url params
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getModelsByKeys({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  silent?: boolean,
+  keys?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getModelsByKeysOfKind
+
+`powerdialer.getModelsByKeysOfKind`
+
+Bulk fetch entities of a single kind by short keys. Bulk fetch entities of a single kind by a list of ids or short keys
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getModelsByKeysOfKind({ path: {"kind":"sample-value"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  kind: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  ids?: string,
+  keys?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOperator
+
+`powerdialer.getOperator`
+
+Get Operator. Get a list of Operators
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getOperator({ query: {"target_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  target_id: string,
+  cached?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id?: number | string | any | null,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  duty_status_reason?: string | any | null,
+  emails?: any[],
+  group_details?: {
+  },
+  group_ids?: any[],
+  id: string,
+  image_url: string,
+  key: string,
+  max_wrap_up_seconds?: number | string | any | null,
+  name?: string | any | null,
+  office_id?: number | string | any | null,
+  on_duty_group_ids?: any[],
+  on_duty_status?: string | any | null,
+  phones?: any[],
+  ring_seconds?: number | string | any | null,
+  role?: string | any | null,
+  state?: string | any | null,
+  target_id: string,
+  target_type: user | room | callcenter | department | office | company | service_account | string,
+  timezone?: string | any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPhone
+
+`powerdialer.getPhone`
+
+Get Phone. Get an individual Phone entity
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getPhone({ path: {"e164":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  e164: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `consent` | `implied \| consent \| written_consent \| revoked \| string` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_dnc_expires` | `number \| string` | No | — |
+| `date_dnc_expires_iso` | `string` | No | — |
+| `date_dnc_opt_out` | `number \| string` | No | — |
+| `date_dnc_opt_out_iso` | `string` | No | — |
+| `date_dnt_expires` | `number \| string` | No | — |
+| `date_dnt_expires_iso` | `string` | No | — |
+| `date_dnt_opt_out` | `number \| string` | No | — |
+| `date_dnt_opt_out_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `dnc` | `boolean \| any \| null` | No | — |
+| `dnc_scope` | `powerdialer \| ever \| string` | No | — |
+| `dnt` | `boolean \| any \| null` | No | — |
+| `dnt_scope` | `powerdialer \| ever \| string` | No | — |
+| `e164` | `string` | Yes | — |
+| `formatted_phone` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `is_dnc_expired` | `boolean` | No | — |
+| `is_dnt_expired` | `boolean` | No | — |
+| `key` | `string` | Yes | — |
+| `label` | `mobile \| work \| home \| other \| string` | No | — |
+| `last_author_dp_key` | `string \| any \| null` | No | — |
+| `last_author_id` | `string \| any \| null` | No | — |
+| `last_csv_id` | `string \| any \| null` | No | — |
+| `last_source` | `api \| csv \| dp_contact \| string` | No | — |
+| `state` | `active \| deleted \| string` | No | — |
+| `tags` | `any[]` | No | — |
+| `timezone` | `string \| any \| null` | No | — |
+| `validity` | `good \| unverified \| disconnected \| fax \| spam \| wrong_number \| string` | No | — |
+
+
+
+---
+
+## getPhoneCsv
+
+`powerdialer.getPhoneCsv`
+
+Get Phone CSV. Get an individual Phone CSV entity
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getPhoneCsv({ path: {"csv_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  csv_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_dp_key` | `string \| any \| null` | No | — |
+| `author_id` | `string` | No | — |
+| `author_key` | `string` | No | — |
+| `columns` | `any[]` | No | — |
+| `company_id` | `number \| string` | Yes | — |
+| `csv_id` | `string` | Yes | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `download_url` | `string` | No | — |
+| `file_type` | `CSV \| XLSX \| string` | No | — |
+| `filename` | `string` | No | — |
+| `gcs_filename` | `string \| any \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `import_results` | `object` | No | — |
+| `key` | `string` | Yes | — |
+| `labels` | `any[]` | No | — |
+| `mapping` | `Record<string, e164 \| dnc \| dnc_scope \| dnc_expiration \| dnt \| dnt_scope \| dnt_expiration \| consent \| validity \| date_dnc_opt_out \| date_dnt_opt_out \| do_not_import \| string>` | No | — |
+| `name` | `string` | No | — |
+| `num_rows` | `number \| string \| any \| null` | No | — |
+| `sort_name` | `string \| any \| null` | No | — |
+| `state` | `pending \| launching \| scheduled \| active \| paused \| complete \| error \| deleted \| cancelled \| string` | No | — |
+| `tags` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="import_results full type">
+
+```text
+{
+  collisions?: number | string,
+  created?: number | string,
+  duplicates?: number | string,
+  failed_batches?: number | string,
+  skipped?: number | string,
+  total?: number | string,
+  updated?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneCsvs
+
+`powerdialer.getPhoneCsvs`
+
+Get List of Phone CSVs. Get a list of PhoneCsv entities
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getPhoneCsvs({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  target_ids?: string,
+  tag?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | all | visible | archived,
+  states?: string,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  author_dp_key?: string | any | null,
+  author_id?: string,
+  author_key?: string,
+  columns?: any[],
+  company_id: number | string,
+  csv_id: string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  download_url?: string,
+  file_type?: CSV | XLSX | string,
+  filename?: string,
+  gcs_filename?: string | any | null,
+  id: string,
+  import_results?: {
+    collisions?: number | string,
+    created?: number | string,
+    duplicates?: number | string,
+    failed_batches?: number | string,
+    skipped?: number | string,
+    total?: number | string,
+    updated?: number | string
+  },
+  key: string,
+  labels?: any[],
+  mapping?: Record<string, e164 | dnc | dnc_scope | dnc_expiration | dnt | dnt_scope | dnt_expiration | consent | validity | date_dnc_opt_out | date_dnt_opt_out | do_not_import | string>,
+  name?: string,
+  num_rows?: number | string | any | null,
+  sort_name?: string | any | null,
+  state?: pending | launching | scheduled | active | paused | complete | error | deleted | cancelled | string,
+  tags?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPhones
+
+`powerdialer.getPhones`
+
+List of Phones. Get a list of phone table for company DNC/DNT
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getPhones({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  filters?: string,
+  search?: string,
+  order?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  consent?: implied | consent | written_consent | revoked | string,
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_dnc_expires?: number | string,
+  date_dnc_expires_iso?: string,
+  date_dnc_opt_out?: number | string,
+  date_dnc_opt_out_iso?: string,
+  date_dnt_expires?: number | string,
+  date_dnt_expires_iso?: string,
+  date_dnt_opt_out?: number | string,
+  date_dnt_opt_out_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  dnc?: boolean | any | null,
+  dnc_scope?: powerdialer | ever | string,
+  dnt?: boolean | any | null,
+  dnt_scope?: powerdialer | ever | string,
+  e164: string,
+  formatted_phone?: string | any | null,
+  id: string,
+  is_dnc_expired?: boolean,
+  is_dnt_expired?: boolean,
+  key: string,
+  label?: mobile | work | home | other | string,
+  last_author_dp_key?: string | any | null,
+  last_author_id?: string | any | null,
+  last_csv_id?: string | any | null,
+  last_source?: api | csv | dp_contact | string,
+  state?: active | deleted | string,
+  tags?: any[],
+  timezone?: string | any | null,
+  validity?: good | unverified | disconnected | fax | spam | wrong_number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRule
+
+`powerdialer.getRule`
+
+Get Rule. Get a Rule
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getRule({ path: {"rule_id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  rule_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `conditions` | `object[]` | No | — |
+| `date_created` | `number \| string` | No | — |
+| `date_created_iso` | `string` | No | — |
+| `date_modified` | `number \| string` | No | — |
+| `date_modified_iso` | `string` | No | — |
+| `flow_ids` | `any[]` | No | — |
+| `id` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `parent_id` | `string` | No | — |
+| `parent_key` | `string` | No | — |
+| `rule_id` | `string` | Yes | — |
+| `settings` | `object` | No | — |
+| `type` | `call \| sms \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  action: complete | next | retry | flow | drop_vm | string,
+  config?: {
+    custom_ivr_details_id?: any,
+    delay?: any,
+    flow_id?: any,
+    max_attempts?: any
+  },
+  states?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  phone_field?: string,
+  text: string
+} | {
+  ai_agent_settings?: {
+    agent_id?: any,
+    provider_name?: any
+  },
+  phone_field?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRules
+
+`powerdialer.getRules`
+
+List of rules for a campaign. List of rules belonging to a campaign with campaign id
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.powerdialer.getRules({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  count?: boolean,
+  keys_only?: boolean,
+  total?: boolean,
+  cursor?: string,
+  offset?: number | string,
+  limit?: number | string,
+  flow_id?: string,
+  campaign_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id: number | string,
+  conditions?: {
+    action: complete | next | retry | flow | drop_vm | string,
+    config?: {
+      custom_ivr_details_id?: any,
+      delay?: any,
+      flow_id?: any,
+      max_attempts?: any
+    },
+    states?: (call:powerdialer_no_available_agent | call:human_agent | call:ai_agent | call:outbound_connected | call:powerdialer_vm_drop | call:machine_detected | call:powerdialer_call | call:active | call:outbound | call:cancelled | call:inbound | call:missed | call:abandoned | call:user_initiated | string | sms:accepted | sms:invalid_destination | sms:invalid_source | sms:no_route | sms:rejected_spam | sms:internal_error | sms:rejected | sms:not_supported | sms:time_out | sms:error | sms:unknown | sms:forbidden | sms:owner_no_international_messaging | sms:unregistered_a2p_not_allowed | sms:owner_not_enough_sms_credits | sms:owner_not_enough_credits | sms:messaging_disabled | sms:owner_free_user | sms:contact_missing_number | sms:contact_is_room | sms:contact_is_shared_line | sms:staff_contact | sms:company_affinity | sms:not_in_free_company | sms:invalid_number | string)[]
+  }[],
+  date_created?: number | string,
+  date_created_iso?: string,
+  date_modified?: number | string,
+  date_modified_iso?: string,
+  flow_ids?: any[],
+  id: string,
+  key: string,
+  parent_id?: string,
+  parent_key?: string,
+  rule_id: string,
+  settings?: {
+    phone_field?: string,
+    text: string
+  } | {
+    ai_agent_settings?: {
+      agent_id?: any,
+      provider_name?: any
+    },
+    phone_field?: string
+  },
+  type: call | sms | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

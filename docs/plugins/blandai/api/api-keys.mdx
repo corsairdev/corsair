@@ -1,0 +1,182 @@
+---
+title: "Bland AI API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Bland AI API reference for Api Keys: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create a full-access or restricted API key for your organization. Returns the new key once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.apiKeys.create({ type: 'org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The kind of key to create. Use `org` for an organization key. Restricted keys require `org`. |
+| `target_id` | `string` | No | The ID of your organization. Required when `type` is `org`. The key is created for the organization your credentials belong to, and you must be an owner or admin of it. |
+| `name` | `string` | No | A label for the key, up to 64 characters. Omit it or pass `null` to leave the key unnamed. |
+| `scopes` | `string[]` | No | The permissions for a restricted key. Omit it to create a full-access key. When present, it must be a non-empty list of the permissions in [Restricted keys](#restricted-keys), which also says what each one allows. Restricted key creation is rolling out by organization. When it is not enabled for yours, the request returns `403` with the error `SCOPED_KEYS_NOT_ENABLED`. When your organization runs on a pinned deployment, the request returns `409` with the error `RESTRICTED_KEYS_UNAVAILABLE`. See [Pinned deployments](#pinned-deployments). When your organization has no full-access key, the request returns `409` with the error `NO_FULL_ACCESS_KEY`. See [Keep one full-access key](#keep-one-full-access-key). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created key. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of errors. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null | null,
+  scopes?: string[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Revoke an API key. Deleting a key revokes it immediately. Any request still using it will fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.apiKeys.delete({ key: 'org_9f3c1a2b7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The first 14 characters of the key, as returned by [List API Keys](https://docs.bland.ai/api-v1/post/keys-list). Works for full-access and restricted keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | `null` on success. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of errors. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List your organization's API keys and the permissions each one holds. Each `key` is the key's first 14 characters, never the key (live 2026-12-08). `type: org` needs `target_id`, the organization id (orgs.listMemberships).
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.apiKeys.list({ type: 'org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | The kind of keys to list. Use `org` for organization keys. |
+| `target_id` | `string` | No | The ID of your organization. Required when `type` is `org`. You must be an owner or admin of it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of errors. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keys?: {
+    key?: string | null,
+    owner?: string | null,
+    name?: string | null | null,
+    scopes?: string[] | null | null
+  }[] | null,
+  scoped_keys_enabled?: boolean | null,
+  restricted_keys_available?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`apiKeys.rename`
+
+Change the name of an API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.apiKeys.rename({ key: 'org_9f3c1a2b7d', name: 'Production server' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The first 14 characters of the key, as returned by [List API Keys](https://docs.bland.ai/api-v1/post/keys-list). Works for full-access and restricted keys. |
+| `name` | `string` | Yes | The new name, up to 64 characters after trimming whitespace. It cannot be blank. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | `null` on success. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns `404` when the key is not found and `403` when you are not allowed to rename it. |
+
+
+
+---
+

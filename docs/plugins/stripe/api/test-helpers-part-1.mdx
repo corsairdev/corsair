@@ -1,0 +1,2576 @@
+---
+title: "Stripe API: Test Helpers, part 1 of 5"
+sidebarTitle: "Test Helpers (1/5)"
+description: "Stripe API reference for Test Helpers, part 1 of 5: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `testHelpers.confirmationTokens.create` to `testHelpers.issuing.authorizations.expire`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirmationTokens.create
+
+`testHelpers.confirmationTokens.create`
+
+Create a test Confirmation Token. Creates a test mode Confirmation Token server side for your integration tests.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.confirmationTokens.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `payment_method` | `string` | No | ID of an existing PaymentMethod. |
+| `payment_method_data` | `object` | No | If provided, this hash will be used to create a PaymentMethod. |
+| `payment_method_options` | `object` | No | Payment-method-specific configuration for this ConfirmationToken. |
+| `return_url` | `string` | No | Return URL used to confirm the Intent. |
+| `setup_future_usage` | `off_session \| on_session` | No | Indicates that you intend to make future payments with this ConfirmationToken's payment method. The presence of this property will [attach the payment method](https://docs.stripe.com/payments/save-during-payment) to the PaymentIntent's Customer, if present, after the PaymentIntent is confirmed and any required actions from the user are complete. |
+| `shipping` | `object` | No | Shipping information for this ConfirmationToken. |
+
+<AccordionGroup>
+<Accordion title="payment_method_data full type">
+
+```text
+{
+  acss_debit?: {
+    account_number: string,
+    institution_number: string,
+    transit_number: string
+  },
+  affirm?: {
+  },
+  afterpay_clearpay?: {
+  },
+  alipay?: {
+  },
+  allow_redisplay?: always | limited | unspecified,
+  alma?: {
+  },
+  amazon_pay?: {
+  },
+  au_becs_debit?: {
+    account_number: string,
+    bsb_number: string
+  },
+  bacs_debit?: {
+    account_number?: string,
+    sort_code?: string
+  },
+  bancontact?: {
+  },
+  billie?: {
+  },
+  billing_details?: {
+    address?: {
+      city?: string,
+      country?: string,
+      line1?: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    } | "",
+    email?: string | "",
+    name?: string | "",
+    phone?: string | "",
+    tax_id?: string
+  },
+  bizum?: {
+  },
+  blik?: {
+  },
+  boleto?: {
+    tax_id: string
+  },
+  cashapp?: {
+  },
+  crypto?: {
+  },
+  customer_balance?: {
+  },
+  eps?: {
+    bank?: arzte_und_apotheker_bank | austrian_anadi_bank_ag | bank_austria | bankhaus_carl_spangler | bankhaus_schelhammer_und_schattera_ag | bawag_psk_ag | bks_bank_ag | brull_kallmus_bank_ag | btv_vier_lander_bank | capital_bank_grawe_gruppe_ag | deutsche_bank_ag | dolomitenbank | easybank_ag | erste_bank_und_sparkassen | hypo_alpeadriabank_international_ag | hypo_bank_burgenland_aktiengesellschaft | hypo_noe_lb_fur_niederosterreich_u_wien | hypo_oberosterreich_salzburg_steiermark | hypo_tirol_bank_ag | hypo_vorarlberg_bank_ag | marchfelder_bank | oberbank_ag | raiffeisen_bankengruppe_osterreich | schoellerbank_ag | sparda_bank_wien | volksbank_gruppe | volkskreditbank_ag | vr_bank_braunau
+  },
+  fpx?: {
+    account_holder_type?: company | individual,
+    bank: affin_bank | agrobank | alliance_bank | ambank | bank_islam | bank_muamalat | bank_of_china | bank_rakyat | bnp_paribas | bsn | cimb | citibank | deutsche_bank | hong_leong_bank | hsbc | kfh | maybank2e | maybank2u | mbsb_bank | ocbc | pb_enterprise | public_bank | rhb | standard_chartered | uob
+  },
+  giropay?: {
+  },
+  grabpay?: {
+  },
+  ideal?: {
+    bank?: abn_amro | adyen | asn_bank | bunq | buut | finom | handelsbanken | ing | knab | mollie | moneyou | n26 | nn | rabobank | regiobank | revolut | sns_bank | triodos_bank | van_lanschot | yoursafe
+  },
+  interac_present?: {
+  },
+  kakao_pay?: {
+  },
+  klarna?: {
+    dob?: {
+      day: number,
+      month: number,
+      year: number
+    }
+  },
+  konbini?: {
+  },
+  kr_card?: {
+  },
+  link?: {
+  },
+  mb_way?: {
+  },
+  metadata?: {
+  },
+  mobilepay?: {
+  },
+  multibanco?: {
+  },
+  naver_pay?: {
+    funding?: card | points
+  },
+  nz_bank_account?: {
+    account_holder_name?: string,
+    account_number: string,
+    bank_code: string,
+    branch_code: string,
+    reference?: string,
+    suffix: string
+  },
+  oxxo?: {
+  },
+  p24?: {
+    bank?: alior_bank | bank_millennium | bank_nowy_bfg_sa | bank_pekao_sa | banki_spbdzielcze | blik | bnp_paribas | boz | citi_handlowy | credit_agricole | envelobank | etransfer_pocztowy24 | getin_bank | ideabank | ing | inteligo | mbank_mtransfer | nest_przelew | noble_pay | pbac_z_ipko | plus_bank | santander_przelew24 | tmobile_usbugi_bankowe | toyota_bank | velobank | volkswagen_bank
+  },
+  pay_by_bank?: {
+  },
+  payco?: {
+  },
+  paynow?: {
+  },
+  paypal?: {
+  },
+  paypay?: {
+  },
+  payto?: {
+    account_number?: string,
+    bsb_number?: string,
+    pay_id?: string
+  },
+  pix?: {
+  },
+  promptpay?: {
+  },
+  radar_options?: {
+    session?: string
+  },
+  revolut_pay?: {
+  },
+  samsung_pay?: {
+  },
+  satispay?: {
+  },
+  scalapay?: {
+  },
+  sepa_debit?: {
+    iban: string
+  },
+  sequra?: {
+  },
+  sofort?: {
+    country: AT | BE | DE | ES | IT | NL
+  },
+  sunbit?: {
+  },
+  swish?: {
+  },
+  twint?: {
+  },
+  type: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | cashapp | crypto | customer_balance | eps | fpx | giropay | grabpay | ideal | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip,
+  upi?: {
+    mandate_options?: {
+      amount?: number,
+      amount_type?: fixed | maximum,
+      description?: string,
+      end_date?: number
+    }
+  },
+  us_bank_account?: {
+    account_holder_type?: company | individual,
+    account_number?: string,
+    account_type?: checking | savings,
+    financial_connections_account?: string,
+    routing_number?: string
+  },
+  wechat_pay?: {
+  },
+  zip?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  card?: {
+    installments?: {
+      plan: {
+        count?: number,
+        interval?: month,
+        type: bonus | fixed_count | revolving
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address: {
+    city?: string,
+    country?: string,
+    line1?: string,
+    line2?: string,
+    postal_code?: string,
+    state?: string
+  },
+  name: string,
+  phone?: string | ""
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `expires_at` | `number \| null \| null` | No | Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `mandate_data` | `object \| null` | No | Data used for generating a Mandate. |
+| `metadata` | `object \| null` | No | Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `confirmation_token \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `payment_intent` | `string \| null \| null` | No | ID of the PaymentIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used. |
+| `payment_method_options` | `object \| null` | No | Payment-method-specific configuration for this ConfirmationToken. |
+| `payment_method_preview` | `object \| null` | No | Payment details collected by the Payment Element, used to create a PaymentMethod when a PaymentIntent or SetupIntent is confirmed with this ConfirmationToken. |
+| `return_url` | `string \| null \| null` | No | Return URL used to confirm the Intent. |
+| `setup_future_usage` | `off_session \| on_session \| string \| null \| null` | No | Indicates that you intend to make future payments with this ConfirmationToken's payment method. The presence of this property will [attach the payment method](https://docs.stripe.com/payments/save-during-payment) to the PaymentIntent's Customer, if present, after the PaymentIntent is confirmed and any required actions from the user are complete. |
+| `setup_intent` | `string \| null \| null` | No | ID of the SetupIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used. |
+| `shipping` | `object \| null` | No | Shipping information collected on this ConfirmationToken. |
+| `use_stripe_sdk` | `boolean \| null` | No | Indicates whether the Stripe SDK is used to handle confirmation flow. Defaults to `true` on ConfirmationToken. |
+
+<AccordionGroup>
+<Accordion title="mandate_data full type">
+
+```text
+{
+  customer_acceptance?: {
+    online?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    type?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_options full type">
+
+```text
+{
+  card?: {
+    cvc_token?: string | null | null,
+    installments?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_method_preview full type">
+
+```text
+{
+  acss_debit?: {
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    institution_number?: string | null | null,
+    last4?: string | null | null,
+    transit_number?: string | null | null
+  } | null,
+  affirm?: {
+  } | null,
+  afterpay_clearpay?: {
+  } | null,
+  alipay?: {
+  } | null,
+  allow_redisplay?: always | limited | unspecified | string | null,
+  alma?: {
+  } | null,
+  amazon_pay?: {
+  } | null,
+  au_becs_debit?: {
+    bsb_number?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null
+  } | null,
+  bacs_debit?: {
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    sort_code?: string | null | null
+  } | null,
+  bancontact?: {
+  } | null,
+  billie?: {
+  } | null,
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    phone?: string | null | null,
+    tax_id?: string | null | null
+  } | null,
+  bizum?: {
+    buyer_id?: string | null | null
+  } | null,
+  blik?: {
+    buyer_id?: string | null | null
+  } | null,
+  boleto?: {
+    tax_id?: string | null
+  } | null,
+  card?: {
+    brand?: string | null,
+    checks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    display_brand?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null,
+    generated_from?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    iin?: string | null | null,
+    issuer?: string | null | null,
+    last4?: string | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    regulated_status?: regulated | unregulated | string | null | null,
+    three_d_secure_usage?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    wallet?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  card_present?: {
+    brand?: string | null | null,
+    brand_product?: string | null | null,
+    cardholder_name?: string | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null | null,
+    iin?: string | null | null,
+    issuer?: string | null | null,
+    last4?: string | null | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    offline?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    preferred_locales?: (string | null)[] | null | null,
+    read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null,
+    wallet?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    buyer_id?: string | null | null,
+    cashtag?: string | null | null
+  } | null,
+  crypto?: {
+  } | null,
+  customer?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  customer_account?: string | null | null,
+  customer_balance?: {
+  } | null,
+  eps?: {
+    bank?: arzte_und_apotheker_bank | austrian_anadi_bank_ag | bank_austria | bankhaus_carl_spangler | bankhaus_schelhammer_und_schattera_ag | bawag_psk_ag | bks_bank_ag | brull_kallmus_bank_ag | btv_vier_lander_bank | capital_bank_grawe_gruppe_ag | deutsche_bank_ag | dolomitenbank | easybank_ag | erste_bank_und_sparkassen | hypo_alpeadriabank_international_ag | hypo_bank_burgenland_aktiengesellschaft | hypo_noe_lb_fur_niederosterreich_u_wien | hypo_oberosterreich_salzburg_steiermark | hypo_tirol_bank_ag | hypo_vorarlberg_bank_ag | marchfelder_bank | oberbank_ag | raiffeisen_bankengruppe_osterreich | schoellerbank_ag | sparda_bank_wien | volksbank_gruppe | volkskreditbank_ag | vr_bank_braunau | string | null | null
+  } | null,
+  fpx?: {
+    account_holder_type?: company | individual | string | null | null,
+    bank?: affin_bank | agrobank | alliance_bank | ambank | bank_islam | bank_muamalat | bank_of_china | bank_rakyat | bnp_paribas | bsn | cimb | citibank | deutsche_bank | hong_leong_bank | hsbc | kfh | maybank2e | maybank2u | mbsb_bank | ocbc | pb_enterprise | public_bank | rhb | standard_chartered | uob | string | null
+  } | null,
+  giropay?: {
+  } | null,
+  grabpay?: {
+  } | null,
+  ideal?: {
+    bank?: abn_amro | adyen | asn_bank | bunq | buut | finom | handelsbanken | ing | knab | mollie | moneyou | n26 | nn | rabobank | regiobank | revolut | sns_bank | triodos_bank | van_lanschot | yoursafe | string | null | null,
+    bic?: ABNANL2A | ADYBNL2A | ASNBNL21 | BITSNL2A | BUNQNL2A | BUUTNL2A | FNOMNL22 | FVLBNL22 | HANDNL2A | INGBNL2A | KNABNL2H | MLLENL2A | MOYONL21 | NNBANL2G | NTSBDEB1 | RABONL2U | RBRBNL21 | REVOIE23 | REVOLT21 | SNSBNL2A | TRIONL2U | string | null | null
+  } | null,
+  interac_present?: {
+    brand?: string | null | null,
+    cardholder_name?: string | null | null,
+    country?: string | null | null,
+    description?: string | null | null,
+    exp_month?: number | null,
+    exp_year?: number | null,
+    fingerprint?: string | null | null,
+    funding?: string | null | null,
+    iin?: string | null | null,
+    issuer?: string | null | null,
+    last4?: string | null | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    preferred_locales?: (string | null)[] | null | null,
+    read_method?: contact_emv | contactless_emv | contactless_magstripe_mode | magnetic_stripe_fallback | magnetic_stripe_track2 | string | null | null
+  } | null,
+  kakao_pay?: {
+  } | null,
+  klarna?: {
+    dob?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  konbini?: {
+  } | null,
+  kr_card?: {
+    brand?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | woori | string | null | null,
+    last4?: string | null | null
+  } | null,
+  link?: {
+    email?: string | null | null,
+    persistent_token?: string | null
+  } | null,
+  mb_way?: {
+  } | null,
+  mobilepay?: {
+  } | null,
+  multibanco?: {
+  } | null,
+  naver_pay?: {
+    buyer_id?: string | null | null,
+    funding?: card | points | string | null
+  } | null,
+  nz_bank_account?: {
+    account_holder_name?: string | null | null,
+    bank_code?: string | null,
+    bank_name?: string | null,
+    branch_code?: string | null,
+    last4?: string | null,
+    suffix?: string | null | null
+  } | null,
+  oxxo?: {
+  } | null,
+  p24?: {
+    bank?: alior_bank | bank_millennium | bank_nowy_bfg_sa | bank_pekao_sa | banki_spbdzielcze | blik | bnp_paribas | boz | citi_handlowy | credit_agricole | envelobank | etransfer_pocztowy24 | getin_bank | ideabank | ing | inteligo | mbank_mtransfer | nest_przelew | noble_pay | pbac_z_ipko | plus_bank | santander_przelew24 | tmobile_usbugi_bankowe | toyota_bank | velobank | volkswagen_bank | string | null | null
+  } | null,
+  pay_by_bank?: {
+  } | null,
+  payco?: {
+  } | null,
+  paynow?: {
+  } | null,
+  paypal?: {
+    country?: string | null | null,
+    payer_email?: string | null | null,
+    payer_id?: string | null | null
+  } | null,
+  paypay?: {
+  } | null,
+  payto?: {
+    bsb_number?: string | null | null,
+    last4?: string | null | null,
+    pay_id?: string | null | null
+  } | null,
+  pix?: {
+    fingerprint?: string | null | null
+  } | null,
+  promptpay?: {
+  } | null,
+  revolut_pay?: {
+  } | null,
+  samsung_pay?: {
+  } | null,
+  satispay?: {
+  } | null,
+  scalapay?: {
+  } | null,
+  sepa_debit?: {
+    bank_code?: string | null | null,
+    branch_code?: string | null | null,
+    country?: string | null | null,
+    fingerprint?: string | null | null,
+    generated_from?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    last4?: string | null | null
+  } | null,
+  sequra?: {
+  } | null,
+  sofort?: {
+    country?: string | null | null
+  } | null,
+  sunbit?: {
+  } | null,
+  swish?: {
+  } | null,
+  twint?: {
+  } | null,
+  type?: acss_debit | affirm | afterpay_clearpay | alipay | alma | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | bizum | blik | boleto | card | card_present | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | interac_present | kakao_pay | klarna | konbini | kr_card | link | mb_way | mobilepay | multibanco | naver_pay | nz_bank_account | oxxo | p24 | pay_by_bank | payco | paynow | paypal | paypay | payto | pix | promptpay | revolut_pay | samsung_pay | satispay | scalapay | sepa_debit | sequra | sofort | sunbit | swish | twint | upi | us_bank_account | wechat_pay | zip | string | null,
+  upi?: {
+    vpa?: string | null | null
+  } | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    financial_connections_account?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    networks?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    routing_number?: string | null | null,
+    status_details?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null,
+  wechat_pay?: {
+  } | null,
+  zip?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  name?: string | null,
+  phone?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customers.fundCashBalance
+
+`testHelpers.customers.fundCashBalance`
+
+Fund a cash balance in sandbox. Create a test incoming bank transfer
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.customers.fundCashBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | Yes | Unique identifier for the object. |
+| `amount` | `number` | Yes | Amount to be used for this test cash balance transaction. A positive integer representing how much to fund in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to fund $1.00 or 100 to fund ¥100, a zero-decimal currency). |
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `reference` | `string` | No | A description of the test funding. This simulates free-text references supplied by customers when making bank transfers to their cash balance. You can use this to test how Stripe's [reconciliation algorithm](https://docs.stripe.com/payments/customer-balance/reconciliation) applies to different user inputs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjusted_for_overdraft` | `object \| null` | No | — |
+| `applied_to_payment` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| object \| null` | No | The customer whose available cash balance changed as a result of this transaction. |
+| `customer_account` | `string \| null \| null` | No | The ID of an Account representing a customer whose available cash balance changed as a result of this transaction. |
+| `ending_balance` | `number \| null` | No | The total available cash balance for the specified currency after this transaction was applied. Represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `funded` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `net_amount` | `number \| null` | No | The amount by which the cash balance changed, represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). A positive value represents funds being added to the cash balance, a negative value represents funds being removed from the cash balance. |
+| `object` | `customer_cash_balance_transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `refunded_from_payment` | `object \| null` | No | — |
+| `transferred_to_balance` | `object \| null` | No | — |
+| `type` | `adjusted_for_overdraft \| applied_to_payment \| funded \| funding_reversed \| refunded_from_payment \| return_canceled \| return_initiated \| transferred_to_balance \| unapplied_from_payment \| string \| null` | No | The type of the cash balance transaction. New types may be added in future. See [Customer Balance](https://docs.stripe.com/payments/customer-balance#types) to learn more about these types. |
+| `unapplied_from_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="adjusted_for_overdraft full type">
+
+```text
+{
+  balance_transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null,
+  linked_transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applied_to_payment full type">
+
+```text
+{
+  payment_intent?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funded full type">
+
+```text
+{
+  bank_transfer?: {
+    eu_bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    gb_bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    jp_bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reference?: string | null | null,
+    type?: eu_bank_transfer | gb_bank_transfer | jp_bank_transfer | mx_bank_transfer | us_bank_transfer | string | null,
+    us_bank_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refunded_from_payment full type">
+
+```text
+{
+  refund?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transferred_to_balance full type">
+
+```text
+{
+  balance_transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unapplied_from_payment full type">
+
+```text
+{
+  payment_intent?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuing.authorizations.capture
+
+`testHelpers.issuing.authorizations.capture`
+
+Capture a test-mode authorization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.issuing.authorizations.capture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `string` | Yes | Unique identifier for the object. |
+| `capture_amount` | `number` | No | The amount to capture from the authorization. If not provided, the full amount of the authorization will be captured. This amount is in the authorization currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `close_authorization` | `boolean` | No | Whether to close the authorization after capture. Defaults to true. Set to false to enable multi-capture flows. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `purchase_details` | `object` | No | Additional purchase information that is optionally provided by the merchant. |
+
+<AccordionGroup>
+<Accordion title="purchase_details full type">
+
+```text
+{
+  fleet?: {
+    cardholder_prompt_data?: {
+      driver_id?: string,
+      odometer?: number,
+      unspecified_id?: string,
+      user_id?: string,
+      vehicle_number?: string
+    },
+    purchase_type?: fuel_and_non_fuel_purchase | fuel_purchase | non_fuel_purchase,
+    reported_breakdown?: {
+      fuel?: {
+        gross_amount_decimal?: string
+      },
+      non_fuel?: {
+        gross_amount_decimal?: string
+      },
+      tax?: {
+        local_amount_decimal?: string,
+        national_amount_decimal?: string
+      }
+    },
+    service_type?: full_service | non_fuel_transaction | self_service
+  },
+  flight?: {
+    departure_at?: number,
+    passenger_name?: string,
+    refundable?: boolean,
+    segments?: {
+      arrival_airport_code?: string,
+      carrier?: string,
+      departure_airport_code?: string,
+      flight_number?: string,
+      service_class?: string,
+      stopover_allowed?: boolean
+    }[],
+    travel_agency?: string
+  },
+  fuel?: {
+    industry_product_code?: string,
+    quantity_decimal?: string,
+    type?: diesel | other | unleaded_plus | unleaded_regular | unleaded_super,
+    unit?: charging_minute | imperial_gallon | kilogram | kilowatt_hour | liter | other | pound | us_gallon,
+    unit_cost_decimal?: string
+  },
+  lodging?: {
+    check_in_at?: number,
+    nights?: number
+  },
+  receipt?: {
+    description?: string,
+    quantity?: string,
+    total?: number,
+    unit_cost?: number
+  }[],
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in `currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `amount` should be the same as `merchant_amount`, unless `currency` and `merchant_currency` are different. |
+| `amount_details` | `object \| null` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `approved` | `boolean \| null` | No | Whether the authorization has been approved. |
+| `authorization_method` | `chip \| contactless \| keyed_in \| online \| swipe \| string \| null` | No | How the card details were provided. |
+| `balance_transactions` | `object[] \| null` | No | List of balance transactions associated with this authorization. |
+| `card` | `object \| null` | No | You can [create physical or virtual cards](https://docs.stripe.com/issuing) that are issued to cardholders. |
+| `card_presence` | `not_present \| present \| string \| null \| null` | No | Whether the card was present at the point of sale for the authorization. |
+| `cardholder` | `string \| object \| null` | No | The cardholder to whom this authorization belongs. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | The currency of the cardholder. This currency can be different from the currency presented at authorization and the `merchant_currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `fleet` | `object \| null` | No | Fleet-specific information for authorizations using Fleet cards. |
+| `fraud_challenges` | `object[] \| null` | No | Fraud challenges sent to the cardholder, if this authorization was declined for fraud risk reasons. |
+| `fuel` | `object \| null` | No | Information about fuel that was purchased with this transaction. Typically this information is received from the merchant after the authorization has been approved and the fuel dispensed. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `merchant_amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in the `merchant_currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `merchant_amount` should be the same as `amount`, unless `merchant_currency` and `currency` are different. |
+| `merchant_currency` | `string \| null` | No | The local currency that was presented to the cardholder for the authorization. This currency can be different from the cardholder currency and the `currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `merchant_data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `network_data` | `object \| null` | No | Details about the authorization, such as identifiers, set by the card network. |
+| `object` | `issuing.authorization \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `pending_request` | `object \| null` | No | The pending authorization request. This field will only be non-null during an `issuing_authorization.request` webhook. |
+| `request_history` | `object[] \| null` | No | History of every time a `pending_request` authorization was approved/declined, either by you directly or by Stripe (e.g. based on your spending_controls). If the merchant changes the authorization by performing an incremental authorization, you can look at this field to see the previous requests for the authorization. This field can be helpful in determining why a given authorization was approved/declined. |
+| `status` | `closed \| expired \| pending \| reversed \| string \| null` | No | The current status of the authorization in its lifecycle. |
+| `token` | `string \| object \| null` | No | [Token](https://docs.stripe.com/api/issuing/tokens/object) object used for this authorization. If a network token was not used for this authorization, this field will be null. |
+| `transactions` | `object[] \| null` | No | List of [transactions](https://docs.stripe.com/api/issuing/transactions) associated with this authorization. |
+| `treasury` | `object \| null` | No | [Treasury](https://docs.stripe.com/api/treasury) details related to this authorization if it was created on a [FinancialAccount](https://docs.stripe.com/api/treasury/financial_accounts). |
+| `verification_data` | `object \| null` | No | — |
+| `verified_by_fraud_challenge` | `boolean \| null \| null` | No | Whether the authorization bypassed fraud risk checks because the cardholder has previously completed a fraud challenge on a similar high-risk authorization from the same merchant. |
+| `wallet` | `string \| null \| null` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. Will populate as `null` when no digital wallet was utilized. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number | null | null,
+  cashback_amount?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    available_on?: number | null,
+    balance_type?: issuing | payments | refund_and_dispute_prefunding | risk_reserved | string | null,
+    created?: number | null,
+    currency?: string | null,
+    description?: string | null | null,
+    exchange_rate?: number | null | null,
+    fee?: number | null,
+    fee_details?: (
+      {
+        amount?: number | null,
+        application?: string | null | null,
+        currency?: string | null,
+        description?: string | null | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    net?: number | null,
+    object?: balance_transaction | string | null,
+    reporting_category?: string | null,
+    source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: string | null,
+    type?: adjustment | advance | advance_funding | anticipation_repayment | application_fee | application_fee_refund | charge | climate_order_purchase | climate_order_refund | connect_collection_transfer | contribution | fee_credit_funding | inbound_transfer | inbound_transfer_reversal | issuing_authorization_hold | issuing_authorization_release | issuing_dispute | issuing_dispute_provisional_credit | issuing_dispute_provisional_credit_reversal | issuing_transaction | obligation_outbound | obligation_reversal_inbound | payment | payment_failure_refund | payment_network_reserve_hold | payment_network_reserve_release | payment_refund | payment_reversal | payment_unreconciled | payout | payout_cancel | payout_failure | payout_minimum_balance_hold | payout_minimum_balance_release | refund | refund_failure | reserve_hold | reserve_release | reserve_transaction | reserved_funds | stripe_balance_payment_debit | stripe_balance_payment_debit_reversal | stripe_fee | stripe_fx_fee | tax_fee | tax_fund | topup | topup_reversal | transfer | transfer_cancel | transfer_failure | transfer_refund | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  brand?: string | null,
+  cancellation_reason?: design_rejected | fulfillment_error | lost | stolen | string | null | null,
+  cardholder?: {
+    billing?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    company?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    email?: string | null | null,
+    id?: string | null,
+    individual?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    name?: string | null,
+    object?: issuing.cardholder | string | null,
+    phone_number?: string | null | null,
+    preferred_locales?: (de | en | es | fr | it | string | null)[] | null | null,
+    requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    spending_controls?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: active | blocked | inactive | string | null,
+    type?: company | individual | string | null
+  } | null,
+  created?: number | null,
+  currency?: string | null,
+  cvc?: string | null,
+  exp_month?: number | null,
+  exp_year?: number | null,
+  financial_account?: string | null | null,
+  id?: string | null,
+  last4?: string | null,
+  latest_fraud_warning?: {
+    started_at?: number | null | null,
+    type?: card_testing_exposure | fraud_dispute_filed | third_party_reported | user_indicated_fraud | string | null | null
+  } | null | null,
+  lifecycle_controls?: {
+    cancel_after?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null | null,
+  livemode?: boolean | null,
+  metadata?: {
+  } | null,
+  number?: string | null,
+  object?: issuing.card | string | null,
+  personalization_design?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replaced_by?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_for?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_reason?: damaged | expired | fulfillment_error | lost | stolen | string | null | null,
+  second_line?: string | null | null,
+  shipping?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    address_validation?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    business_name?: string | null | null,
+    carrier?: correos | dhl | fedex | royal_mail | usps | string | null | null,
+    customs?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    delivered_at?: number | null | null,
+    eta?: number | null | null,
+    name?: string | null,
+    phone_number?: string | null | null,
+    require_signature?: boolean | null | null,
+    service?: express | priority | standard | string | null,
+    shipped_at?: number | null | null,
+    status?: canceled | delivered | failure | pending | returned | shipped | submitted | string | null | null,
+    tracking_number?: string | null | null,
+    tracking_url?: string | null | null,
+    type?: bulk | individual | string | null
+  } | null | null,
+  spending_controls?: {
+    allowed_card_presences?: (not_present | present | string | null)[] | null | null,
+    allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    allowed_merchant_countries?: (string | null)[] | null | null,
+    blocked_card_presences?: (not_present | present | string | null)[] | null | null,
+    blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    blocked_merchant_countries?: (string | null)[] | null | null,
+    spending_limits?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    spending_limits_currency?: string | null | null
+  } | null,
+  status?: active | canceled | inactive | string | null,
+  type?: physical | virtual | string | null,
+  wallets?: {
+    apple_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    google_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    primary_account_identifier?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardholder full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fleet full type">
+
+```text
+{
+  cardholder_prompt_data?: {
+    alphanumeric_id?: string | null | null,
+    driver_id?: string | null | null,
+    odometer?: number | null | null,
+    unspecified_id?: string | null | null,
+    user_id?: string | null | null,
+    vehicle_number?: string | null | null
+  } | null | null,
+  purchase_type?: fuel_and_non_fuel_purchase | fuel_purchase | non_fuel_purchase | string | null | null,
+  reported_breakdown?: {
+    fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    non_fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  service_type?: full_service | non_fuel_transaction | self_service | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fraud_challenges full type">
+
+```text
+(
+  {
+    channel?: sms | string | null,
+    status?: expired | pending | rejected | undeliverable | verified | string | null,
+    undeliverable_reason?: no_phone_number | unsupported_phone_number | string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="fuel full type">
+
+```text
+{
+  industry_product_code?: string | null | null,
+  quantity_decimal?: string | null | null,
+  type?: diesel | other | unleaded_plus | unleaded_regular | unleaded_super | string | null | null,
+  unit?: charging_minute | imperial_gallon | kilogram | kilowatt_hour | liter | other | pound | us_gallon | string | null | null,
+  unit_cost_decimal?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
+
+```text
+{
+  category?: string | null,
+  category_code?: string | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  name?: string | null | null,
+  network_id?: string | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  tax_id?: string | null | null,
+  terminal_id?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="network_data full type">
+
+```text
+{
+  acquiring_institution_id?: string | null | null,
+  system_trace_audit_number?: string | null | null,
+  transaction_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_request full type">
+
+```text
+{
+  amount?: number | null,
+  amount_details?: {
+    atm_fee?: number | null | null,
+    cashback_amount?: number | null | null
+  } | null | null,
+  currency?: string | null,
+  is_amount_controllable?: boolean | null,
+  merchant_amount?: number | null,
+  merchant_currency?: string | null,
+  network_risk_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_history full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    approved?: boolean | null,
+    authorization_code?: string | null | null,
+    created?: number | null,
+    currency?: string | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    network_risk_score?: number | null | null,
+    reason?: account_disabled | card_active | card_canceled | card_expired | card_inactive | cardholder_blocked | cardholder_inactive | cardholder_verification_required | insecure_authorization_method | insufficient_funds | network_fallback | not_allowed | pin_blocked | spending_controls | stripe_internal_error | suspected_fraud | verification_failed | webhook_approved | webhook_declined | webhook_error | webhook_timeout | string | null,
+    reason_message?: string | null | null,
+    requested_at?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="token full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    authorization?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    card?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    dispute?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    merchant_data?: {
+      category?: string | null,
+      category_code?: string | null,
+      city?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      network_id?: string | null,
+      postal_code?: string | null | null,
+      state?: string | null | null,
+      tax_id?: string | null | null,
+      terminal_id?: string | null | null,
+      url?: string | null | null
+    } | null,
+    metadata?: {
+    } | null,
+    network_data?: {
+      authorization_code?: string | null | null,
+      processing_date?: string | null | null,
+      transaction_id?: string | null | null
+    } | null | null,
+    object?: issuing.transaction | string | null,
+    purchase_details?: {
+      fleet?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      flight?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      fuel?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      lodging?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      receipt?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null | null,
+      reference?: string | null | null
+    } | null | null,
+    token?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    treasury?: {
+      received_credit?: string | null | null,
+      received_debit?: string | null | null
+    } | null | null,
+    type?: capture | refund | string | null,
+    wallet?: apple_pay | google_pay | samsung_pay | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="treasury full type">
+
+```text
+{
+  received_credits?: (string | null)[] | null,
+  received_debits?: (string | null)[] | null,
+  transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verification_data full type">
+
+```text
+{
+  address_line1_check?: match | mismatch | not_provided | string | null,
+  address_postal_code_check?: match | mismatch | not_provided | string | null,
+  authentication_exemption?: {
+    claimed_by?: acquirer | issuer | string | null,
+    type?: low_value_transaction | transaction_risk_analysis | unknown | string | null
+  } | null | null,
+  cvc_check?: match | mismatch | not_provided | string | null,
+  expiry_check?: match | mismatch | not_provided | string | null,
+  postal_code?: string | null | null,
+  three_d_secure?: {
+    result?: attempt_acknowledged | authenticated | failed | required | string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuing.authorizations.create
+
+`testHelpers.issuing.authorizations.create`
+
+Create a test-mode authorization.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.issuing.authorizations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | No | The total amount to attempt to authorize. This amount is in the provided currency, or defaults to the card's currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `amount_details` | `object` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `authorization_method` | `chip \| contactless \| keyed_in \| online \| swipe` | No | How the card details were provided. Defaults to online. |
+| `card` | `string` | Yes | Card associated with this authorization. |
+| `currency` | `string` | No | The currency of the authorization. If not provided, defaults to the currency of the card. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `fleet` | `object` | No | Fleet-specific information for authorizations using Fleet cards. |
+| `fraud_disputability_likelihood` | `neutral \| unknown \| very_likely \| very_unlikely` | No | Probability that this transaction can be disputed in the event of fraud. Assessed by comparing the characteristics of the authorization to card network rules. |
+| `fuel` | `object` | No | Information about fuel that was purchased with this transaction. |
+| `is_amount_controllable` | `boolean` | No | If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization. |
+| `merchant_amount` | `number` | No | The total amount to attempt to authorize. This amount is in the provided merchant currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `merchant_currency` | `string` | No | The currency of the authorization. If not provided, defaults to the currency of the card. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `merchant_data` | `object` | No | Details about the seller (grocery store, e-commerce website, etc.) where the card authorization happened. |
+| `network_data` | `object` | No | Details about the authorization, such as identifiers, set by the card network. |
+| `risk_assessment` | `object` | No | Stripe’s assessment of the fraud risk for this authorization. |
+| `verification_data` | `object` | No | Verifications that Stripe performed on information that the cardholder provided to the merchant. |
+| `wallet` | `apple_pay \| google_pay \| samsung_pay` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. Will populate as `null` when no digital wallet was utilized. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number,
+  cashback_amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="fleet full type">
+
+```text
+{
+  cardholder_prompt_data?: {
+    driver_id?: string,
+    odometer?: number,
+    unspecified_id?: string,
+    user_id?: string,
+    vehicle_number?: string
+  },
+  purchase_type?: fuel_and_non_fuel_purchase | fuel_purchase | non_fuel_purchase,
+  reported_breakdown?: {
+    fuel?: {
+      gross_amount_decimal?: string
+    },
+    non_fuel?: {
+      gross_amount_decimal?: string
+    },
+    tax?: {
+      local_amount_decimal?: string,
+      national_amount_decimal?: string
+    }
+  },
+  service_type?: full_service | non_fuel_transaction | self_service
+}
+```
+</Accordion>
+
+<Accordion title="fuel full type">
+
+```text
+{
+  industry_product_code?: string,
+  quantity_decimal?: string,
+  type?: diesel | other | unleaded_plus | unleaded_regular | unleaded_super,
+  unit?: charging_minute | imperial_gallon | kilogram | kilowatt_hour | liter | other | pound | us_gallon,
+  unit_cost_decimal?: string
+}
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
+
+```text
+{
+  category?: ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards,
+  city?: string,
+  country?: string,
+  name?: string,
+  network_id?: string,
+  postal_code?: string,
+  state?: string,
+  terminal_id?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="network_data full type">
+
+```text
+{
+  acquiring_institution_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="risk_assessment full type">
+
+```text
+{
+  card_testing_risk?: {
+    invalid_account_number_decline_rate_past_hour?: number,
+    invalid_credentials_decline_rate_past_hour?: number,
+    level: elevated | highest | low | normal | not_assessed | unknown
+  },
+  fraud_risk?: {
+    level: elevated | highest | low | normal | not_assessed | unknown,
+    score?: number
+  },
+  merchant_dispute_risk?: {
+    dispute_rate?: number,
+    level: elevated | highest | low | normal | not_assessed | unknown
+  }
+}
+```
+</Accordion>
+
+<Accordion title="verification_data full type">
+
+```text
+{
+  address_line1_check?: match | mismatch | not_provided,
+  address_postal_code_check?: match | mismatch | not_provided,
+  authentication_exemption?: {
+    claimed_by: acquirer | issuer,
+    type: low_value_transaction | transaction_risk_analysis | unknown
+  },
+  cvc_check?: match | mismatch | not_provided,
+  expiry_check?: match | mismatch | not_provided,
+  three_d_secure?: {
+    result: attempt_acknowledged | authenticated | failed | required
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in `currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `amount` should be the same as `merchant_amount`, unless `currency` and `merchant_currency` are different. |
+| `amount_details` | `object \| null` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `approved` | `boolean \| null` | No | Whether the authorization has been approved. |
+| `authorization_method` | `chip \| contactless \| keyed_in \| online \| swipe \| string \| null` | No | How the card details were provided. |
+| `balance_transactions` | `object[] \| null` | No | List of balance transactions associated with this authorization. |
+| `card` | `object \| null` | No | You can [create physical or virtual cards](https://docs.stripe.com/issuing) that are issued to cardholders. |
+| `card_presence` | `not_present \| present \| string \| null \| null` | No | Whether the card was present at the point of sale for the authorization. |
+| `cardholder` | `string \| object \| null` | No | The cardholder to whom this authorization belongs. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | The currency of the cardholder. This currency can be different from the currency presented at authorization and the `merchant_currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `fleet` | `object \| null` | No | Fleet-specific information for authorizations using Fleet cards. |
+| `fraud_challenges` | `object[] \| null` | No | Fraud challenges sent to the cardholder, if this authorization was declined for fraud risk reasons. |
+| `fuel` | `object \| null` | No | Information about fuel that was purchased with this transaction. Typically this information is received from the merchant after the authorization has been approved and the fuel dispensed. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `merchant_amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in the `merchant_currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `merchant_amount` should be the same as `amount`, unless `merchant_currency` and `currency` are different. |
+| `merchant_currency` | `string \| null` | No | The local currency that was presented to the cardholder for the authorization. This currency can be different from the cardholder currency and the `currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `merchant_data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `network_data` | `object \| null` | No | Details about the authorization, such as identifiers, set by the card network. |
+| `object` | `issuing.authorization \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `pending_request` | `object \| null` | No | The pending authorization request. This field will only be non-null during an `issuing_authorization.request` webhook. |
+| `request_history` | `object[] \| null` | No | History of every time a `pending_request` authorization was approved/declined, either by you directly or by Stripe (e.g. based on your spending_controls). If the merchant changes the authorization by performing an incremental authorization, you can look at this field to see the previous requests for the authorization. This field can be helpful in determining why a given authorization was approved/declined. |
+| `status` | `closed \| expired \| pending \| reversed \| string \| null` | No | The current status of the authorization in its lifecycle. |
+| `token` | `string \| object \| null` | No | [Token](https://docs.stripe.com/api/issuing/tokens/object) object used for this authorization. If a network token was not used for this authorization, this field will be null. |
+| `transactions` | `object[] \| null` | No | List of [transactions](https://docs.stripe.com/api/issuing/transactions) associated with this authorization. |
+| `treasury` | `object \| null` | No | [Treasury](https://docs.stripe.com/api/treasury) details related to this authorization if it was created on a [FinancialAccount](https://docs.stripe.com/api/treasury/financial_accounts). |
+| `verification_data` | `object \| null` | No | — |
+| `verified_by_fraud_challenge` | `boolean \| null \| null` | No | Whether the authorization bypassed fraud risk checks because the cardholder has previously completed a fraud challenge on a similar high-risk authorization from the same merchant. |
+| `wallet` | `string \| null \| null` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. Will populate as `null` when no digital wallet was utilized. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number | null | null,
+  cashback_amount?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    available_on?: number | null,
+    balance_type?: issuing | payments | refund_and_dispute_prefunding | risk_reserved | string | null,
+    created?: number | null,
+    currency?: string | null,
+    description?: string | null | null,
+    exchange_rate?: number | null | null,
+    fee?: number | null,
+    fee_details?: (
+      {
+        amount?: number | null,
+        application?: string | null | null,
+        currency?: string | null,
+        description?: string | null | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    net?: number | null,
+    object?: balance_transaction | string | null,
+    reporting_category?: string | null,
+    source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: string | null,
+    type?: adjustment | advance | advance_funding | anticipation_repayment | application_fee | application_fee_refund | charge | climate_order_purchase | climate_order_refund | connect_collection_transfer | contribution | fee_credit_funding | inbound_transfer | inbound_transfer_reversal | issuing_authorization_hold | issuing_authorization_release | issuing_dispute | issuing_dispute_provisional_credit | issuing_dispute_provisional_credit_reversal | issuing_transaction | obligation_outbound | obligation_reversal_inbound | payment | payment_failure_refund | payment_network_reserve_hold | payment_network_reserve_release | payment_refund | payment_reversal | payment_unreconciled | payout | payout_cancel | payout_failure | payout_minimum_balance_hold | payout_minimum_balance_release | refund | refund_failure | reserve_hold | reserve_release | reserve_transaction | reserved_funds | stripe_balance_payment_debit | stripe_balance_payment_debit_reversal | stripe_fee | stripe_fx_fee | tax_fee | tax_fund | topup | topup_reversal | transfer | transfer_cancel | transfer_failure | transfer_refund | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  brand?: string | null,
+  cancellation_reason?: design_rejected | fulfillment_error | lost | stolen | string | null | null,
+  cardholder?: {
+    billing?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    company?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    email?: string | null | null,
+    id?: string | null,
+    individual?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    name?: string | null,
+    object?: issuing.cardholder | string | null,
+    phone_number?: string | null | null,
+    preferred_locales?: (de | en | es | fr | it | string | null)[] | null | null,
+    requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    spending_controls?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: active | blocked | inactive | string | null,
+    type?: company | individual | string | null
+  } | null,
+  created?: number | null,
+  currency?: string | null,
+  cvc?: string | null,
+  exp_month?: number | null,
+  exp_year?: number | null,
+  financial_account?: string | null | null,
+  id?: string | null,
+  last4?: string | null,
+  latest_fraud_warning?: {
+    started_at?: number | null | null,
+    type?: card_testing_exposure | fraud_dispute_filed | third_party_reported | user_indicated_fraud | string | null | null
+  } | null | null,
+  lifecycle_controls?: {
+    cancel_after?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null | null,
+  livemode?: boolean | null,
+  metadata?: {
+  } | null,
+  number?: string | null,
+  object?: issuing.card | string | null,
+  personalization_design?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replaced_by?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_for?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_reason?: damaged | expired | fulfillment_error | lost | stolen | string | null | null,
+  second_line?: string | null | null,
+  shipping?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    address_validation?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    business_name?: string | null | null,
+    carrier?: correos | dhl | fedex | royal_mail | usps | string | null | null,
+    customs?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    delivered_at?: number | null | null,
+    eta?: number | null | null,
+    name?: string | null,
+    phone_number?: string | null | null,
+    require_signature?: boolean | null | null,
+    service?: express | priority | standard | string | null,
+    shipped_at?: number | null | null,
+    status?: canceled | delivered | failure | pending | returned | shipped | submitted | string | null | null,
+    tracking_number?: string | null | null,
+    tracking_url?: string | null | null,
+    type?: bulk | individual | string | null
+  } | null | null,
+  spending_controls?: {
+    allowed_card_presences?: (not_present | present | string | null)[] | null | null,
+    allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    allowed_merchant_countries?: (string | null)[] | null | null,
+    blocked_card_presences?: (not_present | present | string | null)[] | null | null,
+    blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    blocked_merchant_countries?: (string | null)[] | null | null,
+    spending_limits?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    spending_limits_currency?: string | null | null
+  } | null,
+  status?: active | canceled | inactive | string | null,
+  type?: physical | virtual | string | null,
+  wallets?: {
+    apple_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    google_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    primary_account_identifier?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardholder full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fleet full type">
+
+```text
+{
+  cardholder_prompt_data?: {
+    alphanumeric_id?: string | null | null,
+    driver_id?: string | null | null,
+    odometer?: number | null | null,
+    unspecified_id?: string | null | null,
+    user_id?: string | null | null,
+    vehicle_number?: string | null | null
+  } | null | null,
+  purchase_type?: fuel_and_non_fuel_purchase | fuel_purchase | non_fuel_purchase | string | null | null,
+  reported_breakdown?: {
+    fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    non_fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  service_type?: full_service | non_fuel_transaction | self_service | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fraud_challenges full type">
+
+```text
+(
+  {
+    channel?: sms | string | null,
+    status?: expired | pending | rejected | undeliverable | verified | string | null,
+    undeliverable_reason?: no_phone_number | unsupported_phone_number | string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="fuel full type">
+
+```text
+{
+  industry_product_code?: string | null | null,
+  quantity_decimal?: string | null | null,
+  type?: diesel | other | unleaded_plus | unleaded_regular | unleaded_super | string | null | null,
+  unit?: charging_minute | imperial_gallon | kilogram | kilowatt_hour | liter | other | pound | us_gallon | string | null | null,
+  unit_cost_decimal?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
+
+```text
+{
+  category?: string | null,
+  category_code?: string | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  name?: string | null | null,
+  network_id?: string | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  tax_id?: string | null | null,
+  terminal_id?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="network_data full type">
+
+```text
+{
+  acquiring_institution_id?: string | null | null,
+  system_trace_audit_number?: string | null | null,
+  transaction_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_request full type">
+
+```text
+{
+  amount?: number | null,
+  amount_details?: {
+    atm_fee?: number | null | null,
+    cashback_amount?: number | null | null
+  } | null | null,
+  currency?: string | null,
+  is_amount_controllable?: boolean | null,
+  merchant_amount?: number | null,
+  merchant_currency?: string | null,
+  network_risk_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_history full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    approved?: boolean | null,
+    authorization_code?: string | null | null,
+    created?: number | null,
+    currency?: string | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    network_risk_score?: number | null | null,
+    reason?: account_disabled | card_active | card_canceled | card_expired | card_inactive | cardholder_blocked | cardholder_inactive | cardholder_verification_required | insecure_authorization_method | insufficient_funds | network_fallback | not_allowed | pin_blocked | spending_controls | stripe_internal_error | suspected_fraud | verification_failed | webhook_approved | webhook_declined | webhook_error | webhook_timeout | string | null,
+    reason_message?: string | null | null,
+    requested_at?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="token full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    authorization?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    card?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    dispute?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    merchant_data?: {
+      category?: string | null,
+      category_code?: string | null,
+      city?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      network_id?: string | null,
+      postal_code?: string | null | null,
+      state?: string | null | null,
+      tax_id?: string | null | null,
+      terminal_id?: string | null | null,
+      url?: string | null | null
+    } | null,
+    metadata?: {
+    } | null,
+    network_data?: {
+      authorization_code?: string | null | null,
+      processing_date?: string | null | null,
+      transaction_id?: string | null | null
+    } | null | null,
+    object?: issuing.transaction | string | null,
+    purchase_details?: {
+      fleet?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      flight?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      fuel?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      lodging?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      receipt?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null | null,
+      reference?: string | null | null
+    } | null | null,
+    token?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    treasury?: {
+      received_credit?: string | null | null,
+      received_debit?: string | null | null
+    } | null | null,
+    type?: capture | refund | string | null,
+    wallet?: apple_pay | google_pay | samsung_pay | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="treasury full type">
+
+```text
+{
+  received_credits?: (string | null)[] | null,
+  received_debits?: (string | null)[] | null,
+  transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verification_data full type">
+
+```text
+{
+  address_line1_check?: match | mismatch | not_provided | string | null,
+  address_postal_code_check?: match | mismatch | not_provided | string | null,
+  authentication_exemption?: {
+    claimed_by?: acquirer | issuer | string | null,
+    type?: low_value_transaction | transaction_risk_analysis | unknown | string | null
+  } | null | null,
+  cvc_check?: match | mismatch | not_provided | string | null,
+  expiry_check?: match | mismatch | not_provided | string | null,
+  postal_code?: string | null | null,
+  three_d_secure?: {
+    result?: attempt_acknowledged | authenticated | failed | required | string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuing.authorizations.expire
+
+`testHelpers.issuing.authorizations.expire`
+
+Expire a test-mode authorization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.issuing.authorizations.expire({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in `currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `amount` should be the same as `merchant_amount`, unless `currency` and `merchant_currency` are different. |
+| `amount_details` | `object \| null` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `approved` | `boolean \| null` | No | Whether the authorization has been approved. |
+| `authorization_method` | `chip \| contactless \| keyed_in \| online \| swipe \| string \| null` | No | How the card details were provided. |
+| `balance_transactions` | `object[] \| null` | No | List of balance transactions associated with this authorization. |
+| `card` | `object \| null` | No | You can [create physical or virtual cards](https://docs.stripe.com/issuing) that are issued to cardholders. |
+| `card_presence` | `not_present \| present \| string \| null \| null` | No | Whether the card was present at the point of sale for the authorization. |
+| `cardholder` | `string \| object \| null` | No | The cardholder to whom this authorization belongs. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | The currency of the cardholder. This currency can be different from the currency presented at authorization and the `merchant_currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `fleet` | `object \| null` | No | Fleet-specific information for authorizations using Fleet cards. |
+| `fraud_challenges` | `object[] \| null` | No | Fraud challenges sent to the cardholder, if this authorization was declined for fraud risk reasons. |
+| `fuel` | `object \| null` | No | Information about fuel that was purchased with this transaction. Typically this information is received from the merchant after the authorization has been approved and the fuel dispensed. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `merchant_amount` | `number \| null` | No | The total amount that was authorized or rejected. This amount is in the `merchant_currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `merchant_amount` should be the same as `amount`, unless `merchant_currency` and `currency` are different. |
+| `merchant_currency` | `string \| null` | No | The local currency that was presented to the cardholder for the authorization. This currency can be different from the cardholder currency and the `currency` field on this authorization. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `merchant_data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `network_data` | `object \| null` | No | Details about the authorization, such as identifiers, set by the card network. |
+| `object` | `issuing.authorization \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `pending_request` | `object \| null` | No | The pending authorization request. This field will only be non-null during an `issuing_authorization.request` webhook. |
+| `request_history` | `object[] \| null` | No | History of every time a `pending_request` authorization was approved/declined, either by you directly or by Stripe (e.g. based on your spending_controls). If the merchant changes the authorization by performing an incremental authorization, you can look at this field to see the previous requests for the authorization. This field can be helpful in determining why a given authorization was approved/declined. |
+| `status` | `closed \| expired \| pending \| reversed \| string \| null` | No | The current status of the authorization in its lifecycle. |
+| `token` | `string \| object \| null` | No | [Token](https://docs.stripe.com/api/issuing/tokens/object) object used for this authorization. If a network token was not used for this authorization, this field will be null. |
+| `transactions` | `object[] \| null` | No | List of [transactions](https://docs.stripe.com/api/issuing/transactions) associated with this authorization. |
+| `treasury` | `object \| null` | No | [Treasury](https://docs.stripe.com/api/treasury) details related to this authorization if it was created on a [FinancialAccount](https://docs.stripe.com/api/treasury/financial_accounts). |
+| `verification_data` | `object \| null` | No | — |
+| `verified_by_fraud_challenge` | `boolean \| null \| null` | No | Whether the authorization bypassed fraud risk checks because the cardholder has previously completed a fraud challenge on a similar high-risk authorization from the same merchant. |
+| `wallet` | `string \| null \| null` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. Will populate as `null` when no digital wallet was utilized. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number | null | null,
+  cashback_amount?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    available_on?: number | null,
+    balance_type?: issuing | payments | refund_and_dispute_prefunding | risk_reserved | string | null,
+    created?: number | null,
+    currency?: string | null,
+    description?: string | null | null,
+    exchange_rate?: number | null | null,
+    fee?: number | null,
+    fee_details?: (
+      {
+        amount?: number | null,
+        application?: string | null | null,
+        currency?: string | null,
+        description?: string | null | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    net?: number | null,
+    object?: balance_transaction | string | null,
+    reporting_category?: string | null,
+    source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: string | null,
+    type?: adjustment | advance | advance_funding | anticipation_repayment | application_fee | application_fee_refund | charge | climate_order_purchase | climate_order_refund | connect_collection_transfer | contribution | fee_credit_funding | inbound_transfer | inbound_transfer_reversal | issuing_authorization_hold | issuing_authorization_release | issuing_dispute | issuing_dispute_provisional_credit | issuing_dispute_provisional_credit_reversal | issuing_transaction | obligation_outbound | obligation_reversal_inbound | payment | payment_failure_refund | payment_network_reserve_hold | payment_network_reserve_release | payment_refund | payment_reversal | payment_unreconciled | payout | payout_cancel | payout_failure | payout_minimum_balance_hold | payout_minimum_balance_release | refund | refund_failure | reserve_hold | reserve_release | reserve_transaction | reserved_funds | stripe_balance_payment_debit | stripe_balance_payment_debit_reversal | stripe_fee | stripe_fx_fee | tax_fee | tax_fund | topup | topup_reversal | transfer | transfer_cancel | transfer_failure | transfer_refund | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  brand?: string | null,
+  cancellation_reason?: design_rejected | fulfillment_error | lost | stolen | string | null | null,
+  cardholder?: {
+    billing?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    company?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    email?: string | null | null,
+    id?: string | null,
+    individual?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null,
+    name?: string | null,
+    object?: issuing.cardholder | string | null,
+    phone_number?: string | null | null,
+    preferred_locales?: (de | en | es | fr | it | string | null)[] | null | null,
+    requirements?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    spending_controls?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    status?: active | blocked | inactive | string | null,
+    type?: company | individual | string | null
+  } | null,
+  created?: number | null,
+  currency?: string | null,
+  cvc?: string | null,
+  exp_month?: number | null,
+  exp_year?: number | null,
+  financial_account?: string | null | null,
+  id?: string | null,
+  last4?: string | null,
+  latest_fraud_warning?: {
+    started_at?: number | null | null,
+    type?: card_testing_exposure | fraud_dispute_filed | third_party_reported | user_indicated_fraud | string | null | null
+  } | null | null,
+  lifecycle_controls?: {
+    cancel_after?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null | null,
+  livemode?: boolean | null,
+  metadata?: {
+  } | null,
+  number?: string | null,
+  object?: issuing.card | string | null,
+  personalization_design?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replaced_by?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_for?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  replacement_reason?: damaged | expired | fulfillment_error | lost | stolen | string | null | null,
+  second_line?: string | null | null,
+  shipping?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    address_validation?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    business_name?: string | null | null,
+    carrier?: correos | dhl | fedex | royal_mail | usps | string | null | null,
+    customs?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    delivered_at?: number | null | null,
+    eta?: number | null | null,
+    name?: string | null,
+    phone_number?: string | null | null,
+    require_signature?: boolean | null | null,
+    service?: express | priority | standard | string | null,
+    shipped_at?: number | null | null,
+    status?: canceled | delivered | failure | pending | returned | shipped | submitted | string | null | null,
+    tracking_number?: string | null | null,
+    tracking_url?: string | null | null,
+    type?: bulk | individual | string | null
+  } | null | null,
+  spending_controls?: {
+    allowed_card_presences?: (not_present | present | string | null)[] | null | null,
+    allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    allowed_merchant_countries?: (string | null)[] | null | null,
+    blocked_card_presences?: (not_present | present | string | null)[] | null | null,
+    blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
+    blocked_merchant_countries?: (string | null)[] | null | null,
+    spending_limits?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    spending_limits_currency?: string | null | null
+  } | null,
+  status?: active | canceled | inactive | string | null,
+  type?: physical | virtual | string | null,
+  wallets?: {
+    apple_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    google_pay?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    primary_account_identifier?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardholder full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fleet full type">
+
+```text
+{
+  cardholder_prompt_data?: {
+    alphanumeric_id?: string | null | null,
+    driver_id?: string | null | null,
+    odometer?: number | null | null,
+    unspecified_id?: string | null | null,
+    user_id?: string | null | null,
+    vehicle_number?: string | null | null
+  } | null | null,
+  purchase_type?: fuel_and_non_fuel_purchase | fuel_purchase | non_fuel_purchase | string | null | null,
+  reported_breakdown?: {
+    fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    non_fuel?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    tax?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  service_type?: full_service | non_fuel_transaction | self_service | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="fraud_challenges full type">
+
+```text
+(
+  {
+    channel?: sms | string | null,
+    status?: expired | pending | rejected | undeliverable | verified | string | null,
+    undeliverable_reason?: no_phone_number | unsupported_phone_number | string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="fuel full type">
+
+```text
+{
+  industry_product_code?: string | null | null,
+  quantity_decimal?: string | null | null,
+  type?: diesel | other | unleaded_plus | unleaded_regular | unleaded_super | string | null | null,
+  unit?: charging_minute | imperial_gallon | kilogram | kilowatt_hour | liter | other | pound | us_gallon | string | null | null,
+  unit_cost_decimal?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
+
+```text
+{
+  category?: string | null,
+  category_code?: string | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  name?: string | null | null,
+  network_id?: string | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  tax_id?: string | null | null,
+  terminal_id?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="network_data full type">
+
+```text
+{
+  acquiring_institution_id?: string | null | null,
+  system_trace_audit_number?: string | null | null,
+  transaction_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_request full type">
+
+```text
+{
+  amount?: number | null,
+  amount_details?: {
+    atm_fee?: number | null | null,
+    cashback_amount?: number | null | null
+  } | null | null,
+  currency?: string | null,
+  is_amount_controllable?: boolean | null,
+  merchant_amount?: number | null,
+  merchant_currency?: string | null,
+  network_risk_score?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_history full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    approved?: boolean | null,
+    authorization_code?: string | null | null,
+    created?: number | null,
+    currency?: string | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    network_risk_score?: number | null | null,
+    reason?: account_disabled | card_active | card_canceled | card_expired | card_inactive | cardholder_blocked | cardholder_inactive | cardholder_verification_required | insecure_authorization_method | insufficient_funds | network_fallback | not_allowed | pin_blocked | spending_controls | stripe_internal_error | suspected_fraud | verification_failed | webhook_approved | webhook_declined | webhook_error | webhook_timeout | string | null,
+    reason_message?: string | null | null,
+    requested_at?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="token full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    authorization?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    card?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    dispute?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    merchant_data?: {
+      category?: string | null,
+      category_code?: string | null,
+      city?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      network_id?: string | null,
+      postal_code?: string | null | null,
+      state?: string | null | null,
+      tax_id?: string | null | null,
+      terminal_id?: string | null | null,
+      url?: string | null | null
+    } | null,
+    metadata?: {
+    } | null,
+    network_data?: {
+      authorization_code?: string | null | null,
+      processing_date?: string | null | null,
+      transaction_id?: string | null | null
+    } | null | null,
+    object?: issuing.transaction | string | null,
+    purchase_details?: {
+      fleet?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      flight?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      fuel?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      lodging?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      receipt?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null | null,
+      reference?: string | null | null
+    } | null | null,
+    token?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    treasury?: {
+      received_credit?: string | null | null,
+      received_debit?: string | null | null
+    } | null | null,
+    type?: capture | refund | string | null,
+    wallet?: apple_pay | google_pay | samsung_pay | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="treasury full type">
+
+```text
+{
+  received_credits?: (string | null)[] | null,
+  received_debits?: (string | null)[] | null,
+  transaction?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="verification_data full type">
+
+```text
+{
+  address_line1_check?: match | mismatch | not_provided | string | null,
+  address_postal_code_check?: match | mismatch | not_provided | string | null,
+  authentication_exemption?: {
+    claimed_by?: acquirer | issuer | string | null,
+    type?: low_value_transaction | transaction_risk_analysis | unknown | string | null
+  } | null | null,
+  cvc_check?: match | mismatch | not_provided | string | null,
+  expiry_check?: match | mismatch | not_provided | string | null,
+  postal_code?: string | null | null,
+  three_d_secure?: {
+    result?: attempt_acknowledged | authenticated | failed | required | string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

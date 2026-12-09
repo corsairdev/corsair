@@ -1,0 +1,3571 @@
+---
+title: "Google Cloud API: Compute, part 1 of 11"
+sidebarTitle: "Compute (1/11)"
+description: "Google Cloud API reference for Compute, part 1 of 11: 24 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `compute.acceleratorTypes.aggregatedList` to `compute.disks.setIamPolicy`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceleratorTypes.aggregatedList
+
+`compute.acceleratorTypes.aggregatedList`
+
+Retrieves an aggregated list of accelerator types. To prevent failure, it is recommended that you set the `returnPartialSuccess` parameter to `true` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.acceleratorTypes.aggregatedList({ project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `serviceProjectNumber` | `string \| number` | No | The Shared VPC service project id or service project number for which aggregated list request is invoked for subnetworks list-usable api. |
+| `includeAllScopes` | `boolean` | No | Indicates whether every visible scope for each scope type (zone, region, global) should be included in the response. For new resource types added after this field, the flag has no effect as new resource types will always include every visible scope for each scope type in response. For resource types which predate this field, if this flag is omitted or false, only scopes of the scope types where the resource type is expected to be found will be included. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Alwayscompute#acceleratorTypeAggregatedList for aggregated lists of accelerator types. |
+| `items` | `object \| null` | No | A list of AcceleratorTypesScopedList resources. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `unreachables` | `string[] \| null` | No | Output only. [Output Only] Unreachable resources. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+Record<string, {
+  warning?: {
+    message?: string | null,
+    code?: string | null,
+    data?: {
+      value?: string | null,
+      key?: string | null
+    }[] | null
+  } | null,
+  acceleratorTypes?: {
+    description?: string | null,
+    maximumCardsPerInstance?: number | null,
+    selfLink?: string | null,
+    name?: string | null,
+    zone?: string | null,
+    id?: string | number | null,
+    creationTimestamp?: string | null,
+    deprecated?: {
+      replacement?: string | null,
+      state?: string | null,
+      deleted?: string | null,
+      deprecated?: string | null,
+      obsolete?: string | null
+    } | null,
+    kind?: string | null,
+    resourceMetadata?: {
+      resourceType?: string | null,
+      apiVersion?: string | null
+    } | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## acceleratorTypes.get
+
+`compute.acceleratorTypes.get`
+
+Returns the specified accelerator type
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.acceleratorTypes.get({ project: 'demo-project', acceleratorType: 'nvidia-l4', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `acceleratorType` | `string` | Yes | Name of the accelerator type to return. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | [Output Only] An optional textual description of the resource. |
+| `maximumCardsPerInstance` | `number \| null` | No | [Output Only] Maximum number of accelerator cards allowed per instance. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined, fully qualified URL for this resource. |
+| `name` | `string \| null` | No | [Output Only] Name of the resource. |
+| `zone` | `string \| null` | No | [Output Only] The name of the zone where the accelerator type resides, such as us-central1-a. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the resource. This identifier is defined by the server. |
+| `creationTimestamp` | `string \| null` | No | [Output Only] Creation timestamp inRFC3339 text format. |
+| `deprecated` | `object \| null` | No | Deprecation status for a public resource. |
+| `kind` | `string \| null` | No | Output only. [Output Only] The type of the resource. Alwayscompute#acceleratorType for accelerator types. |
+| `resourceMetadata` | `object \| null` | No | Standardized resource metadata common to all compute resources. |
+
+<AccordionGroup>
+<Accordion title="deprecated full type">
+
+```text
+{
+  replacement?: string | null,
+  state?: string | null,
+  deleted?: string | null,
+  deprecated?: string | null,
+  obsolete?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceMetadata full type">
+
+```text
+{
+  resourceType?: string | null,
+  apiVersion?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## acceleratorTypes.list
+
+`compute.acceleratorTypes.list`
+
+Retrieves a list of accelerator types that are available to the specified project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.acceleratorTypes.list({ project: 'demo-project', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `items` | `object[] \| null` | No | A list of AcceleratorType resources. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Alwayscompute#acceleratorTypeList for lists of accelerator types. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  data?: {
+    value?: string | null,
+    key?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description?: string | null,
+  maximumCardsPerInstance?: number | null,
+  selfLink?: string | null,
+  name?: string | null,
+  zone?: string | null,
+  id?: string | number | null,
+  creationTimestamp?: string | null,
+  deprecated?: {
+    replacement?: string | null,
+    state?: string | null,
+    deleted?: string | null,
+    deprecated?: string | null,
+    obsolete?: string | null
+  } | null,
+  kind?: string | null,
+  resourceMetadata?: {
+    resourceType?: string | null,
+    apiVersion?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.aggregatedList
+
+`compute.addresses.aggregatedList`
+
+Retrieves an aggregated list of addresses. To prevent failure, it is recommended that you set the `returnPartialSuccess` parameter to `true` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.aggregatedList({ project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceProjectNumber` | `string \| number` | No | The Shared VPC service project id or service project number for which aggregated list request is invoked for subnetworks list-usable api. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `includeAllScopes` | `boolean` | No | Indicates whether every visible scope for each scope type (zone, region, global) should be included in the response. For new resource types added after this field, the flag has no effect as new resource types will always include every visible scope for each scope type in response. For resource types which predate this field, if this flag is omitted or false, only scopes of the scope types where the resource type is expected to be found will be included. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object \| null` | No | A list of AddressesScopedList resources. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Alwayscompute#addressAggregatedList for aggregated lists of addresses. |
+| `unreachables` | `string[] \| null` | No | Output only. [Output Only] Unreachable resources. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+Record<string, {
+  warning?: {
+    data?: {
+      value?: string | null,
+      key?: string | null
+    }[] | null,
+    code?: string | null,
+    message?: string | null
+  } | null,
+  addresses?: {
+    ipCollection?: string | null,
+    purpose?: string | null,
+    ipv6EndpointType?: string | null,
+    labels?: Record<string, string> | null,
+    selfLink?: string | null,
+    prefixLength?: number | null,
+    creationTimestamp?: string | null,
+    network?: string | null,
+    address?: string | null,
+    subnetwork?: string | null,
+    region?: string | null,
+    kind?: string | null,
+    ipVersion?: string | null,
+    name?: string | null,
+    id?: string | number | null,
+    addressType?: string | null,
+    description?: string | null,
+    labelFingerprint?: string | null,
+    status?: string | null,
+    networkTier?: string | null,
+    users?: string[] | null
+  }[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="warning full type">
+
+```text
+{
+  data?: {
+    value?: string | null,
+    key?: string | null
+  }[] | null,
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.delete
+
+`compute.addresses.delete`
+
+Deletes the specified address resource
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.compute.addresses.delete({ address: 'web-ip', project: 'demo-project', region: 'us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | Name of the address resource to delete. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `region` | `string` | Yes | Name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.get
+
+`compute.addresses.get`
+
+Returns the specified address resource
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.get({ project: 'demo-project', region: 'us-central1', address: 'web-ip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `region` | `string` | Yes | Name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `address` | `string` | Yes | Name of the address resource to return. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ipCollection` | `string \| null` | No | Reference to the source of IP addresses. It supports the following cases: - Case 1: PublicDelegatedPrefix (PDP) for BYOIP external addresses. If an IPv4 PDP is used, the PDP must support enhanced IPv4 allocations. If an IPv6 PDP is used, the PDP must be in EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode. - Case 2: Internal Range for global internal addresses. |
+| `purpose` | `string \| null` | No | The purpose of this resource, which can be one of the following values: - GCE_ENDPOINT for addresses that are used by VM instances, alias IP ranges, load balancers, and similar resources. - DNS_RESOLVER for a DNS resolver address in a subnetwork for a Cloud DNS inbound forwarder IP addresses (regional internal IP address in a subnet of a VPC network) - VPC_PEERING for global internal IP addresses used for private services access allocated ranges. - NAT_AUTO for the regional external IP addresses used by Cloud NAT when allocating addresses using automatic NAT IP address allocation. |
+| `ipv6EndpointType` | `string \| null` | No | The endpoint type of this address, which should be VM or NETLB. This is used for deciding which type of endpoint this address can be used after the external IPv6 address reservation. |
+| `labels` | `Record<string, string> \| null` | No | Labels for this resource. These can only be added or modified by thesetLabels method. Each label key/value pair must comply withRFC1035. Label values may be empty. |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+| `prefixLength` | `number \| null` | No | The prefix length if the resource represents an IP range. |
+| `creationTimestamp` | `string \| null` | No | Output only. [Output Only] Creation timestamp inRFC3339 text format. |
+| `network` | `string \| null` | No | The URL of the network in which to reserve the address. This field can only be used with INTERNAL type with theVPC_PEERING purpose. |
+| `address` | `string \| null` | No | The static IP address represented by this resource. |
+| `subnetwork` | `string \| null` | No | The URL of the subnetwork in which to reserve the address. If an IP address is specified, it must be within the subnetwork's IP range. This field can only be used with INTERNAL type with aGCE_ENDPOINT or DNS_RESOLVER purpose. |
+| `region` | `string \| null` | No | Output only. [Output Only] The URL of the region where a regional address resides. For regional addresses, you must specify the region as a path parameter in the HTTP request URL. *This field is not applicable to global addresses.* |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always compute#address for addresses. |
+| `ipVersion` | `string \| null` | No | The IP version that will be used by this address. Valid options areIPV4 or IPV6. |
+| `name` | `string \| null` | No | Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?`. The first character must be a lowercase letter, and all following characters (except for the last character) must be a dash, lowercase letter, or digit. The last character must be a lowercase letter or digit. |
+| `id` | `string \| number \| null` | No | Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server. |
+| `addressType` | `string \| null` | No | The type of address to reserve, either INTERNAL orEXTERNAL. If unspecified, defaults to EXTERNAL. |
+| `description` | `string \| null` | No | An optional description of this resource. Provide this field when you create the resource. |
+| `labelFingerprint` | `string \| null` | No | A fingerprint for the labels being applied to this Address, which is essentially a hash of the labels set used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve an Address. (base64) |
+| `status` | `string \| null` | No | Output only. [Output Only] The status of the address, which can be one ofRESERVING, RESERVED, or IN_USE. An address that is RESERVING is currently in the process of being reserved. A RESERVED address is currently reserved and available to use. An IN_USE address is currently being used by another resource and is not available. |
+| `networkTier` | `string \| null` | No | This signifies the networking tier used for configuring this address and can only take the following values: PREMIUM orSTANDARD. Internal IP addresses are always Premium Tier; global external IP addresses are always Premium Tier; regional external IP addresses can be either Standard or Premium Tier. If this field is not specified, it is assumed to be PREMIUM. |
+| `users` | `string[] \| null` | No | [Output Only] The URLs of the resources that are using this address. |
+
+
+
+---
+
+## addresses.insert
+
+`compute.addresses.insert`
+
+Creates an address resource in the specified project by using the data included in the request
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.insert({ project: 'demo-project', region: 'us-central1', name: 'web-ip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `region` | `string` | Yes | Name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `ipCollection` | `string` | No | Reference to the source of IP addresses. It supports the following cases: - Case 1: PublicDelegatedPrefix (PDP) for BYOIP external addresses. If an IPv4 PDP is used, the PDP must support enhanced IPv4 allocations. If an IPv6 PDP is used, the PDP must be in EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode. - Case 2: Internal Range for global internal addresses. |
+| `purpose` | `DNS_RESOLVER \| GCE_ENDPOINT \| IPSEC_INTERCONNECT \| NAT_AUTO \| PRIVATE_SERVICE_CONNECT \| SERVERLESS \| SHARED_LOADBALANCER_VIP \| VPC_PEERING` | No | The purpose of this resource, which can be one of the following values: - GCE_ENDPOINT for addresses that are used by VM instances, alias IP ranges, load balancers, and similar resources. - DNS_RESOLVER for a DNS resolver address in a subnetwork for a Cloud DNS inbound forwarder IP addresses (regional internal IP address in a subnet of a VPC network) - VPC_PEERING for global internal IP addresses used for private services access allocated ranges. - NAT_AUTO for the regional external IP addresses used by Cloud NAT when allocating addresses using automatic NAT IP address allocation. |
+| `ipv6EndpointType` | `NETLB \| VM` | No | The endpoint type of this address, which should be VM or NETLB. This is used for deciding which type of endpoint this address can be used after the external IPv6 address reservation. |
+| `labels` | `Record<string, string>` | No | Labels for this resource. These can only be added or modified by thesetLabels method. Each label key/value pair must comply withRFC1035. Label values may be empty. |
+| `selfLink` | `string` | No | [Output Only] Server-defined URL for the resource. |
+| `prefixLength` | `number` | No | The prefix length if the resource represents an IP range. |
+| `network` | `string` | No | The URL of the network in which to reserve the address. This field can only be used with INTERNAL type with theVPC_PEERING purpose. |
+| `address` | `string` | No | The static IP address represented by this resource. |
+| `subnetwork` | `string` | No | The URL of the subnetwork in which to reserve the address. If an IP address is specified, it must be within the subnetwork's IP range. This field can only be used with INTERNAL type with aGCE_ENDPOINT or DNS_RESOLVER purpose. |
+| `ipVersion` | `IPV4 \| IPV6 \| UNSPECIFIED_VERSION` | No | The IP version that will be used by this address. Valid options areIPV4 or IPV6. |
+| `name` | `string` | No | Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?`. The first character must be a lowercase letter, and all following characters (except for the last character) must be a dash, lowercase letter, or digit. The last character must be a lowercase letter or digit. |
+| `addressType` | `EXTERNAL \| INTERNAL \| UNSPECIFIED_TYPE` | No | The type of address to reserve, either INTERNAL orEXTERNAL. If unspecified, defaults to EXTERNAL. |
+| `description` | `string` | No | An optional description of this resource. Provide this field when you create the resource. |
+| `labelFingerprint` | `string` | No | A fingerprint for the labels being applied to this Address, which is essentially a hash of the labels set used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve an Address. (base64) |
+| `networkTier` | `FIXED_STANDARD \| PREMIUM \| STANDARD \| STANDARD_OVERRIDES_FIXED_STANDARD` | No | This signifies the networking tier used for configuring this address and can only take the following values: PREMIUM orSTANDARD. Internal IP addresses are always Premium Tier; global external IP addresses are always Premium Tier; regional external IP addresses can be either Standard or Premium Tier. If this field is not specified, it is assumed to be PREMIUM. |
+| `users` | `string[]` | No | [Output Only] The URLs of the resources that are using this address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.list
+
+`compute.addresses.list`
+
+Retrieves a list of addresses contained within the specified region (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.list({ project: 'demo-project', region: 'us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `region` | `string` | Yes | Name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | A list of Address resources. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Always compute#addressList for lists of addresses. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ipCollection?: string | null,
+  purpose?: string | null,
+  ipv6EndpointType?: string | null,
+  labels?: Record<string, string> | null,
+  selfLink?: string | null,
+  prefixLength?: number | null,
+  creationTimestamp?: string | null,
+  network?: string | null,
+  address?: string | null,
+  subnetwork?: string | null,
+  region?: string | null,
+  kind?: string | null,
+  ipVersion?: string | null,
+  name?: string | null,
+  id?: string | number | null,
+  addressType?: string | null,
+  description?: string | null,
+  labelFingerprint?: string | null,
+  status?: string | null,
+  networkTier?: string | null,
+  users?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.move
+
+`compute.addresses.move`
+
+Moves the specified address resource
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.move({
+	region: 'us-central1',
+	project: 'demo-project',
+	address: 'web-ip',
+	destinationAddress: 'projects/other-project/regions/us-central1/addresses/web-ip',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | Yes | Name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Source project ID which the Address is moved from. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `address` | `string` | Yes | Name of the address resource to move. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `destinationAddress` | `string` | No | The URL of the destination address to move to. This can be a full or partial URL. For example, the following are all valid URLs to a address: - https://www.googleapis.com/compute/v1/projects/project/regions/region/addresses/address - projects/project/regions/region/addresses/address Note that destination project must be different from the source project. So/regions/region/addresses/address is not valid partial url. |
+| `description` | `string` | No | An optional destination address description if intended to be different from the source. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.setLabels
+
+`compute.addresses.setLabels`
+
+Sets the labels on an Address. To learn more about labels, read theLabeling Resources documentation
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.setLabels({
+	resource: 'web-ip',
+	region: 'us-central1',
+	project: 'demo-project',
+	labels: { env: 'prod' },
+	labelFingerprint: '42WmSpB8rSM=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `region` | `string` | Yes | The region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `labelFingerprint` | `string` | No | The fingerprint of the previous set of labels for this resource, used to detect conflicts. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels. Make a get() request to the resource to get the latest fingerprint. (base64) |
+| `labels` | `Record<string, string>` | No | The labels to set for this resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addresses.testIamPermissions
+
+`compute.addresses.testIamPermissions`
+
+Returns permissions that a caller has on the specified resource
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.addresses.testIamPermissions({
+	project: 'demo-project',
+	region: 'us-central1',
+	resource: 'web-ip',
+	permissions: ['compute.addresses.get'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `region` | `string` | Yes | The name of the region for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the 'resource'. Permissions with wildcards (such as '*' or 'storage.*') are not allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+
+## disks.addResourcePolicies
+
+`compute.disks.addResourcePolicies`
+
+Adds existing resource policies to a disk. You can only add one policy which will be applied to this disk for scheduling snapshot creation
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.addResourcePolicies({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	disk: 'web-1',
+	resourcePolicies: ['projects/demo-project/regions/us-central1/resourcePolicies/daily-snapshots'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `disk` | `string` | Yes | The disk name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `resourcePolicies` | `string[]` | No | Full or relative path to the resource policy to be added to this disk. You can only specify one resource policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.aggregatedList
+
+`compute.disks.aggregatedList`
+
+Retrieves an aggregated list of persistent disks. To prevent failure, it is recommended that you set the `returnPartialSuccess` parameter to `true` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.disks.aggregatedList({ project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAllScopes` | `boolean` | No | Indicates whether every visible scope for each scope type (zone, region, global) should be included in the response. For new resource types added after this field, the flag has no effect as new resource types will always include every visible scope for each scope type in response. For resource types which predate this field, if this flag is omitted or false, only scopes of the scope types where the resource type is expected to be found will be included. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `serviceProjectNumber` | `string \| number` | No | The Shared VPC service project id or service project number for which aggregated list request is invoked for subnetworks list-usable api. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `unreachables` | `string[] \| null` | No | Output only. [Output Only] Unreachable resources. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `items` | `object \| null` | No | A list of DisksScopedList resources. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Alwayscompute#diskAggregatedList for aggregated lists of persistent disks. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+Record<string, {
+  warning?: {
+    code?: string | null,
+    data?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    message?: string | null
+  } | null,
+  disks?: {
+    guestOsFeatures?: {
+      type?: string | null
+    }[] | null,
+    sourceConsistencyGroupPolicy?: string | null,
+    sourceInstantSnapshotId?: string | null,
+    sourceDisk?: string | null,
+    sourceImageEncryptionKey?: {
+      rawKey?: string | null,
+      rsaEncryptedKey?: string | null,
+      kmsKeyName?: string | null,
+      sha256?: string | null,
+      kmsKeyServiceAccount?: string | null
+    } | null,
+    accessMode?: string | null,
+    sizeGb?: string | number | null,
+    resourcePolicies?: string[] | null,
+    sourceInstantSnapshot?: string | null,
+    diskEncryptionKey?: {
+      rawKey?: string | null,
+      rsaEncryptedKey?: string | null,
+      kmsKeyName?: string | null,
+      sha256?: string | null,
+      kmsKeyServiceAccount?: string | null
+    } | null,
+    sourceSnapshotEncryptionKey?: {
+      rawKey?: string | null,
+      rsaEncryptedKey?: string | null,
+      kmsKeyName?: string | null,
+      sha256?: string | null,
+      kmsKeyServiceAccount?: string | null
+    } | null,
+    description?: string | null,
+    architecture?: string | null,
+    region?: string | null,
+    licenses?: string[] | null,
+    satisfiesPzs?: boolean | null,
+    labels?: Record<string, string> | null,
+    kind?: string | null,
+    lastDetachTimestamp?: string | null,
+    selfLink?: string | null,
+    sourceImage?: string | null,
+    type?: string | null,
+    labelFingerprint?: string | null,
+    provisionedIops?: string | number | null,
+    sourceDiskId?: string | null,
+    locationHint?: string | null,
+    params?: {
+      resourceManagerTags?: Record<string, string> | null
+    } | null,
+    name?: string | null,
+    lastAttachTimestamp?: string | null,
+    physicalBlockSizeBytes?: string | number | null,
+    sourceImageId?: string | null,
+    id?: string | number | null,
+    satisfiesPzi?: boolean | null,
+    sourceStorageObject?: string | null,
+    options?: string | null,
+    sourceConsistencyGroupPolicyId?: string | null,
+    sourceSnapshot?: string | null,
+    replicaZones?: string[] | null,
+    users?: string[] | null,
+    resourceStatus?: {
+      asyncSecondaryDisks?: Record<string, {
+        state?: string | null
+      }> | null,
+      asyncPrimaryDisk?: {
+        state?: string | null
+      } | null
+    } | null,
+    sourceSnapshotId?: string | null,
+    storagePool?: string | null,
+    status?: string | null,
+    asyncPrimaryDisk?: {
+      consistencyGroupPolicyId?: string | null,
+      consistencyGroupPolicy?: string | null,
+      disk?: string | null,
+      diskId?: string | null
+    } | null,
+    asyncSecondaryDisks?: Record<string, {
+      asyncReplicationDisk?: {
+        consistencyGroupPolicyId?: string | null,
+        consistencyGroupPolicy?: string | null,
+        disk?: string | null,
+        diskId?: string | null
+      } | null
+    }> | null,
+    provisionedThroughput?: string | number | null,
+    licenseCodes?: (string | number)[] | null,
+    zone?: string | null,
+    creationTimestamp?: string | null,
+    enableConfidentialCompute?: boolean | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.bulkInsert
+
+`compute.disks.bulkInsert`
+
+Bulk create a set of disks
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.bulkInsert({ project: 'demo-project', zone: 'us-central1-a', sourceConsistencyGroupPolicy: 'projects/demo-project/regions/us-central1/resourcePolicies/app-group' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `sourceConsistencyGroupPolicy` | `string` | No | The URL of the DiskConsistencyGroupPolicy for the group of disks to clone. This may be a full or partial URL, such as: - https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy - projects/project/regions/region/resourcePolicies/resourcePolicy - regions/region/resourcePolicies/resourcePolicy |
+| `snapshotGroupParameters` | `object` | No | — |
+| `instantSnapshotGroupParameters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshotGroupParameters full type">
+
+```text
+{
+  sourceSnapshotGroup?: string,
+  replicaZones?: string[],
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="instantSnapshotGroupParameters full type">
+
+```text
+{
+  sourceInstantSnapshotGroup?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.bulkSetLabels
+
+`compute.disks.bulkSetLabels`
+
+Sets the labels on many disks at once. To learn more about labels, read theLabeling Resources documentation
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.bulkSetLabels({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	resource: 'web-1',
+	requests: [{
+		labels: { env: 'prod' },
+		labelFingerprint: '42WmSpB8rSM=',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | No | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `requests` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  labels?: Record<string, string>,
+  labelFingerprint?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.createSnapshot
+
+`compute.disks.createSnapshot`
+
+Creates a snapshot of a specified persistent disk. For regular snapshot creation, consider using snapshots.insert instead, as that method supports more features, such as creating snapshots in a project different from the source disk project
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.createSnapshot({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	disk: 'web-1',
+	name: 'web-1-snap',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `guestFlush` | `boolean` | No | [Input Only] Whether to attempt an application consistent snapshot by informing the OS to prepare for the snapshot process. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `disk` | `string` | Yes | Name of the persistent disk to snapshot. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `sourceDisk` | `string` | No | The source disk used to create this snapshot. |
+| `sourceDiskEncryptionKey` | `object` | No | — |
+| `labelFingerprint` | `string` | No | A fingerprint for the labels being applied to this snapshot, which is essentially a hash of the labels set used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve a snapshot. (base64) |
+| `sourceDiskForRecoveryCheckpoint` | `string` | No | The source disk whose recovery checkpoint will be used to create this snapshot. |
+| `locationHint` | `string` | No | An opaque location hint used to place the snapshot close to other resources. This field is for use by internal tools that use the public API. |
+| `name` | `string` | No | Name of the resource; provided by the client when the resource is created. The name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash. |
+| `snapshotEncryptionKey` | `object` | No | — |
+| `storageLocations` | `string[]` | No | Cloud Storage bucket storage location of the snapshot (regional or multi-regional). |
+| `params` | `object` | No | Additional snapshot params. |
+| `chainName` | `string` | No | Creates the new snapshot in the snapshot chain labeled with the specified name. The chain name must be 1-63 characters long and comply with RFC1035. This is an uncommon option only for advanced service owners who needs to create separate snapshot chains, for example, for chargeback tracking. When you describe your snapshot resource, this field is visible only if it has a non-empty value. |
+| `body_guestFlush` | `boolean` | No | [Input Only] Whether to attempt an application consistent snapshot by informing the OS to prepare for the snapshot process. |
+| `sourceInstantSnapshotEncryptionKey` | `object` | No | — |
+| `snapshotType` | `ARCHIVE \| STANDARD` | No | Indicates the type of the snapshot. Valid values are ARCHIVE or STANDARD. The default is STANDARD. |
+| `description` | `string` | No | An optional description of this resource. Provide this property when you create the resource. |
+| `labels` | `Record<string, string>` | No | Labels to apply to this snapshot. These can be later modified by the setLabels method. Label values may be empty. |
+| `sourceInstantSnapshot` | `string` | No | The source instant snapshot used to create this snapshot. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot - projects/project/zones/zone/instantSnapshots/instantSnapshot - zones/zone/instantSnapshots/instantSnapshot |
+
+<AccordionGroup>
+<Accordion title="sourceDiskEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="snapshotEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  resourceManagerTags?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="sourceInstantSnapshotEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.delete
+
+`compute.disks.delete`
+
+Deletes the specified persistent disk. Deleting a disk removes its data permanently and is irreversible
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.compute.disks.delete({ zone: 'us-central1-a', project: 'demo-project', disk: 'web-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `disk` | `string` | Yes | Name of the persistent disk to delete. Format: `\\S{1,66}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.get
+
+`compute.disks.get`
+
+Returns the specified persistent disk
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.disks.get({ zone: 'us-central1-a', disk: 'web-1', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `disk` | `string` | Yes | Name of the persistent disk to return. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestOsFeatures` | `object[] \| null` | No | A list of features to enable on the guest operating system. Applicable only for bootable images. Read Enabling guest operating system features to see a list of available options. |
+| `sourceConsistencyGroupPolicy` | `string \| null` | No | Output only. [Output Only] URL of the DiskConsistencyGroupPolicy for a secondary disk that was created using a consistency group. |
+| `sourceInstantSnapshotId` | `string \| null` | No | Output only. [Output Only] The unique ID of the instant snapshot used to create this disk. This value identifies the exact instant snapshot that was used to create this persistent disk. For example, if you created the persistent disk from an instant snapshot that was later deleted and recreated under the same name, the source instant snapshot ID would identify the exact version of the instant snapshot that was used. |
+| `sourceDisk` | `string \| null` | No | The source disk used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk - https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk - projects/project/zones/zone/disks/disk - projects/project/regions/region/disks/disk - zones/zone/disks/disk - regions/region/disks/disk |
+| `sourceImageEncryptionKey` | `object \| null` | No | — |
+| `accessMode` | `string \| null` | No | The access mode of the disk. - READ_WRITE_SINGLE: The default AccessMode, means the disk can be attached to single instance in RW mode. - READ_WRITE_MANY: The AccessMode means the disk can be attached to multiple instances in RW mode. - READ_ONLY_MANY: The AccessMode means the disk can be attached to multiple instances in RO mode. The AccessMode is only valid for Hyperdisk disk types. |
+| `sizeGb` | `string \| number \| null` | No | Size, in GB, of the persistent disk. You can specify this field when creating a persistent disk using thesourceImage, sourceSnapshot, orsourceDisk parameter, or specify it alone to create an empty persistent disk. If you specify this field along with a source, the value ofsizeGb must not be less than the size of the source. Acceptable values are greater than 0. |
+| `resourcePolicies` | `string[] \| null` | No | Resource policies applied to this disk for automatic snapshot creations. |
+| `sourceInstantSnapshot` | `string \| null` | No | The source instant snapshot used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot - projects/project/zones/zone/instantSnapshots/instantSnapshot - zones/zone/instantSnapshots/instantSnapshot |
+| `diskEncryptionKey` | `object \| null` | No | — |
+| `sourceSnapshotEncryptionKey` | `object \| null` | No | — |
+| `description` | `string \| null` | No | An optional description of this resource. Provide this property when you create the resource. |
+| `architecture` | `string \| null` | No | The architecture of the disk. Valid values are ARM64 or X86_64. |
+| `region` | `string \| null` | No | Output only. [Output Only] URL of the region where the disk resides. Only applicable for regional resources. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body. |
+| `licenses` | `string[] \| null` | No | A list of publicly visible licenses. Reserved for Google's use. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. [Output Only] Reserved for future use. |
+| `labels` | `Record<string, string> \| null` | No | Labels to apply to this disk. These can be later modified by the setLabels method. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always compute#disk for disks. |
+| `lastDetachTimestamp` | `string \| null` | No | Output only. [Output Only] Last detach timestamp inRFC3339 text format. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined fully-qualified URL for this resource. |
+| `sourceImage` | `string \| null` | No | The source image used to create this disk. If the source image is deleted, this field will not be set. To create a disk with one of the public operating system images, specify the image by its family name. |
+| `type` | `string \| null` | No | URL of the disk type resource describing which disk type to use to create the disk. Provide this when creating the disk. For example:projects/project/zones/zone/diskTypes/pd-ssd. See Persistent disk types. |
+| `labelFingerprint` | `string \| null` | No | A fingerprint for the labels being applied to this disk, which is essentially a hash of the labels set used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve a disk. (base64) |
+| `provisionedIops` | `string \| number \| null` | No | Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle. Values must be between 10,000 and 120,000. For more details, see theExtreme persistent disk documentation. |
+| `sourceDiskId` | `string \| null` | No | Output only. [Output Only] The unique ID of the disk used to create this disk. This value identifies the exact disk that was used to create this persistent disk. For example, if you created the persistent disk from a disk that was later deleted and recreated under the same name, the source disk ID would identify the exact version of the disk that was used. |
+| `locationHint` | `string \| null` | No | An opaque location hint used to place the disk close to other resources. This field is for use by internal tools that use the public API. |
+| `params` | `object \| null` | No | Additional disk params. |
+| `name` | `string \| null` | No | Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash. |
+| `lastAttachTimestamp` | `string \| null` | No | Output only. [Output Only] Last attach timestamp inRFC3339 text format. |
+| `physicalBlockSizeBytes` | `string \| number \| null` | No | Physical block size of the persistent disk, in bytes. If not present in a request, a default value is used. The currently supported size is 4096, other sizes may be added in the future. If an unsupported value is requested, the error message will list the supported values for the caller's project. |
+| `sourceImageId` | `string \| null` | No | Output only. [Output Only] The ID value of the image used to create this disk. This value identifies the exact image that was used to create this persistent disk. For example, if you created the persistent disk from an image that was later deleted and recreated under the same name, the source image ID would identify the exact version of the image that was used. |
+| `id` | `string \| number \| null` | No | Output only. [Output Only] The unique identifier for the resource. This identifier is defined by the server. |
+| `satisfiesPzi` | `boolean \| null` | No | Output only. Reserved for future use. |
+| `sourceStorageObject` | `string \| null` | No | The full Google Cloud Storage URI where the disk image is stored. This file must be a gzip-compressed tarball whose name ends in .tar.gz or virtual machine disk whose name ends in vmdk. Valid URIs may start with gs:// or https://storage.googleapis.com/. This flag is not optimized for creating multiple disks from a source storage object. To create many disks from a source storage object, use gcloud compute images import instead. |
+| `options` | `string \| null` | No | Internal use only. |
+| `sourceConsistencyGroupPolicyId` | `string \| null` | No | Output only. [Output Only] ID of the DiskConsistencyGroupPolicy for a secondary disk that was created using a consistency group. |
+| `sourceSnapshot` | `string \| null` | No | The source snapshot used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/global/snapshots/snapshot - projects/project/global/snapshots/snapshot - global/snapshots/snapshot |
+| `replicaZones` | `string[] \| null` | No | URLs of the zones where the disk should be replicated to. Only applicable for regional resources. |
+| `users` | `string[] \| null` | No | Output only. [Output Only] Links to the users of the disk (attached instances) in form:projects/project/zones/zone/instances/instance |
+| `resourceStatus` | `object \| null` | No | — |
+| `sourceSnapshotId` | `string \| null` | No | Output only. [Output Only] The unique ID of the snapshot used to create this disk. This value identifies the exact snapshot that was used to create this persistent disk. For example, if you created the persistent disk from a snapshot that was later deleted and recreated under the same name, the source snapshot ID would identify the exact version of the snapshot that was used. |
+| `storagePool` | `string \| null` | No | The storage pool in which the new disk is created. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool - projects/project/zones/zone/storagePools/storagePool - zones/zone/storagePools/storagePool |
+| `status` | `string \| null` | No | Output only. [Output Only] The status of disk creation. - CREATING: Disk is provisioning. - RESTORING: Source data is being copied into the disk. - FAILED: Disk creation failed. - READY: Disk is ready for use. - DELETING: Disk is deleting. |
+| `asyncPrimaryDisk` | `object \| null` | No | — |
+| `asyncSecondaryDisks` | `object \| null` | No | Output only. [Output Only] A list of disks this disk is asynchronously replicated to. |
+| `provisionedThroughput` | `string \| number \| null` | No | Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle. Values must be greater than or equal to 1. |
+| `licenseCodes` | `(string \| number)[] \| null` | No | Integer license codes indicating which licenses are attached to this disk. |
+| `zone` | `string \| null` | No | Output only. [Output Only] URL of the zone where the disk resides. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body. |
+| `creationTimestamp` | `string \| null` | No | Output only. [Output Only] Creation timestamp inRFC3339 text format. |
+| `enableConfidentialCompute` | `boolean \| null` | No | Whether this disk is using confidential compute mode. |
+
+<AccordionGroup>
+<Accordion title="guestOsFeatures full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sourceImageEncryptionKey full type">
+
+```text
+{
+  rawKey?: string | null,
+  rsaEncryptedKey?: string | null,
+  kmsKeyName?: string | null,
+  sha256?: string | null,
+  kmsKeyServiceAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="diskEncryptionKey full type">
+
+```text
+{
+  rawKey?: string | null,
+  rsaEncryptedKey?: string | null,
+  kmsKeyName?: string | null,
+  sha256?: string | null,
+  kmsKeyServiceAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshotEncryptionKey full type">
+
+```text
+{
+  rawKey?: string | null,
+  rsaEncryptedKey?: string | null,
+  kmsKeyName?: string | null,
+  sha256?: string | null,
+  kmsKeyServiceAccount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  resourceManagerTags?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceStatus full type">
+
+```text
+{
+  asyncSecondaryDisks?: Record<string, {
+    state?: string | null
+  }> | null,
+  asyncPrimaryDisk?: {
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="asyncPrimaryDisk full type">
+
+```text
+{
+  consistencyGroupPolicyId?: string | null,
+  consistencyGroupPolicy?: string | null,
+  disk?: string | null,
+  diskId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="asyncSecondaryDisks full type">
+
+```text
+Record<string, {
+  asyncReplicationDisk?: {
+    consistencyGroupPolicyId?: string | null,
+    consistencyGroupPolicy?: string | null,
+    disk?: string | null,
+    diskId?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.getIamPolicy
+
+`compute.disks.getIamPolicy`
+
+Gets the access control policy for a resource. May be empty if no such policy or resource exists
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.disks.getIamPolicy({ project: 'demo-project', resource: 'web-1', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `optionsRequestedPolicyVersion` | `number` | No | Requested IAM Policy version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    logType?: string | null,
+    exemptedMembers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string | null,
+  members?: string[] | null,
+  condition?: {
+    title?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.insert
+
+`compute.disks.insert`
+
+Creates a persistent disk in the specified project using the data in the request. You can create a disk from a source (sourceImage, sourceSnapshot, orsourceDisk) or create an empty 500 GB data disk by omitting all properties
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.insert({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	name: 'data-1',
+	sizeGb: '50',
+	type: 'projects/demo-project/zones/us-central1-a/diskTypes/pd-balanced',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `sourceImage` | `string` | No | Source image to restore onto a disk. This field is optional. |
+| `guestOsFeatures` | `object[]` | No | A list of features to enable on the guest operating system. Applicable only for bootable images. Read Enabling guest operating system features to see a list of available options. |
+| `sourceDisk` | `string` | No | The source disk used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk - https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk - projects/project/zones/zone/disks/disk - projects/project/regions/region/disks/disk - zones/zone/disks/disk - regions/region/disks/disk |
+| `sourceImageEncryptionKey` | `object` | No | — |
+| `accessMode` | `READ_ONLY_MANY \| READ_WRITE_MANY \| READ_WRITE_SINGLE` | No | The access mode of the disk. - READ_WRITE_SINGLE: The default AccessMode, means the disk can be attached to single instance in RW mode. - READ_WRITE_MANY: The AccessMode means the disk can be attached to multiple instances in RW mode. - READ_ONLY_MANY: The AccessMode means the disk can be attached to multiple instances in RO mode. The AccessMode is only valid for Hyperdisk disk types. |
+| `sizeGb` | `string \| number` | No | Size, in GB, of the persistent disk. You can specify this field when creating a persistent disk using thesourceImage, sourceSnapshot, orsourceDisk parameter, or specify it alone to create an empty persistent disk. If you specify this field along with a source, the value ofsizeGb must not be less than the size of the source. Acceptable values are greater than 0. |
+| `resourcePolicies` | `string[]` | No | Resource policies applied to this disk for automatic snapshot creations. |
+| `sourceInstantSnapshot` | `string` | No | The source instant snapshot used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot - projects/project/zones/zone/instantSnapshots/instantSnapshot - zones/zone/instantSnapshots/instantSnapshot |
+| `diskEncryptionKey` | `object` | No | — |
+| `sourceSnapshotEncryptionKey` | `object` | No | — |
+| `description` | `string` | No | An optional description of this resource. Provide this property when you create the resource. |
+| `architecture` | `ARCHITECTURE_UNSPECIFIED \| ARM64 \| X86_64` | No | The architecture of the disk. Valid values are ARM64 or X86_64. |
+| `licenses` | `string[]` | No | A list of publicly visible licenses. Reserved for Google's use. |
+| `labels` | `Record<string, string>` | No | Labels to apply to this disk. These can be later modified by the setLabels method. |
+| `body_sourceImage` | `string` | No | The source image used to create this disk. If the source image is deleted, this field will not be set. To create a disk with one of the public operating system images, specify the image by its family name. |
+| `type` | `string` | No | URL of the disk type resource describing which disk type to use to create the disk. Provide this when creating the disk. For example:projects/project/zones/zone/diskTypes/pd-ssd. See Persistent disk types. |
+| `labelFingerprint` | `string` | No | A fingerprint for the labels being applied to this disk, which is essentially a hash of the labels set used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve a disk. (base64) |
+| `provisionedIops` | `string \| number` | No | Indicates how many IOPS to provision for the disk. This sets the number of I/O operations per second that the disk can handle. Values must be between 10,000 and 120,000. For more details, see theExtreme persistent disk documentation. |
+| `locationHint` | `string` | No | An opaque location hint used to place the disk close to other resources. This field is for use by internal tools that use the public API. |
+| `params` | `object` | No | Additional disk params. |
+| `name` | `string` | No | Name of the resource. Provided by the client when the resource is created. The name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash. |
+| `physicalBlockSizeBytes` | `string \| number` | No | Physical block size of the persistent disk, in bytes. If not present in a request, a default value is used. The currently supported size is 4096, other sizes may be added in the future. If an unsupported value is requested, the error message will list the supported values for the caller's project. |
+| `sourceStorageObject` | `string` | No | The full Google Cloud Storage URI where the disk image is stored. This file must be a gzip-compressed tarball whose name ends in .tar.gz or virtual machine disk whose name ends in vmdk. Valid URIs may start with gs:// or https://storage.googleapis.com/. This flag is not optimized for creating multiple disks from a source storage object. To create many disks from a source storage object, use gcloud compute images import instead. |
+| `options` | `string` | No | Internal use only. |
+| `sourceSnapshot` | `string` | No | The source snapshot used to create this disk. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/global/snapshots/snapshot - projects/project/global/snapshots/snapshot - global/snapshots/snapshot |
+| `replicaZones` | `string[]` | No | URLs of the zones where the disk should be replicated to. Only applicable for regional resources. |
+| `storagePool` | `string` | No | The storage pool in which the new disk is created. You can provide this as a partial or full URL to the resource. For example, the following are valid values: - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool - projects/project/zones/zone/storagePools/storagePool - zones/zone/storagePools/storagePool |
+| `asyncPrimaryDisk` | `object` | No | — |
+| `provisionedThroughput` | `string \| number` | No | Indicates how much throughput to provision for the disk. This sets the number of throughput mb per second that the disk can handle. Values must be greater than or equal to 1. |
+| `licenseCodes` | `(string \| number)[]` | No | Integer license codes indicating which licenses are attached to this disk. |
+| `enableConfidentialCompute` | `boolean` | No | Whether this disk is using confidential compute mode. |
+
+<AccordionGroup>
+<Accordion title="guestOsFeatures full type">
+
+```text
+{
+  type?: BARE_METAL_LINUX_COMPATIBLE | BMSAI_CAPABLE | CCA_CAPABLE | FEATURE_TYPE_UNSPECIFIED | GVNIC | IDPF | MULTI_IP_SUBNET | SECURE_BOOT | SEV_CAPABLE | SEV_LIVE_MIGRATABLE | SEV_LIVE_MIGRATABLE_V2 | SEV_SNP_CAPABLE | SNP_SVSM_CAPABLE | SUSPEND_SAFE_FPR | TDX_CAPABLE | UEFI_COMPATIBLE | VIRTIO_SCSI_MULTIQUEUE | WINDOWS
+}[]
+```
+</Accordion>
+
+<Accordion title="sourceImageEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="diskEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="sourceSnapshotEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  resourceManagerTags?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="asyncPrimaryDisk full type">
+
+```text
+{
+  disk?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.list
+
+`compute.disks.list`
+
+Retrieves a list of persistent disks contained within the specified zone (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.disks.list({ project: 'demo-project', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Always compute#diskList for lists of disks. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `items` | `object[] \| null` | No | A list of Disk resources. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  guestOsFeatures?: {
+    type?: string | null
+  }[] | null,
+  sourceConsistencyGroupPolicy?: string | null,
+  sourceInstantSnapshotId?: string | null,
+  sourceDisk?: string | null,
+  sourceImageEncryptionKey?: {
+    rawKey?: string | null,
+    rsaEncryptedKey?: string | null,
+    kmsKeyName?: string | null,
+    sha256?: string | null,
+    kmsKeyServiceAccount?: string | null
+  } | null,
+  accessMode?: string | null,
+  sizeGb?: string | number | null,
+  resourcePolicies?: string[] | null,
+  sourceInstantSnapshot?: string | null,
+  diskEncryptionKey?: {
+    rawKey?: string | null,
+    rsaEncryptedKey?: string | null,
+    kmsKeyName?: string | null,
+    sha256?: string | null,
+    kmsKeyServiceAccount?: string | null
+  } | null,
+  sourceSnapshotEncryptionKey?: {
+    rawKey?: string | null,
+    rsaEncryptedKey?: string | null,
+    kmsKeyName?: string | null,
+    sha256?: string | null,
+    kmsKeyServiceAccount?: string | null
+  } | null,
+  description?: string | null,
+  architecture?: string | null,
+  region?: string | null,
+  licenses?: string[] | null,
+  satisfiesPzs?: boolean | null,
+  labels?: Record<string, string> | null,
+  kind?: string | null,
+  lastDetachTimestamp?: string | null,
+  selfLink?: string | null,
+  sourceImage?: string | null,
+  type?: string | null,
+  labelFingerprint?: string | null,
+  provisionedIops?: string | number | null,
+  sourceDiskId?: string | null,
+  locationHint?: string | null,
+  params?: {
+    resourceManagerTags?: Record<string, string> | null
+  } | null,
+  name?: string | null,
+  lastAttachTimestamp?: string | null,
+  physicalBlockSizeBytes?: string | number | null,
+  sourceImageId?: string | null,
+  id?: string | number | null,
+  satisfiesPzi?: boolean | null,
+  sourceStorageObject?: string | null,
+  options?: string | null,
+  sourceConsistencyGroupPolicyId?: string | null,
+  sourceSnapshot?: string | null,
+  replicaZones?: string[] | null,
+  users?: string[] | null,
+  resourceStatus?: {
+    asyncSecondaryDisks?: Record<string, {
+      state?: string | null
+    }> | null,
+    asyncPrimaryDisk?: {
+      state?: string | null
+    } | null
+  } | null,
+  sourceSnapshotId?: string | null,
+  storagePool?: string | null,
+  status?: string | null,
+  asyncPrimaryDisk?: {
+    consistencyGroupPolicyId?: string | null,
+    consistencyGroupPolicy?: string | null,
+    disk?: string | null,
+    diskId?: string | null
+  } | null,
+  asyncSecondaryDisks?: Record<string, {
+    asyncReplicationDisk?: {
+      consistencyGroupPolicyId?: string | null,
+      consistencyGroupPolicy?: string | null,
+      disk?: string | null,
+      diskId?: string | null
+    } | null
+  }> | null,
+  provisionedThroughput?: string | number | null,
+  licenseCodes?: (string | number)[] | null,
+  zone?: string | null,
+  creationTimestamp?: string | null,
+  enableConfidentialCompute?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.removeResourcePolicies
+
+`compute.disks.removeResourcePolicies`
+
+Removes resource policies from a disk
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.compute.disks.removeResourcePolicies({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	disk: 'web-1',
+	resourcePolicies: ['projects/demo-project/regions/us-central1/resourcePolicies/daily-snapshots'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `disk` | `string` | Yes | The disk name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `resourcePolicies` | `string[]` | No | Resource policies to be removed from this disk. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.resize
+
+`compute.disks.resize`
+
+Resizes the specified persistent disk. You can only increase the size of the disk
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.disks.resize({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	disk: 'web-1',
+	sizeGb: '100',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `disk` | `string` | Yes | The name of the persistent disk. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `sizeGb` | `string \| number` | No | The new size of the persistent disk, which is specified in GB. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disks.setIamPolicy
+
+`compute.disks.setIamPolicy`
+
+Sets the access control policy on the specified resource. Replaces any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.disks.setIamPolicy({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	resource: 'web-1',
+	policy: {
+		bindings: [{
+			role: 'roles/compute.viewer',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+| `bindings` | `object[]` | No | Flatten Policy to create a backwacd compatible wire-format. Deprecated. Use 'policy' to specify bindings. |
+| `etag` | `string` | No | Flatten Policy to create a backward compatible wire-format. Deprecated. Use 'policy' to specify the etag. (base64) |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  version?: number,
+  auditConfigs?: {
+    service?: string,
+    auditLogConfigs?: {
+      logType?: ADMIN_READ | DATA_READ | DATA_WRITE | LOG_TYPE_UNSPECIFIED,
+      exemptedMembers?: string[]
+    }[]
+  }[],
+  bindings?: {
+    role?: string,
+    members?: string[],
+    condition?: {
+      title?: string,
+      description?: string,
+      expression?: string,
+      location?: string
+    }
+  }[],
+  etag?: string
+}
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string,
+  members?: string[],
+  condition?: {
+    title?: string,
+    description?: string,
+    expression?: string,
+    location?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    logType?: string | null,
+    exemptedMembers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string | null,
+  members?: string[] | null,
+  condition?: {
+    title?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

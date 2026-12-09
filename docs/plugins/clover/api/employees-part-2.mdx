@@ -1,0 +1,433 @@
+---
+title: "Clover API: Employees, part 2 of 2"
+sidebarTitle: "Employees (2/2)"
+description: "Clover API reference for Employees, part 2 of 2: 3 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `employees.listShifts` to `employees.updateShift`. Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listShifts
+
+`employees.listShifts`
+
+Get all shifts for an employee. Clover GET /v3/merchants/&#123;mId&#125;/employees/&#123;empId&#125;/shifts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.employees.listShifts({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', empId: 'cd25a5ca-fac3-57b6-b375-67aefcf02daa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `empId` | `string` | Yes | Employee Id |
+| `filter` | `string` | No | Filter fields: [employee.id, out_time, in_time, employee.name, in_and_override_time, out_and_override_time, id, has_in_time, override_in_time, deletedTime, server_banking] |
+| `expand` | `string` | No | Expandable fields: [employee, overrideInEmployee, overrideOutEmployee] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `employee` | `object \| null` | No | The employee that worked this shift |
+| `cashTipsCollected` | `number \| null` | No | Amount of cash tips collected |
+| `serverBanking` | `boolean \| null` | No | Whether the employee used server banking |
+| `inTime` | `number \| null` | No | Clock in time |
+| `overrideInTime` | `number \| null` | No | Overridden clock in time |
+| `overrideInEmployee` | `object \| null` | No | The employee who overrode the clock in time |
+| `outTime` | `number \| null` | No | Clock out time |
+| `overrideOutTime` | `number \| null` | No | Overridden clock out time |
+| `overrideOutEmployee` | `object \| null` | No | The employee who overrode the clock out time |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  nickname?: string | null,
+  customId?: string | null,
+  email?: string | null,
+  inviteSent?: boolean | null,
+  claimedTime?: number | null,
+  deletedTime?: number | null,
+  pin?: string | null,
+  unhashedPin?: string | null,
+  role?: string | null,
+  roles?: {
+    id?: string | null
+  }[] | null,
+  isOwner?: boolean | null,
+  shifts?: {
+    id?: string | null
+  }[] | null,
+  payments?: {
+    id?: string | null
+  }[] | null,
+  orders?: {
+    id?: string | null
+  }[] | null,
+  employeeCards?: {
+    id?: string | null
+  }[] | null,
+  merchant?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrideInEmployee full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  nickname?: string | null,
+  customId?: string | null,
+  email?: string | null,
+  inviteSent?: boolean | null,
+  claimedTime?: number | null,
+  deletedTime?: number | null,
+  pin?: string | null,
+  unhashedPin?: string | null,
+  role?: string | null,
+  roles?: {
+    id?: string | null
+  }[] | null,
+  isOwner?: boolean | null,
+  shifts?: {
+    id?: string | null
+  }[] | null,
+  payments?: {
+    id?: string | null
+  }[] | null,
+  orders?: {
+    id?: string | null
+  }[] | null,
+  employeeCards?: {
+    id?: string | null
+  }[] | null,
+  merchant?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrideOutEmployee full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  nickname?: string | null,
+  customId?: string | null,
+  email?: string | null,
+  inviteSent?: boolean | null,
+  claimedTime?: number | null,
+  deletedTime?: number | null,
+  pin?: string | null,
+  unhashedPin?: string | null,
+  role?: string | null,
+  roles?: {
+    id?: string | null
+  }[] | null,
+  isOwner?: boolean | null,
+  shifts?: {
+    id?: string | null
+  }[] | null,
+  payments?: {
+    id?: string | null
+  }[] | null,
+  orders?: {
+    id?: string | null
+  }[] | null,
+  employeeCards?: {
+    id?: string | null
+  }[] | null,
+  merchant?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employees.update`
+
+Update an employee. Clover POST /v3/merchants/&#123;mId&#125;/employees/&#123;empId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.employees.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', empId: 'cd25a5ca-fac3-57b6-b375-67aefcf02daa', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `empId` | `string` | Yes | Employee Id |
+| `expand` | `string` | No | Expandable fields: [shifts, payments, orders, roles] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | Full name of the employee |
+| `nickname` | `string` | No | Nickname of the employee (shows up on receipts) |
+| `customId` | `string` | No | Custom ID of the employee |
+| `email` | `string` | No | Email of the employee (optional) |
+| `inviteSent` | `boolean` | No | Returns true if this employee was sent an invite to activate their account |
+| `claimedTime` | `number` | No | Timestamp of when this employee claimed their account |
+| `deletedTime` | `number` | No | Timestamp of when this employee was deleted |
+| `pin` | `string` | No | Employee PIN (hashed) |
+| `unhashedPin` | `string` | No | Employee PIN |
+| `role` | `OWNER \| ADMIN \| MANAGER \| EMPLOYEE` | No | Employee System Role |
+| `roles` | `object[]` | No | — |
+| `isOwner` | `boolean` | No | Returns true if this employee is the owner account for this merchant |
+| `shifts` | `object[]` | No | This employee's shifts |
+| `payments` | `object[]` | No | This employee's payments |
+| `orders` | `object[]` | No | This employee's orders |
+| `employeeCards` | `object[]` | No | This employee's employee cards |
+| `merchant` | `object` | No | The merchant employing this employee. |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="shifts full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="employeeCards full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateShift
+
+`employees.updateShift`
+
+Update a single shift. Clover POST /v3/merchants/&#123;mId&#125;/employees/&#123;empId&#125;/shifts/&#123;shiftId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.employees.updateShift({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', empId: 'cd25a5ca-fac3-57b6-b375-67aefcf02daa', shiftId: '64ac0426-c057-57ad-bf0e-21e9b0ee3275' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `empId` | `string` | Yes | Employee Id |
+| `shiftId` | `string` | Yes | Employee Shift Id |
+| `expand` | `string` | No | Expandable fields: [employee, overrideInEmployee, overrideOutEmployee] |
+| `id` | `string` | No | Unique identifier |
+| `employee` | `object` | No | The employee that worked this shift |
+| `cashTipsCollected` | `number` | No | Amount of cash tips collected |
+| `serverBanking` | `boolean` | No | Whether the employee used server banking |
+| `inTime` | `number` | No | Clock in time |
+| `overrideInTime` | `number` | No | Overridden clock in time |
+| `overrideInEmployee` | `object` | No | The employee who overrode the clock in time |
+| `outTime` | `number` | No | Clock out time |
+| `overrideOutTime` | `number` | No | Overridden clock out time |
+| `overrideOutEmployee` | `object` | No | The employee who overrode the clock out time |
+
+<AccordionGroup>
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  nickname?: string,
+  customId?: string,
+  email?: string,
+  inviteSent?: boolean,
+  claimedTime?: number,
+  deletedTime?: number,
+  pin?: string,
+  unhashedPin?: string,
+  role?: OWNER | ADMIN | MANAGER | EMPLOYEE,
+  roles?: {
+    id?: string
+  }[],
+  isOwner?: boolean,
+  shifts?: {
+    id?: string
+  }[],
+  payments?: {
+    id?: string
+  }[],
+  orders?: {
+    id?: string
+  }[],
+  employeeCards?: {
+    id?: string
+  }[],
+  merchant?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="overrideInEmployee full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  nickname?: string,
+  customId?: string,
+  email?: string,
+  inviteSent?: boolean,
+  claimedTime?: number,
+  deletedTime?: number,
+  pin?: string,
+  unhashedPin?: string,
+  role?: OWNER | ADMIN | MANAGER | EMPLOYEE,
+  roles?: {
+    id?: string
+  }[],
+  isOwner?: boolean,
+  shifts?: {
+    id?: string
+  }[],
+  payments?: {
+    id?: string
+  }[],
+  orders?: {
+    id?: string
+  }[],
+  employeeCards?: {
+    id?: string
+  }[],
+  merchant?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="overrideOutEmployee full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  nickname?: string,
+  customId?: string,
+  email?: string,
+  inviteSent?: boolean,
+  claimedTime?: number,
+  deletedTime?: number,
+  pin?: string,
+  unhashedPin?: string,
+  role?: OWNER | ADMIN | MANAGER | EMPLOYEE,
+  roles?: {
+    id?: string
+  }[],
+  isOwner?: boolean,
+  shifts?: {
+    id?: string
+  }[],
+  payments?: {
+    id?: string
+  }[],
+  orders?: {
+    id?: string
+  }[],
+  employeeCards?: {
+    id?: string
+  }[],
+  merchant?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

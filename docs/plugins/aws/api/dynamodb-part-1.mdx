@@ -1,0 +1,6812 @@
+---
+title: "AWS API: Dynamodb, part 1 of 2"
+sidebarTitle: "Dynamodb (1/2)"
+description: "AWS API reference for Dynamodb, part 1 of 2: 43 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `dynamodb.batchExecuteStatement` to `dynamodb.putResourcePolicy`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchExecuteStatement
+
+`dynamodb.batchExecuteStatement`
+
+This operation allows you to perform batch reads or writes on data stored in DynamoDB, using PartiQL. Each read statement in a BatchExecuteStatement must specify an equality condition on all key attributes. This enforces that each SELECT statement in a batch returns at most a single item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.batchExecuteStatement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Statements` | `object[]` | Yes | The list of PartiQL statements representing the batch to run. |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Statements full type">
+
+```text
+{
+  Statement: string,
+  Parameters?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  ConsistentRead?: boolean,
+  ReturnValuesOnConditionCheckFailure?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Responses` | `object[] \| null` | No | The response to each PartiQL statement in the batch. The values of the list are ordered according to the ordering of the request statements. |
+| `ConsumedCapacity` | `object[] \| null` | No | The capacity units consumed by the entire operation. The values of the list are ordered according to the ordering of the statements. |
+
+<AccordionGroup>
+<Accordion title="Responses full type">
+
+```text
+(
+  {
+    Error?: {
+      Code?: string | null,
+      Message?: string | null,
+      Item?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: (
+            {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null
+          )[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null
+    } | null,
+    TableName?: string | null,
+    Item?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    CapacityUnits?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    Table?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null,
+    LocalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    GlobalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    VectorIndexes?: Record<string, {
+      VectorSearchRequestBytes?: number | null,
+      VectorWriteRequestBytes?: number | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchGetItem
+
+`dynamodb.batchGetItem`
+
+The BatchGetItem operation returns the attributes of one or more items from one or more tables. You identify requested items by primary key. A single operation can retrieve up to 16 MB of data, which can contain as many as 100 items.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.batchGetItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestItems` | `object` | Yes | A map of one or more table names or table ARNs and, for each table, a map that describes one or more items to retrieve from that table. |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="RequestItems full type">
+
+```text
+Record<string, {
+  Keys: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>[],
+  AttributesToGet?: string[],
+  ConsistentRead?: boolean,
+  ProjectionExpression?: string,
+  ExpressionAttributeNames?: Record<string, string>
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Responses` | `object \| null` | No | A map of table name or table ARN to a list of items. Each object in Responses consists of a table name or ARN, along with a map of attribute data cons… |
+| `UnprocessedKeys` | `object \| null` | No | A map of tables and their respective keys that were not processed with the current response. |
+| `ConsumedCapacity` | `object[] \| null` | No | The read capacity units consumed by the entire BatchGetItem operation. |
+
+<AccordionGroup>
+<Accordion title="Responses full type">
+
+```text
+Record<string, (Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null)[] | null> | null
+```
+</Accordion>
+
+<Accordion title="UnprocessedKeys full type">
+
+```text
+Record<string, {
+  Keys?: (Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, (recursive) | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null)[] | null,
+  AttributesToGet?: (string | null)[] | null,
+  ConsistentRead?: boolean | null,
+  ProjectionExpression?: string | null,
+  ExpressionAttributeNames?: Record<string, string | null> | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    CapacityUnits?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    Table?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null,
+    LocalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    GlobalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    VectorIndexes?: Record<string, {
+      VectorSearchRequestBytes?: number | null,
+      VectorWriteRequestBytes?: number | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchWriteItem
+
+`dynamodb.batchWriteItem`
+
+The BatchWriteItem operation puts or deletes multiple items in one or more tables. A single call to BatchWriteItem can transmit up to 16MB of data over the network, consisting of up to 25 item put or delete operations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.batchWriteItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestItems` | `object` | Yes | A map of one or more table names or table ARNs and, for each table, a list of operations to be performed (DeleteRequest or PutRequest). |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `ReturnItemCollectionMetrics` | `string` | No | Determines whether item collection metrics are returned. If set to SIZE, the response includes statistics about item collections, if any, that were mo… One of: SIZE, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="RequestItems full type">
+
+```text
+Record<string, {
+  PutRequest?: {
+    Item: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: {
+          S?: string,
+          N?: string,
+          B?: string | {
+            base64: string
+          } | custom,
+          SS?: string[],
+          NS?: string[],
+          BS?: (string | {
+            base64: string
+          } | custom)[],
+          M?: Record<string, (recursive)>,
+          L?: (recursive)[],
+          NULL?: boolean,
+          BOOL?: boolean
+        }[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, {
+          S?: string,
+          N?: string,
+          B?: string | {
+            base64: string
+          } | custom,
+          SS?: string[],
+          NS?: string[],
+          BS?: (string | {
+            base64: string
+          } | custom)[],
+          M?: Record<string, (recursive)>,
+          L?: (recursive)[],
+          NULL?: boolean,
+          BOOL?: boolean
+        }>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>
+  },
+  DeleteRequest?: {
+    Key: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: {
+          S?: string,
+          N?: string,
+          B?: string | {
+            base64: string
+          } | custom,
+          SS?: string[],
+          NS?: string[],
+          BS?: (string | {
+            base64: string
+          } | custom)[],
+          M?: Record<string, (recursive)>,
+          L?: (recursive)[],
+          NULL?: boolean,
+          BOOL?: boolean
+        }[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, {
+          S?: string,
+          N?: string,
+          B?: string | {
+            base64: string
+          } | custom,
+          SS?: string[],
+          NS?: string[],
+          BS?: (string | {
+            base64: string
+          } | custom)[],
+          M?: Record<string, (recursive)>,
+          L?: (recursive)[],
+          NULL?: boolean,
+          BOOL?: boolean
+        }>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>
+  }
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UnprocessedItems` | `object \| null` | No | A map of tables and requests against those tables that were not processed. |
+| `ItemCollectionMetrics` | `object \| null` | No | A list of tables that were processed by BatchWriteItem and, for each table, information about any item collections that were affected by individual De… |
+| `ConsumedCapacity` | `object[] \| null` | No | The capacity units consumed by the entire BatchWriteItem operation. |
+
+<AccordionGroup>
+<Accordion title="UnprocessedItems full type">
+
+```text
+Record<string, (
+  {
+    PutRequest?: {
+      Item?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: (
+            {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null
+          )[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null
+    } | null,
+    DeleteRequest?: {
+      Key?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: (
+            {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null
+          )[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, {
+              S?: string | null,
+              N?: string | null,
+              B?: {
+                base64: string
+              } | null,
+              SS?: (string | null)[] | null,
+              NS?: (string | null)[] | null,
+              BS?: (
+                {
+                  base64: string
+                } | null
+              )[] | null,
+              M?: Record<string, (recursive) | null> | null,
+              L?: ((recursive) | null)[] | null,
+              NULL?: boolean | null,
+              BOOL?: boolean | null
+            } | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null
+    } | null
+  } | null
+)[] | null> | null
+```
+</Accordion>
+
+<Accordion title="ItemCollectionMetrics full type">
+
+```text
+Record<string, (
+  {
+    ItemCollectionKey?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null,
+    SizeEstimateRangeGB?: (number | null)[] | null
+  } | null
+)[] | null> | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    CapacityUnits?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    Table?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null,
+    LocalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    GlobalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    VectorIndexes?: Record<string, {
+      VectorSearchRequestBytes?: number | null,
+      VectorWriteRequestBytes?: number | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelBulkOperation
+
+`dynamodb.cancelBulkOperation`
+
+Cancels an in-progress bulk operation asynchronously. Cancellation doesn't remove items that the operation has already written. Use DescribeBulkOperation to monitor the operation until it reaches a terminal status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.cancelBulkOperation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkOperationArn` | `string` | Yes | The Amazon Resource Name (ARN) of the bulk operation to cancel. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkOperationArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the bulk operation for which DynamoDB accepted the cancellation request. |
+| `BulkOperationStatus` | `string \| null` | No | The status returned after DynamoDB accepts the cancellation request. This value is CANCELLING. One of: IN_PROGRESS, COMPLETED, COMPLETED_WITH_ERRORS, CANCELLING, CANCELLED, FAILED. |
+
+
+
+---
+
+## createBackup
+
+`dynamodb.createBackup`
+
+Creates a backup for an existing table. Each time you create an on-demand backup, the entire table data is backed up. There is no limit to the number of on-demand backups that can be taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.createBackup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `BackupName` | `string` | Yes | Specified name for the backup. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupDetails` | `object \| null` | No | Contains the details of the backup created for the table. |
+
+<AccordionGroup>
+<Accordion title="BackupDetails full type">
+
+```text
+{
+  BackupArn?: string | null,
+  BackupName?: string | null,
+  BackupSizeBytes?: number | null,
+  BackupStatus?: string | null,
+  BackupType?: string | null,
+  BackupCreationDateTime?: string | null,
+  BackupExpiryDateTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGlobalTable
+
+`dynamodb.createGlobalTable`
+
+Creates a global table from an existing table. A global table creates a replication relationship between two or more DynamoDB tables with the same table name in the provided Regions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.createGlobalTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableName` | `string` | Yes | The global table name. |
+| `ReplicationGroup` | `object[]` | Yes | The Regions where the global table needs to be created. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ReplicationGroup full type">
+
+```text
+{
+  RegionName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableDescription` | `object \| null` | No | Contains the details of the global table. |
+
+<AccordionGroup>
+<Accordion title="GlobalTableDescription full type">
+
+```text
+{
+  ReplicationGroup?: (
+    {
+      RegionName?: string | null,
+      ReplicaStatus?: string | null,
+      ReplicaArn?: string | null,
+      ReplicaStatusDescription?: string | null,
+      ReplicaStatusPercentProgress?: string | null,
+      KMSMasterKeyId?: string | null,
+      ProvisionedThroughputOverride?: {
+        ReadCapacityUnits?: number | null
+      } | null,
+      OnDemandThroughputOverride?: {
+        MaxReadRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          ProvisionedThroughputOverride?: {
+            ReadCapacityUnits?: number | null
+          } | null,
+          OnDemandThroughputOverride?: {
+            MaxReadRequestUnits?: number | null
+          } | null,
+          WarmThroughput?: {
+            ReadUnitsPerSecond?: number | null,
+            WriteUnitsPerSecond?: number | null,
+            Status?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaInaccessibleDateTime?: string | null,
+      ReplicaTableClassSummary?: {
+        TableClass?: string | null,
+        LastUpdateDateTime?: string | null
+      } | null,
+      GlobalTableSettingsReplicationMode?: string | null
+    } | null
+  )[] | null,
+  GlobalTableArn?: string | null,
+  CreationDateTime?: string | null,
+  GlobalTableStatus?: string | null,
+  GlobalTableName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTable
+
+`dynamodb.createTable`
+
+The CreateTable operation adds a new table to your account. In an Amazon Web Services account, table names must be unique within each Region. That is, you can have two tables with same name if you create the tables in different Regions. CreateTable is an asynchronous operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.createTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AttributeDefinitions` | `object[]` | No | An array of attributes that describe the key schema for the table and indexes. |
+| `TableName` | `string` | Yes | The name of the table to create. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `KeySchema` | `object[]` | No | Specifies the attributes that make up the primary key for a table or an index. |
+| `LocalSecondaryIndexes` | `object[]` | No | One or more local secondary indexes (the maximum is 5) to be created on the table. Each index is scoped to a given partition key value. |
+| `GlobalSecondaryIndexes` | `object[]` | No | One or more global secondary indexes (the maximum is 20) to be created on the table. |
+| `BillingMode` | `string` | No | Controls how you are charged for read and write throughput and how you manage capacity. This setting can be changed later. One of: PROVISIONED, PAY_PER_REQUEST. |
+| `ProvisionedThroughput` | `object` | No | Represents the provisioned throughput settings for a specified table or index. The settings can be modified using the UpdateTable operation. |
+| `StreamSpecification` | `object` | No | The settings for DynamoDB Streams on the table. These settings consist of: StreamEnabled - Indicates whether DynamoDB Streams is to be enabled (true)… |
+| `SSESpecification` | `object` | No | Represents the settings used to enable server-side encryption. |
+| `Tags` | `object[]` | No | A list of key-value pairs to label the table. For more information, see Tagging for DynamoDB. |
+| `TableClass` | `string` | No | The table class of the new table. Valid values are STANDARD and STANDARD_INFREQUENT_ACCESS. One of: STANDARD, STANDARD_INFREQUENT_ACCESS. |
+| `DeletionProtectionEnabled` | `boolean` | No | Indicates whether deletion protection is to be enabled (true) or disabled (false) on the table. |
+| `WarmThroughput` | `object` | No | Represents the warm throughput (in read units per second and write units per second) for creating a table. |
+| `ResourcePolicy` | `string` | No | An Amazon Web Services resource-based policy document in JSON format that will be attached to the table. |
+| `OnDemandThroughput` | `object` | No | Sets the maximum number of read and write units for the specified table in on-demand capacity mode. |
+| `GlobalTableSourceArn` | `string` | No | The Amazon Resource Name (ARN) of the source table used for the creation of a multi-account global table. |
+| `GlobalTableSettingsReplicationMode` | `string` | No | Controls the settings synchronization mode for the global table. One of: ENABLED, DISABLED, ENABLED_WITH_OVERRIDES. |
+| `VectorIndexes` | `object[]` | No | One or more vector indexes to be created on the table. Each vector index enables similarity search on a vector attribute. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AttributeDefinitions full type">
+
+```text
+{
+  AttributeName: string,
+  AttributeType: string
+}[]
+```
+</Accordion>
+
+<Accordion title="KeySchema full type">
+
+```text
+{
+  AttributeName: string,
+  KeyType: string
+}[]
+```
+</Accordion>
+
+<Accordion title="LocalSecondaryIndexes full type">
+
+```text
+{
+  IndexName: string,
+  KeySchema: {
+    AttributeName: string,
+    KeyType: string
+  }[],
+  Projection: {
+    ProjectionType?: string,
+    NonKeyAttributes?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="GlobalSecondaryIndexes full type">
+
+```text
+{
+  IndexName: string,
+  KeySchema: {
+    AttributeName: string,
+    KeyType: string
+  }[],
+  Projection: {
+    ProjectionType?: string,
+    NonKeyAttributes?: string[]
+  },
+  ProvisionedThroughput?: {
+    ReadCapacityUnits: number,
+    WriteCapacityUnits: number
+  },
+  OnDemandThroughput?: {
+    MaxReadRequestUnits?: number,
+    MaxWriteRequestUnits?: number
+  },
+  WarmThroughput?: {
+    ReadUnitsPerSecond?: number,
+    WriteUnitsPerSecond?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="ProvisionedThroughput full type">
+
+```text
+{
+  ReadCapacityUnits: number,
+  WriteCapacityUnits: number
+}
+```
+</Accordion>
+
+<Accordion title="StreamSpecification full type">
+
+```text
+{
+  StreamEnabled: boolean,
+  StreamViewType?: string
+}
+```
+</Accordion>
+
+<Accordion title="SSESpecification full type">
+
+```text
+{
+  Enabled?: boolean,
+  SSEType?: string,
+  KMSMasterKeyId?: string
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="WarmThroughput full type">
+
+```text
+{
+  ReadUnitsPerSecond?: number,
+  WriteUnitsPerSecond?: number
+}
+```
+</Accordion>
+
+<Accordion title="OnDemandThroughput full type">
+
+```text
+{
+  MaxReadRequestUnits?: number,
+  MaxWriteRequestUnits?: number
+}
+```
+</Accordion>
+
+<Accordion title="VectorIndexes full type">
+
+```text
+{
+  IndexName: string,
+  VectorAttribute: {
+    AttributeName: string
+  },
+  SearchSchema?: {
+    AttributeName: string,
+    SearchSchemaElementType: string
+  }[],
+  Projection: {
+    ProjectionType?: string,
+    NonKeyAttributes?: string[]
+  },
+  Dimensions: number,
+  DistanceFunction: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableDescription` | `object \| null` | No | Represents the properties of the table. |
+
+<AccordionGroup>
+<Accordion title="TableDescription full type">
+
+```text
+{
+  AttributeDefinitions?: (
+    {
+      AttributeName?: string | null,
+      AttributeType?: string | null
+    } | null
+  )[] | null,
+  TableName?: string | null,
+  KeySchema?: (
+    {
+      AttributeName?: string | null,
+      KeyType?: string | null
+    } | null
+  )[] | null,
+  TableStatus?: string | null,
+  CreationDateTime?: string | null,
+  ProvisionedThroughput?: {
+    LastIncreaseDateTime?: string | null,
+    LastDecreaseDateTime?: string | null,
+    NumberOfDecreasesToday?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null
+  } | null,
+  TableSizeBytes?: number | null,
+  ItemCount?: number | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  BillingModeSummary?: {
+    BillingMode?: string | null,
+    LastUpdateToPayPerRequestDateTime?: string | null
+  } | null,
+  LocalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null,
+  GlobalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      ProvisionedThroughput?: {
+        LastIncreaseDateTime?: string | null,
+        LastDecreaseDateTime?: string | null,
+        NumberOfDecreasesToday?: number | null,
+        ReadCapacityUnits?: number | null,
+        WriteCapacityUnits?: number | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null,
+      OnDemandThroughput?: {
+        MaxReadRequestUnits?: number | null,
+        MaxWriteRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null
+    } | null
+  )[] | null,
+  StreamSpecification?: {
+    StreamEnabled?: boolean | null,
+    StreamViewType?: string | null
+  } | null,
+  LatestStreamLabel?: string | null,
+  LatestStreamArn?: string | null,
+  GlobalTableVersion?: string | null,
+  Replicas?: (
+    {
+      RegionName?: string | null,
+      ReplicaStatus?: string | null,
+      ReplicaArn?: string | null,
+      ReplicaStatusDescription?: string | null,
+      ReplicaStatusPercentProgress?: string | null,
+      KMSMasterKeyId?: string | null,
+      ProvisionedThroughputOverride?: {
+        ReadCapacityUnits?: number | null
+      } | null,
+      OnDemandThroughputOverride?: {
+        MaxReadRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          ProvisionedThroughputOverride?: {
+            ReadCapacityUnits?: number | null
+          } | null,
+          OnDemandThroughputOverride?: {
+            MaxReadRequestUnits?: number | null
+          } | null,
+          WarmThroughput?: {
+            ReadUnitsPerSecond?: number | null,
+            WriteUnitsPerSecond?: number | null,
+            Status?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaInaccessibleDateTime?: string | null,
+      ReplicaTableClassSummary?: {
+        TableClass?: string | null,
+        LastUpdateDateTime?: string | null
+      } | null,
+      GlobalTableSettingsReplicationMode?: string | null
+    } | null
+  )[] | null,
+  GlobalTableWitnesses?: (
+    {
+      RegionName?: string | null,
+      WitnessStatus?: string | null
+    } | null
+  )[] | null,
+  GlobalTableSettingsReplicationMode?: string | null,
+  RestoreSummary?: {
+    SourceBackupArn?: string | null,
+    SourceTableArn?: string | null,
+    RestoreDateTime?: string | null,
+    RestoreInProgress?: boolean | null
+  } | null,
+  SSEDescription?: {
+    Status?: string | null,
+    SSEType?: string | null,
+    KMSMasterKeyArn?: string | null,
+    InaccessibleEncryptionDateTime?: string | null
+  } | null,
+  ArchivalSummary?: {
+    ArchivalDateTime?: string | null,
+    ArchivalReason?: string | null,
+    ArchivalBackupArn?: string | null
+  } | null,
+  TableClassSummary?: {
+    TableClass?: string | null,
+    LastUpdateDateTime?: string | null
+  } | null,
+  DeletionProtectionEnabled?: boolean | null,
+  DisassociationProtectionEnabled?: boolean | null,
+  OnDemandThroughput?: {
+    MaxReadRequestUnits?: number | null,
+    MaxWriteRequestUnits?: number | null
+  } | null,
+  WarmThroughput?: {
+    ReadUnitsPerSecond?: number | null,
+    WriteUnitsPerSecond?: number | null,
+    Status?: string | null
+  } | null,
+  MultiRegionConsistency?: string | null,
+  VectorIndexes?: (
+    {
+      IndexName?: string | null,
+      SearchSchema?: (
+        {
+          AttributeName?: string | null,
+          SearchSchemaElementType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      VectorAttribute?: {
+        AttributeName?: string | null
+      } | null,
+      Dimensions?: number | null,
+      DistanceFunction?: string | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBackup
+
+`dynamodb.deleteBackup`
+
+Deletes an existing backup of a table. You can call DeleteBackup at a maximum rate of 10 times per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.dynamodb.deleteBackup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupArn` | `string` | Yes | The ARN associated with the backup. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupDescription` | `object \| null` | No | Contains the description of the backup created for the table. |
+
+<AccordionGroup>
+<Accordion title="BackupDescription full type">
+
+```text
+{
+  BackupDetails?: {
+    BackupArn?: string | null,
+    BackupName?: string | null,
+    BackupSizeBytes?: number | null,
+    BackupStatus?: string | null,
+    BackupType?: string | null,
+    BackupCreationDateTime?: string | null,
+    BackupExpiryDateTime?: string | null
+  } | null,
+  SourceTableDetails?: {
+    TableName?: string | null,
+    TableId?: string | null,
+    TableArn?: string | null,
+    TableSizeBytes?: number | null,
+    KeySchema?: (
+      {
+        AttributeName?: string | null,
+        KeyType?: string | null
+      } | null
+    )[] | null,
+    TableCreationDateTime?: string | null,
+    ProvisionedThroughput?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null
+    } | null,
+    OnDemandThroughput?: {
+      MaxReadRequestUnits?: number | null,
+      MaxWriteRequestUnits?: number | null
+    } | null,
+    ItemCount?: number | null,
+    BillingMode?: string | null
+  } | null,
+  SourceTableFeatureDetails?: {
+    LocalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null,
+    GlobalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        ProvisionedThroughput?: {
+          ReadCapacityUnits?: number | null,
+          WriteCapacityUnits?: number | null
+        } | null,
+        OnDemandThroughput?: {
+          MaxReadRequestUnits?: number | null,
+          MaxWriteRequestUnits?: number | null
+        } | null
+      } | null
+    )[] | null,
+    StreamDescription?: {
+      StreamEnabled?: boolean | null,
+      StreamViewType?: string | null
+    } | null,
+    TimeToLiveDescription?: {
+      TimeToLiveStatus?: string | null,
+      AttributeName?: string | null
+    } | null,
+    SSEDescription?: {
+      Status?: string | null,
+      SSEType?: string | null,
+      KMSMasterKeyArn?: string | null,
+      InaccessibleEncryptionDateTime?: string | null
+    } | null,
+    VectorIndexes?: (
+      {
+        IndexName?: string | null,
+        VectorAttribute?: {
+          AttributeName?: string | null
+        } | null,
+        SearchSchema?: (
+          {
+            AttributeName?: string | null,
+            SearchSchemaElementType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        Dimensions?: number | null,
+        DistanceFunction?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteItem
+
+`dynamodb.deleteItem`
+
+Deletes a single item in a table by primary key. You can perform a conditional delete operation that deletes the item if it exists, or if it has an expected attribute value.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.dynamodb.deleteItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table from which to delete the item. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `Key` | `object` | Yes | A map of attribute names to AttributeValue objects, representing the primary key of the item to delete. |
+| `Expected` | `object` | No | This is a legacy parameter. Use ConditionExpression instead. For more information, see Expected in the Amazon DynamoDB Developer Guide . |
+| `ConditionalOperator` | `string` | No | This is a legacy parameter. Use ConditionExpression instead. For more information, see ConditionalOperator in the Amazon DynamoDB Developer Guide . One of: AND, OR. |
+| `ReturnValues` | `string` | No | Use ReturnValues if you want to get the item attributes as they appeared before they were deleted. One of: NONE, ALL_OLD, UPDATED_OLD, ALL_NEW, UPDATED_NEW. |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `ReturnItemCollectionMetrics` | `string` | No | Determines whether item collection metrics are returned. If set to SIZE, the response includes statistics about item collections, if any, that were mo… One of: SIZE, NONE. |
+| `ConditionExpression` | `string` | No | A condition that must be satisfied in order for a conditional DeleteItem to succeed. |
+| `ExpressionAttributeNames` | `Record<string, string>` | No | One or more substitution tokens for attribute names in an expression. |
+| `ExpressionAttributeValues` | `object` | No | One or more values that can be substituted in an expression. Use the : (colon) character in an expression to dereference an attribute value. |
+| `ReturnValuesOnConditionCheckFailure` | `string` | No | An optional parameter that returns the item attributes for a DeleteItem operation that failed a condition check. One of: ALL_OLD, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Key full type">
+
+```text
+Record<string, {
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="Expected full type">
+
+```text
+Record<string, {
+  Value?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  },
+  Exists?: boolean,
+  ComparisonOperator?: string,
+  AttributeValueList?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="ExpressionAttributeValues full type">
+
+```text
+Record<string, {
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `object \| null` | No | A map of attribute names to AttributeValue objects, representing the item as it appeared before the DeleteItem operation. |
+| `ConsumedCapacity` | `object \| null` | No | The capacity units consumed by the DeleteItem operation. The data returned includes the total provisioned throughput consumed, along with statistics f… |
+| `ItemCollectionMetrics` | `object \| null` | No | Information about item collections, if any, that were affected by the DeleteItem operation. |
+
+<AccordionGroup>
+<Accordion title="Attributes full type">
+
+```text
+Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+{
+  TableName?: string | null,
+  CapacityUnits?: number | null,
+  ReadCapacityUnits?: number | null,
+  WriteCapacityUnits?: number | null,
+  Table?: {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null,
+  LocalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  GlobalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  VectorIndexes?: Record<string, {
+    VectorSearchRequestBytes?: number | null,
+    VectorWriteRequestBytes?: number | null
+  } | null> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ItemCollectionMetrics full type">
+
+```text
+{
+  ItemCollectionKey?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, (recursive) | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  SizeEstimateRangeGB?: (number | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteResourcePolicy
+
+`dynamodb.deleteResourcePolicy`
+
+Deletes the resource-based policy attached to the resource, which can be a table or stream. DeleteResourcePolicy is an idempotent operation; running it multiple times on the same resource doesn't result in an error response, unless you specify an ExpectedRevisionId, which will then return a PolicyNo…
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.dynamodb.deleteResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DynamoDB resource from which the policy will be removed. |
+| `ExpectedRevisionId` | `string` | No | A string value that you can use to conditionally delete your policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RevisionId` | `string \| null` | No | A unique string that represents the revision ID of the policy. If you're comparing revision IDs, make sure to always use string comparison logic. |
+
+
+
+---
+
+## deleteTable
+
+`dynamodb.deleteTable`
+
+The DeleteTable operation deletes a table and all of its items. After a DeleteTable request, the specified table is in the DELETING state until DynamoDB completes the deletion. If the table is in the ACTIVE state, you can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.dynamodb.deleteTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table to delete. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableDescription` | `object \| null` | No | Represents the properties of a table. |
+
+<AccordionGroup>
+<Accordion title="TableDescription full type">
+
+```text
+{
+  AttributeDefinitions?: (
+    {
+      AttributeName?: string | null,
+      AttributeType?: string | null
+    } | null
+  )[] | null,
+  TableName?: string | null,
+  KeySchema?: (
+    {
+      AttributeName?: string | null,
+      KeyType?: string | null
+    } | null
+  )[] | null,
+  TableStatus?: string | null,
+  CreationDateTime?: string | null,
+  ProvisionedThroughput?: {
+    LastIncreaseDateTime?: string | null,
+    LastDecreaseDateTime?: string | null,
+    NumberOfDecreasesToday?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null
+  } | null,
+  TableSizeBytes?: number | null,
+  ItemCount?: number | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  BillingModeSummary?: {
+    BillingMode?: string | null,
+    LastUpdateToPayPerRequestDateTime?: string | null
+  } | null,
+  LocalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null,
+  GlobalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      ProvisionedThroughput?: {
+        LastIncreaseDateTime?: string | null,
+        LastDecreaseDateTime?: string | null,
+        NumberOfDecreasesToday?: number | null,
+        ReadCapacityUnits?: number | null,
+        WriteCapacityUnits?: number | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null,
+      OnDemandThroughput?: {
+        MaxReadRequestUnits?: number | null,
+        MaxWriteRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null
+    } | null
+  )[] | null,
+  StreamSpecification?: {
+    StreamEnabled?: boolean | null,
+    StreamViewType?: string | null
+  } | null,
+  LatestStreamLabel?: string | null,
+  LatestStreamArn?: string | null,
+  GlobalTableVersion?: string | null,
+  Replicas?: (
+    {
+      RegionName?: string | null,
+      ReplicaStatus?: string | null,
+      ReplicaArn?: string | null,
+      ReplicaStatusDescription?: string | null,
+      ReplicaStatusPercentProgress?: string | null,
+      KMSMasterKeyId?: string | null,
+      ProvisionedThroughputOverride?: {
+        ReadCapacityUnits?: number | null
+      } | null,
+      OnDemandThroughputOverride?: {
+        MaxReadRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          ProvisionedThroughputOverride?: {
+            ReadCapacityUnits?: number | null
+          } | null,
+          OnDemandThroughputOverride?: {
+            MaxReadRequestUnits?: number | null
+          } | null,
+          WarmThroughput?: {
+            ReadUnitsPerSecond?: number | null,
+            WriteUnitsPerSecond?: number | null,
+            Status?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaInaccessibleDateTime?: string | null,
+      ReplicaTableClassSummary?: {
+        TableClass?: string | null,
+        LastUpdateDateTime?: string | null
+      } | null,
+      GlobalTableSettingsReplicationMode?: string | null
+    } | null
+  )[] | null,
+  GlobalTableWitnesses?: (
+    {
+      RegionName?: string | null,
+      WitnessStatus?: string | null
+    } | null
+  )[] | null,
+  GlobalTableSettingsReplicationMode?: string | null,
+  RestoreSummary?: {
+    SourceBackupArn?: string | null,
+    SourceTableArn?: string | null,
+    RestoreDateTime?: string | null,
+    RestoreInProgress?: boolean | null
+  } | null,
+  SSEDescription?: {
+    Status?: string | null,
+    SSEType?: string | null,
+    KMSMasterKeyArn?: string | null,
+    InaccessibleEncryptionDateTime?: string | null
+  } | null,
+  ArchivalSummary?: {
+    ArchivalDateTime?: string | null,
+    ArchivalReason?: string | null,
+    ArchivalBackupArn?: string | null
+  } | null,
+  TableClassSummary?: {
+    TableClass?: string | null,
+    LastUpdateDateTime?: string | null
+  } | null,
+  DeletionProtectionEnabled?: boolean | null,
+  DisassociationProtectionEnabled?: boolean | null,
+  OnDemandThroughput?: {
+    MaxReadRequestUnits?: number | null,
+    MaxWriteRequestUnits?: number | null
+  } | null,
+  WarmThroughput?: {
+    ReadUnitsPerSecond?: number | null,
+    WriteUnitsPerSecond?: number | null,
+    Status?: string | null
+  } | null,
+  MultiRegionConsistency?: string | null,
+  VectorIndexes?: (
+    {
+      IndexName?: string | null,
+      SearchSchema?: (
+        {
+          AttributeName?: string | null,
+          SearchSchemaElementType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      VectorAttribute?: {
+        AttributeName?: string | null
+      } | null,
+      Dimensions?: number | null,
+      DistanceFunction?: string | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeBackup
+
+`dynamodb.describeBackup`
+
+Describes an existing backup of a table. You can call DescribeBackup at a maximum rate of 10 times per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeBackup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupArn` | `string` | Yes | The Amazon Resource Name (ARN) associated with the backup. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupDescription` | `object \| null` | No | Contains the description of the backup created for the table. |
+
+<AccordionGroup>
+<Accordion title="BackupDescription full type">
+
+```text
+{
+  BackupDetails?: {
+    BackupArn?: string | null,
+    BackupName?: string | null,
+    BackupSizeBytes?: number | null,
+    BackupStatus?: string | null,
+    BackupType?: string | null,
+    BackupCreationDateTime?: string | null,
+    BackupExpiryDateTime?: string | null
+  } | null,
+  SourceTableDetails?: {
+    TableName?: string | null,
+    TableId?: string | null,
+    TableArn?: string | null,
+    TableSizeBytes?: number | null,
+    KeySchema?: (
+      {
+        AttributeName?: string | null,
+        KeyType?: string | null
+      } | null
+    )[] | null,
+    TableCreationDateTime?: string | null,
+    ProvisionedThroughput?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null
+    } | null,
+    OnDemandThroughput?: {
+      MaxReadRequestUnits?: number | null,
+      MaxWriteRequestUnits?: number | null
+    } | null,
+    ItemCount?: number | null,
+    BillingMode?: string | null
+  } | null,
+  SourceTableFeatureDetails?: {
+    LocalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null,
+    GlobalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        ProvisionedThroughput?: {
+          ReadCapacityUnits?: number | null,
+          WriteCapacityUnits?: number | null
+        } | null,
+        OnDemandThroughput?: {
+          MaxReadRequestUnits?: number | null,
+          MaxWriteRequestUnits?: number | null
+        } | null
+      } | null
+    )[] | null,
+    StreamDescription?: {
+      StreamEnabled?: boolean | null,
+      StreamViewType?: string | null
+    } | null,
+    TimeToLiveDescription?: {
+      TimeToLiveStatus?: string | null,
+      AttributeName?: string | null
+    } | null,
+    SSEDescription?: {
+      Status?: string | null,
+      SSEType?: string | null,
+      KMSMasterKeyArn?: string | null,
+      InaccessibleEncryptionDateTime?: string | null
+    } | null,
+    VectorIndexes?: (
+      {
+        IndexName?: string | null,
+        VectorAttribute?: {
+          AttributeName?: string | null
+        } | null,
+        SearchSchema?: (
+          {
+            AttributeName?: string | null,
+            SearchSchemaElementType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        Dimensions?: number | null,
+        DistanceFunction?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeBulkOperation
+
+`dynamodb.describeBulkOperation`
+
+Describes the specified bulk operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeBulkOperation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkOperationArn` | `string` | Yes | The Amazon Resource Name (ARN) of the bulk operation to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkOperationDescription` | `object \| null` | No | Contains detailed information about the bulk operation. |
+
+<AccordionGroup>
+<Accordion title="BulkOperationDescription full type">
+
+```text
+{
+  BulkOperationArn?: string | null,
+  BulkOperationStatus?: string | null,
+  TableDetails?: (
+    {
+      TableName?: string | null,
+      TableId?: string | null
+    } | null
+  )[] | null,
+  ClientToken?: string | null,
+  InputS3Configuration?: {
+    S3BucketOwner?: string | null,
+    S3Bucket?: string | null,
+    S3KeyPrefix?: string | null,
+    InputFormat?: string | null,
+    InputCompressionType?: string | null
+  } | null,
+  OutputS3Configuration?: {
+    S3BucketOwner?: string | null,
+    S3Bucket?: string | null,
+    S3KeyPrefix?: string | null,
+    S3SseAlgorithm?: string | null,
+    S3SseKmsKeyId?: string | null,
+    OutputType?: (string | null)[] | null
+  } | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  ProcessedItemCount?: number | null,
+  ProcessedInputBytes?: number | null,
+  TotalInputBytes?: number | null,
+  BulkOperationUsage?: (
+    {
+      TableName?: string | null,
+      BulkPutBytes?: number | null,
+      Table?: {
+        BulkPutBytes?: number | null
+      } | null,
+      LocalSecondaryIndexes?: Record<string, {
+        BulkPutBytes?: number | null
+      } | null> | null,
+      GlobalSecondaryIndexes?: Record<string, {
+        BulkPutBytes?: number | null
+      } | null> | null,
+      VectorIndexes?: Record<string, {
+        BulkPutVectorBytes?: number | null
+      } | null> | null
+    } | null
+  )[] | null,
+  FailedItemCount?: number | null,
+  FailureCode?: string | null,
+  FailureMessage?: string | null,
+  MaxWriteRequestUnits?: number | null,
+  PerformanceTier?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeContinuousBackups
+
+`dynamodb.describeContinuousBackups`
+
+Checks the status of continuous backups and point in time recovery on the specified table. Continuous backups are ENABLED on all tables at table creation. If point in time recovery is enabled, PointInTimeRecoveryStatus will be set to ENABLED.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeContinuousBackups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | Name of the table for which the customer wants to check the continuous backups and point in time recovery settings. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinuousBackupsDescription` | `object \| null` | No | Represents the continuous backups and point in time recovery settings on the table. |
+
+<AccordionGroup>
+<Accordion title="ContinuousBackupsDescription full type">
+
+```text
+{
+  ContinuousBackupsStatus?: string | null,
+  PointInTimeRecoveryDescription?: {
+    PointInTimeRecoveryStatus?: string | null,
+    RecoveryPeriodInDays?: number | null,
+    EarliestRestorableDateTime?: string | null,
+    LatestRestorableDateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeContributorInsights
+
+`dynamodb.describeContributorInsights`
+
+Returns information about contributor insights for a given table or global secondary index.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeContributorInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table to describe. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `IndexName` | `string` | No | The name of the global secondary index to describe, if applicable. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string \| null` | No | The name of the table being described. |
+| `IndexName` | `string \| null` | No | The name of the global secondary index being described. |
+| `ContributorInsightsRuleList` | `(string \| null)[] \| null` | No | List of names of the associated contributor insights rules. |
+| `ContributorInsightsStatus` | `string \| null` | No | Current status of contributor insights. One of: ENABLING, ENABLED, DISABLING, DISABLED, FAILED. |
+| `LastUpdateDateTime` | `string \| null` | No | Timestamp of the last time the status was changed. ISO 8601 date-time. |
+| `FailureException` | `object \| null` | No | Returns information about the last failure that was encountered. |
+| `ContributorInsightsMode` | `string \| null` | No | The mode of CloudWatch Contributor Insights for DynamoDB that determines which events are emitted. One of: ACCESSED_AND_THROTTLED_KEYS, THROTTLED_KEYS. |
+
+<AccordionGroup>
+<Accordion title="FailureException full type">
+
+```text
+{
+  ExceptionName?: string | null,
+  ExceptionDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEndpoints
+
+`dynamodb.describeEndpoints`
+
+Returns the regional endpoint information. For more information on policy permissions, please see Internetwork traffic privacy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Endpoints` | `object[] \| null` | No | List of endpoints. |
+
+<AccordionGroup>
+<Accordion title="Endpoints full type">
+
+```text
+(
+  {
+    Address?: string | null,
+    CachePeriodInMinutes?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeExport
+
+`dynamodb.describeExport`
+
+Describes an existing table export.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportArn` | `string` | Yes | The Amazon Resource Name (ARN) associated with the export. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportDescription` | `object \| null` | No | Represents the properties of the export. |
+
+<AccordionGroup>
+<Accordion title="ExportDescription full type">
+
+```text
+{
+  ExportArn?: string | null,
+  ExportStatus?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  ExportManifest?: string | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  ExportTime?: string | null,
+  ClientToken?: string | null,
+  S3Bucket?: string | null,
+  S3BucketOwner?: string | null,
+  S3Prefix?: string | null,
+  S3SseAlgorithm?: string | null,
+  S3SseKmsKeyId?: string | null,
+  FailureCode?: string | null,
+  FailureMessage?: string | null,
+  ExportFormat?: string | null,
+  BilledSizeBytes?: number | null,
+  ItemCount?: number | null,
+  ExportType?: string | null,
+  IncrementalExportSpecification?: {
+    ExportFromTime?: string | null,
+    ExportToTime?: string | null,
+    ExportViewType?: string | null
+  } | null,
+  FilterSpecification?: {
+    FilterExpression?: string | null,
+    ProjectionExpression?: string | null,
+    KeyConditionExpression?: string | null,
+    ExpressionAttributeNames?: Record<string, string | null> | null,
+    ExpressionAttributeValues?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeGlobalTable
+
+`dynamodb.describeGlobalTable`
+
+Returns information about the specified global table. This documentation is for version 2017.11.29 (Legacy) of global tables, which should be avoided for new global tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeGlobalTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableName` | `string` | Yes | The name of the global table. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableDescription` | `object \| null` | No | Contains the details of the global table. |
+
+<AccordionGroup>
+<Accordion title="GlobalTableDescription full type">
+
+```text
+{
+  ReplicationGroup?: (
+    {
+      RegionName?: string | null,
+      ReplicaStatus?: string | null,
+      ReplicaArn?: string | null,
+      ReplicaStatusDescription?: string | null,
+      ReplicaStatusPercentProgress?: string | null,
+      KMSMasterKeyId?: string | null,
+      ProvisionedThroughputOverride?: {
+        ReadCapacityUnits?: number | null
+      } | null,
+      OnDemandThroughputOverride?: {
+        MaxReadRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          ProvisionedThroughputOverride?: {
+            ReadCapacityUnits?: number | null
+          } | null,
+          OnDemandThroughputOverride?: {
+            MaxReadRequestUnits?: number | null
+          } | null,
+          WarmThroughput?: {
+            ReadUnitsPerSecond?: number | null,
+            WriteUnitsPerSecond?: number | null,
+            Status?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaInaccessibleDateTime?: string | null,
+      ReplicaTableClassSummary?: {
+        TableClass?: string | null,
+        LastUpdateDateTime?: string | null
+      } | null,
+      GlobalTableSettingsReplicationMode?: string | null
+    } | null
+  )[] | null,
+  GlobalTableArn?: string | null,
+  CreationDateTime?: string | null,
+  GlobalTableStatus?: string | null,
+  GlobalTableName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeGlobalTableSettings
+
+`dynamodb.describeGlobalTableSettings`
+
+Describes Region-specific settings for a global table. This documentation is for version 2017.11.29 (Legacy) of global tables, which should be avoided for new global tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeGlobalTableSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableName` | `string` | Yes | The name of the global table to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTableName` | `string \| null` | No | The name of the global table. |
+| `ReplicaSettings` | `object[] \| null` | No | The Region-specific settings for the global table. |
+
+<AccordionGroup>
+<Accordion title="ReplicaSettings full type">
+
+```text
+(
+  {
+    RegionName?: string | null,
+    ReplicaStatus?: string | null,
+    ReplicaBillingModeSummary?: {
+      BillingMode?: string | null,
+      LastUpdateToPayPerRequestDateTime?: string | null
+    } | null,
+    ReplicaProvisionedReadCapacityUnits?: number | null,
+    ReplicaProvisionedReadCapacityAutoScalingSettings?: {
+      MinimumUnits?: number | null,
+      MaximumUnits?: number | null,
+      AutoScalingDisabled?: boolean | null,
+      AutoScalingRoleArn?: string | null,
+      ScalingPolicies?: (
+        {
+          PolicyName?: string | null,
+          TargetTrackingScalingPolicyConfiguration?: {
+            DisableScaleIn?: boolean | null,
+            ScaleInCooldown?: number | null,
+            ScaleOutCooldown?: number | null,
+            TargetValue?: number | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ReplicaProvisionedWriteCapacityUnits?: number | null,
+    ReplicaProvisionedWriteCapacityAutoScalingSettings?: {
+      MinimumUnits?: number | null,
+      MaximumUnits?: number | null,
+      AutoScalingDisabled?: boolean | null,
+      AutoScalingRoleArn?: string | null,
+      ScalingPolicies?: (
+        {
+          PolicyName?: string | null,
+          TargetTrackingScalingPolicyConfiguration?: {
+            DisableScaleIn?: boolean | null,
+            ScaleInCooldown?: number | null,
+            ScaleOutCooldown?: number | null,
+            TargetValue?: number | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ReplicaGlobalSecondaryIndexSettings?: (
+      {
+        IndexName?: string | null,
+        IndexStatus?: string | null,
+        ProvisionedReadCapacityUnits?: number | null,
+        ProvisionedReadCapacityAutoScalingSettings?: {
+          MinimumUnits?: number | null,
+          MaximumUnits?: number | null,
+          AutoScalingDisabled?: boolean | null,
+          AutoScalingRoleArn?: string | null,
+          ScalingPolicies?: (
+            {
+              PolicyName?: string | null,
+              TargetTrackingScalingPolicyConfiguration?: {
+                DisableScaleIn?: boolean | null,
+                ScaleInCooldown?: number | null,
+                ScaleOutCooldown?: number | null,
+                TargetValue?: number | null
+              } | null
+            } | null
+          )[] | null
+        } | null,
+        ProvisionedWriteCapacityUnits?: number | null,
+        ProvisionedWriteCapacityAutoScalingSettings?: {
+          MinimumUnits?: number | null,
+          MaximumUnits?: number | null,
+          AutoScalingDisabled?: boolean | null,
+          AutoScalingRoleArn?: string | null,
+          ScalingPolicies?: (
+            {
+              PolicyName?: string | null,
+              TargetTrackingScalingPolicyConfiguration?: {
+                DisableScaleIn?: boolean | null,
+                ScaleInCooldown?: number | null,
+                ScaleOutCooldown?: number | null,
+                TargetValue?: number | null
+              } | null
+            } | null
+          )[] | null
+        } | null
+      } | null
+    )[] | null,
+    ReplicaTableClassSummary?: {
+      TableClass?: string | null,
+      LastUpdateDateTime?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeImport
+
+`dynamodb.describeImport`
+
+Represents the properties of the import.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportArn` | `string` | Yes | The Amazon Resource Name (ARN) associated with the table you're importing to. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportTableDescription` | `object \| null` | No | Represents the properties of the table created for the import, and parameters of the import. |
+
+<AccordionGroup>
+<Accordion title="ImportTableDescription full type">
+
+```text
+{
+  ImportArn?: string | null,
+  ImportStatus?: string | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  ClientToken?: string | null,
+  S3BucketSource?: {
+    S3BucketOwner?: string | null,
+    S3Bucket?: string | null,
+    S3KeyPrefix?: string | null
+  } | null,
+  ErrorCount?: number | null,
+  CloudWatchLogGroupArn?: string | null,
+  InputFormat?: string | null,
+  InputFormatOptions?: {
+    Csv?: {
+      Delimiter?: string | null,
+      HeaderList?: (string | null)[] | null
+    } | null
+  } | null,
+  InputCompressionType?: string | null,
+  TableCreationParameters?: {
+    TableName?: string | null,
+    AttributeDefinitions?: (
+      {
+        AttributeName?: string | null,
+        AttributeType?: string | null
+      } | null
+    )[] | null,
+    KeySchema?: (
+      {
+        AttributeName?: string | null,
+        KeyType?: string | null
+      } | null
+    )[] | null,
+    BillingMode?: string | null,
+    ProvisionedThroughput?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null
+    } | null,
+    OnDemandThroughput?: {
+      MaxReadRequestUnits?: number | null,
+      MaxWriteRequestUnits?: number | null
+    } | null,
+    SSESpecification?: {
+      Enabled?: boolean | null,
+      SSEType?: string | null,
+      KMSMasterKeyId?: string | null
+    } | null,
+    GlobalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        ProvisionedThroughput?: {
+          ReadCapacityUnits?: number | null,
+          WriteCapacityUnits?: number | null
+        } | null,
+        OnDemandThroughput?: {
+          MaxReadRequestUnits?: number | null,
+          MaxWriteRequestUnits?: number | null
+        } | null,
+        WarmThroughput?: {
+          ReadUnitsPerSecond?: number | null,
+          WriteUnitsPerSecond?: number | null
+        } | null
+      } | null
+    )[] | null,
+    VectorIndexes?: (
+      {
+        IndexName?: string | null,
+        VectorAttribute?: {
+          AttributeName?: string | null
+        } | null,
+        SearchSchema?: (
+          {
+            AttributeName?: string | null,
+            SearchSchemaElementType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        Dimensions?: number | null,
+        DistanceFunction?: string | null
+      } | null
+    )[] | null
+  } | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  ProcessedSizeBytes?: number | null,
+  ProcessedItemCount?: number | null,
+  ImportedItemCount?: number | null,
+  FailureCode?: string | null,
+  FailureMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeKinesisStreamingDestination
+
+`dynamodb.describeKinesisStreamingDestination`
+
+Returns information about the status of Kinesis streaming.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeKinesisStreamingDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table being described. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string \| null` | No | The name of the table being described. |
+| `KinesisDataStreamDestinations` | `object[] \| null` | No | The list of replica structures for the table being described. |
+
+<AccordionGroup>
+<Accordion title="KinesisDataStreamDestinations full type">
+
+```text
+(
+  {
+    StreamArn?: string | null,
+    DestinationStatus?: string | null,
+    DestinationStatusDescription?: string | null,
+    ApproximateCreationDateTimePrecision?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLimits
+
+`dynamodb.describeLimits`
+
+Returns the current provisioned-capacity quotas for your Amazon Web Services account in a Region, both for the Region as a whole and for any one DynamoDB table that you create there.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountMaxReadCapacityUnits` | `number \| null` | No | The maximum total read capacity units that your account allows you to provision across all of your tables in this Region. |
+| `AccountMaxWriteCapacityUnits` | `number \| null` | No | The maximum total write capacity units that your account allows you to provision across all of your tables in this Region. |
+| `TableMaxReadCapacityUnits` | `number \| null` | No | The maximum read capacity units that your account allows you to provision for a new table that you are creating in this Region, including the read cap… |
+| `TableMaxWriteCapacityUnits` | `number \| null` | No | The maximum write capacity units that your account allows you to provision for a new table that you are creating in this Region, including the write c… |
+
+
+
+---
+
+## describeTable
+
+`dynamodb.describeTable`
+
+Returns information about the table, including the current status of the table, when it was created, the primary key schema, and any indexes on the table. If you issue a DescribeTable request immediately after a CreateTable request, DynamoDB might return a ResourceNotFoundException.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table to describe. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Table` | `object \| null` | No | The properties of the table. |
+
+<AccordionGroup>
+<Accordion title="Table full type">
+
+```text
+{
+  AttributeDefinitions?: (
+    {
+      AttributeName?: string | null,
+      AttributeType?: string | null
+    } | null
+  )[] | null,
+  TableName?: string | null,
+  KeySchema?: (
+    {
+      AttributeName?: string | null,
+      KeyType?: string | null
+    } | null
+  )[] | null,
+  TableStatus?: string | null,
+  CreationDateTime?: string | null,
+  ProvisionedThroughput?: {
+    LastIncreaseDateTime?: string | null,
+    LastDecreaseDateTime?: string | null,
+    NumberOfDecreasesToday?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null
+  } | null,
+  TableSizeBytes?: number | null,
+  ItemCount?: number | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  BillingModeSummary?: {
+    BillingMode?: string | null,
+    LastUpdateToPayPerRequestDateTime?: string | null
+  } | null,
+  LocalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null,
+  GlobalSecondaryIndexes?: (
+    {
+      IndexName?: string | null,
+      KeySchema?: (
+        {
+          AttributeName?: string | null,
+          KeyType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      ProvisionedThroughput?: {
+        LastIncreaseDateTime?: string | null,
+        LastDecreaseDateTime?: string | null,
+        NumberOfDecreasesToday?: number | null,
+        ReadCapacityUnits?: number | null,
+        WriteCapacityUnits?: number | null
+      } | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null,
+      OnDemandThroughput?: {
+        MaxReadRequestUnits?: number | null,
+        MaxWriteRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null
+    } | null
+  )[] | null,
+  StreamSpecification?: {
+    StreamEnabled?: boolean | null,
+    StreamViewType?: string | null
+  } | null,
+  LatestStreamLabel?: string | null,
+  LatestStreamArn?: string | null,
+  GlobalTableVersion?: string | null,
+  Replicas?: (
+    {
+      RegionName?: string | null,
+      ReplicaStatus?: string | null,
+      ReplicaArn?: string | null,
+      ReplicaStatusDescription?: string | null,
+      ReplicaStatusPercentProgress?: string | null,
+      KMSMasterKeyId?: string | null,
+      ProvisionedThroughputOverride?: {
+        ReadCapacityUnits?: number | null
+      } | null,
+      OnDemandThroughputOverride?: {
+        MaxReadRequestUnits?: number | null
+      } | null,
+      WarmThroughput?: {
+        ReadUnitsPerSecond?: number | null,
+        WriteUnitsPerSecond?: number | null,
+        Status?: string | null
+      } | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          ProvisionedThroughputOverride?: {
+            ReadCapacityUnits?: number | null
+          } | null,
+          OnDemandThroughputOverride?: {
+            MaxReadRequestUnits?: number | null
+          } | null,
+          WarmThroughput?: {
+            ReadUnitsPerSecond?: number | null,
+            WriteUnitsPerSecond?: number | null,
+            Status?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaInaccessibleDateTime?: string | null,
+      ReplicaTableClassSummary?: {
+        TableClass?: string | null,
+        LastUpdateDateTime?: string | null
+      } | null,
+      GlobalTableSettingsReplicationMode?: string | null
+    } | null
+  )[] | null,
+  GlobalTableWitnesses?: (
+    {
+      RegionName?: string | null,
+      WitnessStatus?: string | null
+    } | null
+  )[] | null,
+  GlobalTableSettingsReplicationMode?: string | null,
+  RestoreSummary?: {
+    SourceBackupArn?: string | null,
+    SourceTableArn?: string | null,
+    RestoreDateTime?: string | null,
+    RestoreInProgress?: boolean | null
+  } | null,
+  SSEDescription?: {
+    Status?: string | null,
+    SSEType?: string | null,
+    KMSMasterKeyArn?: string | null,
+    InaccessibleEncryptionDateTime?: string | null
+  } | null,
+  ArchivalSummary?: {
+    ArchivalDateTime?: string | null,
+    ArchivalReason?: string | null,
+    ArchivalBackupArn?: string | null
+  } | null,
+  TableClassSummary?: {
+    TableClass?: string | null,
+    LastUpdateDateTime?: string | null
+  } | null,
+  DeletionProtectionEnabled?: boolean | null,
+  DisassociationProtectionEnabled?: boolean | null,
+  OnDemandThroughput?: {
+    MaxReadRequestUnits?: number | null,
+    MaxWriteRequestUnits?: number | null
+  } | null,
+  WarmThroughput?: {
+    ReadUnitsPerSecond?: number | null,
+    WriteUnitsPerSecond?: number | null,
+    Status?: string | null
+  } | null,
+  MultiRegionConsistency?: string | null,
+  VectorIndexes?: (
+    {
+      IndexName?: string | null,
+      SearchSchema?: (
+        {
+          AttributeName?: string | null,
+          SearchSchemaElementType?: string | null
+        } | null
+      )[] | null,
+      Projection?: {
+        ProjectionType?: string | null,
+        NonKeyAttributes?: (string | null)[] | null
+      } | null,
+      VectorAttribute?: {
+        AttributeName?: string | null
+      } | null,
+      Dimensions?: number | null,
+      DistanceFunction?: string | null,
+      IndexStatus?: string | null,
+      Backfilling?: boolean | null,
+      IndexSizeBytes?: number | null,
+      ItemCount?: number | null,
+      IndexArn?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeTableReplicaAutoScaling
+
+`dynamodb.describeTableReplicaAutoScaling`
+
+Describes auto scaling settings across replicas of the global table at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeTableReplicaAutoScaling({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableAutoScalingDescription` | `object \| null` | No | Represents the auto scaling properties of the table. |
+
+<AccordionGroup>
+<Accordion title="TableAutoScalingDescription full type">
+
+```text
+{
+  TableName?: string | null,
+  TableStatus?: string | null,
+  Replicas?: (
+    {
+      RegionName?: string | null,
+      GlobalSecondaryIndexes?: (
+        {
+          IndexName?: string | null,
+          IndexStatus?: string | null,
+          ProvisionedReadCapacityAutoScalingSettings?: {
+            MinimumUnits?: number | null,
+            MaximumUnits?: number | null,
+            AutoScalingDisabled?: boolean | null,
+            AutoScalingRoleArn?: string | null,
+            ScalingPolicies?: (
+              {
+                PolicyName?: string | null,
+                TargetTrackingScalingPolicyConfiguration?: {
+                  DisableScaleIn?: boolean | null,
+                  ScaleInCooldown?: number | null,
+                  ScaleOutCooldown?: number | null,
+                  TargetValue?: number | null
+                } | null
+              } | null
+            )[] | null
+          } | null,
+          ProvisionedWriteCapacityAutoScalingSettings?: {
+            MinimumUnits?: number | null,
+            MaximumUnits?: number | null,
+            AutoScalingDisabled?: boolean | null,
+            AutoScalingRoleArn?: string | null,
+            ScalingPolicies?: (
+              {
+                PolicyName?: string | null,
+                TargetTrackingScalingPolicyConfiguration?: {
+                  DisableScaleIn?: boolean | null,
+                  ScaleInCooldown?: number | null,
+                  ScaleOutCooldown?: number | null,
+                  TargetValue?: number | null
+                } | null
+              } | null
+            )[] | null
+          } | null
+        } | null
+      )[] | null,
+      ReplicaProvisionedReadCapacityAutoScalingSettings?: {
+        MinimumUnits?: number | null,
+        MaximumUnits?: number | null,
+        AutoScalingDisabled?: boolean | null,
+        AutoScalingRoleArn?: string | null,
+        ScalingPolicies?: (
+          {
+            PolicyName?: string | null,
+            TargetTrackingScalingPolicyConfiguration?: {
+              DisableScaleIn?: boolean | null,
+              ScaleInCooldown?: number | null,
+              ScaleOutCooldown?: number | null,
+              TargetValue?: number | null
+            } | null
+          } | null
+        )[] | null
+      } | null,
+      ReplicaProvisionedWriteCapacityAutoScalingSettings?: {
+        MinimumUnits?: number | null,
+        MaximumUnits?: number | null,
+        AutoScalingDisabled?: boolean | null,
+        AutoScalingRoleArn?: string | null,
+        ScalingPolicies?: (
+          {
+            PolicyName?: string | null,
+            TargetTrackingScalingPolicyConfiguration?: {
+              DisableScaleIn?: boolean | null,
+              ScaleInCooldown?: number | null,
+              ScaleOutCooldown?: number | null,
+              TargetValue?: number | null
+            } | null
+          } | null
+        )[] | null
+      } | null,
+      ReplicaStatus?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeTimeToLive
+
+`dynamodb.describeTimeToLive`
+
+Gives a description of the Time to Live (TTL) status on the specified table.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.describeTimeToLive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table to be described. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TimeToLiveDescription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TimeToLiveDescription full type">
+
+```text
+{
+  TimeToLiveStatus?: string | null,
+  AttributeName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableKinesisStreamingDestination
+
+`dynamodb.disableKinesisStreamingDestination`
+
+Stops replication from the DynamoDB table to the Kinesis data stream. This is done without deleting either of the resources.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.disableKinesisStreamingDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the DynamoDB table. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `StreamArn` | `string` | Yes | The ARN for a Kinesis data stream. |
+| `EnableKinesisStreamingConfiguration` | `object` | No | The source for the Kinesis streaming information that is being enabled. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="EnableKinesisStreamingConfiguration full type">
+
+```text
+{
+  ApproximateCreationDateTimePrecision?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string \| null` | No | The name of the table being modified. |
+| `StreamArn` | `string \| null` | No | The ARN for the specific Kinesis data stream. |
+| `DestinationStatus` | `string \| null` | No | The current status of the replication. One of: ENABLING, ACTIVE, DISABLING, DISABLED, ENABLE_FAILED, UPDATING. |
+| `EnableKinesisStreamingConfiguration` | `object \| null` | No | The destination for the Kinesis streaming information that is being enabled. |
+
+<AccordionGroup>
+<Accordion title="EnableKinesisStreamingConfiguration full type">
+
+```text
+{
+  ApproximateCreationDateTimePrecision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableKinesisStreamingDestination
+
+`dynamodb.enableKinesisStreamingDestination`
+
+Starts table data replication to the specified Kinesis data stream at a timestamp chosen during the enable workflow. If this operation doesn't return results immediately, use DescribeKinesisStreamingDestination to check if streaming to the Kinesis data stream is ACTIVE.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.enableKinesisStreamingDestination({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the DynamoDB table. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `StreamArn` | `string` | Yes | The ARN for a Kinesis data stream. |
+| `EnableKinesisStreamingConfiguration` | `object` | No | The source for the Kinesis streaming information that is being enabled. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="EnableKinesisStreamingConfiguration full type">
+
+```text
+{
+  ApproximateCreationDateTimePrecision?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string \| null` | No | The name of the table being modified. |
+| `StreamArn` | `string \| null` | No | The ARN for the specific Kinesis data stream. |
+| `DestinationStatus` | `string \| null` | No | The current status of the replication. One of: ENABLING, ACTIVE, DISABLING, DISABLED, ENABLE_FAILED, UPDATING. |
+| `EnableKinesisStreamingConfiguration` | `object \| null` | No | The destination for the Kinesis streaming information that is being enabled. |
+
+<AccordionGroup>
+<Accordion title="EnableKinesisStreamingConfiguration full type">
+
+```text
+{
+  ApproximateCreationDateTimePrecision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executeStatement
+
+`dynamodb.executeStatement`
+
+This operation allows you to perform reads and singleton writes on data stored in DynamoDB, using PartiQL. For PartiQL reads (SELECT statement), if the total number of processed items exceeds the maximum dataset size limit of 1 MB, the read stops and results are returned to the user as a LastEvaluat…
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.executeStatement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Statement` | `string` | Yes | The PartiQL statement representing the operation to run. |
+| `Parameters` | `object[]` | No | The parameters for the PartiQL statement, if any. |
+| `ConsistentRead` | `boolean` | No | The consistency of a read operation. If set to true, then a strongly consistent read is used; otherwise, an eventually consistent read is used. |
+| `NextToken` | `string` | No | Set this value to get remaining results, if NextToken was returned in the statement response. |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `Limit` | `number` | No | The maximum number of items to evaluate (not necessarily the number of matching items). |
+| `ReturnValuesOnConditionCheckFailure` | `string` | No | An optional parameter that returns the item attributes for an ExecuteStatement operation that failed a condition check. One of: ALL_OLD, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+{
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[] \| null` | No | If a read operation was used, this property will contain the result of the read operation; a map of attribute names and their values. |
+| `NextToken` | `string \| null` | No | If the response of a read request exceeds the response payload limit DynamoDB will set this value in the response. |
+| `ConsumedCapacity` | `object \| null` | No | — |
+| `LastEvaluatedKey` | `object \| null` | No | The primary key of the item where the operation stopped, inclusive of the previous result set. |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+(Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null)[] | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+{
+  TableName?: string | null,
+  CapacityUnits?: number | null,
+  ReadCapacityUnits?: number | null,
+  WriteCapacityUnits?: number | null,
+  Table?: {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null,
+  LocalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  GlobalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  VectorIndexes?: Record<string, {
+    VectorSearchRequestBytes?: number | null,
+    VectorWriteRequestBytes?: number | null
+  } | null> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LastEvaluatedKey full type">
+
+```text
+Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executeTransaction
+
+`dynamodb.executeTransaction`
+
+This operation allows you to perform transactional reads or writes on data stored in DynamoDB, using PartiQL. The entire transaction must consist of either read statements or write statements, you cannot mix both in one transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.executeTransaction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransactStatements` | `object[]` | Yes | The list of PartiQL statements representing the transaction to run. |
+| `ClientRequestToken` | `string` | No | Set this value to get remaining results, if NextToken was returned in the statement response. |
+| `ReturnConsumedCapacity` | `string` | No | Determines the level of detail about either provisioned or on-demand throughput consumption that is returned in the response. One of: INDEXES, TOTAL, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TransactStatements full type">
+
+```text
+{
+  Statement: string,
+  Parameters?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  ReturnValuesOnConditionCheckFailure?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Responses` | `object[] \| null` | No | The response to a PartiQL transaction. |
+| `ConsumedCapacity` | `object[] \| null` | No | The capacity units consumed by the entire operation. The values of the list are ordered according to the ordering of the statements. |
+
+<AccordionGroup>
+<Accordion title="Responses full type">
+
+```text
+(
+  {
+    Item?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    CapacityUnits?: number | null,
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    Table?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null,
+    LocalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    GlobalSecondaryIndexes?: Record<string, {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null,
+      CapacityUnits?: number | null
+    } | null> | null,
+    VectorIndexes?: Record<string, {
+      VectorSearchRequestBytes?: number | null,
+      VectorWriteRequestBytes?: number | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportTableToPointInTime
+
+`dynamodb.exportTableToPointInTime`
+
+Exports table data to an S3 bucket. The table must have point in time recovery enabled, and you can export data from any time within the point in time recovery window.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.exportTableToPointInTime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableArn` | `string` | Yes | The Amazon Resource Name (ARN) associated with the table to export. |
+| `ExportTime` | `string \| number \| Date` | No | Time in the past from which to export table data, counted in seconds from the start of the Unix epoch. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ClientToken` | `string` | No | Providing a ClientToken makes the call to ExportTableToPointInTimeInput idempotent, meaning that multiple identical calls have the same effect as one… |
+| `S3Bucket` | `string` | Yes | The name of the Amazon S3 bucket to export the snapshot to. |
+| `S3BucketOwner` | `string` | No | The ID of the Amazon Web Services account that owns the bucket the export will be stored in. |
+| `S3Prefix` | `string` | No | The Amazon S3 bucket prefix to use as the file name and path of the exported snapshot. |
+| `S3SseAlgorithm` | `string` | No | Type of encryption used on the bucket where export data will be stored. One of: AES256, KMS. |
+| `S3SseKmsKeyId` | `string` | No | The ID of the KMS managed key used to encrypt the S3 bucket where export data will be stored (if applicable). |
+| `ExportFormat` | `string` | No | The format for the exported data. Valid values for ExportFormat are DYNAMODB_JSON or ION. One of: DYNAMODB_JSON, ION. |
+| `ExportType` | `string` | No | Choice of whether to execute as a full export or incremental export. Valid values are FULL_EXPORT or INCREMENTAL_EXPORT. One of: FULL_EXPORT, INCREMENTAL_EXPORT. |
+| `IncrementalExportSpecification` | `object` | No | Optional object containing the parameters specific to an incremental export. |
+| `FilterSpecification` | `object` | No | The criteria used to filter which items are included in the point-in-time export. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IncrementalExportSpecification full type">
+
+```text
+{
+  ExportFromTime?: string | number | Date,
+  ExportToTime?: string | number | Date,
+  ExportViewType?: string
+}
+```
+</Accordion>
+
+<Accordion title="FilterSpecification full type">
+
+```text
+{
+  FilterExpression?: string,
+  ProjectionExpression?: string,
+  KeyConditionExpression?: string,
+  ExpressionAttributeNames?: Record<string, string>,
+  ExpressionAttributeValues?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportDescription` | `object \| null` | No | Contains a description of the table export. |
+
+<AccordionGroup>
+<Accordion title="ExportDescription full type">
+
+```text
+{
+  ExportArn?: string | null,
+  ExportStatus?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  ExportManifest?: string | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  ExportTime?: string | null,
+  ClientToken?: string | null,
+  S3Bucket?: string | null,
+  S3BucketOwner?: string | null,
+  S3Prefix?: string | null,
+  S3SseAlgorithm?: string | null,
+  S3SseKmsKeyId?: string | null,
+  FailureCode?: string | null,
+  FailureMessage?: string | null,
+  ExportFormat?: string | null,
+  BilledSizeBytes?: number | null,
+  ItemCount?: number | null,
+  ExportType?: string | null,
+  IncrementalExportSpecification?: {
+    ExportFromTime?: string | null,
+    ExportToTime?: string | null,
+    ExportViewType?: string | null
+  } | null,
+  FilterSpecification?: {
+    FilterExpression?: string | null,
+    ProjectionExpression?: string | null,
+    KeyConditionExpression?: string | null,
+    ExpressionAttributeNames?: Record<string, string | null> | null,
+    ExpressionAttributeValues?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: (
+          {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null
+        )[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, {
+            S?: string | null,
+            N?: string | null,
+            B?: {
+              base64: string
+            } | null,
+            SS?: (string | null)[] | null,
+            NS?: (string | null)[] | null,
+            BS?: (
+              {
+                base64: string
+              } | null
+            )[] | null,
+            M?: Record<string, (recursive) | null> | null,
+            L?: ((recursive) | null)[] | null,
+            NULL?: boolean | null,
+            BOOL?: boolean | null
+          } | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`dynamodb.getItem`
+
+The GetItem operation returns a set of attributes for the item with the given primary key. If there is no matching item, GetItem does not return any data and there will be no Item element in the response. GetItem provides an eventually consistent read by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.getItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table containing the requested item. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `Key` | `object` | Yes | A map of attribute names to AttributeValue objects, representing the primary key of the item to retrieve. |
+| `AttributesToGet` | `string[]` | No | This is a legacy parameter. Use ProjectionExpression instead. For more information, see AttributesToGet in the Amazon DynamoDB Developer Guide . |
+| `ConsistentRead` | `boolean` | No | Determines the read consistency model: If set to true, then the operation uses strongly consistent reads; otherwise, the operation uses eventually con… |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `ProjectionExpression` | `string` | No | A string that identifies one or more attributes to retrieve from the table. |
+| `ExpressionAttributeNames` | `Record<string, string>` | No | One or more substitution tokens for attribute names in an expression. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Key full type">
+
+```text
+Record<string, {
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Item` | `object \| null` | No | A map of attribute names to AttributeValue objects, as specified by ProjectionExpression. |
+| `ConsumedCapacity` | `object \| null` | No | The capacity units consumed by the GetItem operation. The data returned includes the total provisioned throughput consumed, along with statistics for… |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+{
+  TableName?: string | null,
+  CapacityUnits?: number | null,
+  ReadCapacityUnits?: number | null,
+  WriteCapacityUnits?: number | null,
+  Table?: {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null,
+  LocalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  GlobalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  VectorIndexes?: Record<string, {
+    VectorSearchRequestBytes?: number | null,
+    VectorWriteRequestBytes?: number | null
+  } | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResourcePolicy
+
+`dynamodb.getResourcePolicy`
+
+Returns the resource-based policy document attached to the resource, which can be a table or stream, in JSON format. GetResourcePolicy follows an eventually consistent model.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.getResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DynamoDB resource to which the policy is attached. The resources you can specify include tables and streams. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `string \| null` | No | The resource-based policy document attached to the resource, which can be a table or stream, in JSON format. |
+| `RevisionId` | `string \| null` | No | A unique string that represents the revision ID of the policy. If you're comparing revision IDs, make sure to always use string comparison logic. |
+
+
+
+---
+
+## importTable
+
+`dynamodb.importTable`
+
+Imports table data from an S3 bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.importTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Providing a ClientToken makes the call to ImportTableInput idempotent, meaning that multiple identical calls have the same effect as one single call. |
+| `S3BucketSource` | `object` | Yes | The S3 bucket that provides the source for the import. |
+| `InputFormat` | `string` | Yes | The format of the source data. Valid values for ImportFormat are CSV, DYNAMODB_JSON or ION. One of: DYNAMODB_JSON, ION, CSV. |
+| `InputFormatOptions` | `object` | No | Additional properties that specify how the input is formatted, |
+| `InputCompressionType` | `string` | No | Type of compression to be used on the input coming from the imported table. One of: GZIP, ZSTD, NONE. |
+| `TableCreationParameters` | `object` | Yes | Parameters for the table to import the data into. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="S3BucketSource full type">
+
+```text
+{
+  S3BucketOwner?: string,
+  S3Bucket: string,
+  S3KeyPrefix?: string
+}
+```
+</Accordion>
+
+<Accordion title="InputFormatOptions full type">
+
+```text
+{
+  Csv?: {
+    Delimiter?: string,
+    HeaderList?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="TableCreationParameters full type">
+
+```text
+{
+  TableName: string,
+  AttributeDefinitions: {
+    AttributeName: string,
+    AttributeType: string
+  }[],
+  KeySchema: {
+    AttributeName: string,
+    KeyType: string
+  }[],
+  BillingMode?: string,
+  ProvisionedThroughput?: {
+    ReadCapacityUnits: number,
+    WriteCapacityUnits: number
+  },
+  OnDemandThroughput?: {
+    MaxReadRequestUnits?: number,
+    MaxWriteRequestUnits?: number
+  },
+  SSESpecification?: {
+    Enabled?: boolean,
+    SSEType?: string,
+    KMSMasterKeyId?: string
+  },
+  GlobalSecondaryIndexes?: {
+    IndexName: string,
+    KeySchema: {
+      AttributeName: string,
+      KeyType: string
+    }[],
+    Projection: {
+      ProjectionType?: string,
+      NonKeyAttributes?: string[]
+    },
+    ProvisionedThroughput?: {
+      ReadCapacityUnits: number,
+      WriteCapacityUnits: number
+    },
+    OnDemandThroughput?: {
+      MaxReadRequestUnits?: number,
+      MaxWriteRequestUnits?: number
+    },
+    WarmThroughput?: {
+      ReadUnitsPerSecond?: number,
+      WriteUnitsPerSecond?: number
+    }
+  }[],
+  VectorIndexes?: {
+    IndexName: string,
+    VectorAttribute: {
+      AttributeName: string
+    },
+    SearchSchema?: {
+      AttributeName: string,
+      SearchSchemaElementType: string
+    }[],
+    Projection: {
+      ProjectionType?: string,
+      NonKeyAttributes?: string[]
+    },
+    Dimensions: number,
+    DistanceFunction: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportTableDescription` | `object \| null` | No | Represents the properties of the table created for the import, and parameters of the import. |
+
+<AccordionGroup>
+<Accordion title="ImportTableDescription full type">
+
+```text
+{
+  ImportArn?: string | null,
+  ImportStatus?: string | null,
+  TableArn?: string | null,
+  TableId?: string | null,
+  ClientToken?: string | null,
+  S3BucketSource?: {
+    S3BucketOwner?: string | null,
+    S3Bucket?: string | null,
+    S3KeyPrefix?: string | null
+  } | null,
+  ErrorCount?: number | null,
+  CloudWatchLogGroupArn?: string | null,
+  InputFormat?: string | null,
+  InputFormatOptions?: {
+    Csv?: {
+      Delimiter?: string | null,
+      HeaderList?: (string | null)[] | null
+    } | null
+  } | null,
+  InputCompressionType?: string | null,
+  TableCreationParameters?: {
+    TableName?: string | null,
+    AttributeDefinitions?: (
+      {
+        AttributeName?: string | null,
+        AttributeType?: string | null
+      } | null
+    )[] | null,
+    KeySchema?: (
+      {
+        AttributeName?: string | null,
+        KeyType?: string | null
+      } | null
+    )[] | null,
+    BillingMode?: string | null,
+    ProvisionedThroughput?: {
+      ReadCapacityUnits?: number | null,
+      WriteCapacityUnits?: number | null
+    } | null,
+    OnDemandThroughput?: {
+      MaxReadRequestUnits?: number | null,
+      MaxWriteRequestUnits?: number | null
+    } | null,
+    SSESpecification?: {
+      Enabled?: boolean | null,
+      SSEType?: string | null,
+      KMSMasterKeyId?: string | null
+    } | null,
+    GlobalSecondaryIndexes?: (
+      {
+        IndexName?: string | null,
+        KeySchema?: (
+          {
+            AttributeName?: string | null,
+            KeyType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        ProvisionedThroughput?: {
+          ReadCapacityUnits?: number | null,
+          WriteCapacityUnits?: number | null
+        } | null,
+        OnDemandThroughput?: {
+          MaxReadRequestUnits?: number | null,
+          MaxWriteRequestUnits?: number | null
+        } | null,
+        WarmThroughput?: {
+          ReadUnitsPerSecond?: number | null,
+          WriteUnitsPerSecond?: number | null
+        } | null
+      } | null
+    )[] | null,
+    VectorIndexes?: (
+      {
+        IndexName?: string | null,
+        VectorAttribute?: {
+          AttributeName?: string | null
+        } | null,
+        SearchSchema?: (
+          {
+            AttributeName?: string | null,
+            SearchSchemaElementType?: string | null
+          } | null
+        )[] | null,
+        Projection?: {
+          ProjectionType?: string | null,
+          NonKeyAttributes?: (string | null)[] | null
+        } | null,
+        Dimensions?: number | null,
+        DistanceFunction?: string | null
+      } | null
+    )[] | null
+  } | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  ProcessedSizeBytes?: number | null,
+  ProcessedItemCount?: number | null,
+  ImportedItemCount?: number | null,
+  FailureCode?: string | null,
+  FailureMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBackups
+
+`dynamodb.listBackups`
+
+List DynamoDB backups that are associated with an Amazon Web Services account and weren't made with Amazon Web Services Backup. To list these backups for a given table, specify TableName. ListBackups returns a paginated list of results with at most 1 MB worth of items in a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listBackups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | No | Lists the backups from the table specified in TableName. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `Limit` | `number` | No | Maximum number of backups to return at once. |
+| `TimeRangeLowerBound` | `string \| number \| Date` | No | Only backups created after this time are listed. TimeRangeLowerBound is inclusive. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `TimeRangeUpperBound` | `string \| number \| Date` | No | Only backups created before this time are listed. TimeRangeUpperBound is exclusive. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ExclusiveStartBackupArn` | `string` | No | LastEvaluatedBackupArn is the Amazon Resource Name (ARN) of the backup last evaluated when the current page of results was returned, inclusive of the… |
+| `BackupType` | `string` | No | The backups from the table specified by BackupType are listed. Where BackupType can be: USER - On-demand backup created by you. One of: USER, SYSTEM, AWS_BACKUP, ALL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BackupSummaries` | `object[] \| null` | No | List of BackupSummary objects. |
+| `LastEvaluatedBackupArn` | `string \| null` | No | The ARN of the backup last evaluated when the current page of results was returned, inclusive of the current page of results. |
+
+<AccordionGroup>
+<Accordion title="BackupSummaries full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    TableId?: string | null,
+    TableArn?: string | null,
+    BackupArn?: string | null,
+    BackupName?: string | null,
+    BackupCreationDateTime?: string | null,
+    BackupExpiryDateTime?: string | null,
+    BackupStatus?: string | null,
+    BackupType?: string | null,
+    BackupSizeBytes?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBulkOperations
+
+`dynamodb.listBulkOperations`
+
+Lists bulk operations that started within the past 90 days for the current Amazon Web Services account and Amazon Web Services Region, with the most recent operations first. Results are paginated. Use the NextToken parameter to retrieve additional results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listBulkOperations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResults` | `number` | No | The maximum number of bulk operation summaries to return in one page. If you don't specify a value, DynamoDB uses 10. |
+| `NextToken` | `string` | No | An optional string that, if supplied, must be copied from the output of a previous call to ListBulkOperations. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BulkOperationsSummaryList` | `object[] \| null` | No | A list of bulk operation summaries for the current Amazon Web Services account and Amazon Web Services Region. |
+| `NextToken` | `string \| null` | No | If this value is returned, there are additional results to be displayed. |
+
+<AccordionGroup>
+<Accordion title="BulkOperationsSummaryList full type">
+
+```text
+(
+  {
+    BulkOperationArn?: string | null,
+    BulkOperationStatus?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContributorInsights
+
+`dynamodb.listContributorInsights`
+
+Returns a list of ContributorInsightsSummary for a table and all its global secondary indexes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listContributorInsights({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | No | The name of the table. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `NextToken` | `string` | No | A token to for the desired page, if there is one. |
+| `MaxResults` | `number` | No | Maximum number of results to return per page. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContributorInsightsSummaries` | `object[] \| null` | No | A list of ContributorInsightsSummary. |
+| `NextToken` | `string \| null` | No | A token to go to the next page if there is one. |
+
+<AccordionGroup>
+<Accordion title="ContributorInsightsSummaries full type">
+
+```text
+(
+  {
+    TableName?: string | null,
+    IndexName?: string | null,
+    ContributorInsightsStatus?: string | null,
+    ContributorInsightsMode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExports
+
+`dynamodb.listExports`
+
+Lists completed exports within the past 90 days, in reverse alphanumeric order of ExportArn.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listExports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableArn` | `string` | No | The Amazon Resource Name (ARN) associated with the exported table. |
+| `MaxResults` | `number` | No | Maximum number of results to return per page. |
+| `NextToken` | `string` | No | An optional string that, if supplied, must be copied from the output of a previous call to ListExports. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportSummaries` | `object[] \| null` | No | A list of ExportSummary objects. |
+| `NextToken` | `string \| null` | No | If this value is returned, there are additional results to be displayed. To retrieve them, call ListExports again, with NextToken set to this value. |
+
+<AccordionGroup>
+<Accordion title="ExportSummaries full type">
+
+```text
+(
+  {
+    ExportArn?: string | null,
+    ExportStatus?: string | null,
+    ExportType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGlobalTables
+
+`dynamodb.listGlobalTables`
+
+Lists all global tables that have a replica in the specified Region. This documentation is for version 2017.11.29 (Legacy) of global tables, which should be avoided for new global tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listGlobalTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExclusiveStartGlobalTableName` | `string` | No | The first global table name that this operation will evaluate. |
+| `Limit` | `number` | No | The maximum number of table names to return, if the parameter is not specified DynamoDB defaults to 100. |
+| `RegionName` | `string` | No | Lists the global tables in a specific Region. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalTables` | `object[] \| null` | No | List of global table names. |
+| `LastEvaluatedGlobalTableName` | `string \| null` | No | Last evaluated global table name. |
+
+<AccordionGroup>
+<Accordion title="GlobalTables full type">
+
+```text
+(
+  {
+    GlobalTableName?: string | null,
+    ReplicationGroup?: (
+      {
+        RegionName?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImports
+
+`dynamodb.listImports`
+
+Lists completed imports within the past 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listImports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableArn` | `string` | No | The Amazon Resource Name (ARN) associated with the table that was imported to. |
+| `PageSize` | `number` | No | The number of ImportSummary objects returned in a single page. |
+| `NextToken` | `string` | No | An optional string that, if supplied, must be copied from the output of a previous call to ListImports. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImportSummaryList` | `object[] \| null` | No | A list of ImportSummary objects. |
+| `NextToken` | `string \| null` | No | If this value is returned, there are additional results to be displayed. To retrieve them, call ListImports again, with NextToken set to this value. |
+
+<AccordionGroup>
+<Accordion title="ImportSummaryList full type">
+
+```text
+(
+  {
+    ImportArn?: string | null,
+    ImportStatus?: string | null,
+    TableArn?: string | null,
+    S3BucketSource?: {
+      S3BucketOwner?: string | null,
+      S3Bucket?: string | null,
+      S3KeyPrefix?: string | null
+    } | null,
+    CloudWatchLogGroupArn?: string | null,
+    InputFormat?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTables
+
+`dynamodb.listTables`
+
+Returns an array of table names associated with the current account and endpoint. The output from ListTables is paginated, with each page returning a maximum of 100 table names.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExclusiveStartTableName` | `string` | No | The first table name that this operation will evaluate. Use the value that was returned for LastEvaluatedTableName in a previous operation, so that yo… |
+| `Limit` | `number` | No | A maximum number of table names to return. If this parameter is not specified, the limit is 100. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableNames` | `(string \| null)[] \| null` | No | The names of the tables associated with the current account at the current endpoint. The maximum size of this array is 100. |
+| `LastEvaluatedTableName` | `string \| null` | No | The name of the last table in the current page of results. Use this value as the ExclusiveStartTableName in a new request to obtain the next page of r… |
+
+
+
+---
+
+## listTagsOfResource
+
+`dynamodb.listTagsOfResource`
+
+List all tags on an Amazon DynamoDB resource. You can call ListTagsOfResource up to 10 times per second, per account. For an overview on tagging DynamoDB resources, see Tagging for DynamoDB in the Amazon DynamoDB Developer Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.dynamodb.listTagsOfResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon DynamoDB resource with tags to be listed. This value is an Amazon Resource Name (ARN). |
+| `NextToken` | `string` | No | An optional string that, if supplied, must be copied from the output of a previous call to ListTagOfResource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The tags currently associated with the Amazon DynamoDB resource. |
+| `NextToken` | `string \| null` | No | If this value is returned, there are additional results to be displayed. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putItem
+
+`dynamodb.putItem`
+
+Creates a new item, or replaces an old item with a new item. If an item that has the same primary key as the new item already exists in the specified table, the new item completely replaces the existing item.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.dynamodb.putItem({
+	TableName: 'orders',
+	Item: {
+		pk: { S: 'customer#42' },
+		sk: { S: 'order#1' },
+		total: { N: '42.50' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TableName` | `string` | Yes | The name of the table to contain the item. You can also provide the Amazon Resource Name (ARN) of the table in this parameter. |
+| `Item` | `object` | Yes | A map of attribute name/value pairs, one for each attribute. Only the primary key attributes are required; you can optionally provide other attribute… |
+| `Expected` | `object` | No | This is a legacy parameter. Use ConditionExpression instead. For more information, see Expected in the Amazon DynamoDB Developer Guide . |
+| `ReturnValues` | `string` | No | Use ReturnValues if you want to get the item attributes as they appeared before they were updated with the PutItem request. One of: NONE, ALL_OLD, UPDATED_OLD, ALL_NEW, UPDATED_NEW. |
+| `ReturnConsumedCapacity` | `string` | No | One of: INDEXES, TOTAL, NONE. |
+| `ReturnItemCollectionMetrics` | `string` | No | Determines whether item collection metrics are returned. If set to SIZE, the response includes statistics about item collections, if any, that were mo… One of: SIZE, NONE. |
+| `ConditionalOperator` | `string` | No | This is a legacy parameter. Use ConditionExpression instead. For more information, see ConditionalOperator in the Amazon DynamoDB Developer Guide . One of: AND, OR. |
+| `ConditionExpression` | `string` | No | A condition that must be satisfied in order for a conditional PutItem operation to succeed. |
+| `ExpressionAttributeNames` | `Record<string, string>` | No | One or more substitution tokens for attribute names in an expression. |
+| `ExpressionAttributeValues` | `object` | No | One or more values that can be substituted in an expression. Use the : (colon) character in an expression to dereference an attribute value. |
+| `ReturnValuesOnConditionCheckFailure` | `string` | No | An optional parameter that returns the item attributes for a PutItem operation that failed a condition check. One of: ALL_OLD, NONE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Item full type">
+
+```text
+Record<string, {
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}>
+```
+</Accordion>
+
+<Accordion title="Expected full type">
+
+```text
+Record<string, {
+  Value?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  },
+  Exists?: boolean,
+  ComparisonOperator?: string,
+  AttributeValueList?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, {
+        S?: string,
+        N?: string,
+        B?: string | {
+          base64: string
+        } | custom,
+        SS?: string[],
+        NS?: string[],
+        BS?: (string | {
+          base64: string
+        } | custom)[],
+        M?: Record<string, (recursive)>,
+        L?: (recursive)[],
+        NULL?: boolean,
+        BOOL?: boolean
+      }>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[]
+}>
+```
+</Accordion>
+
+<Accordion title="ExpressionAttributeValues full type">
+
+```text
+Record<string, {
+  S?: string,
+  N?: string,
+  B?: string | {
+    base64: string
+  } | custom,
+  SS?: string[],
+  NS?: string[],
+  BS?: (string | {
+    base64: string
+  } | custom)[],
+  M?: Record<string, {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, (recursive)>,
+    L?: {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }>,
+  L?: {
+    S?: string,
+    N?: string,
+    B?: string | {
+      base64: string
+    } | custom,
+    SS?: string[],
+    NS?: string[],
+    BS?: (string | {
+      base64: string
+    } | custom)[],
+    M?: Record<string, {
+      S?: string,
+      N?: string,
+      B?: string | {
+        base64: string
+      } | custom,
+      SS?: string[],
+      NS?: string[],
+      BS?: (string | {
+        base64: string
+      } | custom)[],
+      M?: Record<string, (recursive)>,
+      L?: (recursive)[],
+      NULL?: boolean,
+      BOOL?: boolean
+    }>,
+    L?: (recursive)[],
+    NULL?: boolean,
+    BOOL?: boolean
+  }[],
+  NULL?: boolean,
+  BOOL?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attributes` | `object \| null` | No | The attribute values as they appeared before the PutItem operation, but only if ReturnValues is specified as ALL_OLD in the request. |
+| `ConsumedCapacity` | `object \| null` | No | The capacity units consumed by the PutItem operation. The data returned includes the total provisioned throughput consumed, along with statistics for… |
+| `ItemCollectionMetrics` | `object \| null` | No | Information about item collections, if any, that were affected by the PutItem operation. |
+
+<AccordionGroup>
+<Accordion title="Attributes full type">
+
+```text
+Record<string, {
+  S?: string | null,
+  N?: string | null,
+  B?: {
+    base64: string
+  } | null,
+  SS?: (string | null)[] | null,
+  NS?: (string | null)[] | null,
+  BS?: (
+    {
+      base64: string
+    } | null
+  )[] | null,
+  M?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, (recursive) | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  L?: (
+    {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, (recursive) | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null> | null,
+      L?: ((recursive) | null)[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null
+  )[] | null,
+  NULL?: boolean | null,
+  BOOL?: boolean | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="ConsumedCapacity full type">
+
+```text
+{
+  TableName?: string | null,
+  CapacityUnits?: number | null,
+  ReadCapacityUnits?: number | null,
+  WriteCapacityUnits?: number | null,
+  Table?: {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null,
+  LocalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  GlobalSecondaryIndexes?: Record<string, {
+    ReadCapacityUnits?: number | null,
+    WriteCapacityUnits?: number | null,
+    CapacityUnits?: number | null
+  } | null> | null,
+  VectorIndexes?: Record<string, {
+    VectorSearchRequestBytes?: number | null,
+    VectorWriteRequestBytes?: number | null
+  } | null> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ItemCollectionMetrics full type">
+
+```text
+{
+  ItemCollectionKey?: Record<string, {
+    S?: string | null,
+    N?: string | null,
+    B?: {
+      base64: string
+    } | null,
+    SS?: (string | null)[] | null,
+    NS?: (string | null)[] | null,
+    BS?: (
+      {
+        base64: string
+      } | null
+    )[] | null,
+    M?: Record<string, {
+      S?: string | null,
+      N?: string | null,
+      B?: {
+        base64: string
+      } | null,
+      SS?: (string | null)[] | null,
+      NS?: (string | null)[] | null,
+      BS?: (
+        {
+          base64: string
+        } | null
+      )[] | null,
+      M?: Record<string, (recursive) | null> | null,
+      L?: (
+        {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null
+      )[] | null,
+      NULL?: boolean | null,
+      BOOL?: boolean | null
+    } | null> | null,
+    L?: (
+      {
+        S?: string | null,
+        N?: string | null,
+        B?: {
+          base64: string
+        } | null,
+        SS?: (string | null)[] | null,
+        NS?: (string | null)[] | null,
+        BS?: (
+          {
+            base64: string
+          } | null
+        )[] | null,
+        M?: Record<string, {
+          S?: string | null,
+          N?: string | null,
+          B?: {
+            base64: string
+          } | null,
+          SS?: (string | null)[] | null,
+          NS?: (string | null)[] | null,
+          BS?: (
+            {
+              base64: string
+            } | null
+          )[] | null,
+          M?: Record<string, (recursive) | null> | null,
+          L?: ((recursive) | null)[] | null,
+          NULL?: boolean | null,
+          BOOL?: boolean | null
+        } | null> | null,
+        L?: ((recursive) | null)[] | null,
+        NULL?: boolean | null,
+        BOOL?: boolean | null
+      } | null
+    )[] | null,
+    NULL?: boolean | null,
+    BOOL?: boolean | null
+  } | null> | null,
+  SizeEstimateRangeGB?: (number | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putResourcePolicy
+
+`dynamodb.putResourcePolicy`
+
+Attaches a resource-based policy document to the resource, which can be a table or stream. When you attach a resource-based policy using this API, the policy application is eventually consistent .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.dynamodb.putResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DynamoDB resource to which the policy will be attached. |
+| `Policy` | `string` | Yes | An Amazon Web Services resource-based policy document in JSON format. The maximum size supported for a resource-based policy document is 20 KB. |
+| `ExpectedRevisionId` | `string` | No | A string value that you can use to conditionally update your policy. |
+| `ConfirmRemoveSelfResourceAccess` | `boolean` | No | Set this parameter to true to confirm that you want to remove your permissions to change the policy of this resource in the future. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RevisionId` | `string \| null` | No | A unique string that represents the revision ID of the policy. If you're comparing revision IDs, make sure to always use string comparison logic. |
+
+
+
+---
+

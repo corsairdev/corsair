@@ -1,0 +1,588 @@
+---
+title: "Files.com API: Syncs"
+sidebarTitle: "Syncs"
+description: "Files.com API reference for Syncs: 7 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`syncs.create`
+
+Create Sync (POST /api/rest/v1/syncs).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.syncs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delete_empty_folders` | `boolean` | No | Delete empty folders after sync? |
+| `description` | `string` | No | Description for this sync job |
+| `dest_path` | `string` | No | Absolute destination path for the sync |
+| `dest_remote_server_id` | `number` | No | Remote server ID for the destination (if remote) |
+| `disabled` | `boolean` | No | Is this sync disabled? |
+| `exclude_patterns` | `string[]` | No | Array of glob patterns to exclude |
+| `holiday_region` | `string` | No | Skip the sync if there is a formal, observed holiday for this region. |
+| `include_patterns` | `string[]` | No | Array of glob patterns to include |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run this sync. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `keep_after_copy` | `boolean` | No | Keep files after copying? |
+| `name` | `string` | No | Name for this sync job |
+| `recurring_day` | `number` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[]` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the sync's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, Custom schedule description for when the sync should be run. 0-based days of the week. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_time_zone` | `string` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `schedule_times_of_day` | `string[]` | No | Times of day to run in HH:MM format. For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `src_path` | `string` | No | Absolute source path for the sync |
+| `src_remote_server_id` | `number` | No | Remote server ID for the source (if remote) |
+| `sync_interval_minutes` | `number` | No | Frequency in minutes between syncs. If set, this value must be greater than or equal to the `remote_sync_interval` value for the site's plan. If left blank, the plan's `remote_sync_interval` will be used. This setting is only used if `trigger` is empty. |
+| `trigger` | `daily \| custom_schedule \| manual` | No | Trigger type: daily, custom_schedule, or manual |
+| `trigger_file` | `string` | No | Some MFT services request an empty file (known as a trigger file) to signal the sync is complete and they can begin further processing. If trigger_file is set, a zero-byte file will be sent at the end of the sync. |
+| `always_write_trigger_file` | `boolean` | No | If true, the trigger file will be sent at the end of a successful sync even when no files were transferred. |
+| `workspace_id` | `number` | No | Workspace ID this sync belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Sync ID |
+| `name` | `string \| null` | No | Name for this sync job |
+| `description` | `string \| null` | No | Description for this sync job |
+| `site_id` | `number \| null` | No | Site ID this sync belongs to |
+| `workspace_id` | `number \| null` | No | Workspace ID this sync belongs to |
+| `user_id` | `number \| null` | No | User who created or owns this sync |
+| `src_path` | `string \| null` | No | Absolute source path for the sync |
+| `dest_path` | `string \| null` | No | Absolute destination path for the sync |
+| `src_remote_server_id` | `number \| null` | No | Remote server ID for the source (if remote) |
+| `dest_remote_server_id` | `number \| null` | No | Remote server ID for the destination (if remote) |
+| `src_site_id` | `number \| null` | No | Source site ID if syncing from a child or partner site |
+| `dest_site_id` | `number \| null` | No | Destination site ID if syncing to a child or partner site |
+| `two_way` | `boolean \| null` | No | Is this a two-way sync? |
+| `keep_after_copy` | `boolean \| null` | No | Keep files after copying? |
+| `delete_empty_folders` | `boolean \| null` | No | Delete empty folders after sync? |
+| `disabled` | `boolean \| null` | No | Is this sync disabled? |
+| `trigger` | `string \| null` | No | Trigger type: daily, custom_schedule, or manual |
+| `trigger_file` | `string \| null` | No | Some MFT services request an empty file (known as a trigger file) to signal the sync is complete and they can begin further processing. If trigger_file is set, a zero-byte file will be sent at the end of the sync. |
+| `always_write_trigger_file` | `boolean \| null` | No | If true, the trigger file will be sent at the end of a successful sync even when no files were transferred. |
+| `include_patterns` | `string[] \| null` | No | Array of glob patterns to include |
+| `exclude_patterns` | `string[] \| null` | No | Array of glob patterns to exclude |
+| `created_at` | `string \| null` | No | When this sync was created |
+| `updated_at` | `string \| null` | No | When this sync was last updated |
+| `sync_interval_minutes` | `number \| null` | No | Frequency in minutes between syncs. If set, this value must be greater than or equal to the `remote_sync_interval` value for the site's plan. If left blank, the plan's `remote_sync_interval` will be used. This setting is only used if `trigger` is empty. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this sync. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the sync's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the sync should be run. 0-based days of the week. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format. For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Skip the sync if there is a formal, observed holiday for this region. |
+| `latest_sync_run` | `object \| null` | No | The latest run of this sync |
+
+<AccordionGroup>
+<Accordion title="latest_sync_run full type">
+
+```text
+{
+  id?: number | null,
+  body?: string | null,
+  bytes_synced?: number | null,
+  compared_files?: number | null,
+  compared_folders?: number | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  dest_remote_server_type?: string | null,
+  dry_run?: boolean | null,
+  errored_files?: number | null,
+  estimated_bytes_count?: number | null,
+  event_errors?: string[] | null,
+  log_url?: string | null,
+  runtime?: number | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  src_remote_server_type?: string | null,
+  status?: string | null,
+  successful_files?: number | null,
+  sync_id?: number | null,
+  sync_name?: string | null,
+  updated_at?: string | null,
+  live_transfers?: {
+    path?: string | null,
+    status?: string | null,
+    bytes_copied?: number | null,
+    bytes_total?: number | null,
+    percentage?: number | null,
+    eta?: string | null,
+    started_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`syncs.delete`
+
+Delete Sync (DELETE /api/rest/v1/syncs/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.syncs.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## dryRun.create
+
+`syncs.dryRun.create`
+
+Dry Run Sync (POST /api/rest/v1/syncs/&#123;id&#125;/dry_run).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.syncs.dryRun.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`syncs.get`
+
+Show Sync (GET /api/rest/v1/syncs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.syncs.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Sync ID |
+| `name` | `string \| null` | No | Name for this sync job |
+| `description` | `string \| null` | No | Description for this sync job |
+| `site_id` | `number \| null` | No | Site ID this sync belongs to |
+| `workspace_id` | `number \| null` | No | Workspace ID this sync belongs to |
+| `user_id` | `number \| null` | No | User who created or owns this sync |
+| `src_path` | `string \| null` | No | Absolute source path for the sync |
+| `dest_path` | `string \| null` | No | Absolute destination path for the sync |
+| `src_remote_server_id` | `number \| null` | No | Remote server ID for the source (if remote) |
+| `dest_remote_server_id` | `number \| null` | No | Remote server ID for the destination (if remote) |
+| `src_site_id` | `number \| null` | No | Source site ID if syncing from a child or partner site |
+| `dest_site_id` | `number \| null` | No | Destination site ID if syncing to a child or partner site |
+| `two_way` | `boolean \| null` | No | Is this a two-way sync? |
+| `keep_after_copy` | `boolean \| null` | No | Keep files after copying? |
+| `delete_empty_folders` | `boolean \| null` | No | Delete empty folders after sync? |
+| `disabled` | `boolean \| null` | No | Is this sync disabled? |
+| `trigger` | `string \| null` | No | Trigger type: daily, custom_schedule, or manual |
+| `trigger_file` | `string \| null` | No | Some MFT services request an empty file (known as a trigger file) to signal the sync is complete and they can begin further processing. If trigger_file is set, a zero-byte file will be sent at the end of the sync. |
+| `always_write_trigger_file` | `boolean \| null` | No | If true, the trigger file will be sent at the end of a successful sync even when no files were transferred. |
+| `include_patterns` | `string[] \| null` | No | Array of glob patterns to include |
+| `exclude_patterns` | `string[] \| null` | No | Array of glob patterns to exclude |
+| `created_at` | `string \| null` | No | When this sync was created |
+| `updated_at` | `string \| null` | No | When this sync was last updated |
+| `sync_interval_minutes` | `number \| null` | No | Frequency in minutes between syncs. If set, this value must be greater than or equal to the `remote_sync_interval` value for the site's plan. If left blank, the plan's `remote_sync_interval` will be used. This setting is only used if `trigger` is empty. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this sync. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the sync's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the sync should be run. 0-based days of the week. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format. For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Skip the sync if there is a formal, observed holiday for this region. |
+| `latest_sync_run` | `object \| null` | No | The latest run of this sync |
+
+<AccordionGroup>
+<Accordion title="latest_sync_run full type">
+
+```text
+{
+  id?: number | null,
+  body?: string | null,
+  bytes_synced?: number | null,
+  compared_files?: number | null,
+  compared_folders?: number | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  dest_remote_server_type?: string | null,
+  dry_run?: boolean | null,
+  errored_files?: number | null,
+  estimated_bytes_count?: number | null,
+  event_errors?: string[] | null,
+  log_url?: string | null,
+  runtime?: number | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  src_remote_server_type?: string | null,
+  status?: string | null,
+  successful_files?: number | null,
+  sync_id?: number | null,
+  sync_name?: string | null,
+  updated_at?: string | null,
+  live_transfers?: {
+    path?: string | null,
+    status?: string | null,
+    bytes_copied?: number | null,
+    bytes_total?: number | null,
+    percentage?: number | null,
+    eta?: string | null,
+    started_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`syncs.list`
+
+List Syncs (GET /api/rest/v1/syncs).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.syncs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `site_id`, `workspace_id` or `name`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `workspace_id`, `disabled`, `src_remote_server_id` or `dest_remote_server_id`. Valid field combinations are `[ workspace_id, disabled ]`, `[ workspace_id, src_remote_server_id ]`, `[ workspace_id, dest_remote_server_id ]`, `[ disabled, src_remote_server_id ]`, `[ disabled, dest_remote_server_id ]`, `[ workspace_id, disabled, src_remote_server_id ]` or `[ workspace_id, disabled, dest_remote_server_id ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  user_id?: number | null,
+  src_path?: string | null,
+  dest_path?: string | null,
+  src_remote_server_id?: number | null,
+  dest_remote_server_id?: number | null,
+  src_site_id?: number | null,
+  dest_site_id?: number | null,
+  two_way?: boolean | null,
+  keep_after_copy?: boolean | null,
+  delete_empty_folders?: boolean | null,
+  disabled?: boolean | null,
+  trigger?: string | null,
+  trigger_file?: string | null,
+  always_write_trigger_file?: boolean | null,
+  include_patterns?: string[] | null,
+  exclude_patterns?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sync_interval_minutes?: number | null,
+  interval?: string | null,
+  recurring_day?: number | null,
+  recurring_days?: number[] | null,
+  schedule_id?: number | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_interval_minutes?: number | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  holiday_region?: string | null,
+  latest_sync_run?: {
+    id?: number | null,
+    body?: string | null,
+    bytes_synced?: number | null,
+    compared_files?: number | null,
+    compared_folders?: number | null,
+    completed_at?: string | null,
+    created_at?: string | null,
+    dest_remote_server_type?: string | null,
+    dry_run?: boolean | null,
+    errored_files?: number | null,
+    estimated_bytes_count?: number | null,
+    event_errors?: string[] | null,
+    log_url?: string | null,
+    runtime?: number | null,
+    site_id?: number | null,
+    workspace_id?: number | null,
+    src_remote_server_type?: string | null,
+    status?: string | null,
+    successful_files?: number | null,
+    sync_id?: number | null,
+    sync_name?: string | null,
+    updated_at?: string | null,
+    live_transfers?: {
+      path?: string | null,
+      status?: string | null,
+      bytes_copied?: number | null,
+      bytes_total?: number | null,
+      percentage?: number | null,
+      eta?: string | null,
+      started_at?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manualRun
+
+`syncs.manualRun`
+
+Manually Run Sync (POST /api/rest/v1/syncs/&#123;id&#125;/manual_run).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.syncs.manualRun({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`syncs.update`
+
+Update Sync (PATCH /api/rest/v1/syncs/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.syncs.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Sync ID. |
+| `delete_empty_folders` | `boolean` | No | Delete empty folders after sync? |
+| `description` | `string` | No | Description for this sync job |
+| `dest_path` | `string` | No | Absolute destination path for the sync |
+| `dest_remote_server_id` | `number` | No | Remote server ID for the destination (if remote) |
+| `disabled` | `boolean` | No | Is this sync disabled? |
+| `exclude_patterns` | `string[]` | No | Array of glob patterns to exclude |
+| `holiday_region` | `string` | No | Skip the sync if there is a formal, observed holiday for this region. |
+| `include_patterns` | `string[]` | No | Array of glob patterns to include |
+| `interval` | `string` | No | If trigger is `daily`, this specifies how often to run this sync. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `keep_after_copy` | `boolean` | No | Keep files after copying? |
+| `name` | `string` | No | Name for this sync job |
+| `recurring_day` | `number` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[]` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the sync's schedule fields. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule`, Custom schedule description for when the sync should be run. 0-based days of the week. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_time_zone` | `string` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `schedule_times_of_day` | `string[]` | No | Times of day to run in HH:MM format. For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `src_path` | `string` | No | Absolute source path for the sync |
+| `src_remote_server_id` | `number` | No | Remote server ID for the source (if remote) |
+| `sync_interval_minutes` | `number` | No | Frequency in minutes between syncs. If set, this value must be greater than or equal to the `remote_sync_interval` value for the site's plan. If left blank, the plan's `remote_sync_interval` will be used. This setting is only used if `trigger` is empty. |
+| `trigger` | `daily \| custom_schedule \| manual` | No | Trigger type: daily, custom_schedule, or manual |
+| `trigger_file` | `string` | No | Some MFT services request an empty file (known as a trigger file) to signal the sync is complete and they can begin further processing. If trigger_file is set, a zero-byte file will be sent at the end of the sync. |
+| `always_write_trigger_file` | `boolean` | No | If true, the trigger file will be sent at the end of a successful sync even when no files were transferred. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Sync ID |
+| `name` | `string \| null` | No | Name for this sync job |
+| `description` | `string \| null` | No | Description for this sync job |
+| `site_id` | `number \| null` | No | Site ID this sync belongs to |
+| `workspace_id` | `number \| null` | No | Workspace ID this sync belongs to |
+| `user_id` | `number \| null` | No | User who created or owns this sync |
+| `src_path` | `string \| null` | No | Absolute source path for the sync |
+| `dest_path` | `string \| null` | No | Absolute destination path for the sync |
+| `src_remote_server_id` | `number \| null` | No | Remote server ID for the source (if remote) |
+| `dest_remote_server_id` | `number \| null` | No | Remote server ID for the destination (if remote) |
+| `src_site_id` | `number \| null` | No | Source site ID if syncing from a child or partner site |
+| `dest_site_id` | `number \| null` | No | Destination site ID if syncing to a child or partner site |
+| `two_way` | `boolean \| null` | No | Is this a two-way sync? |
+| `keep_after_copy` | `boolean \| null` | No | Keep files after copying? |
+| `delete_empty_folders` | `boolean \| null` | No | Delete empty folders after sync? |
+| `disabled` | `boolean \| null` | No | Is this sync disabled? |
+| `trigger` | `string \| null` | No | Trigger type: daily, custom_schedule, or manual |
+| `trigger_file` | `string \| null` | No | Some MFT services request an empty file (known as a trigger file) to signal the sync is complete and they can begin further processing. If trigger_file is set, a zero-byte file will be sent at the end of the sync. |
+| `always_write_trigger_file` | `boolean \| null` | No | If true, the trigger file will be sent at the end of a successful sync even when no files were transferred. |
+| `include_patterns` | `string[] \| null` | No | Array of glob patterns to include |
+| `exclude_patterns` | `string[] \| null` | No | Array of glob patterns to exclude |
+| `created_at` | `string \| null` | No | When this sync was created |
+| `updated_at` | `string \| null` | No | When this sync was last updated |
+| `sync_interval_minutes` | `number \| null` | No | Frequency in minutes between syncs. If set, this value must be greater than or equal to the `remote_sync_interval` value for the site's plan. If left blank, the plan's `remote_sync_interval` will be used. This setting is only used if `trigger` is empty. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this sync. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the sync's schedule fields. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the sync should be run. 0-based days of the week. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format. For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string \| null` | No | Skip the sync if there is a formal, observed holiday for this region. |
+| `latest_sync_run` | `object \| null` | No | The latest run of this sync |
+
+<AccordionGroup>
+<Accordion title="latest_sync_run full type">
+
+```text
+{
+  id?: number | null,
+  body?: string | null,
+  bytes_synced?: number | null,
+  compared_files?: number | null,
+  compared_folders?: number | null,
+  completed_at?: string | null,
+  created_at?: string | null,
+  dest_remote_server_type?: string | null,
+  dry_run?: boolean | null,
+  errored_files?: number | null,
+  estimated_bytes_count?: number | null,
+  event_errors?: string[] | null,
+  log_url?: string | null,
+  runtime?: number | null,
+  site_id?: number | null,
+  workspace_id?: number | null,
+  src_remote_server_type?: string | null,
+  status?: string | null,
+  successful_files?: number | null,
+  sync_id?: number | null,
+  sync_name?: string | null,
+  updated_at?: string | null,
+  live_transfers?: {
+    path?: string | null,
+    status?: string | null,
+    bytes_copied?: number | null,
+    bytes_total?: number | null,
+    percentage?: number | null,
+    eta?: string | null,
+    started_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

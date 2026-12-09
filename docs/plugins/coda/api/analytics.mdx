@@ -1,0 +1,419 @@
+---
+title: "Coda API: Analytics"
+sidebarTitle: "Analytics"
+description: "Coda API reference for Analytics: 7 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDocsSummary
+
+`analytics.getDocsSummary`
+
+Get a summary of doc analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.getDocsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isPublished` | `boolean` | No | Limit results to only published items. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+| `workspaceId` | `string` | No | ID of the workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalSessions` | `number` | Yes | — |
+
+
+
+---
+
+## getLastUpdated
+
+`analytics.getLastUpdated`
+
+Get the days analytics were last updated
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.getLastUpdated({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docAnalyticsLastUpdated` | `string` | Yes | — |
+| `packAnalyticsLastUpdated` | `string` | Yes | — |
+| `packFormulaAnalyticsLastUpdated` | `string` | Yes | — |
+
+
+
+---
+
+## getPacksSummary
+
+`analytics.getPacksSummary`
+
+Get a summary of Pack analytics
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.getPacksSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packIds` | `number[]` | No | Which Pack IDs to fetch. |
+| `workspaceId` | `string` | No | ID of the workspace. |
+| `isPublished` | `boolean` | No | Limit results to only published items. If false or unspecified, returns all items including published ones. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalDocInstalls` | `number` | Yes | — |
+| `totalWorkspaceInstalls` | `number` | Yes | — |
+| `totalInvocations` | `number` | Yes | — |
+
+
+
+---
+
+## listDocs
+
+`analytics.listDocs`
+
+List analytics for docs
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.listDocs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docIds` | `string[]` | No | List of docIds to fetch. |
+| `workspaceId` | `string` | No | ID of the workspace. |
+| `query` | `string` | No | Search term used to filter down results. |
+| `isPublished` | `boolean` | No | Limit results to only published items. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+| `scale` | `daily \| cumulative` | No | Quantization period over which to view analytics. Defaults to daily. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `orderBy` | `date \| docId \| title \| createdAt \| publishedAt \| likes \| copies \| views \| sessionsDesktop \| sessionsMobile \| sessionsOther \| totalSessions \| aiCreditsChat \| aiCreditsBlock \| aiCreditsColumn \| aiCreditsAssistant \| aiCreditsReviewer \| aiCredits` | No | Use this parameter to order the doc analytics returned. |
+| `direction` | `ascending \| descending` | No | Direction to sort results in. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  doc: {
+    id: string,
+    type: doc,
+    href: string,
+    browserLink: string,
+    title: string,
+    icon?: {
+      name: string,
+      type: string,
+      browserLink: string
+    },
+    createdAt: string,
+    publishedAt?: string
+  },
+  metrics: {
+    date: string,
+    views: number,
+    copies: number,
+    likes: number,
+    sessionsMobile: number,
+    sessionsDesktop: number,
+    sessionsOther: number,
+    totalSessions: number,
+    aiCreditsChat?: number,
+    aiCreditsBlock?: number,
+    aiCreditsColumn?: number,
+    aiCreditsAssistant?: number,
+    aiCreditsReviewer?: number,
+    aiCredits?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPackFormulas
+
+`analytics.listPackFormulas`
+
+List analytics for the formulas of a Pack
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.listPackFormulas({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packId` | `number` | Yes | ID of a Pack |
+| `packFormulaNames` | `string[]` | No | A list of Pack formula names (case-sensitive) for which to retrieve analytics. |
+| `packFormulaTypes` | `(action \| formula \| sync \| metadata)[]` | No | A list of Pack formula types corresponding to the `packFormulaNames`. If specified, this must have the same length as `packFormulaNames`. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+| `scale` | `daily \| cumulative` | No | Quantization period over which to view analytics. Defaults to daily. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `orderBy` | `date \| formulaName \| formulaType \| formulaInvocations \| medianLatencyMs \| medianResponseSizeBytes \| errors \| docsActivelyUsing \| docsActivelyUsing7Day \| docsActivelyUsing30Day \| docsActivelyUsing90Day \| docsActivelyUsingAllTime \| workspacesActivelyUsing \| workspacesActivelyUsing7Day \| workspacesActivelyUsing30Day \| workspacesActivelyUsing90Day \| workspacesActivelyUsingAllTime` | No | Use this parameter to order the Pack formula analytics returned. |
+| `direction` | `ascending \| descending` | No | Direction to sort results in. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  formula: {
+    name: string,
+    type: action | formula | sync | metadata
+  },
+  metrics: {
+    date: string,
+    formulaInvocations: number,
+    errors: number,
+    medianLatencyMs?: number,
+    medianResponseSizeBytes?: number,
+    docsActivelyUsing: number,
+    docsActivelyUsing7Day: number,
+    docsActivelyUsing30Day: number,
+    docsActivelyUsing90Day: number,
+    docsActivelyUsingAllTime: number,
+    workspacesActivelyUsing: number,
+    workspacesActivelyUsing7Day: number,
+    workspacesActivelyUsing30Day: number,
+    workspacesActivelyUsing90Day: number,
+    workspacesActivelyUsingAllTime: number,
+    workspacesActivelyTrialing?: number,
+    workspacesActivelyTrialing7Day?: number,
+    workspacesActivelyTrialing30Day?: number,
+    workspacesActivelyTrialing90Day?: number,
+    workspacesActivelyTrialingAllTime?: number,
+    workspacesNewlySubscribed?: number,
+    workspacesWithActiveSubscriptions?: number,
+    workspacesWithSuccessfulTrials?: number,
+    revenueUsd?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPacks
+
+`analytics.listPacks`
+
+List analytics for Packs the user can edit
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.listPacks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packIds` | `number[]` | No | Which Pack IDs to fetch. |
+| `workspaceId` | `string` | No | ID of the workspace. |
+| `query` | `string` | No | Search term used to filter down results. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+| `scale` | `daily \| cumulative` | No | Quantization period over which to view analytics. Defaults to daily. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `orderBy` | `date \| packId \| name \| createdAt \| docInstalls \| workspaceInstalls \| numFormulaInvocations \| numActionInvocations \| numSyncInvocations \| numMetadataInvocations \| docsActivelyUsing \| docsActivelyUsing7Day \| docsActivelyUsing30Day \| docsActivelyUsing90Day \| docsActivelyUsingAllTime \| workspacesActivelyUsing \| workspacesActivelyUsing7Day \| workspacesActivelyUsing30Day \| workspacesActivelyUsing90Day \| workspacesActivelyUsingAllTime \| workspacesWithActiveSubscriptions \| workspacesWithSuccessfulTrials \| revenueUsd` | No | Use this parameter to order the Pack analytics returned. |
+| `direction` | `ascending \| descending` | No | Direction to sort results in. |
+| `isPublished` | `boolean` | No | Limit results to only published items. If false or unspecified, returns all items including published ones. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  pack: {
+    id: number,
+    name: string,
+    logoUrl?: string,
+    createdAt: string
+  },
+  metrics: {
+    date: string,
+    docInstalls: number,
+    workspaceInstalls: number,
+    numFormulaInvocations: number,
+    numActionInvocations: number,
+    numSyncInvocations: number,
+    numMetadataInvocations: number,
+    docsActivelyUsing: number,
+    docsActivelyUsing7Day: number,
+    docsActivelyUsing30Day: number,
+    docsActivelyUsing90Day: number,
+    docsActivelyUsingAllTime: number,
+    workspacesActivelyUsing: number,
+    workspacesActivelyUsing7Day: number,
+    workspacesActivelyUsing30Day: number,
+    workspacesActivelyUsing90Day: number,
+    workspacesActivelyUsingAllTime: number,
+    workspacesActivelyTrialing: number,
+    workspacesActivelyTrialing7Day: number,
+    workspacesActivelyTrialing30Day: number,
+    workspacesActivelyTrialing90Day: number,
+    workspacesActivelyTrialingAllTime: number,
+    workspacesNewlySubscribed: number,
+    workspacesWithActiveSubscriptions: number,
+    workspacesWithSuccessfulTrials: number,
+    revenueUsd: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`analytics.listPages`
+
+List page-level analytics for a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.analytics.listPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `sinceDate` | `string` | No | Limit results to activity on or after this date. |
+| `untilDate` | `string` | No | Limit results to activity on or before this date. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  page: {
+    id: string,
+    name: string,
+    icon?: {
+      name: string,
+      type: string,
+      browserLink: string
+    }
+  },
+  metrics: {
+    date: string,
+    views: number,
+    sessions: number,
+    users: number,
+    averageSecondsViewed: number,
+    medianSecondsViewed: number,
+    tabs: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

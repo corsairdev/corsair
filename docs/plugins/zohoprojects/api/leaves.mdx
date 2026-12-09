@@ -1,0 +1,293 @@
+---
+title: "Zoho Projects API: Leaves"
+sidebarTitle: "Leaves"
+description: "Zoho Projects API reference for Leaves: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`leaves.add`
+
+Create a leave in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.leaves.add({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user: {
+    zpuid?: string
+  },
+  type: string,
+  from_date: string,
+  to_date: string,
+  reason?: string,
+  reference_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`leaves.delete`
+
+Remove a leave from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.leaves.delete({ portal_id: '123456789', leave_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `leave_id` | `string` | Yes | Identifier of a leave. Obtained from the [Get Leave API](leaves#leaves-get_all_leaves) - the "id" field in the response corresponds to leave_id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`leaves.get`
+
+Retrieve specific leave details from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.leaves.get({ portal_id: '123456789', leave_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `leave_id` | `string` | Yes | Identifier of a leave. Obtained from the [Get Leave API](leaves#leaves-get_all_leaves) - the "id" field in the response corresponds to leave_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaves` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leaves full type">
+
+```text
+{
+  reason?: string | null,
+  created_time?: string | null,
+  reference_id?: string | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  id?: string | null,
+  type?: string | null,
+  user?: {
+    zpuid?: string | null,
+    name?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leaves.list`
+
+Retrieve all the leaves from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.leaves.list({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaves` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leaves full type">
+
+```text
+{
+  reason?: string | null,
+  created_time?: string | null,
+  reference_id?: string | null,
+  from_date?: string | null,
+  to_date?: string | null,
+  id?: string | null,
+  type?: string | null,
+  user?: {
+    zpuid?: string | null,
+    name?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    email?: string | null,
+    zuid?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leaves.update`
+
+Update the leave details in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.leaves.update({
+	portal_id: '123456789',
+	leave_id: '123456789',
+	user: {},
+	type: 'Zylker Orders',
+	from_date: '2026-04-09',
+	to_date: '2026-04-09',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `leave_id` | `string` | Yes | Identifier of a leave. Obtained from the [Get Leave API](leaves#leaves-get_all_leaves) - the "id" field in the response corresponds to leave_id. |
+| `user` | `object` | Yes | Enter the ZPUID of the user in JSONObject. |
+| `type` | `string` | Yes | Enter the Leave type. A maximum of 100 characters can be added. |
+| `from_date` | `string` | Yes | Enter the start date of the leave. E.g. 2024-07-02T10:00:00Z |
+| `to_date` | `string` | Yes | Enter the end date of the leave. E.g. 2024-07-02T10:00:00Z |
+| `reason` | `string` | No | Enter the reason for the leave. A maximum of 250 characters can be added. |
+| `reference_id` | `string` | No | Enter the reference ID. A maximum of 250 characters can be added. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  zpuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

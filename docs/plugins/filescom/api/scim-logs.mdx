@@ -1,0 +1,108 @@
+---
+title: "Files.com API: Scim Logs"
+sidebarTitle: "Scim Logs"
+description: "Files.com API reference for Scim Logs: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`scimLogs.get`
+
+Show Scim Log (GET /api/rest/v1/scim_logs/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.scimLogs.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Scim Log ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of this SCIM request. |
+| `created_at` | `string \| null` | No | The date and time when this SCIM request occurred. |
+| `request_path` | `string \| null` | No | The path portion of the URL requested. |
+| `request_method` | `string \| null` | No | The HTTP method used for this request. |
+| `http_response_code` | `string \| null` | No | The HTTP response code returned for this request. |
+| `user_agent` | `string \| null` | No | The User-Agent header sent with the request. |
+| `request_json` | `string \| null` | No | The JSON payload sent with the request. |
+| `response_json` | `string \| null` | No | The JSON payload returned in the response. |
+
+
+
+---
+
+## list
+
+`scimLogs.list`
+
+List Scim Logs (GET /api/rest/v1/scim_logs).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.scimLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `created_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  request_path?: string | null,
+  request_method?: string | null,
+  http_response_code?: string | null,
+  user_agent?: string | null,
+  request_json?: string | null,
+  response_json?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

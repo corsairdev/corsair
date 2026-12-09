@@ -1,0 +1,5909 @@
+---
+title: "AWS API: Ec2, part 11 of 11"
+sidebarTitle: "Ec2 (11/11)"
+description: "AWS API reference for Ec2, part 11 of 11: 72 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `ec2.purchaseReservedInstancesOffering` to `ec2.withdrawByoipCidr`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## purchaseReservedInstancesOffering
+
+`ec2.purchaseReservedInstancesOffering`
+
+Purchases a Reserved Instance for use with your account. With Reserved Instances, you pay a lower hourly rate compared to On-Demand instance pricing. Use DescribeReservedInstancesOfferings to get a list of Reserved Instance offerings that match your specifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.purchaseReservedInstancesOffering({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceCount` | `number` | Yes | The number of Reserved Instances to purchase. |
+| `ReservedInstancesOfferingId` | `string` | Yes | The ID of the Reserved Instance offering to purchase. |
+| `PurchaseTime` | `string \| number \| Date` | No | The time at which to purchase the Reserved Instance, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `LimitPrice` | `object` | No | Specified for Reserved Instance Marketplace offerings to limit the total order and ensure that the Reserved Instances are not purchased at unexpected… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LimitPrice full type">
+
+```text
+{
+  Amount?: number,
+  CurrencyCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedInstancesId` | `string \| null` | No | The IDs of the purchased Reserved Instances. If your purchase crosses into a discounted pricing tier, the final Reserved Instances IDs might change. |
+
+
+
+---
+
+## purchaseScheduledInstances
+
+`ec2.purchaseScheduledInstances`
+
+You can no longer purchase Scheduled Instances. Purchases the Scheduled Instances with the specified schedule. Scheduled Instances enable you to purchase Amazon EC2 compute capacity by the hour for a one-year term.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.purchaseScheduledInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that ensures the idempotency of the request. For more information, see Ensuring Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `PurchaseRequests` | `object[]` | Yes | The purchase requests. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PurchaseRequests full type">
+
+```text
+{
+  InstanceCount: number,
+  PurchaseToken: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ScheduledInstanceSet` | `object[] \| null` | No | Information about the Scheduled Instances. |
+
+<AccordionGroup>
+<Accordion title="ScheduledInstanceSet full type">
+
+```text
+(
+  {
+    AvailabilityZone?: string | null,
+    CreateDate?: string | null,
+    HourlyPrice?: string | null,
+    InstanceCount?: number | null,
+    InstanceType?: string | null,
+    NetworkPlatform?: string | null,
+    NextSlotStartTime?: string | null,
+    Platform?: string | null,
+    PreviousSlotEndTime?: string | null,
+    Recurrence?: {
+      Frequency?: string | null,
+      Interval?: number | null,
+      OccurrenceDaySet?: (number | null)[] | null,
+      OccurrenceRelativeToEnd?: boolean | null,
+      OccurrenceUnit?: string | null
+    } | null,
+    ScheduledInstanceId?: string | null,
+    SlotDurationInHours?: number | null,
+    TermEndDate?: string | null,
+    TermStartDate?: string | null,
+    TotalScheduledInstanceHours?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rebootInstances
+
+`ec2.rebootInstances`
+
+Requests a reboot of the specified instances. This operation is asynchronous; it only queues a request to reboot the specified instances. The operation succeeds if the instances are valid and belong to you. Requests to reboot terminated instances are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rebootInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The instance IDs. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## registerImage
+
+`ec2.registerImage`
+
+Registers an AMI. When you're creating an instance-store backed AMI, registering the AMI is the final step in the creation process. For more information about creating AMIs, see Create an AMI from a snapshot and Create an instance-store backed AMI in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.registerImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageLocation` | `string` | No | The full path to your AMI manifest in Amazon S3 storage. The specified bucket must have the aws-exec-read canned access control list (ACL) to ensure t… |
+| `BillingProducts` | `string[]` | No | The billing product codes. Your account must be authorized to specify billing product codes. |
+| `BootMode` | `string` | No | The boot mode of the AMI. A value of uefi-preferred indicates that the AMI supports both UEFI and Legacy BIOS. One of: legacy-bios, uefi, uefi-preferred. |
+| `TpmSupport` | `string` | No | Set to v2.0 to enable Trusted Platform Module (TPM) support. For more information, see NitroTPM in the Amazon EC2 User Guide . One of: v2.0. |
+| `UefiData` | `string` | No | Base64 representation of the non-volatile UEFI variable store. To retrieve the UEFI data, use the GetInstanceUefiData command. |
+| `ImdsSupport` | `string` | No | Set to v2.0 to indicate that IMDSv2 is specified in the AMI. Instances launched from this AMI will have HttpTokens automatically set to required so th… One of: v2.0. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the AMI. To tag the AMI, the value for ResourceType must be image. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Name` | `string` | Yes | A name for your AMI. Constraints: 3-128 alphanumeric characters, parentheses (()), square brackets ([]), spaces ( ), periods (.), slashes (/), dashes… |
+| `Description` | `string` | No | A description for your AMI. |
+| `Architecture` | `string` | No | The architecture of the AMI. Default: For Amazon EBS-backed AMIs, i386. One of: i386, x86_64, arm64, x86_64_mac, arm64_mac. |
+| `KernelId` | `string` | No | The ID of the kernel. |
+| `RamdiskId` | `string` | No | The ID of the RAM disk. |
+| `RootDeviceName` | `string` | No | The device name of the root device volume (for example, /dev/sda1). |
+| `BlockDeviceMappings` | `object[]` | No | The block device mapping entries. If you specify an Amazon EBS volume using the ID of an Amazon EBS snapshot, you can't specify the encryption state o… |
+| `VirtualizationType` | `string` | No | The type of virtualization (hvm \| paravirtual). Default: paravirtual |
+| `SriovNetSupport` | `string` | No | Set to simple to enable enhanced networking with the Intel 82599 Virtual Function interface for the AMI and any instances that you launch from the AMI… |
+| `EnaSupport` | `boolean` | No | Set to true to enable enhanced networking with ENA for the AMI and any instances that you launch from the AMI. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="BlockDeviceMappings full type">
+
+```text
+{
+  Ebs?: {
+    DeleteOnTermination?: boolean,
+    Iops?: number,
+    SnapshotId?: string,
+    VolumeSize?: number,
+    VolumeType?: string,
+    KmsKeyId?: string,
+    Throughput?: number,
+    OutpostArn?: string,
+    AvailabilityZone?: string,
+    MultiAvailabilityZoneConfiguration?: {
+      ConfigurationType?: string,
+      StandbyAvailabilityZones?: {
+        AvailabilityZone?: string,
+        AvailabilityZoneId?: string
+      }[]
+    },
+    Encrypted?: boolean,
+    VolumeInitializationRate?: number,
+    AvailabilityZoneId?: string,
+    EbsCardIndex?: number
+  },
+  NoDevice?: string,
+  DeviceName?: string,
+  VirtualName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string \| null` | No | The ID of the newly registered AMI. |
+
+
+
+---
+
+## registerInstanceEventNotificationAttributes
+
+`ec2.registerInstanceEventNotificationAttributes`
+
+Registers a set of tag keys to include in scheduled event notifications for your resources. To remove tags, use DeregisterInstanceEventNotificationAttributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.registerInstanceEventNotificationAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `InstanceTagAttribute` | `object` | Yes | Information about the tag keys to register. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InstanceTagAttribute full type">
+
+```text
+{
+  IncludeAllTagsOfInstance?: boolean,
+  InstanceTagKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceTagAttribute` | `object \| null` | No | The resulting set of tag keys. |
+
+<AccordionGroup>
+<Accordion title="InstanceTagAttribute full type">
+
+```text
+{
+  InstanceTagKeys?: (string | null)[] | null,
+  IncludeAllTagsOfInstance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerTransitGatewayMulticastGroupMembers
+
+`ec2.registerTransitGatewayMulticastGroupMembers`
+
+Registers members (network interfaces) with the transit gateway multicast group. A member is a network interface associated with a supported EC2 instance that receives multicast traffic. For more information, see Multicast on transit gateways in the Amazon Web Services Transit Gateways Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.registerTransitGatewayMulticastGroupMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomainId` | `string` | Yes | The ID of the transit gateway multicast domain. |
+| `GroupIpAddress` | `string` | No | The IP address assigned to the transit gateway multicast group. |
+| `NetworkInterfaceIds` | `string[]` | Yes | The group members' network interface IDs to register with the transit gateway multicast group. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegisteredMulticastGroupMembers` | `object \| null` | No | Information about the registered transit gateway multicast group members. |
+
+<AccordionGroup>
+<Accordion title="RegisteredMulticastGroupMembers full type">
+
+```text
+{
+  TransitGatewayMulticastDomainId?: string | null,
+  RegisteredNetworkInterfaceIds?: (string | null)[] | null,
+  GroupIpAddress?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerTransitGatewayMulticastGroupSources
+
+`ec2.registerTransitGatewayMulticastGroupSources`
+
+Registers sources (network interfaces) with the specified transit gateway multicast group. A multicast source is a network interface attached to a supported instance that sends multicast traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.registerTransitGatewayMulticastGroupSources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomainId` | `string` | Yes | The ID of the transit gateway multicast domain. |
+| `GroupIpAddress` | `string` | No | The IP address assigned to the transit gateway multicast group. |
+| `NetworkInterfaceIds` | `string[]` | Yes | The group sources' network interface IDs to register with the transit gateway multicast group. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegisteredMulticastGroupSources` | `object \| null` | No | Information about the transit gateway multicast group sources. |
+
+<AccordionGroup>
+<Accordion title="RegisteredMulticastGroupSources full type">
+
+```text
+{
+  TransitGatewayMulticastDomainId?: string | null,
+  RegisteredNetworkInterfaceIds?: (string | null)[] | null,
+  GroupIpAddress?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectCapacityReservationBillingOwnership
+
+`ec2.rejectCapacityReservationBillingOwnership`
+
+Rejects a request to assign billing of the available capacity of a shared Capacity Reservation to your account. For more information, see Billing assignment for shared Amazon EC2 Capacity Reservations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectCapacityReservationBillingOwnership({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `CapacityReservationId` | `string` | Yes | The ID of the Capacity Reservation for which to reject the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## rejectTransitGatewayClientVpnAttachment
+
+`ec2.rejectTransitGatewayClientVpnAttachment`
+
+Rejects a Transit Gateway attachment request for a Client VPN endpoint. The Transit Gateway owner can reject the attachment request to prevent the Client VPN endpoint from routing traffic through the Transit Gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectTransitGatewayClientVpnAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the Transit Gateway attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayClientVpnAttachment` | `object \| null` | No | Information about the Transit Gateway Client VPN attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayClientVpnAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  ClientVpnEndpointId?: string | null,
+  ClientVpnOwnerId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectTransitGatewayMulticastDomainAssociations
+
+`ec2.rejectTransitGatewayMulticastDomainAssociations`
+
+Rejects a request to associate cross-account subnets with a transit gateway multicast domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectTransitGatewayMulticastDomainAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomainId` | `string` | No | The ID of the transit gateway multicast domain. |
+| `TransitGatewayAttachmentId` | `string` | No | The ID of the transit gateway attachment. |
+| `SubnetIds` | `string[]` | No | The IDs of the subnets to associate with the transit gateway multicast domain. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Associations` | `object \| null` | No | Information about the multicast domain associations. |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+{
+  TransitGatewayMulticastDomainId?: string | null,
+  TransitGatewayAttachmentId?: string | null,
+  ResourceId?: string | null,
+  ResourceType?: string | null,
+  ResourceOwnerId?: string | null,
+  Subnets?: (
+    {
+      SubnetId?: string | null,
+      State?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectTransitGatewayPeeringAttachment
+
+`ec2.rejectTransitGatewayPeeringAttachment`
+
+Rejects a transit gateway peering attachment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectTransitGatewayPeeringAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the transit gateway peering attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPeeringAttachment` | `object \| null` | No | The transit gateway peering attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPeeringAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  AccepterTransitGatewayAttachmentId?: string | null,
+  RequesterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  AccepterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  Options?: {
+    DynamicRouting?: string | null,
+    RequesterAllowMultipathResilience?: boolean | null,
+    RequesterMultipathResilienceMode?: string | null,
+    AccepterAllowMultipathResilience?: boolean | null,
+    AccepterMultipathResilienceMode?: string | null,
+    MultipathResilienceStatus?: string | null
+  } | null,
+  Status?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectTransitGatewaySseConnectAttachment
+
+`ec2.rejectTransitGatewaySseConnectAttachment`
+
+Rejects an SSE Connect attachment to a transit gateway. To use this operation, you must have ownership of the transit gateway and must have shared it with the SSE Connect owner using Amazon Web Services Resource Access Manager (Amazon Web Services RAM).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectTransitGatewaySseConnectAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the SSE Connect attachment to reject. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachment` | `object \| null` | No | The SSE Connect attachment that you rejected, including its state. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  TransitGatewayOwnerId?: string | null,
+  ResourceOwnerId?: string | null,
+  ResourceType?: string | null,
+  ResourceId?: string | null,
+  State?: string | null,
+  Association?: {
+    TransitGatewayRouteTableId?: string | null,
+    TransitGatewayPolicyTableId?: string | null,
+    State?: string | null
+  } | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  NatGatewaySupport?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectTransitGatewayVpcAttachment
+
+`ec2.rejectTransitGatewayVpcAttachment`
+
+Rejects a request to attach a VPC to a transit gateway. The VPC attachment must be in the pendingAcceptance state. Use DescribeTransitGatewayVpcAttachments to view your pending VPC attachment requests. Use AcceptTransitGatewayVpcAttachment to accept a VPC attachment request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectTransitGatewayVpcAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayVpcAttachment` | `object \| null` | No | Information about the attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayVpcAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  VpcId?: string | null,
+  VpcOwnerId?: string | null,
+  State?: string | null,
+  SubnetIds?: (string | null)[] | null,
+  CreationTime?: string | null,
+  Options?: {
+    DnsSupport?: string | null,
+    SecurityGroupReferencingSupport?: string | null,
+    Ipv6Support?: string | null,
+    ApplianceModeSupport?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectVpcEndpointConnections
+
+`ec2.rejectVpcEndpointConnections`
+
+Rejects VPC endpoint connection requests to your VPC endpoint service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectVpcEndpointConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ServiceId` | `string` | Yes | The ID of the service. |
+| `VpcEndpointIds` | `string[]` | Yes | The IDs of the VPC endpoints. You must specify either VpcEndpointIds or TransitGatewayAttachmentIds, but not both. |
+| `TransitGatewayAttachmentIds` | `string[]` | No | The IDs of the transit gateway attachments to reject. This parameter is supported only for Gateway Load Balancer endpoint services. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Unsuccessful` | `object[] \| null` | No | Information about the endpoints that were not rejected, if applicable. |
+
+<AccordionGroup>
+<Accordion title="Unsuccessful full type">
+
+```text
+(
+  {
+    Error?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    ResourceId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectVpcPeeringConnection
+
+`ec2.rejectVpcPeeringConnection`
+
+Rejects a VPC peering connection request. The VPC peering connection must be in the pending-acceptance state. Use the DescribeVpcPeeringConnections request to view your outstanding VPC peering connection requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.rejectVpcPeeringConnection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `VpcPeeringConnectionId` | `string` | Yes | The ID of the VPC peering connection. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## releaseAddress
+
+`ec2.releaseAddress`
+
+Releases the specified Elastic IP address. [Default VPC] Releasing an Elastic IP address automatically disassociates it from any instance that it's associated with. Alternatively, you can disassociate an Elastic IP address without releasing it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.releaseAddress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AllocationId` | `string` | No | The allocation ID. This parameter is required. |
+| `PublicIp` | `string` | No | Deprecated. |
+| `NetworkBorderGroup` | `string` | No | The set of Availability Zones, Local Zones, or Wavelength Zones from which Amazon Web Services advertises IP addresses. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## releaseHosts
+
+`ec2.releaseHosts`
+
+When you no longer want to use an On-Demand Dedicated Host it can be released. On-Demand billing is stopped and the host goes into released state. The host ID of Dedicated Hosts that have been released can no longer be specified in another request, for example, to modify the host.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.releaseHosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HostIds` | `string[]` | Yes | The IDs of the Dedicated Hosts to release. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `(string \| null)[] \| null` | No | The IDs of the Dedicated Hosts that were successfully released. |
+| `Unsuccessful` | `object[] \| null` | No | The IDs of the Dedicated Hosts that could not be released, including an error message. |
+
+<AccordionGroup>
+<Accordion title="Unsuccessful full type">
+
+```text
+(
+  {
+    Error?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    ResourceId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseIpamPoolAllocation
+
+`ec2.releaseIpamPoolAllocation`
+
+Release an allocation within an IPAM pool. The Region you use should be the IPAM pool locale. The locale is the Amazon Web Services Region where this IPAM pool is available for allocations. You can only use this action to release manual allocations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.releaseIpamPoolAllocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `IpamPoolId` | `string` | Yes | The ID of the IPAM pool which contains the allocation you want to release. |
+| `Cidr` | `string` | Yes | The CIDR of the allocation you want to release. |
+| `IpamPoolAllocationId` | `string` | Yes | The ID of the allocation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | Indicates if the release was successful. |
+
+
+
+---
+
+## replaceIamInstanceProfileAssociation
+
+`ec2.replaceIamInstanceProfileAssociation`
+
+Replaces an IAM instance profile for the specified running instance. You can use this action to change the IAM instance profile that's associated with an instance without having to disassociate the existing IAM instance profile first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceIamInstanceProfileAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IamInstanceProfile` | `object` | Yes | The IAM instance profile. |
+| `AssociationId` | `string` | Yes | The ID of the existing IAM instance profile association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IamInstanceProfile full type">
+
+```text
+{
+  Arn?: string,
+  Name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IamInstanceProfileAssociation` | `object \| null` | No | Information about the IAM instance profile association. |
+
+<AccordionGroup>
+<Accordion title="IamInstanceProfileAssociation full type">
+
+```text
+{
+  AssociationId?: string | null,
+  InstanceId?: string | null,
+  IamInstanceProfile?: {
+    Arn?: string | null,
+    Id?: string | null
+  } | null,
+  State?: string | null,
+  Timestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceImageCriteriaInAllowedImagesSettings
+
+`ec2.replaceImageCriteriaInAllowedImagesSettings`
+
+Sets or replaces the criteria for Allowed AMIs. The ImageCriteria can include up to: 10 ImageCriterion The Allowed AMIs feature does not restrict the AMIs owned by your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceImageCriteriaInAllowedImagesSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageCriteria` | `object[]` | No | The list of criteria that are evaluated to determine whether AMIs are discoverable and usable in the account in the specified Amazon Web Services Regi… |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ImageCriteria full type">
+
+```text
+{
+  ImageProviders?: string[],
+  MarketplaceProductCodes?: string[],
+  ImageNames?: string[],
+  DeprecationTimeCondition?: {
+    MaximumDaysSinceDeprecated?: number
+  },
+  CreationDateCondition?: {
+    MaximumDaysSinceCreated?: number
+  },
+  ImageWatermarks?: {
+    WatermarkKey?: string,
+    SourceImageRegion?: string,
+    MaximumDaysSinceSourceImageCreated?: number,
+    MaximumDaysSinceWatermarkCreated?: number
+  }[],
+  ScanResultCondition?: {
+    MaxDaysSinceLastFindingScan?: number,
+    MaximumSeverityLabel?: string,
+    MaxDaysSinceInformationalFixAvailable?: number,
+    MaxDaysSinceLowFixAvailable?: number,
+    MaxDaysSinceMediumFixAvailable?: number,
+    MaxDaysSinceHighFixAvailable?: number,
+    MaxDaysSinceCriticalFixAvailable?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnValue` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## replaceImageInstanceTypeSpecification
+
+`ec2.replaceImageInstanceTypeSpecification`
+
+Replaces or removes the instance type specification for an AMI. The instance type specification defines which instance types are compatible with the AMI. When you launch an instance using RunInstances, Amazon EC2 validates the requested instance type against the AMI's instance type specification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceImageInstanceTypeSpecification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string` | Yes | The ID of the AMI. |
+| `InstanceTypeSpecification` | `object` | No | The instance type specification to set on the AMI. Omit this parameter to remove the existing instance type specification. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InstanceTypeSpecification full type">
+
+```text
+{
+  SupportedInstanceTypes?: string[],
+  UnsupportedInstanceTypes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnValue` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## replaceNetworkAclAssociation
+
+`ec2.replaceNetworkAclAssociation`
+
+Changes which network ACL a subnet is associated with. By default when you create a subnet, it's automatically associated with the default network ACL. For more information, see Network ACLs in the Amazon VPC User Guide . This is an idempotent operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceNetworkAclAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `AssociationId` | `string` | Yes | The ID of the current association between the original network ACL and the subnet. |
+| `NetworkAclId` | `string` | Yes | The ID of the new network ACL to associate with the subnet. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NewAssociationId` | `string \| null` | No | The ID of the new association. |
+
+
+
+---
+
+## replaceNetworkAclEntry
+
+`ec2.replaceNetworkAclEntry`
+
+Replaces an entry (rule) in a network ACL. For more information, see Network ACLs in the Amazon VPC User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceNetworkAclEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkAclId` | `string` | Yes | The ID of the ACL. |
+| `RuleNumber` | `number` | Yes | The rule number of the entry to replace. |
+| `Protocol` | `string` | Yes | The protocol number. A value of "-1" means all protocols. If you specify "-1" or a protocol number other than "6" (TCP), "17" (UDP), or "1" (ICMP), tr… |
+| `RuleAction` | `string` | Yes | Indicates whether to allow or deny the traffic that matches the rule. One of: allow, deny. |
+| `Egress` | `boolean` | Yes | Indicates whether to replace the egress rule. Default: If no value is specified, we replace the ingress rule. |
+| `CidrBlock` | `string` | No | The IPv4 network range to allow or deny, in CIDR notation (for example 172.16.0.0/24). |
+| `Ipv6CidrBlock` | `string` | No | The IPv6 network range to allow or deny, in CIDR notation (for example 2001:bd8:1234:1a00::/64). |
+| `IcmpTypeCode` | `object` | No | ICMP protocol: The ICMP or ICMPv6 type and code. Required if specifying protocol 1 (ICMP) or protocol 58 (ICMPv6) with an IPv6 CIDR block. |
+| `PortRange` | `object` | No | TCP or UDP protocols: The range of ports the rule applies to. Required if specifying protocol 6 (TCP) or 17 (UDP). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IcmpTypeCode full type">
+
+```text
+{
+  Code?: number,
+  Type?: number
+}
+```
+</Accordion>
+
+<Accordion title="PortRange full type">
+
+```text
+{
+  From?: number,
+  To?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replaceRoute
+
+`ec2.replaceRoute`
+
+Replaces an existing route within a route table in a VPC. You must specify either a destination CIDR block or a prefix list ID. You must also specify exactly one of the resources from the parameter list, or reset the local route to its default target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationPrefixListId` | `string` | No | The ID of the prefix list for the route. |
+| `VpcEndpointId` | `string` | No | The ID of a VPC endpoint. Supported for Gateway Load Balancer endpoints only. |
+| `LocalTarget` | `boolean` | No | Specifies whether to reset the local route to its default target (local). |
+| `TransitGatewayId` | `string` | No | The ID of a transit gateway. |
+| `LocalGatewayId` | `string` | No | The ID of the local gateway. |
+| `CarrierGatewayId` | `string` | No | [IPv4 traffic only] The ID of a carrier gateway. |
+| `CoreNetworkArn` | `string` | No | The Amazon Resource Name (ARN) of the core network. |
+| `OdbNetworkArn` | `string` | No | The Amazon Resource Name (ARN) of the ODB network. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `RouteTableId` | `string` | Yes | The ID of the route table. |
+| `DestinationCidrBlock` | `string` | No | The IPv4 CIDR address block used for the destination match. The value that you provide must match the CIDR of an existing route in the table. |
+| `GatewayId` | `string` | No | The ID of an internet gateway or virtual private gateway. |
+| `DestinationIpv6CidrBlock` | `string` | No | The IPv6 CIDR address block used for the destination match. The value that you provide must match the CIDR of an existing route in the table. |
+| `EgressOnlyInternetGatewayId` | `string` | No | [IPv6 traffic only] The ID of an egress-only internet gateway. |
+| `InstanceId` | `string` | No | The ID of a NAT instance in your VPC. |
+| `NetworkInterfaceId` | `string` | No | The ID of a network interface. |
+| `VpcPeeringConnectionId` | `string` | No | The ID of a VPC peering connection. |
+| `NatGatewayId` | `string` | No | [IPv4 traffic only] The ID of a NAT gateway. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replaceRouteTableAssociation
+
+`ec2.replaceRouteTableAssociation`
+
+Changes the route table associated with a given subnet, internet gateway, or virtual private gateway in a VPC. After the operation completes, the subnet or gateway uses the routes in the new route table. For more information about route tables, see Route tables in the Amazon VPC User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceRouteTableAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `AssociationId` | `string` | Yes | The association ID. |
+| `RouteTableId` | `string` | Yes | The ID of the new route table to associate with the subnet. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NewAssociationId` | `string \| null` | No | The ID of the new association. |
+| `AssociationState` | `object \| null` | No | The state of the association. |
+
+<AccordionGroup>
+<Accordion title="AssociationState full type">
+
+```text
+{
+  State?: string | null,
+  StatusMessage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceTransitGatewayRoute
+
+`ec2.replaceTransitGatewayRoute`
+
+Replaces the specified route in the specified transit gateway route table.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceTransitGatewayRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationCidrBlock` | `string` | Yes | The CIDR range used for the destination match. Routing decisions are based on the most specific match. |
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the route table. |
+| `TransitGatewayAttachmentId` | `string` | No | The ID of the attachment. |
+| `Blackhole` | `boolean` | No | Indicates whether traffic matching this route is to be dropped. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Route` | `object \| null` | No | Information about the modified route. |
+
+<AccordionGroup>
+<Accordion title="Route full type">
+
+```text
+{
+  DestinationCidrBlock?: string | null,
+  PrefixListId?: string | null,
+  TransitGatewayRouteTableAnnouncementId?: string | null,
+  TransitGatewayAttachments?: (
+    {
+      ResourceId?: string | null,
+      TransitGatewayAttachmentId?: string | null,
+      ResourceType?: string | null
+    } | null
+  )[] | null,
+  Type?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceVpnTunnel
+
+`ec2.replaceVpnTunnel`
+
+Trigger replacement of specified VPN tunnel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.replaceVpnTunnel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VpnConnectionId` | `string` | Yes | The ID of the Site-to-Site VPN connection. |
+| `VpnTunnelOutsideIpAddress` | `string` | Yes | The external IP address of the VPN tunnel. |
+| `ApplyPendingMaintenance` | `boolean` | No | Trigger pending tunnel endpoint maintenance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Confirmation of replace tunnel operation. |
+
+
+
+---
+
+## reportInstanceStatus
+
+`ec2.reportInstanceStatus`
+
+Submits feedback about the status of an instance. The instance must be in the running state. If your experience with the instance differs from the instance status returned by DescribeInstanceStatus , use ReportInstanceStatus to report your experience with the instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.reportInstanceStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `Instances` | `string[]` | Yes | The instances. |
+| `Status` | `string` | Yes | The status of all instances listed. One of: ok, impaired. |
+| `StartTime` | `string \| number \| Date` | No | The time at which the reported instance health state began. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndTime` | `string \| number \| Date` | No | The time at which the reported instance health state ended. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ReasonCodes` | `string[]` | Yes | The reason codes that describe the health state of your instance. instance-stuck-in-state: My instance is stuck in a state. |
+| `Description` | `string` | No | Descriptive text about the health state of your instance. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## requestSpotFleet
+
+`ec2.requestSpotFleet`
+
+Creates a Spot Fleet request. The Spot Fleet request specifies the total target capacity and the On-Demand target capacity. Amazon EC2 calculates the difference between the total capacity and On-Demand capacity, and launches the difference as Spot capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.requestSpotFleet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SpotFleetRequestConfig` | `object` | Yes | The configuration for the Spot Fleet request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="SpotFleetRequestConfig full type">
+
+```text
+{
+  AllocationStrategy?: string,
+  OnDemandAllocationStrategy?: string,
+  SpotMaintenanceStrategies?: {
+    CapacityRebalance?: {
+      ReplacementStrategy?: string,
+      TerminationDelay?: number
+    }
+  },
+  ClientToken?: string,
+  ExcessCapacityTerminationPolicy?: string,
+  FulfilledCapacity?: number,
+  OnDemandFulfilledCapacity?: number,
+  IamFleetRole: string,
+  LaunchSpecifications?: {
+    AddressingType?: string,
+    BlockDeviceMappings?: {
+      Ebs?: {
+        DeleteOnTermination?: boolean,
+        Iops?: number,
+        SnapshotId?: string,
+        VolumeSize?: number,
+        VolumeType?: string,
+        KmsKeyId?: string,
+        Throughput?: number,
+        OutpostArn?: string,
+        AvailabilityZone?: string,
+        MultiAvailabilityZoneConfiguration?: {
+          ConfigurationType?: string,
+          StandbyAvailabilityZones?: {
+            AvailabilityZone?: string,
+            AvailabilityZoneId?: string
+          }[]
+        },
+        Encrypted?: boolean,
+        VolumeInitializationRate?: number,
+        AvailabilityZoneId?: string,
+        EbsCardIndex?: number
+      },
+      NoDevice?: string,
+      DeviceName?: string,
+      VirtualName?: string
+    }[],
+    EbsOptimized?: boolean,
+    IamInstanceProfile?: {
+      Arn?: string,
+      Name?: string
+    },
+    ImageId?: string,
+    InstanceType?: string,
+    KernelId?: string,
+    KeyName?: string,
+    Monitoring?: {
+      Enabled?: boolean
+    },
+    NetworkInterfaces?: {
+      AssociatePublicIpAddress?: boolean,
+      DeleteOnTermination?: boolean,
+      Description?: string,
+      DeviceIndex?: number,
+      Groups?: string[],
+      Ipv6AddressCount?: number,
+      Ipv6Addresses?: {
+        Ipv6Address?: string,
+        IsPrimaryIpv6?: boolean
+      }[],
+      NetworkInterfaceId?: string,
+      PrivateIpAddress?: string,
+      PrivateIpAddresses?: {
+        Primary?: boolean,
+        PrivateIpAddress?: string
+      }[],
+      SecondaryPrivateIpAddressCount?: number,
+      SubnetId?: string,
+      AssociateCarrierIpAddress?: boolean,
+      InterfaceType?: string,
+      NetworkCardIndex?: number,
+      Ipv4Prefixes?: {
+        Ipv4Prefix?: string
+      }[],
+      Ipv4PrefixCount?: number,
+      Ipv6Prefixes?: {
+        Ipv6Prefix?: string
+      }[],
+      Ipv6PrefixCount?: number,
+      PrimaryIpv6?: boolean,
+      EnaSrdSpecification?: {
+        EnaSrdEnabled?: boolean,
+        EnaSrdUdpSpecification?: {
+          EnaSrdUdpEnabled?: boolean
+        }
+      },
+      ConnectionTrackingSpecification?: {
+        TcpEstablishedTimeout?: number,
+        UdpStreamTimeout?: number,
+        UdpTimeout?: number
+      },
+      EnaQueueCount?: number
+    }[],
+    Placement?: {
+      AvailabilityZone?: string,
+      GroupName?: string,
+      Tenancy?: string,
+      AvailabilityZoneId?: string
+    },
+    RamdiskId?: string,
+    SpotPrice?: string,
+    SubnetId?: string,
+    UserData?: string,
+    WeightedCapacity?: number,
+    TagSpecifications?: {
+      ResourceType?: string,
+      Tags?: {
+        Key?: string,
+        Value?: string
+      }[]
+    }[],
+    InstanceRequirements?: {
+      VCpuCount?: {
+        Min?: number,
+        Max?: number
+      },
+      MemoryMiB?: {
+        Min?: number,
+        Max?: number
+      },
+      CpuManufacturers?: string[],
+      MemoryGiBPerVCpu?: {
+        Min?: number,
+        Max?: number
+      },
+      ExcludedInstanceTypes?: string[],
+      InstanceGenerations?: string[],
+      SpotMaxPricePercentageOverLowestPrice?: number,
+      OnDemandMaxPricePercentageOverLowestPrice?: number,
+      BareMetal?: string,
+      BurstablePerformance?: string,
+      RequireHibernateSupport?: boolean,
+      NetworkInterfaceCount?: {
+        Min?: number,
+        Max?: number
+      },
+      LocalStorage?: string,
+      LocalStorageTypes?: string[],
+      TotalLocalStorageGB?: {
+        Min?: number,
+        Max?: number
+      },
+      BaselineEbsBandwidthMbps?: {
+        Min?: number,
+        Max?: number
+      },
+      AcceleratorTypes?: string[],
+      AcceleratorCount?: {
+        Min?: number,
+        Max?: number
+      },
+      AcceleratorManufacturers?: string[],
+      AcceleratorNames?: string[],
+      AcceleratorTotalMemoryMiB?: {
+        Min?: number,
+        Max?: number
+      },
+      NetworkBandwidthGbps?: {
+        Min?: number,
+        Max?: number
+      },
+      AllowedInstanceTypes?: string[],
+      MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number,
+      BaselinePerformanceFactors?: {
+        Cpu?: {
+          References?: {
+            InstanceFamily?: string
+          }[]
+        }
+      },
+      RequireEncryptionInTransit?: boolean
+    },
+    SecurityGroups?: {
+      GroupId?: string,
+      GroupName?: string
+    }[]
+  }[],
+  LaunchTemplateConfigs?: {
+    LaunchTemplateSpecification?: {
+      LaunchTemplateId?: string,
+      LaunchTemplateName?: string,
+      Version?: string
+    },
+    Overrides?: {
+      InstanceType?: string,
+      SpotPrice?: string,
+      SubnetId?: string,
+      AvailabilityZone?: string,
+      WeightedCapacity?: number,
+      Priority?: number,
+      InstanceRequirements?: {
+        VCpuCount?: {
+          Min?: number,
+          Max?: number
+        },
+        MemoryMiB?: {
+          Min?: number,
+          Max?: number
+        },
+        CpuManufacturers?: string[],
+        MemoryGiBPerVCpu?: {
+          Min?: number,
+          Max?: number
+        },
+        ExcludedInstanceTypes?: string[],
+        InstanceGenerations?: string[],
+        SpotMaxPricePercentageOverLowestPrice?: number,
+        OnDemandMaxPricePercentageOverLowestPrice?: number,
+        BareMetal?: string,
+        BurstablePerformance?: string,
+        RequireHibernateSupport?: boolean,
+        NetworkInterfaceCount?: {
+          Min?: number,
+          Max?: number
+        },
+        LocalStorage?: string,
+        LocalStorageTypes?: string[],
+        TotalLocalStorageGB?: {
+          Min?: number,
+          Max?: number
+        },
+        BaselineEbsBandwidthMbps?: {
+          Min?: number,
+          Max?: number
+        },
+        AcceleratorTypes?: string[],
+        AcceleratorCount?: {
+          Min?: number,
+          Max?: number
+        },
+        AcceleratorManufacturers?: string[],
+        AcceleratorNames?: string[],
+        AcceleratorTotalMemoryMiB?: {
+          Min?: number,
+          Max?: number
+        },
+        NetworkBandwidthGbps?: {
+          Min?: number,
+          Max?: number
+        },
+        AllowedInstanceTypes?: string[],
+        MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number,
+        BaselinePerformanceFactors?: {
+          Cpu?: {
+            References?: {
+              InstanceFamily?: string
+            }[]
+          }
+        },
+        RequireEncryptionInTransit?: boolean
+      },
+      AvailabilityZoneId?: string
+    }[]
+  }[],
+  SpotPrice?: string,
+  TargetCapacity: number,
+  OnDemandTargetCapacity?: number,
+  OnDemandMaxTotalPrice?: string,
+  SpotMaxTotalPrice?: string,
+  TerminateInstancesWithExpiration?: boolean,
+  Type?: string,
+  ValidFrom?: string | number | Date,
+  ValidUntil?: string | number | Date,
+  ReplaceUnhealthyInstances?: boolean,
+  InstanceInterruptionBehavior?: string,
+  LoadBalancersConfig?: {
+    ClassicLoadBalancersConfig?: {
+      ClassicLoadBalancers?: {
+        Name?: string
+      }[]
+    },
+    TargetGroupsConfig?: {
+      TargetGroups?: {
+        Arn?: string
+      }[]
+    }
+  },
+  InstancePoolsToUseCount?: number,
+  Context?: string,
+  TargetCapacityUnitType?: string,
+  TagSpecifications?: {
+    ResourceType?: string,
+    Tags?: {
+      Key?: string,
+      Value?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SpotFleetRequestId` | `string \| null` | No | The ID of the Spot Fleet request. |
+
+
+
+---
+
+## requestSpotInstances
+
+`ec2.requestSpotInstances`
+
+Creates a Spot Instance request. For more information, see Work with Spot Instance in the Amazon EC2 User Guide . We strongly discourage using the RequestSpotInstances API because it is a legacy API with no planned investment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.requestSpotInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LaunchSpecification` | `object` | No | The launch specification. |
+| `TagSpecifications` | `object[]` | No | The key-value pair for tagging the Spot Instance request on creation. |
+| `InstanceInterruptionBehavior` | `string` | No | The behavior when a Spot Instance is interrupted. The default is terminate. One of: hibernate, stop, terminate. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SpotPrice` | `string` | No | The maximum price per unit hour that you are willing to pay for a Spot Instance. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `InstanceCount` | `number` | No | The maximum number of Spot Instances to launch. Default: 1 |
+| `Type` | `string` | No | The Spot Instance request type. Default: one-time One of: one-time, persistent. |
+| `ValidFrom` | `string \| number \| Date` | No | The start date of the request. If this is a one-time request, the request becomes active at this date and time and remains active until all instances… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ValidUntil` | `string \| number \| Date` | No | The end date of the request, in UTC format ( YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `LaunchGroup` | `string` | No | The instance launch group. Launch groups are Spot Instances that launch together and terminate together. |
+| `AvailabilityZoneGroup` | `string` | No | The user-specified name for a logical grouping of requests. When you specify an Availability Zone group in a Spot Instance request, all Spot Instances… |
+| `BlockDurationMinutes` | `number` | No | Deprecated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LaunchSpecification full type">
+
+```text
+{
+  SecurityGroupIds?: string[],
+  SecurityGroups?: string[],
+  AddressingType?: string,
+  BlockDeviceMappings?: {
+    Ebs?: {
+      DeleteOnTermination?: boolean,
+      Iops?: number,
+      SnapshotId?: string,
+      VolumeSize?: number,
+      VolumeType?: string,
+      KmsKeyId?: string,
+      Throughput?: number,
+      OutpostArn?: string,
+      AvailabilityZone?: string,
+      MultiAvailabilityZoneConfiguration?: {
+        ConfigurationType?: string,
+        StandbyAvailabilityZones?: {
+          AvailabilityZone?: string,
+          AvailabilityZoneId?: string
+        }[]
+      },
+      Encrypted?: boolean,
+      VolumeInitializationRate?: number,
+      AvailabilityZoneId?: string,
+      EbsCardIndex?: number
+    },
+    NoDevice?: string,
+    DeviceName?: string,
+    VirtualName?: string
+  }[],
+  EbsOptimized?: boolean,
+  IamInstanceProfile?: {
+    Arn?: string,
+    Name?: string
+  },
+  ImageId?: string,
+  InstanceType?: string,
+  KernelId?: string,
+  KeyName?: string,
+  Monitoring?: {
+    MetricCategoryIds?: string[],
+    Enabled: boolean
+  },
+  NetworkInterfaces?: {
+    AssociatePublicIpAddress?: boolean,
+    DeleteOnTermination?: boolean,
+    Description?: string,
+    DeviceIndex?: number,
+    Groups?: string[],
+    Ipv6AddressCount?: number,
+    Ipv6Addresses?: {
+      Ipv6Address?: string,
+      IsPrimaryIpv6?: boolean
+    }[],
+    NetworkInterfaceId?: string,
+    PrivateIpAddress?: string,
+    PrivateIpAddresses?: {
+      Primary?: boolean,
+      PrivateIpAddress?: string
+    }[],
+    SecondaryPrivateIpAddressCount?: number,
+    SubnetId?: string,
+    AssociateCarrierIpAddress?: boolean,
+    InterfaceType?: string,
+    NetworkCardIndex?: number,
+    Ipv4Prefixes?: {
+      Ipv4Prefix?: string
+    }[],
+    Ipv4PrefixCount?: number,
+    Ipv6Prefixes?: {
+      Ipv6Prefix?: string
+    }[],
+    Ipv6PrefixCount?: number,
+    PrimaryIpv6?: boolean,
+    EnaSrdSpecification?: {
+      EnaSrdEnabled?: boolean,
+      EnaSrdUdpSpecification?: {
+        EnaSrdUdpEnabled?: boolean
+      }
+    },
+    ConnectionTrackingSpecification?: {
+      TcpEstablishedTimeout?: number,
+      UdpStreamTimeout?: number,
+      UdpTimeout?: number
+    },
+    EnaQueueCount?: number
+  }[],
+  Placement?: {
+    AvailabilityZone?: string,
+    GroupName?: string,
+    Tenancy?: string,
+    AvailabilityZoneId?: string
+  },
+  RamdiskId?: string,
+  SubnetId?: string,
+  UserData?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SpotInstanceRequests` | `object[] \| null` | No | The Spot Instance requests. |
+
+<AccordionGroup>
+<Accordion title="SpotInstanceRequests full type">
+
+```text
+(
+  {
+    ActualBlockHourlyPrice?: string | null,
+    AvailabilityZoneGroup?: string | null,
+    BlockDurationMinutes?: number | null,
+    CreateTime?: string | null,
+    Fault?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    InstanceId?: string | null,
+    LaunchGroup?: string | null,
+    LaunchSpecification?: {
+      UserData?: string | null,
+      AddressingType?: string | null,
+      BlockDeviceMappings?: (
+        {
+          Ebs?: {
+            DeleteOnTermination?: boolean | null,
+            Iops?: number | null,
+            SnapshotId?: string | null,
+            VolumeSize?: number | null,
+            VolumeType?: string | null,
+            KmsKeyId?: string | null,
+            Throughput?: number | null,
+            OutpostArn?: string | null,
+            AvailabilityZone?: string | null,
+            MultiAvailabilityZoneConfiguration?: {
+              ConfigurationType?: string | null,
+              StandbyAvailabilityZones?: (
+                {
+                  AvailabilityZone?: string | null,
+                  AvailabilityZoneId?: string | null
+                } | null
+              )[] | null
+            } | null,
+            Encrypted?: boolean | null,
+            VolumeInitializationRate?: number | null,
+            AvailabilityZoneId?: string | null,
+            EbsCardIndex?: number | null
+          } | null,
+          NoDevice?: string | null,
+          DeviceName?: string | null,
+          VirtualName?: string | null
+        } | null
+      )[] | null,
+      EbsOptimized?: boolean | null,
+      IamInstanceProfile?: {
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      ImageId?: string | null,
+      InstanceType?: string | null,
+      KernelId?: string | null,
+      KeyName?: string | null,
+      NetworkInterfaces?: (
+        {
+          AssociatePublicIpAddress?: boolean | null,
+          DeleteOnTermination?: boolean | null,
+          Description?: string | null,
+          DeviceIndex?: number | null,
+          Groups?: (string | null)[] | null,
+          Ipv6AddressCount?: number | null,
+          Ipv6Addresses?: (
+            {
+              Ipv6Address?: string | null,
+              IsPrimaryIpv6?: boolean | null
+            } | null
+          )[] | null,
+          NetworkInterfaceId?: string | null,
+          PrivateIpAddress?: string | null,
+          PrivateIpAddresses?: (
+            {
+              Primary?: boolean | null,
+              PrivateIpAddress?: string | null
+            } | null
+          )[] | null,
+          SecondaryPrivateIpAddressCount?: number | null,
+          SubnetId?: string | null,
+          AssociateCarrierIpAddress?: boolean | null,
+          InterfaceType?: string | null,
+          NetworkCardIndex?: number | null,
+          Ipv4Prefixes?: (
+            {
+              Ipv4Prefix?: string | null
+            } | null
+          )[] | null,
+          Ipv4PrefixCount?: number | null,
+          Ipv6Prefixes?: (
+            {
+              Ipv6Prefix?: string | null
+            } | null
+          )[] | null,
+          Ipv6PrefixCount?: number | null,
+          PrimaryIpv6?: boolean | null,
+          EnaSrdSpecification?: {
+            EnaSrdEnabled?: boolean | null,
+            EnaSrdUdpSpecification?: {
+              EnaSrdUdpEnabled?: boolean | null
+            } | null
+          } | null,
+          ConnectionTrackingSpecification?: {
+            TcpEstablishedTimeout?: number | null,
+            UdpStreamTimeout?: number | null,
+            UdpTimeout?: number | null
+          } | null,
+          EnaQueueCount?: number | null
+        } | null
+      )[] | null,
+      Placement?: {
+        AvailabilityZone?: string | null,
+        GroupName?: string | null,
+        Tenancy?: string | null,
+        AvailabilityZoneId?: string | null
+      } | null,
+      RamdiskId?: string | null,
+      SubnetId?: string | null,
+      SecurityGroups?: (
+        {
+          GroupId?: string | null,
+          GroupName?: string | null
+        } | null
+      )[] | null,
+      Monitoring?: {
+        MetricCategoryIds?: (string | null)[] | null,
+        Enabled?: boolean | null
+      } | null
+    } | null,
+    LaunchedAvailabilityZone?: string | null,
+    LaunchedAvailabilityZoneId?: string | null,
+    ProductDescription?: string | null,
+    SpotInstanceRequestId?: string | null,
+    SpotPrice?: string | null,
+    State?: string | null,
+    Status?: {
+      Code?: string | null,
+      Message?: string | null,
+      UpdateTime?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Type?: string | null,
+    ValidFrom?: string | null,
+    ValidUntil?: string | null,
+    InstanceInterruptionBehavior?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetAddressAttribute
+
+`ec2.resetAddressAttribute`
+
+Resets the attribute of the specified IP address. For requirements, see Using reverse DNS for email applications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetAddressAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AllocationId` | `string` | Yes | [EC2-VPC] The allocation ID. |
+| `Attribute` | `string` | Yes | The attribute of the IP address. One of: domain-name. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Address` | `object \| null` | No | Information about the IP address. |
+
+<AccordionGroup>
+<Accordion title="Address full type">
+
+```text
+{
+  PublicIp?: string | null,
+  AllocationId?: string | null,
+  PtrRecord?: string | null,
+  PtrRecordUpdate?: {
+    Value?: string | null,
+    Status?: string | null,
+    Reason?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetEbsDefaultKmsKeyId
+
+`ec2.resetEbsDefaultKmsKeyId`
+
+Resets the default KMS key for EBS encryption for your account in this Region to the Amazon Web Services managed KMS key for EBS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetEbsDefaultKmsKeyId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KmsKeyId` | `string \| null` | No | The Amazon Resource Name (ARN) of the default KMS key for EBS encryption by default. |
+
+
+
+---
+
+## resetFpgaImageAttribute
+
+`ec2.resetFpgaImageAttribute`
+
+Resets the specified attribute of the specified Amazon FPGA Image (AFI) to its default value. You can only reset the load permission attribute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetFpgaImageAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `FpgaImageId` | `string` | Yes | The ID of the AFI. |
+| `Attribute` | `string` | No | The attribute. One of: loadPermission. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Is true if the request succeeds, and an error otherwise. |
+
+
+
+---
+
+## resetImageAttribute
+
+`ec2.resetImageAttribute`
+
+Resets an attribute of an AMI to its default value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetImageAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attribute` | `string` | Yes | The attribute to reset (currently you can only reset the launch permission attribute). One of: launchPermission. |
+| `ImageId` | `string` | Yes | The ID of the AMI. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resetInstanceAttribute
+
+`ec2.resetInstanceAttribute`
+
+Resets an attribute of an instance to its default value. To reset the kernel or ramdisk, the instance must be in a stopped state. To reset the sourceDestCheck, the instance can be either running or stopped. The sourceDestCheck attribute controls whether source/destination checking is enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetInstanceAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `InstanceId` | `string` | Yes | The ID of the instance. |
+| `Attribute` | `string` | Yes | The attribute to reset. You can only reset the following attributes: kernel \| ramdisk \| sourceDestCheck. One of: instanceType, kernel, ramdisk, userData, disableApiTermination, instanceInitiatedShutdownBehavior, rootDeviceName, blockDeviceMapping, productCodes, sourceDestCheck, groupSet, ebsOptimized, sriovNetSupport, enaSupport, enclaveOptions, disableApiStop. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resetNetworkInterfaceAttribute
+
+`ec2.resetNetworkInterfaceAttribute`
+
+Resets a network interface attribute. You can specify only one attribute at a time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetNetworkInterfaceAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `SourceDestCheck` | `string` | No | The source/destination checking attribute. Resets the value to true. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resetSnapshotAttribute
+
+`ec2.resetSnapshotAttribute`
+
+Resets permission settings for the specified snapshot. For more information about modifying snapshot permissions, see Share a snapshot in the Amazon EBS User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.resetSnapshotAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attribute` | `string` | Yes | The attribute to reset. Currently, only the attribute for permission to create volumes can be reset. One of: productCodes, createVolumePermission. |
+| `SnapshotId` | `string` | Yes | The ID of the snapshot. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## restoreAddressToClassic
+
+`ec2.restoreAddressToClassic`
+
+This action is deprecated. Restores an Elastic IP address that was previously moved to the EC2-VPC platform back to the EC2-Classic platform. You cannot move an Elastic IP address that was originally allocated for use in EC2-VPC.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreAddressToClassic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `PublicIp` | `string` | Yes | The Elastic IP address. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicIp` | `string \| null` | No | The Elastic IP address. |
+| `Status` | `string \| null` | No | The move status for the IP address. One of: MoveInProgress, InVpc, InClassic. |
+
+
+
+---
+
+## restoreImageFromRecycleBin
+
+`ec2.restoreImageFromRecycleBin`
+
+Restores an AMI from the Recycle Bin. For more information, see Recover deleted Amazon EBS snapshots and EBS-back AMIs with Recycle Bin in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreImageFromRecycleBin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string` | Yes | The ID of the AMI to restore. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## restoreManagedPrefixListVersion
+
+`ec2.restoreManagedPrefixListVersion`
+
+Restores the entries from a previous version of a managed prefix list to a new version of the prefix list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreManagedPrefixListVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `PrefixListId` | `string` | Yes | The ID of the prefix list. |
+| `PreviousVersion` | `number` | Yes | The version to restore. |
+| `CurrentVersion` | `number` | Yes | The current version number for the prefix list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PrefixList` | `object \| null` | No | Information about the prefix list. |
+
+<AccordionGroup>
+<Accordion title="PrefixList full type">
+
+```text
+{
+  PrefixListId?: string | null,
+  AddressFamily?: string | null,
+  State?: string | null,
+  StateMessage?: string | null,
+  PrefixListArn?: string | null,
+  PrefixListName?: string | null,
+  MaxEntries?: number | null,
+  Version?: number | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  OwnerId?: string | null,
+  IpamPrefixListResolverTargetId?: string | null,
+  IpamPrefixListResolverSyncEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreSnapshotFromRecycleBin
+
+`ec2.restoreSnapshotFromRecycleBin`
+
+Restores a snapshot from the Recycle Bin. For more information, see Restore snapshots from the Recycle Bin in the Amazon EBS User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreSnapshotFromRecycleBin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string` | Yes | The ID of the snapshot to restore. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string \| null` | No | The ID of the snapshot. |
+| `OutpostArn` | `string \| null` | No | The ARN of the Outpost on which the snapshot is stored. For more information, see Amazon EBS local snapshots on Outposts in the Amazon EBS User Guide… |
+| `Description` | `string \| null` | No | The description for the snapshot. |
+| `Encrypted` | `boolean \| null` | No | Indicates whether the snapshot is encrypted. |
+| `OwnerId` | `string \| null` | No | The ID of the Amazon Web Services account that owns the EBS snapshot. |
+| `Progress` | `string \| null` | No | The progress of the snapshot, as a percentage. |
+| `StartTime` | `string \| null` | No | The time stamp when the snapshot was initiated. ISO 8601 date-time. |
+| `State` | `string \| null` | No | The state of the snapshot. One of: pending, completed, error, recoverable, recovering. |
+| `VolumeId` | `string \| null` | No | The ID of the volume that was used to create the snapshot. |
+| `VolumeSize` | `number \| null` | No | The size of the volume, in GiB. |
+| `SseType` | `string \| null` | No | Reserved for future use. One of: sse-ebs, sse-kms, none. |
+
+
+
+---
+
+## restoreSnapshotTier
+
+`ec2.restoreSnapshotTier`
+
+Restores an archived Amazon EBS snapshot for use temporarily or permanently, or modifies the restore period or restore type for a snapshot that was previously temporarily restored.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreSnapshotTier({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string` | Yes | The ID of the snapshot to restore. |
+| `TemporaryRestoreDays` | `number` | No | Specifies the number of days for which to temporarily restore an archived snapshot. Required for temporary restores only. |
+| `PermanentRestore` | `boolean` | No | Indicates whether to permanently restore an archived snapshot. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string \| null` | No | The ID of the snapshot. |
+| `RestoreStartTime` | `string \| null` | No | The date and time when the snapshot restore process started. ISO 8601 date-time. |
+| `RestoreDuration` | `number \| null` | No | For temporary restores only. The number of days for which the archived snapshot is temporarily restored. |
+| `IsPermanentRestore` | `boolean \| null` | No | Indicates whether the snapshot is permanently restored. true indicates a permanent restore. false indicates a temporary restore. |
+
+
+
+---
+
+## restoreVolumeFromRecycleBin
+
+`ec2.restoreVolumeFromRecycleBin`
+
+Restores a volume from the Recycle Bin. For more information, see Restore volumes from the Recycle Bin in the Amazon EBS User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.restoreVolumeFromRecycleBin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VolumeId` | `string` | Yes | The ID of the volume to restore. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## revokeClientVpnIngress
+
+`ec2.revokeClientVpnIngress`
+
+Removes an ingress authorization rule from a Client VPN endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.revokeClientVpnIngress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientVpnEndpointId` | `string` | Yes | The ID of the Client VPN endpoint with which the authorization rule is associated. |
+| `TargetNetworkCidr` | `string` | Yes | The IPv4 address range, in CIDR notation, of the network for which access is being removed. |
+| `AccessGroupId` | `string` | No | The ID of the Active Directory group for which to revoke access. |
+| `RevokeAllGroups` | `boolean` | No | Indicates whether access should be revoked for all groups for a single TargetNetworkCidr that earlier authorized ingress for all groups using Authoriz… |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `object \| null` | No | The current state of the authorization rule. |
+
+<AccordionGroup>
+<Accordion title="Status full type">
+
+```text
+{
+  Code?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeSecurityGroupEgress
+
+`ec2.revokeSecurityGroupEgress`
+
+Removes the specified outbound (egress) rules from the specified security group. You can specify rules using either rule IDs or security group rule properties. If you use rule properties, the values that you specify (for example, ports) must match the existing rule's values exactly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.revokeSecurityGroupEgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupRuleIds` | `string[]` | No | The IDs of the security group rules. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string` | Yes | The ID of the security group. |
+| `SourceSecurityGroupName` | `string` | No | Not supported. Use a set of IP permissions to specify a destination security group. |
+| `SourceSecurityGroupOwnerId` | `string` | No | Not supported. Use a set of IP permissions to specify a destination security group. |
+| `IpProtocol` | `string` | No | Not supported. Use a set of IP permissions to specify the protocol name or number. |
+| `FromPort` | `number` | No | Not supported. Use a set of IP permissions to specify the port. |
+| `ToPort` | `number` | No | Not supported. Use a set of IP permissions to specify the port. |
+| `CidrIp` | `string` | No | Not supported. Use a set of IP permissions to specify the CIDR. |
+| `IpPermissions` | `object[]` | No | The sets of IP permissions. You can't specify a destination security group and a CIDR IP address range in the same set of permissions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+| `UnknownIpPermissions` | `object[] \| null` | No | The outbound rules that were unknown to the service. In some cases, unknownIpPermissionSet might be in a different format from the request parameter. |
+| `RevokedSecurityGroupRules` | `object[] \| null` | No | Details about the revoked security group rules. |
+
+<AccordionGroup>
+<Accordion title="UnknownIpPermissions full type">
+
+```text
+(
+  {
+    IpProtocol?: string | null,
+    FromPort?: number | null,
+    ToPort?: number | null,
+    UserIdGroupPairs?: (
+      {
+        Description?: string | null,
+        UserId?: string | null,
+        GroupName?: string | null,
+        GroupId?: string | null,
+        VpcId?: string | null,
+        VpcPeeringConnectionId?: string | null,
+        PeeringStatus?: string | null
+      } | null
+    )[] | null,
+    IpRanges?: (
+      {
+        Description?: string | null,
+        CidrIp?: string | null
+      } | null
+    )[] | null,
+    Ipv6Ranges?: (
+      {
+        Description?: string | null,
+        CidrIpv6?: string | null
+      } | null
+    )[] | null,
+    PrefixListIds?: (
+      {
+        Description?: string | null,
+        PrefixListId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="RevokedSecurityGroupRules full type">
+
+```text
+(
+  {
+    SecurityGroupRuleId?: string | null,
+    GroupId?: string | null,
+    IsEgress?: boolean | null,
+    IpProtocol?: string | null,
+    FromPort?: number | null,
+    ToPort?: number | null,
+    CidrIpv4?: string | null,
+    CidrIpv6?: string | null,
+    PrefixListId?: string | null,
+    ReferencedGroupId?: string | null,
+    Description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeSecurityGroupIngress
+
+`ec2.revokeSecurityGroupIngress`
+
+Removes the specified inbound (ingress) rules from a security group. You can specify rules using either rule IDs or security group rule properties. If you use rule properties, the values that you specify (for example, ports) must match the existing rule's values exactly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.revokeSecurityGroupIngress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CidrIp` | `string` | No | The CIDR IP address range. You can't specify this parameter when specifying a source security group. |
+| `FromPort` | `number` | No | If the protocol is TCP or UDP, this is the start of the port range. If the protocol is ICMP, this is the ICMP type or -1 (all ICMP types). |
+| `GroupId` | `string` | No | The ID of the security group. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You must specify either the security group ID or the security group name in the request. |
+| `IpPermissions` | `object[]` | No | The sets of IP permissions. You can't specify a source security group and a CIDR IP address range in the same set of permissions. |
+| `IpProtocol` | `string` | No | The IP protocol name (tcp, udp, icmp) or number (see Protocol Numbers). Use -1 to specify all. |
+| `SourceSecurityGroupName` | `string` | No | [Default VPC] The name of the source security group. You can't specify this parameter in combination with the following parameters: the CIDR IP addres… |
+| `SourceSecurityGroupOwnerId` | `string` | No | Not supported. |
+| `ToPort` | `number` | No | If the protocol is TCP or UDP, this is the end of the port range. If the protocol is ICMP, this is the ICMP code or -1 (all ICMP codes). |
+| `SecurityGroupRuleIds` | `string[]` | No | The IDs of the security group rules. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+| `UnknownIpPermissions` | `object[] \| null` | No | The inbound rules that were unknown to the service. In some cases, unknownIpPermissionSet might be in a different format from the request parameter. |
+| `RevokedSecurityGroupRules` | `object[] \| null` | No | Details about the revoked security group rules. |
+
+<AccordionGroup>
+<Accordion title="UnknownIpPermissions full type">
+
+```text
+(
+  {
+    IpProtocol?: string | null,
+    FromPort?: number | null,
+    ToPort?: number | null,
+    UserIdGroupPairs?: (
+      {
+        Description?: string | null,
+        UserId?: string | null,
+        GroupName?: string | null,
+        GroupId?: string | null,
+        VpcId?: string | null,
+        VpcPeeringConnectionId?: string | null,
+        PeeringStatus?: string | null
+      } | null
+    )[] | null,
+    IpRanges?: (
+      {
+        Description?: string | null,
+        CidrIp?: string | null
+      } | null
+    )[] | null,
+    Ipv6Ranges?: (
+      {
+        Description?: string | null,
+        CidrIpv6?: string | null
+      } | null
+    )[] | null,
+    PrefixListIds?: (
+      {
+        Description?: string | null,
+        PrefixListId?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="RevokedSecurityGroupRules full type">
+
+```text
+(
+  {
+    SecurityGroupRuleId?: string | null,
+    GroupId?: string | null,
+    IsEgress?: boolean | null,
+    IpProtocol?: string | null,
+    FromPort?: number | null,
+    ToPort?: number | null,
+    CidrIpv4?: string | null,
+    CidrIpv6?: string | null,
+    PrefixListId?: string | null,
+    ReferencedGroupId?: string | null,
+    Description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runInstances
+
+`ec2.runInstances`
+
+Launches the specified number of instances using an AMI for which you have permissions. You can specify a number of options, or leave the default options. The following rules apply: If you don't specify a subnet ID, we choose a default subnet from your default VPC for you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.runInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlockDeviceMappings` | `object[]` | No | The block device mapping, which defines the EBS volumes and instance store volumes to attach to the instance at launch. |
+| `ImageId` | `string` | No | The ID of the AMI. An AMI ID is required to launch an instance and must be specified here or in a launch template. |
+| `InstanceType` | `string` | No | The instance type. For more information, see Amazon EC2 Instance Types Guide. One of: a1.medium, a1.large, a1.xlarge, a1.2xlarge, a1.4xlarge, a1.metal, c1.medium, c1.xlarge, c3.large, c3.xlarge, c3.2xlarge, c3.4xlarge, c3.8xlarge, c4.large, c4.xlarge, c4.2xlarge, c4.4xlarge, c4.8xlarge, c5.large, c5.xlarge, c5.2xlarge, c5.4xlarge, c5.9xlarge, c5.12xlarge, c5.18xlarge, c5.24xlarge, c5.metal, c5a.large, c5a.xlarge, c5a.2xlarge, c5a.4xlarge, c5a.8xlarge, c5a.12xlarge, c5a.16xlarge, c5a.24xlarge, c5ad.large, c5ad.xlarge, c5ad.2xlarge, c5ad.4xlarge, c5ad.8xlarge, … (1437 values). |
+| `Ipv6AddressCount` | `number` | No | The number of IPv6 addresses to associate with the primary network interface. Amazon EC2 chooses the IPv6 addresses from the range of your subnet. |
+| `Ipv6Addresses` | `object[]` | No | The IPv6 addresses from the range of the subnet to associate with the primary network interface. |
+| `KernelId` | `string` | No | The ID of the kernel. We recommend that you use PV-GRUB instead of kernels and RAM disks. |
+| `KeyName` | `string` | No | The name of the key pair. For more information, see Create a key pair for your EC2 instance. |
+| `MaxCount` | `number` | Yes | The maximum number of instances to launch. If you specify a value that is more capacity than Amazon EC2 can launch in the target Availability Zone, Am… |
+| `MinCount` | `number` | Yes | The minimum number of instances to launch. If you specify a value that is more capacity than Amazon EC2 can provide in the target Availability Zone, A… |
+| `Monitoring` | `object` | No | Specifies whether detailed monitoring is enabled for the instance. |
+| `Placement` | `object` | No | The placement for the instance. |
+| `RamdiskId` | `string` | No | The ID of the RAM disk to select. Some kernels require additional drivers at launch. |
+| `SecurityGroupIds` | `string[]` | No | The IDs of the security groups. If you specify a network interface, you must specify any security groups as part of the network interface instead of u… |
+| `SecurityGroups` | `string[]` | No | [Default VPC] The names of the security groups. If you specify a network interface, you must specify any security groups as part of the network interf… |
+| `SubnetId` | `string` | No | The ID of the subnet to launch the instance into. If you specify a network interface, you must specify any subnets as part of the network interface in… |
+| `UserData` | `string` | No | The user data to make available to the instance. User data must be base64-encoded. |
+| `ElasticGpuSpecification` | `object[]` | No | An elastic GPU to associate with the instance. Amazon Elastic Graphics reached end of life on January 8, 2024. |
+| `ElasticInferenceAccelerators` | `object[]` | No | An elastic inference accelerator to associate with the instance. Amazon Elastic Inference is no longer available. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the resources that are created during instance launch. |
+| `LaunchTemplate` | `object` | No | The launch template. Any additional parameters that you specify for the new instance overwrite the corresponding parameters included in the launch tem… |
+| `InstanceMarketOptions` | `object` | No | The market (purchasing) option for the instances. For RunInstances , persistent Spot Instance requests are only supported when InstanceInterruptionBeh… |
+| `CreditSpecification` | `object` | No | The credit option for CPU usage of the burstable performance instance. Valid values are standard and unlimited. |
+| `CpuOptions` | `object` | No | The CPU options for the instance. For more information, see Optimize CPU options in the Amazon EC2 User Guide . |
+| `CapacityReservationSpecification` | `object` | No | Information about the Capacity Reservation targeting option. If you do not specify this parameter, the instance's Capacity Reservation preference defa… |
+| `HibernationOptions` | `object` | No | Indicates whether an instance is enabled for hibernation. This parameter is valid only if the instance meets the hibernation prerequisites. |
+| `LicenseSpecifications` | `object[]` | No | The license configurations. |
+| `MetadataOptions` | `object` | No | The metadata options for the instance. For more information, see Configure the Instance Metadata Service options. |
+| `EnclaveOptions` | `object` | No | Indicates whether the instance is enabled for Amazon Web Services Nitro Enclaves. |
+| `PrivateDnsNameOptions` | `object` | No | The options for the instance hostname. The default values are inherited from the subnet. |
+| `MaintenanceOptions` | `object` | No | The maintenance and recovery options for the instance. |
+| `DisableApiStop` | `boolean` | No | Indicates whether an instance is enabled for stop protection. For more information, see Enable stop protection for your EC2 instances. |
+| `EnablePrimaryIpv6` | `boolean` | No | If you’re launching an instance into a dual-stack or IPv6-only subnet, you can enable assigning a primary IPv6 address. |
+| `NetworkPerformanceOptions` | `object` | No | Contains settings for the network performance options for the instance. |
+| `Operator` | `object` | No | Reserved for internal use. |
+| `SecondaryInterfaces` | `object[]` | No | The secondary interfaces to associate with the instance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `DisableApiTermination` | `boolean` | No | Indicates whether termination protection is enabled for the instance. |
+| `InstanceInitiatedShutdownBehavior` | `string` | No | Indicates whether an instance stops or terminates when you initiate shutdown from the instance (using the operating system command for system shutdown… One of: stop, terminate. |
+| `PrivateIpAddress` | `string` | No | The primary IPv4 address. You must specify a value from the IPv4 address range of the subnet. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier you provide to ensure the idempotency of the request. |
+| `AdditionalInfo` | `string` | No | Reserved. |
+| `NetworkInterfaces` | `object[]` | No | The network interfaces to associate with the instance. |
+| `IamInstanceProfile` | `object` | No | The name or Amazon Resource Name (ARN) of an IAM instance profile. |
+| `EbsOptimized` | `boolean` | No | Indicates whether the instance is optimized for Amazon EBS I/O. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="BlockDeviceMappings full type">
+
+```text
+{
+  Ebs?: {
+    DeleteOnTermination?: boolean,
+    Iops?: number,
+    SnapshotId?: string,
+    VolumeSize?: number,
+    VolumeType?: string,
+    KmsKeyId?: string,
+    Throughput?: number,
+    OutpostArn?: string,
+    AvailabilityZone?: string,
+    MultiAvailabilityZoneConfiguration?: {
+      ConfigurationType?: string,
+      StandbyAvailabilityZones?: {
+        AvailabilityZone?: string,
+        AvailabilityZoneId?: string
+      }[]
+    },
+    Encrypted?: boolean,
+    VolumeInitializationRate?: number,
+    AvailabilityZoneId?: string,
+    EbsCardIndex?: number
+  },
+  NoDevice?: string,
+  DeviceName?: string,
+  VirtualName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Ipv6Addresses full type">
+
+```text
+{
+  Ipv6Address?: string,
+  IsPrimaryIpv6?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="Monitoring full type">
+
+```text
+{
+  MetricCategoryIds?: string[],
+  Enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="Placement full type">
+
+```text
+{
+  AvailabilityZoneId?: string,
+  Affinity?: string,
+  GroupName?: string,
+  PartitionNumber?: number,
+  HostId?: string,
+  Tenancy?: string,
+  SpreadDomain?: string,
+  HostResourceGroupArn?: string,
+  GroupId?: string,
+  AvailabilityZone?: string
+}
+```
+</Accordion>
+
+<Accordion title="ElasticGpuSpecification full type">
+
+```text
+{
+  Type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ElasticInferenceAccelerators full type">
+
+```text
+{
+  Type: string,
+  Count?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="LaunchTemplate full type">
+
+```text
+{
+  LaunchTemplateId?: string,
+  LaunchTemplateName?: string,
+  Version?: string
+}
+```
+</Accordion>
+
+<Accordion title="InstanceMarketOptions full type">
+
+```text
+{
+  MarketType?: string,
+  SpotOptions?: {
+    MaxPrice?: string,
+    SpotInstanceType?: string,
+    BlockDurationMinutes?: number,
+    ValidUntil?: string | number | Date,
+    InstanceInterruptionBehavior?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="CreditSpecification full type">
+
+```text
+{
+  CpuCredits: string
+}
+```
+</Accordion>
+
+<Accordion title="CpuOptions full type">
+
+```text
+{
+  CoreCount?: number,
+  ThreadsPerCore?: number,
+  AmdSevSnp?: string,
+  NestedVirtualization?: string
+}
+```
+</Accordion>
+
+<Accordion title="CapacityReservationSpecification full type">
+
+```text
+{
+  CapacityReservationPreference?: string,
+  CapacityReservationTarget?: {
+    CapacityReservationId?: string,
+    CapacityReservationResourceGroupArn?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="HibernationOptions full type">
+
+```text
+{
+  Configured?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="LicenseSpecifications full type">
+
+```text
+{
+  LicenseConfigurationArn?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="MetadataOptions full type">
+
+```text
+{
+  HttpTokens?: string,
+  HttpPutResponseHopLimit?: number,
+  HttpEndpoint?: string,
+  HttpProtocolIpv6?: string,
+  InstanceMetadataTags?: string
+}
+```
+</Accordion>
+
+<Accordion title="EnclaveOptions full type">
+
+```text
+{
+  Enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="PrivateDnsNameOptions full type">
+
+```text
+{
+  HostnameType?: string,
+  EnableResourceNameDnsARecord?: boolean,
+  EnableResourceNameDnsAAAARecord?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="MaintenanceOptions full type">
+
+```text
+{
+  AutoRecovery?: string
+}
+```
+</Accordion>
+
+<Accordion title="NetworkPerformanceOptions full type">
+
+```text
+{
+  BandwidthWeighting?: string
+}
+```
+</Accordion>
+
+<Accordion title="Operator full type">
+
+```text
+{
+  Principal?: string
+}
+```
+</Accordion>
+
+<Accordion title="SecondaryInterfaces full type">
+
+```text
+{
+  DeleteOnTermination?: boolean,
+  DeviceIndex?: number,
+  PrivateIpAddresses?: {
+    PrivateIpAddress: string
+  }[],
+  PrivateIpAddressCount?: number,
+  Ipv6Addresses?: {
+    Ipv6Address?: string
+  }[],
+  Ipv6AddressCount?: number,
+  SecondarySubnetId?: string,
+  InterfaceType?: string,
+  NetworkCardIndex?: number,
+  EnaQueueCount?: number,
+  VlanMode?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="NetworkInterfaces full type">
+
+```text
+{
+  AssociatePublicIpAddress?: boolean,
+  DeleteOnTermination?: boolean,
+  Description?: string,
+  DeviceIndex?: number,
+  Groups?: string[],
+  Ipv6AddressCount?: number,
+  Ipv6Addresses?: {
+    Ipv6Address?: string,
+    IsPrimaryIpv6?: boolean
+  }[],
+  NetworkInterfaceId?: string,
+  PrivateIpAddress?: string,
+  PrivateIpAddresses?: {
+    Primary?: boolean,
+    PrivateIpAddress?: string
+  }[],
+  SecondaryPrivateIpAddressCount?: number,
+  SubnetId?: string,
+  AssociateCarrierIpAddress?: boolean,
+  InterfaceType?: string,
+  NetworkCardIndex?: number,
+  Ipv4Prefixes?: {
+    Ipv4Prefix?: string
+  }[],
+  Ipv4PrefixCount?: number,
+  Ipv6Prefixes?: {
+    Ipv6Prefix?: string
+  }[],
+  Ipv6PrefixCount?: number,
+  PrimaryIpv6?: boolean,
+  EnaSrdSpecification?: {
+    EnaSrdEnabled?: boolean,
+    EnaSrdUdpSpecification?: {
+      EnaSrdUdpEnabled?: boolean
+    }
+  },
+  ConnectionTrackingSpecification?: {
+    TcpEstablishedTimeout?: number,
+    UdpStreamTimeout?: number,
+    UdpTimeout?: number
+  },
+  EnaQueueCount?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="IamInstanceProfile full type">
+
+```text
+{
+  Arn?: string,
+  Name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservationId` | `string \| null` | No | The ID of the reservation. |
+| `OwnerId` | `string \| null` | No | The ID of the Amazon Web Services account that owns the reservation. |
+| `RequesterId` | `string \| null` | No | The ID of the requester that launched the instances on your behalf (for example, Amazon Web Services Management Console or Auto Scaling). |
+| `Groups` | `object[] \| null` | No | Not supported. |
+| `Instances` | `object[] \| null` | No | The instances. |
+
+<AccordionGroup>
+<Accordion title="Groups full type">
+
+```text
+(
+  {
+    GroupId?: string | null,
+    GroupName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Instances full type">
+
+```text
+(
+  {
+    Architecture?: string | null,
+    BlockDeviceMappings?: (
+      {
+        DeviceName?: string | null,
+        Ebs?: {
+          AttachTime?: string | null,
+          DeleteOnTermination?: boolean | null,
+          Status?: string | null,
+          VolumeId?: string | null,
+          AssociatedResource?: string | null,
+          VolumeOwnerId?: string | null,
+          Operator?: {
+            Managed?: boolean | null,
+            Principal?: string | null,
+            HiddenByDefault?: boolean | null
+          } | null,
+          EbsCardIndex?: number | null,
+          MultiAvailabilityZoneConfiguration?: {
+            ConfigurationType?: string | null,
+            StandbyAvailabilityZones?: (
+              {
+                AvailabilityZone?: string | null,
+                AvailabilityZoneId?: string | null
+              } | null
+            )[] | null
+          } | null,
+          TrimState?: string | null
+        } | null
+      } | null
+    )[] | null,
+    ClientToken?: string | null,
+    EbsOptimized?: boolean | null,
+    EnaSupport?: boolean | null,
+    Hypervisor?: string | null,
+    IamInstanceProfile?: {
+      Arn?: string | null,
+      Id?: string | null
+    } | null,
+    InstanceLifecycle?: string | null,
+    ElasticGpuAssociations?: (
+      {
+        ElasticGpuId?: string | null,
+        ElasticGpuAssociationId?: string | null,
+        ElasticGpuAssociationState?: string | null,
+        ElasticGpuAssociationTime?: string | null
+      } | null
+    )[] | null,
+    ElasticInferenceAcceleratorAssociations?: (
+      {
+        ElasticInferenceAcceleratorArn?: string | null,
+        ElasticInferenceAcceleratorAssociationId?: string | null,
+        ElasticInferenceAcceleratorAssociationState?: string | null,
+        ElasticInferenceAcceleratorAssociationTime?: string | null
+      } | null
+    )[] | null,
+    NetworkInterfaces?: (
+      {
+        Association?: {
+          CarrierIp?: string | null,
+          CustomerOwnedIp?: string | null,
+          IpOwnerId?: string | null,
+          PublicDnsName?: string | null,
+          PublicIp?: string | null
+        } | null,
+        Attachment?: {
+          AttachTime?: string | null,
+          AttachmentId?: string | null,
+          DeleteOnTermination?: boolean | null,
+          DeviceIndex?: number | null,
+          Status?: string | null,
+          NetworkCardIndex?: number | null,
+          EnaSrdSpecification?: {
+            EnaSrdEnabled?: boolean | null,
+            EnaSrdUdpSpecification?: {
+              EnaSrdUdpEnabled?: boolean | null
+            } | null
+          } | null,
+          EnaQueueCount?: number | null
+        } | null,
+        Description?: string | null,
+        Groups?: (
+          {
+            GroupId?: string | null,
+            GroupName?: string | null
+          } | null
+        )[] | null,
+        Ipv6Addresses?: (
+          {
+            Ipv6Address?: string | null,
+            IsPrimaryIpv6?: boolean | null
+          } | null
+        )[] | null,
+        MacAddress?: string | null,
+        NetworkInterfaceId?: string | null,
+        OwnerId?: string | null,
+        PrivateDnsName?: string | null,
+        PrivateIpAddress?: string | null,
+        PrivateIpAddresses?: (
+          {
+            Association?: {
+              CarrierIp?: string | null,
+              CustomerOwnedIp?: string | null,
+              IpOwnerId?: string | null,
+              PublicDnsName?: string | null,
+              PublicIp?: string | null
+            } | null,
+            Primary?: boolean | null,
+            PrivateDnsName?: string | null,
+            PrivateIpAddress?: string | null
+          } | null
+        )[] | null,
+        SourceDestCheck?: boolean | null,
+        Status?: string | null,
+        SubnetId?: string | null,
+        VpcId?: string | null,
+        InterfaceType?: string | null,
+        Ipv4Prefixes?: (
+          {
+            Ipv4Prefix?: string | null
+          } | null
+        )[] | null,
+        Ipv6Prefixes?: (
+          {
+            Ipv6Prefix?: string | null
+          } | null
+        )[] | null,
+        ConnectionTrackingConfiguration?: {
+          TcpEstablishedTimeout?: number | null,
+          UdpStreamTimeout?: number | null,
+          UdpTimeout?: number | null
+        } | null,
+        Operator?: {
+          Managed?: boolean | null,
+          Principal?: string | null,
+          HiddenByDefault?: boolean | null
+        } | null
+      } | null
+    )[] | null,
+    OutpostArn?: string | null,
+    RootDeviceName?: string | null,
+    RootDeviceType?: string | null,
+    SecurityGroups?: (
+      {
+        GroupId?: string | null,
+        GroupName?: string | null
+      } | null
+    )[] | null,
+    SourceDestCheck?: boolean | null,
+    SpotInstanceRequestId?: string | null,
+    SriovNetSupport?: string | null,
+    StateReason?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    VirtualizationType?: string | null,
+    CpuOptions?: {
+      CoreCount?: number | null,
+      ThreadsPerCore?: number | null,
+      AmdSevSnp?: string | null,
+      NestedVirtualization?: string | null
+    } | null,
+    CapacityBlockId?: string | null,
+    CapacityReservationId?: string | null,
+    CapacityReservationSpecification?: {
+      CapacityReservationPreference?: string | null,
+      CapacityReservationTarget?: {
+        CapacityReservationId?: string | null,
+        CapacityReservationResourceGroupArn?: string | null
+      } | null
+    } | null,
+    HibernationOptions?: {
+      Configured?: boolean | null
+    } | null,
+    Licenses?: (
+      {
+        LicenseConfigurationArn?: string | null
+      } | null
+    )[] | null,
+    MetadataOptions?: {
+      State?: string | null,
+      HttpTokens?: string | null,
+      HttpPutResponseHopLimit?: number | null,
+      HttpEndpoint?: string | null,
+      HttpProtocolIpv6?: string | null,
+      InstanceMetadataTags?: string | null
+    } | null,
+    EnclaveOptions?: {
+      Enabled?: boolean | null
+    } | null,
+    BootMode?: string | null,
+    PlatformDetails?: string | null,
+    UsageOperation?: string | null,
+    UsageOperationUpdateTime?: string | null,
+    PrivateDnsNameOptions?: {
+      HostnameType?: string | null,
+      EnableResourceNameDnsARecord?: boolean | null,
+      EnableResourceNameDnsAAAARecord?: boolean | null
+    } | null,
+    Ipv6Address?: string | null,
+    TpmSupport?: string | null,
+    MaintenanceOptions?: {
+      AutoRecovery?: string | null,
+      RebootMigration?: string | null
+    } | null,
+    CurrentInstanceBootMode?: string | null,
+    NetworkPerformanceOptions?: {
+      BandwidthWeighting?: string | null
+    } | null,
+    Operator?: {
+      Managed?: boolean | null,
+      Principal?: string | null,
+      HiddenByDefault?: boolean | null
+    } | null,
+    SecondaryInterfaces?: (
+      {
+        Attachment?: {
+          AttachTime?: string | null,
+          AttachmentId?: string | null,
+          DeleteOnTermination?: boolean | null,
+          DeviceIndex?: number | null,
+          Status?: string | null,
+          NetworkCardIndex?: number | null,
+          EnaQueueCount?: number | null
+        } | null,
+        MacAddress?: string | null,
+        SecondaryInterfaceId?: string | null,
+        OwnerId?: string | null,
+        PrivateIpAddresses?: (
+          {
+            PrivateIpAddress?: string | null
+          } | null
+        )[] | null,
+        SourceDestCheck?: boolean | null,
+        Status?: string | null,
+        SecondarySubnetId?: string | null,
+        SecondaryNetworkId?: string | null,
+        InterfaceType?: string | null,
+        Ipv6Addresses?: (
+          {
+            Ipv6Address?: string | null
+          } | null
+        )[] | null,
+        VlanMode?: string | null
+      } | null
+    )[] | null,
+    InstanceId?: string | null,
+    ImageId?: string | null,
+    State?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null,
+    PrivateDnsName?: string | null,
+    PublicDnsName?: string | null,
+    StateTransitionReason?: string | null,
+    KeyName?: string | null,
+    AmiLaunchIndex?: number | null,
+    ProductCodes?: (
+      {
+        ProductCodeId?: string | null,
+        ProductCodeType?: string | null
+      } | null
+    )[] | null,
+    InstanceType?: string | null,
+    LaunchTime?: string | null,
+    Placement?: {
+      AvailabilityZoneId?: string | null,
+      Affinity?: string | null,
+      GroupName?: string | null,
+      PartitionNumber?: number | null,
+      HostId?: string | null,
+      Tenancy?: string | null,
+      SpreadDomain?: string | null,
+      HostResourceGroupArn?: string | null,
+      GroupId?: string | null,
+      AvailabilityZone?: string | null
+    } | null,
+    KernelId?: string | null,
+    RamdiskId?: string | null,
+    Platform?: string | null,
+    Monitoring?: {
+      MetricCategoryIds?: (string | null)[] | null,
+      State?: string | null
+    } | null,
+    SubnetId?: string | null,
+    VpcId?: string | null,
+    PrivateIpAddress?: string | null,
+    PublicIpAddress?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runScheduledInstances
+
+`ec2.runScheduledInstances`
+
+Launches the specified Scheduled Instances. Before you can launch a Scheduled Instance, you must purchase it and obtain an identifier using PurchaseScheduledInstances . You must launch a Scheduled Instance during its scheduled time period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.runScheduledInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that ensures the idempotency of the request. For more information, see Ensuring Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `InstanceCount` | `number` | No | The number of instances. Default: 1 |
+| `LaunchSpecification` | `object` | Yes | The launch specification. You must match the instance type, Availability Zone, network, and platform of the schedule that you purchased. |
+| `ScheduledInstanceId` | `string` | Yes | The Scheduled Instance ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LaunchSpecification full type">
+
+```text
+{
+  BlockDeviceMappings?: {
+    DeviceName?: string,
+    Ebs?: {
+      DeleteOnTermination?: boolean,
+      Encrypted?: boolean,
+      Iops?: number,
+      SnapshotId?: string,
+      VolumeSize?: number,
+      VolumeType?: string
+    },
+    NoDevice?: string,
+    VirtualName?: string
+  }[],
+  EbsOptimized?: boolean,
+  IamInstanceProfile?: {
+    Arn?: string,
+    Name?: string
+  },
+  ImageId: string,
+  InstanceType?: string,
+  KernelId?: string,
+  KeyName?: string,
+  Monitoring?: {
+    Enabled?: boolean
+  },
+  NetworkInterfaces?: {
+    AssociatePublicIpAddress?: boolean,
+    DeleteOnTermination?: boolean,
+    Description?: string,
+    DeviceIndex?: number,
+    Groups?: string[],
+    Ipv6AddressCount?: number,
+    Ipv6Addresses?: {
+      Ipv6Address?: string
+    }[],
+    NetworkInterfaceId?: string,
+    PrivateIpAddress?: string,
+    PrivateIpAddressConfigs?: {
+      Primary?: boolean,
+      PrivateIpAddress?: string
+    }[],
+    SecondaryPrivateIpAddressCount?: number,
+    SubnetId?: string
+  }[],
+  Placement?: {
+    AvailabilityZone?: string,
+    GroupName?: string
+  },
+  RamdiskId?: string,
+  SecurityGroupIds?: string[],
+  SubnetId?: string,
+  UserData?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIdSet` | `(string \| null)[] \| null` | No | The IDs of the newly launched instances. |
+
+
+
+---
+
+## searchLocalGatewayRoutes
+
+`ec2.searchLocalGatewayRoutes`
+
+Searches for routes in the specified local gateway route table.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.searchLocalGatewayRoutes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableId` | `string` | Yes | The ID of the local gateway route table. |
+| `Filters` | `object[]` | No | One or more filters. prefix-list-id - The ID of the prefix list. route-search.exact-match - The exact match of the specified filter. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Routes` | `object[] \| null` | No | Information about the routes. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="Routes full type">
+
+```text
+(
+  {
+    DestinationCidrBlock?: string | null,
+    LocalGatewayVirtualInterfaceGroupId?: string | null,
+    Type?: string | null,
+    State?: string | null,
+    LocalGatewayRouteTableId?: string | null,
+    LocalGatewayRouteTableArn?: string | null,
+    OwnerId?: string | null,
+    SubnetId?: string | null,
+    CoipPoolId?: string | null,
+    NetworkInterfaceId?: string | null,
+    DestinationPrefixListId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTransitGatewayMulticastGroups
+
+`ec2.searchTransitGatewayMulticastGroups`
+
+Searches one or more transit gateway multicast groups and returns the group membership information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.searchTransitGatewayMulticastGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomainId` | `string` | Yes | The ID of the transit gateway multicast domain. |
+| `Filters` | `object[]` | No | One or more filters. The possible values are: group-ip-address - The IP address of the transit gateway multicast group. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MulticastGroups` | `object[] \| null` | No | Information about the transit gateway multicast group. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="MulticastGroups full type">
+
+```text
+(
+  {
+    GroupIpAddress?: string | null,
+    TransitGatewayAttachmentId?: string | null,
+    SubnetId?: string | null,
+    ResourceId?: string | null,
+    ResourceType?: string | null,
+    ResourceOwnerId?: string | null,
+    NetworkInterfaceId?: string | null,
+    GroupMember?: boolean | null,
+    GroupSource?: boolean | null,
+    MemberType?: string | null,
+    SourceType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchTransitGatewayRoutes
+
+`ec2.searchTransitGatewayRoutes`
+
+Searches for routes in the specified transit gateway route table.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.searchTransitGatewayRoutes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `Filters` | `object[]` | Yes | One or more filters. The possible values are: attachment.transit-gateway-attachment-id- The id of the transit gateway attachment. |
+| `MaxResults` | `number` | No | The maximum number of routes to return. If a value is not provided, the default is 1000. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Routes` | `object[] \| null` | No | Information about the routes. |
+| `AdditionalRoutesAvailable` | `boolean \| null` | No | Indicates whether there are additional routes available. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="Routes full type">
+
+```text
+(
+  {
+    DestinationCidrBlock?: string | null,
+    PrefixListId?: string | null,
+    TransitGatewayRouteTableAnnouncementId?: string | null,
+    TransitGatewayAttachments?: (
+      {
+        ResourceId?: string | null,
+        TransitGatewayAttachmentId?: string | null,
+        ResourceType?: string | null
+      } | null
+    )[] | null,
+    Type?: string | null,
+    State?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendDiagnosticInterrupt
+
+`ec2.sendDiagnosticInterrupt`
+
+Sends a diagnostic interrupt to the specified Amazon EC2 instance to trigger a kernel panic (on Linux instances), or a blue screen / stop error (on Windows instances). For instances based on Intel and AMD processors, the interrupt is received as a non-maskable interrupt (NMI).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.sendDiagnosticInterrupt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The ID of the instance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startDeclarativePoliciesReport
+
+`ec2.startDeclarativePoliciesReport`
+
+Generates an account status report. The report is generated asynchronously, and can take several hours to complete. The report provides the current status of all attributes supported by declarative policies for the accounts within the specified scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.startDeclarativePoliciesReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `S3Bucket` | `string` | Yes | The name of the S3 bucket where the report will be saved. The bucket must be in the same Region where the report generation request is made. |
+| `S3Prefix` | `string` | No | The prefix for your S3 object. |
+| `TargetId` | `string` | Yes | The root ID, organizational unit ID, or account ID. Format: For root: r-ab12 For OU: ou-ab12-cdef1234 For account: 123456789012 |
+| `TagSpecifications` | `object[]` | No | The tags to apply. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportId` | `string \| null` | No | The ID of the report. |
+
+
+
+---
+
+## startInstances
+
+`ec2.startInstances`
+
+Starts an Amazon EBS-backed instance that you've previously stopped. Instances that use Amazon EBS volumes as their root devices can be quickly stopped and started. When an instance is stopped, the compute resources are released and you are not billed for instance usage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.startInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The IDs of the instances. |
+| `AdditionalInfo` | `string` | No | Reserved. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartingInstances` | `object[] \| null` | No | Information about the started instances. |
+
+<AccordionGroup>
+<Accordion title="StartingInstances full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    CurrentState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null,
+    PreviousState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startNetworkInsightsAccessScopeAnalysis
+
+`ec2.startNetworkInsightsAccessScopeAnalysis`
+
+Starts analyzing the specified Network Access Scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.startNetworkInsightsAccessScopeAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeId` | `string` | Yes | The ID of the Network Access Scope. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `TagSpecifications` | `object[]` | No | The tags to apply. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeAnalysis` | `object \| null` | No | The Network Access Scope analysis. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsAccessScopeAnalysis full type">
+
+```text
+{
+  NetworkInsightsAccessScopeAnalysisId?: string | null,
+  NetworkInsightsAccessScopeAnalysisArn?: string | null,
+  NetworkInsightsAccessScopeId?: string | null,
+  Status?: string | null,
+  StatusMessage?: string | null,
+  WarningMessage?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  FindingsFound?: string | null,
+  AnalyzedEniCount?: number | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startNetworkInsightsAnalysis
+
+`ec2.startNetworkInsightsAnalysis`
+
+Starts analyzing the specified path. If the path is reachable, the operation returns the shortest feasible path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.startNetworkInsightsAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsPathId` | `string` | Yes | The ID of the path. |
+| `AdditionalAccounts` | `string[]` | No | The member accounts that contain resources that the path can traverse. |
+| `FilterInArns` | `string[]` | No | The Amazon Resource Names (ARN) of the resources that the path must traverse. |
+| `FilterOutArns` | `string[]` | No | The Amazon Resource Names (ARN) of the resources that the path will ignore. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `TagSpecifications` | `object[]` | No | The tags to apply. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAnalysis` | `object \| null` | No | Information about the network insights analysis. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsAnalysis full type">
+
+```text
+{
+  NetworkInsightsAnalysisId?: string | null,
+  NetworkInsightsAnalysisArn?: string | null,
+  NetworkInsightsPathId?: string | null,
+  AdditionalAccounts?: (string | null)[] | null,
+  FilterInArns?: (string | null)[] | null,
+  FilterOutArns?: (string | null)[] | null,
+  StartDate?: string | null,
+  Status?: string | null,
+  StatusMessage?: string | null,
+  WarningMessage?: string | null,
+  NetworkPathFound?: boolean | null,
+  ForwardPathComponents?: (
+    {
+      SequenceNumber?: number | null,
+      AclRule?: {
+        Cidr?: string | null,
+        Egress?: boolean | null,
+        PortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        Protocol?: string | null,
+        RuleAction?: string | null,
+        RuleNumber?: number | null
+      } | null,
+      AttachedTo?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Component?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      DestinationVpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      OutboundHeader?: {
+        DestinationAddresses?: (string | null)[] | null,
+        DestinationPortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocol?: string | null,
+        SourceAddresses?: (string | null)[] | null,
+        SourcePortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null
+      } | null,
+      InboundHeader?: {
+        DestinationAddresses?: (string | null)[] | null,
+        DestinationPortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocol?: string | null,
+        SourceAddresses?: (string | null)[] | null,
+        SourcePortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null
+      } | null,
+      RouteTableRoute?: {
+        DestinationCidr?: string | null,
+        DestinationPrefixListId?: string | null,
+        EgressOnlyInternetGatewayId?: string | null,
+        GatewayId?: string | null,
+        InstanceId?: string | null,
+        NatGatewayId?: string | null,
+        NetworkInterfaceId?: string | null,
+        Origin?: string | null,
+        TransitGatewayId?: string | null,
+        VpcPeeringConnectionId?: string | null,
+        State?: string | null,
+        CarrierGatewayId?: string | null,
+        CoreNetworkArn?: string | null,
+        LocalGatewayId?: string | null
+      } | null,
+      SecurityGroupRule?: {
+        Cidr?: string | null,
+        Direction?: string | null,
+        SecurityGroupId?: string | null,
+        PortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        PrefixListId?: string | null,
+        Protocol?: string | null
+      } | null,
+      SourceVpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Subnet?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Vpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      AdditionalDetails?: (
+        {
+          AdditionalDetailType?: string | null,
+          Component?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpcEndpointService?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          RuleOptions?: (
+            {
+              Keyword?: string | null,
+              Settings?: (string | null)[] | null
+            } | null
+          )[] | null,
+          RuleGroupTypePairs?: (
+            {
+              RuleGroupArn?: string | null,
+              RuleGroupType?: string | null
+            } | null
+          )[] | null,
+          RuleGroupRuleOptionsPairs?: (
+            {
+              RuleGroupArn?: string | null,
+              RuleOptions?: (
+                {
+                  Keyword?: string | null,
+                  Settings?: (string | null)[] | null
+                } | null
+              )[] | null
+            } | null
+          )[] | null,
+          ServiceName?: string | null,
+          LoadBalancers?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      TransitGateway?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      TransitGatewayRouteTableRoute?: {
+        DestinationCidr?: string | null,
+        State?: string | null,
+        RouteOrigin?: string | null,
+        PrefixListId?: string | null,
+        AttachmentId?: string | null,
+        ResourceId?: string | null,
+        ResourceType?: string | null
+      } | null,
+      TransitGatewayPolicyTableEntry?: {
+        RuleNumber?: number | null,
+        Protocol?: string | null,
+        SourceCidr?: string | null,
+        DestinationCidr?: string | null,
+        SourcePortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        DestinationPortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        TargetRouteTableId?: string | null
+      } | null,
+      Explanations?: (
+        {
+          Acl?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          AclRule?: {
+            Cidr?: string | null,
+            Egress?: boolean | null,
+            PortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            Protocol?: string | null,
+            RuleAction?: string | null,
+            RuleNumber?: number | null
+          } | null,
+          Address?: string | null,
+          Addresses?: (string | null)[] | null,
+          AttachedTo?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          AvailabilityZones?: (string | null)[] | null,
+          AvailabilityZoneIds?: (string | null)[] | null,
+          Cidrs?: (string | null)[] | null,
+          Component?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          CustomerGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Destination?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          DestinationVpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Direction?: string | null,
+          ExplanationCode?: string | null,
+          IngressRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          InternetGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          LoadBalancerArn?: string | null,
+          ClassicLoadBalancerListener?: {
+            LoadBalancerPort?: number | null,
+            InstancePort?: number | null
+          } | null,
+          LoadBalancerListenerPort?: number | null,
+          LoadBalancerTarget?: {
+            Address?: string | null,
+            AvailabilityZone?: string | null,
+            AvailabilityZoneId?: string | null,
+            Instance?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Port?: number | null
+          } | null,
+          LoadBalancerTargetGroup?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          LoadBalancerTargetGroups?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null,
+          LoadBalancerTargetPort?: number | null,
+          ElasticLoadBalancerListener?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          MissingComponent?: string | null,
+          NatGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          NetworkInterface?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          PacketField?: string | null,
+          VpcPeeringConnection?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Port?: number | null,
+          PortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          PrefixList?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Protocols?: (string | null)[] | null,
+          RouteTableRoute?: {
+            DestinationCidr?: string | null,
+            DestinationPrefixListId?: string | null,
+            EgressOnlyInternetGatewayId?: string | null,
+            GatewayId?: string | null,
+            InstanceId?: string | null,
+            NatGatewayId?: string | null,
+            NetworkInterfaceId?: string | null,
+            Origin?: string | null,
+            TransitGatewayId?: string | null,
+            VpcPeeringConnectionId?: string | null,
+            State?: string | null,
+            CarrierGatewayId?: string | null,
+            CoreNetworkArn?: string | null,
+            LocalGatewayId?: string | null
+          } | null,
+          RouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SecurityGroup?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SecurityGroupRule?: {
+            Cidr?: string | null,
+            Direction?: string | null,
+            SecurityGroupId?: string | null,
+            PortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            PrefixListId?: string | null,
+            Protocol?: string | null
+          } | null,
+          SecurityGroups?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null,
+          SourceVpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          State?: string | null,
+          Subnet?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SubnetRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Vpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpcEndpoint?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpnConnection?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpnGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayRouteTableRoute?: {
+            DestinationCidr?: string | null,
+            State?: string | null,
+            RouteOrigin?: string | null,
+            PrefixListId?: string | null,
+            AttachmentId?: string | null,
+            ResourceId?: string | null,
+            ResourceType?: string | null
+          } | null,
+          TransitGatewayPolicyTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayPolicyTableEntry?: {
+            RuleNumber?: number | null,
+            Protocol?: string | null,
+            SourceCidr?: string | null,
+            DestinationCidr?: string | null,
+            SourcePortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            DestinationPortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            TargetRouteTableId?: string | null
+          } | null,
+          TransitGatewayAttachment?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          ComponentAccount?: string | null,
+          ComponentRegion?: string | null,
+          FirewallStatelessRule?: {
+            RuleGroupArn?: string | null,
+            Sources?: (string | null)[] | null,
+            Destinations?: (string | null)[] | null,
+            SourcePorts?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            DestinationPorts?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            Protocols?: (number | null)[] | null,
+            RuleAction?: string | null,
+            Priority?: number | null
+          } | null,
+          FirewallStatefulRule?: {
+            RuleGroupArn?: string | null,
+            Sources?: (string | null)[] | null,
+            Destinations?: (string | null)[] | null,
+            SourcePorts?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            DestinationPorts?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            Protocol?: string | null,
+            RuleAction?: string | null,
+            Direction?: string | null
+          } | null
+        } | null
+      )[] | null,
+      ElasticLoadBalancerListener?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      FirewallStatelessRule?: {
+        RuleGroupArn?: string | null,
+        Sources?: (string | null)[] | null,
+        Destinations?: (string | null)[] | null,
+        SourcePorts?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        DestinationPorts?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocols?: (number | null)[] | null,
+        RuleAction?: string | null,
+        Priority?: number | null
+      } | null,
+      FirewallStatefulRule?: {
+        RuleGroupArn?: string | null,
+        Sources?: (string | null)[] | null,
+        Destinations?: (string | null)[] | null,
+        SourcePorts?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        DestinationPorts?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocol?: string | null,
+        RuleAction?: string | null,
+        Direction?: string | null
+      } | null,
+      ServiceName?: string | null
+    } | null
+  )[] | null,
+  ReturnPathComponents?: (
+    {
+      SequenceNumber?: number | null,
+      AclRule?: {
+        Cidr?: string | null,
+        Egress?: boolean | null,
+        PortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        Protocol?: string | null,
+        RuleAction?: string | null,
+        RuleNumber?: number | null
+      } | null,
+      AttachedTo?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Component?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      DestinationVpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      OutboundHeader?: {
+        DestinationAddresses?: (string | null)[] | null,
+        DestinationPortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocol?: string | null,
+        SourceAddresses?: (string | null)[] | null,
+        SourcePortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null
+      } | null,
+      InboundHeader?: {
+        DestinationAddresses?: (string | null)[] | null,
+        DestinationPortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null,
+        Protocol?: string | null,
+        SourceAddresses?: (string | null)[] | null,
+        SourcePortRanges?: (
+          {
+            From?: number | null,
+            To?: number | null
+          } | null
+        )[] | null
+      } | null,
+      RouteTableRoute?: {
+        DestinationCidr?: string | null,
+        DestinationPrefixListId?: string | null,
+        EgressOnlyInternetGatewayId?: string | null,
+        GatewayId?: string | null,
+        InstanceId?: string | null,
+        NatGatewayId?: string | null,
+        NetworkInterfaceId?: string | null,
+        Origin?: string | null,
+        TransitGatewayId?: string | null,
+        VpcPeeringConnectionId?: string | null,
+        State?: string | null,
+        CarrierGatewayId?: string | null,
+        CoreNetworkArn?: string | null,
+        LocalGatewayId?: string | null
+      } | null,
+      SecurityGroupRule?: {
+        Cidr?: string | null,
+        Direction?: string | null,
+        SecurityGroupId?: string | null,
+        PortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        PrefixListId?: string | null,
+        Protocol?: string | null
+      } | null,
+      SourceVpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Subnet?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      Vpc?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      AdditionalDetails?: (
+        {
+          AdditionalDetailType?: string | null,
+          Component?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpcEndpointService?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          RuleOptions?: (
+            {
+              Keyword?: string | null,
+              Settings?: (string | null)[] | null
+            } | null
+          )[] | null,
+          RuleGroupTypePairs?: (
+            {
+              RuleGroupArn?: string | null,
+              RuleGroupType?: string | null
+            } | null
+          )[] | null,
+          RuleGroupRuleOptionsPairs?: (
+            {
+              RuleGroupArn?: string | null,
+              RuleOptions?: (
+                {
+                  Keyword?: string | null,
+                  Settings?: (string | null)[] | null
+                } | null
+              )[] | null
+            } | null
+          )[] | null,
+          ServiceName?: string | null,
+          LoadBalancers?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      TransitGateway?: {
+        Id?: string | null,
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      TransitGatewayRouteTableRoute?: {
+        DestinationCidr?: string | null,
+        State?: string | null,
+        RouteOrigin?: string | null,
+        PrefixListId?: string | null,
+        AttachmentId?: string | null,
+        ResourceId?: string | null,
+        ResourceType?: string | null
+      } | null,
+      TransitGatewayPolicyTableEntry?: {
+        RuleNumber?: number | null,
+        Protocol?: string | null,
+        SourceCidr?: string | null,
+        DestinationCidr?: string | null,
+        SourcePortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        DestinationPortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        TargetRouteTableId?: string | null
+      } | null,
+      Explanations?: (
+        {
+          Acl?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          AclRule?: {
+            Cidr?: string | null,
+            Egress?: boolean | null,
+            PortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            Protocol?: string | null,
+            RuleAction?: string | null,
+            RuleNumber?: number | null
+          } | null,
+          Address?: string | null,
+          Addresses?: (string | null)[] | null,
+          AttachedTo?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          AvailabilityZones?: (string | null)[] | null,
+          AvailabilityZoneIds?: (string | null)[] | null,
+          Cidrs?: (string | null)[] | null,
+          Component?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          CustomerGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Destination?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          DestinationVpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Direction?: string | null,
+          ExplanationCode?: string | null,
+          IngressRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          InternetGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          LoadBalancerArn?: string | null,
+          ClassicLoadBalancerListener?: {
+            LoadBalancerPort?: number | null,
+            InstancePort?: number | null
+          } | null,
+          LoadBalancerListenerPort?: number | null,
+          LoadBalancerTarget?: {
+            Address?: string | null,
+            AvailabilityZone?: string | null,
+            AvailabilityZoneId?: string | null,
+            Instance?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Port?: number | null
+          } | null,
+          LoadBalancerTargetGroup?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          LoadBalancerTargetGroups?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null,
+          LoadBalancerTargetPort?: number | null,
+          ElasticLoadBalancerListener?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          MissingComponent?: string | null,
+          NatGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          NetworkInterface?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          PacketField?: string | null,
+          VpcPeeringConnection?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Port?: number | null,
+          PortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          PrefixList?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Protocols?: (string | null)[] | null,
+          RouteTableRoute?: {
+            DestinationCidr?: string | null,
+            DestinationPrefixListId?: string | null,
+            EgressOnlyInternetGatewayId?: string | null,
+            GatewayId?: string | null,
+            InstanceId?: string | null,
+            NatGatewayId?: string | null,
+            NetworkInterfaceId?: string | null,
+            Origin?: string | null,
+            TransitGatewayId?: string | null,
+            VpcPeeringConnectionId?: string | null,
+            State?: string | null,
+            CarrierGatewayId?: string | null,
+            CoreNetworkArn?: string | null,
+            LocalGatewayId?: string | null
+          } | null,
+          RouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SecurityGroup?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SecurityGroupRule?: {
+            Cidr?: string | null,
+            Direction?: string | null,
+            SecurityGroupId?: string | null,
+            PortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            PrefixListId?: string | null,
+            Protocol?: string | null
+          } | null,
+          SecurityGroups?: (
+            {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null
+          )[] | null,
+          SourceVpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          State?: string | null,
+          Subnet?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          SubnetRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          Vpc?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpcEndpoint?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpnConnection?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          VpnGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGateway?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayRouteTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayRouteTableRoute?: {
+            DestinationCidr?: string | null,
+            State?: string | null,
+            RouteOrigin?: string | null,
+            PrefixListId?: string | null,
+            AttachmentId?: string | null,
+            ResourceId?: string | null,
+            ResourceType?: string | null
+          } | null,
+          TransitGatewayPolicyTable?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          TransitGatewayPolicyTableEntry?: {
+            RuleNumber?: number | null,
+            Protocol?: string | null,
+            SourceCidr?: string | null,
+            DestinationCidr?: string | null,
+            SourcePortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            DestinationPortRange?: {
+              From?: number | null,
+              To?: number | null
+            } | null,
+            TargetRouteTableId?: string | null
+          } | null,
+          TransitGatewayAttachment?: {
+            Id?: string | null,
+            Arn?: string | null,
+            Name?: string | null
+          } | null,
+          ComponentAccount?: string | null,
+          ComponentRegion?: string | null,
+          FirewallStatelessRule?: {
+            RuleGroupArn?: string | null,
+            Sources?: (string | null)[] | null,
+            Destinations?: (string | null)[] | null,
+            SourcePorts?: (
+              {
+                From?: number | null,
+… 390 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startVpcEndpointServicePrivateDnsVerification
+
+`ec2.startVpcEndpointServicePrivateDnsVerification`
+
+Initiates the verification process to prove that the service provider owns the private DNS name domain for the endpoint service. The service provider must successfully perform the verification before the consumer can use the name to access the service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.startVpcEndpointServicePrivateDnsVerification({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ServiceId` | `string` | Yes | The ID of the endpoint service. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnValue` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, it returns an error. |
+
+
+
+---
+
+## stopInstances
+
+`ec2.stopInstances`
+
+Stops an Amazon EBS-backed instance. You can restart your instance at any time using the StartInstances API. For more information, see Stop and start Amazon EC2 instances in the Amazon EC2 User Guide . When you stop or hibernate an instance, we shut it down.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.stopInstances({
+	InstanceIds: ['i-0123456789abcdef0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The IDs of the instances. |
+| `Hibernate` | `boolean` | No | Hibernates the instance if the instance was enabled for hibernation at launch. |
+| `SkipOsShutdown` | `boolean` | No | Specifies whether to bypass the graceful OS shutdown process when the instance is stopped. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `Force` | `boolean` | No | Forces the instance to stop. The instance will first attempt a graceful shutdown, which includes flushing file system caches and metadata. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StoppingInstances` | `object[] \| null` | No | Information about the stopped instances. |
+
+<AccordionGroup>
+<Accordion title="StoppingInstances full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    CurrentState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null,
+    PreviousState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminateClientVpnConnections
+
+`ec2.terminateClientVpnConnections`
+
+Terminates active Client VPN endpoint connections. This action can be used to terminate a specific client connection, or up to five connections established by a specific user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.terminateClientVpnConnections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientVpnEndpointId` | `string` | Yes | The ID of the Client VPN endpoint to which the client is connected. |
+| `ConnectionId` | `string` | No | The ID of the client connection to be terminated. |
+| `Username` | `string` | No | The name of the user who initiated the connection. Use this option to terminate all active connections for the specified user. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientVpnEndpointId` | `string \| null` | No | The ID of the Client VPN endpoint. |
+| `Username` | `string \| null` | No | The user who established the terminated client connections. |
+| `ConnectionStatuses` | `object[] \| null` | No | The current state of the client connections. |
+
+<AccordionGroup>
+<Accordion title="ConnectionStatuses full type">
+
+```text
+(
+  {
+    ConnectionId?: string | null,
+    PreviousStatus?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    CurrentStatus?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminateInstances
+
+`ec2.terminateInstances`
+
+Terminates (deletes) the specified instances. This operation is idempotent; if you terminate an instance more than once, each call succeeds. Terminating an instance is permanent and irreversible. After you terminate an instance, you can no longer connect to it, and it can't be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.terminateInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The IDs of the instances. Constraints: Up to 1000 instance IDs. We recommend breaking up this request into smaller batches. |
+| `Force` | `boolean` | No | Forces the instances to terminate. The instance will first attempt a graceful shutdown, which includes flushing file system caches and metadata. |
+| `SkipOsShutdown` | `boolean` | No | Specifies whether to bypass the graceful OS shutdown process when the instance is terminated. Default: false |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TerminatingInstances` | `object[] \| null` | No | Information about the terminated instances. |
+
+<AccordionGroup>
+<Accordion title="TerminatingInstances full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    CurrentState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null,
+    PreviousState?: {
+      Code?: number | null,
+      Name?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassignIpv6Addresses
+
+`ec2.unassignIpv6Addresses`
+
+Unassigns the specified IPv6 addresses or Prefix Delegation prefixes from a network interface.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignIpv6Addresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ipv6Prefixes` | `string[]` | No | The IPv6 prefixes to unassign from the network interface. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `Ipv6Addresses` | `string[]` | No | The IPv6 addresses to unassign from the network interface. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfaceId` | `string \| null` | No | The ID of the network interface. |
+| `UnassignedIpv6Addresses` | `(string \| null)[] \| null` | No | The IPv6 addresses that have been unassigned from the network interface. |
+| `UnassignedIpv6Prefixes` | `(string \| null)[] \| null` | No | The IPv6 prefixes that have been unassigned from the network interface. |
+
+
+
+---
+
+## unassignPrivateIpAddresses
+
+`ec2.unassignPrivateIpAddresses`
+
+Unassigns the specified secondary private IP addresses or IPv4 Prefix Delegation prefixes from a network interface.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignPrivateIpAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ipv4Prefixes` | `string[]` | No | The IPv4 prefixes to unassign from the network interface. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `PrivateIpAddresses` | `string[]` | No | The secondary private IP addresses to unassign from the network interface. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unassignPrivateNatGatewayAddress
+
+`ec2.unassignPrivateNatGatewayAddress`
+
+Unassigns secondary private IPv4 addresses from a private NAT gateway. You cannot unassign your primary private IP. For more information, see Edit secondary IP address associations in the Amazon VPC User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignPrivateNatGatewayAddress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGatewayId` | `string` | Yes | The ID of the NAT gateway. |
+| `PrivateIpAddresses` | `string[]` | Yes | The private IPv4 addresses you want to unassign. |
+| `MaxDrainDurationSeconds` | `number` | No | The maximum amount of time to wait (in seconds) before forcibly releasing the IP addresses if connections are still in progress. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGatewayId` | `string \| null` | No | The ID of the NAT gateway. |
+| `NatGatewayAddresses` | `object[] \| null` | No | Information about the NAT gateway IP addresses. |
+
+<AccordionGroup>
+<Accordion title="NatGatewayAddresses full type">
+
+```text
+(
+  {
+    AllocationId?: string | null,
+    NetworkInterfaceId?: string | null,
+    PrivateIp?: string | null,
+    PublicIp?: string | null,
+    AssociationId?: string | null,
+    IsPrimary?: boolean | null,
+    FailureMessage?: string | null,
+    Status?: string | null,
+    AvailabilityZone?: string | null,
+    AvailabilityZoneId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlockSnapshot
+
+`ec2.unlockSnapshot`
+
+Unlocks a snapshot that is locked in governance mode or that is locked in compliance mode but still in the cooling-off period. You can't unlock a snapshot that is locked in compliance mode after the cooling-off period has expired.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unlockSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string` | Yes | The ID of the snapshot to unlock. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string \| null` | No | The ID of the snapshot. |
+
+
+
+---
+
+## unmonitorInstances
+
+`ec2.unmonitorInstances`
+
+Disables detailed monitoring for a running instance. For more information, see Monitoring your instances and volumes in the Amazon EC2 User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unmonitorInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The IDs of the instances. |
+| `MetricCategoryIds` | `string[]` | No | The IDs of the metric categories to remove from the instances. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceMonitorings` | `object[] \| null` | No | The monitoring information. |
+
+<AccordionGroup>
+<Accordion title="InstanceMonitorings full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    Monitoring?: {
+      MetricCategoryIds?: (string | null)[] | null,
+      State?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCapacityManagerMonitoredTagKeys
+
+`ec2.updateCapacityManagerMonitoredTagKeys`
+
+Activates or deactivates tag keys for monitoring by EC2 Capacity Manager. Activated tag keys are included as dimensions in capacity metric data, enabling you to group and filter metrics by tag values.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateCapacityManagerMonitoredTagKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivateTagKeys` | `string[]` | No | The tag keys to activate for monitoring. Once activated, these tag keys will be included as dimensions in capacity metric data. |
+| `DeactivateTagKeys` | `string[]` | No | The tag keys to deactivate. Deactivated tag keys will no longer be included as dimensions in capacity metric data. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityManagerTagKeys` | `object[] \| null` | No | The list of tag keys affected by the update, including their current status and metadata. |
+
+<AccordionGroup>
+<Accordion title="CapacityManagerTagKeys full type">
+
+```text
+(
+  {
+    TagKey?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    CapacityManagerProvided?: boolean | null,
+    EarliestDatapointTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCapacityManagerOrganizationsAccess
+
+`ec2.updateCapacityManagerOrganizationsAccess`
+
+Updates the Organizations access setting for EC2 Capacity Manager. This controls whether Capacity Manager can aggregate data from all accounts in your Amazon Web Services Organization or only from the current account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateCapacityManagerOrganizationsAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationsAccess` | `boolean` | Yes | Specifies whether to enable or disable cross-account access for Amazon Web Services Organizations. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityManagerStatus` | `string \| null` | No | The current status of Capacity Manager after the update operation. One of: enabled, disabled. |
+| `OrganizationsAccess` | `boolean \| null` | No | The updated Organizations access setting indicating whether cross-account data aggregation is enabled. |
+
+
+
+---
+
+## updateInterruptibleCapacityReservationAllocation
+
+`ec2.updateInterruptibleCapacityReservationAllocation`
+
+Modifies the number of instances allocated to an interruptible reservation, allowing you to add more capacity or reclaim capacity to your source Capacity Reservation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateInterruptibleCapacityReservationAllocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityReservationId` | `string` | Yes | The ID of the source Capacity Reservation containing the interruptible allocation to modify. |
+| `TargetInstanceCount` | `number` | No | The new number of instances to allocate. Enter a higher number to add more capacity to share, or a lower number to reclaim capacity to your source Cap… |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ZeroSizePreference` | `string` | No | Specifies the updated behavior for the interruptible Capacity Reservation when you reduce its allocation to zero instances. One of: retain, default. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InterruptibleCapacityReservationId` | `string \| null` | No | The ID of the interruptible Capacity Reservation that was modified. |
+| `SourceCapacityReservationId` | `string \| null` | No | The ID of the source Capacity Reservation to which capacity was reclaimed or from which capacity was allocated. |
+| `InstanceCount` | `number \| null` | No | The current number of instances allocated to the interruptible reservation. |
+| `TargetInstanceCount` | `number \| null` | No | The requested number of instances for the interruptible Capacity Reservation. |
+| `Status` | `string \| null` | No | The current status of the allocation (updating during reclamation, active when complete). One of: pending, active, updating, canceling, canceled, failed. |
+| `InterruptionType` | `string \| null` | No | The interruption type for the interruptible reservation. One of: adhoc. |
+
+
+
+---
+
+## updateSecurityGroupRuleDescriptionsEgress
+
+`ec2.updateSecurityGroupRuleDescriptionsEgress`
+
+Updates the description of an egress (outbound) security group rule. You can replace an existing description, or add a description to a rule that did not have one previously. You can remove a description for a security group rule by omitting the description parameter in the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateSecurityGroupRuleDescriptionsEgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string` | No | The ID of the security group. You must specify either the security group ID or the security group name in the request. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You must specify either the security group ID or the security group name. |
+| `IpPermissions` | `object[]` | No | The IP permissions for the security group rule. You must specify either the IP permissions or the description. |
+| `SecurityGroupRuleDescriptions` | `object[]` | No | The description for the egress security group rules. You must specify either the description or the IP permissions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="SecurityGroupRuleDescriptions full type">
+
+```text
+{
+  SecurityGroupRuleId?: string,
+  Description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+
+
+
+---
+
+## updateSecurityGroupRuleDescriptionsIngress
+
+`ec2.updateSecurityGroupRuleDescriptionsIngress`
+
+Updates the description of an ingress (inbound) security group rule. You can replace an existing description, or add a description to a rule that did not have one previously. You can remove a description for a security group rule by omitting the description parameter in the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateSecurityGroupRuleDescriptionsIngress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string` | No | The ID of the security group. You must specify either the security group ID or the security group name in the request. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You must specify either the security group ID or the security group name. |
+| `IpPermissions` | `object[]` | No | The IP permissions for the security group rule. You must specify either IP permissions or a description. |
+| `SecurityGroupRuleDescriptions` | `object[]` | No | The description for the ingress security group rules. You must specify either a description or IP permissions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="SecurityGroupRuleDescriptions full type">
+
+```text
+{
+  SecurityGroupRuleId?: string,
+  Description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+
+
+
+---
+
+## validateSecurityGroupQuotasForInterface
+
+`ec2.validateSecurityGroupQuotasForInterface`
+
+Validates whether the specified security groups can be associated with a single network interface. The operation checks Amazon Virtual Private Cloud (Amazon VPC) quotas. It checks inbound or outbound rules per security group and security groups per network interface.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.validateSecurityGroupQuotasForInterface({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupIds` | `string[]` | Yes | The IDs of the security groups to validate for association with a single network interface. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Valid` | `boolean \| null` | No | Specifies whether the specified security groups can be associated with a single network interface without exceeding the quotas. |
+
+
+
+---
+
+## withdrawByoipCidr
+
+`ec2.withdrawByoipCidr`
+
+Stops advertising an address range that is provisioned as an address pool. You can perform this operation at most once every 10 seconds, even if you specify different address ranges each time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.withdrawByoipCidr({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Cidr` | `string` | Yes | The address range, in CIDR notation. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ByoipCidr` | `object \| null` | No | Information about the address pool. |
+
+<AccordionGroup>
+<Accordion title="ByoipCidr full type">
+
+```text
+{
+  Cidr?: string | null,
+  Description?: string | null,
+  AsnAssociations?: (
+    {
+      Asn?: string | null,
+      Cidr?: string | null,
+      StatusMessage?: string | null,
+      State?: string | null
+    } | null
+  )[] | null,
+  StatusMessage?: string | null,
+  State?: string | null,
+  NetworkBorderGroup?: string | null,
+  AdvertisementType?: string | null,
+  PoolId?: string | null,
+  IpamPoolId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

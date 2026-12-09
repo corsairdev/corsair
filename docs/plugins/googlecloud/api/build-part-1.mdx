@@ -1,0 +1,4900 @@
+---
+title: "Google Cloud API: Build, part 1 of 3"
+sidebarTitle: "Build (1/3)"
+description: "Google Cloud API reference for Build, part 1 of 3: 33 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `build.builds.approve` to `build.locations.operations.get`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## builds.approve
+
+`build.builds.approve`
+
+Approves or rejects a pending build. If approved, the returned long-running operation (LRO) will be analogous to the LRO returned from a CreateBuild call
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.builds.approve({
+	name: 'projects/demo-project/builds/b1a2c3',
+	approvalResult: { decision: 'APPROVED', comment: 'Ship it' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Name of the target build. For example: "projects/&#123;$project_id&#125;/builds/&#123;$build_id&#125;" Format: `projects/<id>/builds/<id>`. |
+| `approvalResult` | `object` | No | ApprovalResult describes the decision and associated metadata of a manual approval of a build. |
+
+<AccordionGroup>
+<Accordion title="approvalResult full type">
+
+```text
+{
+  decision?: DECISION_UNSPECIFIED | APPROVED | REJECTED,
+  url?: string,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.cancel
+
+`build.builds.cancel`
+
+Cancels a build in progress. Note: This method only cancels builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:cancel
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.builds.cancel({ projectId: 'demo-project', id: 'b1a2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. ID of the project. |
+| `id` | `string` | Yes | Required. ID of the build. |
+| `body_id` | `string` | No | Required. ID of the build. |
+| `name` | `string` | No | The name of the `Build` to cancel. Format: `projects/{project}/locations/{location}/builds/{build}` |
+| `body_projectId` | `string` | No | Required. ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createTime` | `string \| null` | No | Output only. Time at which the request to create the build was received. |
+| `finishTime` | `string \| null` | No | Output only. Time at which execution of the build was finished. The difference between finish_time and start_time is the duration of the build's execution. |
+| `source` | `object \| null` | No | Location of the source in a supported storage service. |
+| `logUrl` | `string \| null` | No | Output only. URL to logs for this build in Google Cloud Console. |
+| `options` | `object \| null` | No | Optional arguments to enable specific features of builds. |
+| `statusDetail` | `string \| null` | No | Output only. Customer-readable message about the current status. |
+| `secrets` | `object[] \| null` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `status` | `string \| null` | No | Output only. Status of the build. |
+| `projectId` | `string \| null` | No | Output only. ID of the project. |
+| `artifacts` | `object \| null` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `warnings` | `object[] \| null` | No | Output only. Non-fatal problems encountered during the execution of the build. |
+| `steps` | `object[] \| null` | No | Required. The operations to be performed on the workspace. |
+| `approval` | `object \| null` | No | BuildApproval describes a build's approval configuration, state, and result. |
+| `startTime` | `string \| null` | No | Output only. Time at which execution of the build was started. |
+| `buildTriggerId` | `string \| null` | No | Output only. The ID of the `BuildTrigger` that triggered this build, if it was triggered automatically. |
+| `substitutions` | `Record<string, string> \| null` | No | Substitutions data for `Build` resource. |
+| `results` | `object \| null` | No | Artifacts created by the build pipeline. |
+| `id` | `string \| null` | No | Output only. Unique identifier of the build. |
+| `serviceAccount` | `string \| null` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[] \| null` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `timing` | `object \| null` | No | Output only. Stores timing information for phases of the build. Valid keys are: * BUILD: time to execute all build steps. * PUSH: time to push all artifacts including docker images and non docker artifacts. * FETCHSOURCE: time to fetch source. * SETUPBUILD: time to set up build. If the build does not specify source or images, these keys will not be included. |
+| `tags` | `string[] \| null` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object \| null` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string \| null` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `sourceProvenance` | `object \| null` | No | Provenance of the source. Ways to find the original source, or verify that some source was used for this build. |
+| `availableSecrets` | `object \| null` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string \| null` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `failureInfo` | `object \| null` | No | A fatal problem encountered during the execution of the build. |
+| `logsBucket` | `string \| null` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[] \| null` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+| `name` | `string \| null` | No | Output only. The 'Build' name with format: `projects/{project}/locations/{location}/builds/{build}`, where &#123;build&#125; is a unique identifier generated by the service. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  connectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  storageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  gitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  developerConnectConfig?: {
+    dir?: string | null,
+    gitRepositoryLink?: string | null,
+    revision?: string | null
+  } | null,
+  storageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  resolvedWorkerRelease?: string | null,
+  diskSizeGb?: string | number | null,
+  defaultLogsBucketBehavior?: string | null,
+  rankedMachineSeries?: string[] | null,
+  pubsubTopic?: string | null,
+  workerPool?: string | null,
+  workerRelease?: string | null,
+  logging?: string | null,
+  pool?: {
+    name?: string | null,
+    resolvedWorkerRelease?: string | null,
+    workerRelease?: string | null
+  } | null,
+  sourceProvenanceHash?: string[] | null,
+  enableStructuredLogging?: boolean | null,
+  logStreamingOption?: string | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  secretEnv?: string[] | null,
+  automapSubstitutions?: boolean | null,
+  dynamicSubstitutions?: boolean | null,
+  machineType?: string | null,
+  env?: string[] | null,
+  requestedVerifyOption?: string | null,
+  substitutionOption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string> | null,
+  kmsKeyName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[] | null,
+  npmPackages?: {
+    packagePath?: string | null,
+    repository?: string | null
+  }[] | null,
+  objects?: {
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    location?: string | null,
+    paths?: string[] | null
+  } | null,
+  pythonPackages?: {
+    repository?: string | null,
+    paths?: string[] | null
+  }[] | null,
+  oci?: {
+    registryPath?: string | null,
+    file?: string | null,
+    tags?: string[] | null
+  }[] | null,
+  goModules?: {
+    sourcePath?: string | null,
+    modulePath?: string | null,
+    repositoryName?: string | null,
+    repositoryLocation?: string | null,
+    repositoryProjectId?: string | null,
+    moduleVersion?: string | null
+  }[] | null,
+  genericArtifacts?: {
+    folder?: string | null,
+    registryPath?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    groupId?: string | null,
+    version?: string | null,
+    deployFolder?: string | null,
+    path?: string | null,
+    artifactId?: string | null,
+    repository?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  priority?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  exitCode?: number | null,
+  entrypoint?: string | null,
+  name?: string | null,
+  env?: string[] | null,
+  results?: {
+    name?: string | null,
+    attestationType?: string | null,
+    attestationContent?: string | null
+  }[] | null,
+  waitFor?: string[] | null,
+  secretEnv?: string[] | null,
+  allowFailure?: boolean | null,
+  automapSubstitutions?: boolean | null,
+  args?: string[] | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  timing?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  status?: string | null,
+  pullTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  timeout?: string | null,
+  script?: string | null,
+  id?: string | null,
+  allowExitCodes?: number[] | null,
+  dir?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  config?: {
+    approvalRequired?: boolean | null
+  } | null,
+  result?: {
+    decision?: string | null,
+    approverAccount?: string | null,
+    approvalTime?: string | null,
+    url?: string | null,
+    comment?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  goModules?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    uri?: string | null
+  }[] | null,
+  buildStepImages?: string[] | null,
+  genericArtifacts?: {
+    artifactFingerprint?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    artifactRegistryPackage?: string | null,
+    uri?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  npmPackages?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  buildStepOutputs?: string[] | null,
+  artifactTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  artifactManifest?: string | null,
+  images?: {
+    ociMediaType?: string | null,
+    name?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    digest?: string | null
+  }[] | null,
+  numArtifacts?: string | number | null,
+  buildStepResults?: Record<string, {
+    results?: Record<string, string> | null
+  }> | null,
+  resourceUsage?: {
+    peakCpuUtilization?: number | null,
+    averageMemoryUtilization?: number | null,
+    totalCpuDuration?: string | null,
+    peakMemoryUtilization?: number | null,
+    averageCpuUtilization?: number | null
+  } | null,
+  pythonPackages?: {
+    uri?: string | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timing full type">
+
+```text
+Record<string, {
+  startTime?: string | null,
+  endTime?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceProvenance full type">
+
+```text
+{
+  resolvedStorageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  fileHashes?: Record<string, {
+    fileHash?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }> | null,
+  resolvedConnectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  resolvedGitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  resolvedRepoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  resolvedStorageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string | null,
+    env?: string | null
+  }[] | null,
+  inline?: {
+    kmsKeyName?: string | null,
+    envMap?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failureInfo full type">
+
+```text
+{
+  detail?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean | null,
+    destPath?: string | null,
+    depth?: string | number | null,
+    revision?: string | null,
+    recurseSubmodules?: boolean | null,
+    repository?: {
+      url?: string | null,
+      developerConnect?: string | null
+    } | null
+  } | null,
+  genericArtifact?: {
+    resource?: string | null,
+    destPath?: string | null
+  } | null,
+  empty?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.create
+
+`build.builds.create`
+
+Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.build.builds.create({
+	projectId: 'demo-project',
+	steps: [{
+		name: 'gcr.io/cloud-builders/docker',
+		args: ['build', '-t', 'us-central1-docker.pkg.dev/demo-project/docker/api:v1', '.'],
+	}],
+	images: ['us-central1-docker.pkg.dev/demo-project/docker/api:v1'],
+	source: {
+		storageSource: { bucket: 'demo-bucket', object: 'source.tgz' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. ID of the project. |
+| `parent` | `string` | No | The parent resource where this build will be created. Format: `projects/{project}/locations/{location}` |
+| `source` | `object` | No | Location of the source in a supported storage service. |
+| `options` | `object` | No | Optional arguments to enable specific features of builds. |
+| `secrets` | `object[]` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `artifacts` | `object` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `steps` | `object[]` | No | Required. The operations to be performed on the workspace. |
+| `substitutions` | `Record<string, string>` | No | Substitutions data for `Build` resource. |
+| `serviceAccount` | `string` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[]` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `tags` | `string[]` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `availableSecrets` | `object` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `logsBucket` | `string` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[]` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string,
+    dir?: string,
+    branchName?: string,
+    invertRegex?: boolean,
+    repoName?: string,
+    commitSha?: string,
+    substitutions?: Record<string, string>,
+    tagName?: string
+  },
+  connectedRepository?: {
+    repository?: string,
+    revision?: string,
+    dir?: string
+  },
+  storageSource?: {
+    object?: string,
+    sourceFetcher?: SOURCE_FETCHER_UNSPECIFIED | GSUTIL | GCS_FETCHER,
+    generation?: string | number,
+    bucket?: string
+  },
+  gitSource?: {
+    dir?: string,
+    url?: string,
+    revision?: string
+  },
+  developerConnectConfig?: {
+    dir?: string,
+    gitRepositoryLink?: string,
+    revision?: string
+  },
+  storageSourceManifest?: {
+    object?: string,
+    bucket?: string,
+    generation?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  diskSizeGb?: string | number,
+  defaultLogsBucketBehavior?: DEFAULT_LOGS_BUCKET_BEHAVIOR_UNSPECIFIED | REGIONAL_USER_OWNED_BUCKET | LEGACY_BUCKET,
+  rankedMachineSeries?: (MACHINE_SERIES_UNSPECIFIED | MACHINE_SERIES_E | MACHINE_SERIES_N | MACHINE_SERIES_C)[],
+  pubsubTopic?: string,
+  workerPool?: string,
+  workerRelease?: string,
+  logging?: LOGGING_UNSPECIFIED | LEGACY | GCS_ONLY | STACKDRIVER_ONLY | CLOUD_LOGGING_ONLY | NONE,
+  pool?: {
+    name?: string
+  },
+  sourceProvenanceHash?: (NONE | SHA256 | MD5 | GO_MODULE_H1 | SHA512 | DIRSUM_SHA256)[],
+  enableStructuredLogging?: boolean,
+  logStreamingOption?: STREAM_DEFAULT | STREAM_ON | STREAM_OFF,
+  volumes?: {
+    name?: string,
+    path?: string
+  }[],
+  secretEnv?: string[],
+  automapSubstitutions?: boolean,
+  dynamicSubstitutions?: boolean,
+  machineType?: UNSPECIFIED | N1_HIGHCPU_8 | N1_HIGHCPU_32 | E2_HIGHCPU_8 | E2_HIGHCPU_32 | E2_MEDIUM | E2_STANDARD_2,
+  env?: string[],
+  requestedVerifyOption?: NOT_VERIFIED | VERIFIED | BEST_EFFORT,
+  substitutionOption?: MUST_MATCH | ALLOW_LOOSE
+}
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string>,
+  kmsKeyName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[],
+  npmPackages?: {
+    packagePath?: string,
+    repository?: string
+  }[],
+  objects?: {
+    location?: string,
+    paths?: string[]
+  },
+  pythonPackages?: {
+    repository?: string,
+    paths?: string[]
+  }[],
+  oci?: {
+    registryPath?: string,
+    file?: string,
+    tags?: string[]
+  }[],
+  goModules?: {
+    sourcePath?: string,
+    modulePath?: string,
+    repositoryName?: string,
+    repositoryLocation?: string,
+    repositoryProjectId?: string,
+    moduleVersion?: string
+  }[],
+  genericArtifacts?: {
+    folder?: string,
+    registryPath?: string
+  }[],
+  mavenArtifacts?: {
+    groupId?: string,
+    version?: string,
+    deployFolder?: string,
+    path?: string,
+    artifactId?: string,
+    repository?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  entrypoint?: string,
+  name?: string,
+  env?: string[],
+  results?: {
+    name?: string,
+    attestationType?: string,
+    attestationContent?: string
+  }[],
+  waitFor?: string[],
+  secretEnv?: string[],
+  allowFailure?: boolean,
+  automapSubstitutions?: boolean,
+  args?: string[],
+  volumes?: {
+    name?: string,
+    path?: string
+  }[],
+  timeout?: string,
+  script?: string,
+  id?: string,
+  allowExitCodes?: number[],
+  dir?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string,
+    env?: string
+  }[],
+  inline?: {
+    kmsKeyName?: string,
+    envMap?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean,
+    destPath?: string,
+    depth?: string | number,
+    revision?: string,
+    recurseSubmodules?: boolean,
+    repository?: {
+      url?: string,
+      developerConnect?: string
+    }
+  },
+  genericArtifact?: {
+    resource?: string,
+    destPath?: string
+  },
+  empty?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.get
+
+`build.builds.get`
+
+Returns information about a previously requested build. The `Build` that is returned includes its status (such as `SUCCESS`, `FAILURE`, or `WORKING`), and timing information
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.builds.get({ projectId: 'demo-project', id: 'b1a2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. ID of the project. |
+| `id` | `string` | Yes | Required. ID of the build. |
+| `name` | `string` | No | The name of the `Build` to retrieve. Format: `projects/{project}/locations/{location}/builds/{build}` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createTime` | `string \| null` | No | Output only. Time at which the request to create the build was received. |
+| `finishTime` | `string \| null` | No | Output only. Time at which execution of the build was finished. The difference between finish_time and start_time is the duration of the build's execution. |
+| `source` | `object \| null` | No | Location of the source in a supported storage service. |
+| `logUrl` | `string \| null` | No | Output only. URL to logs for this build in Google Cloud Console. |
+| `options` | `object \| null` | No | Optional arguments to enable specific features of builds. |
+| `statusDetail` | `string \| null` | No | Output only. Customer-readable message about the current status. |
+| `secrets` | `object[] \| null` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `status` | `string \| null` | No | Output only. Status of the build. |
+| `projectId` | `string \| null` | No | Output only. ID of the project. |
+| `artifacts` | `object \| null` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `warnings` | `object[] \| null` | No | Output only. Non-fatal problems encountered during the execution of the build. |
+| `steps` | `object[] \| null` | No | Required. The operations to be performed on the workspace. |
+| `approval` | `object \| null` | No | BuildApproval describes a build's approval configuration, state, and result. |
+| `startTime` | `string \| null` | No | Output only. Time at which execution of the build was started. |
+| `buildTriggerId` | `string \| null` | No | Output only. The ID of the `BuildTrigger` that triggered this build, if it was triggered automatically. |
+| `substitutions` | `Record<string, string> \| null` | No | Substitutions data for `Build` resource. |
+| `results` | `object \| null` | No | Artifacts created by the build pipeline. |
+| `id` | `string \| null` | No | Output only. Unique identifier of the build. |
+| `serviceAccount` | `string \| null` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[] \| null` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `timing` | `object \| null` | No | Output only. Stores timing information for phases of the build. Valid keys are: * BUILD: time to execute all build steps. * PUSH: time to push all artifacts including docker images and non docker artifacts. * FETCHSOURCE: time to fetch source. * SETUPBUILD: time to set up build. If the build does not specify source or images, these keys will not be included. |
+| `tags` | `string[] \| null` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object \| null` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string \| null` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `sourceProvenance` | `object \| null` | No | Provenance of the source. Ways to find the original source, or verify that some source was used for this build. |
+| `availableSecrets` | `object \| null` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string \| null` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `failureInfo` | `object \| null` | No | A fatal problem encountered during the execution of the build. |
+| `logsBucket` | `string \| null` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[] \| null` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+| `name` | `string \| null` | No | Output only. The 'Build' name with format: `projects/{project}/locations/{location}/builds/{build}`, where &#123;build&#125; is a unique identifier generated by the service. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  connectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  storageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  gitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  developerConnectConfig?: {
+    dir?: string | null,
+    gitRepositoryLink?: string | null,
+    revision?: string | null
+  } | null,
+  storageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  resolvedWorkerRelease?: string | null,
+  diskSizeGb?: string | number | null,
+  defaultLogsBucketBehavior?: string | null,
+  rankedMachineSeries?: string[] | null,
+  pubsubTopic?: string | null,
+  workerPool?: string | null,
+  workerRelease?: string | null,
+  logging?: string | null,
+  pool?: {
+    name?: string | null,
+    resolvedWorkerRelease?: string | null,
+    workerRelease?: string | null
+  } | null,
+  sourceProvenanceHash?: string[] | null,
+  enableStructuredLogging?: boolean | null,
+  logStreamingOption?: string | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  secretEnv?: string[] | null,
+  automapSubstitutions?: boolean | null,
+  dynamicSubstitutions?: boolean | null,
+  machineType?: string | null,
+  env?: string[] | null,
+  requestedVerifyOption?: string | null,
+  substitutionOption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string> | null,
+  kmsKeyName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[] | null,
+  npmPackages?: {
+    packagePath?: string | null,
+    repository?: string | null
+  }[] | null,
+  objects?: {
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    location?: string | null,
+    paths?: string[] | null
+  } | null,
+  pythonPackages?: {
+    repository?: string | null,
+    paths?: string[] | null
+  }[] | null,
+  oci?: {
+    registryPath?: string | null,
+    file?: string | null,
+    tags?: string[] | null
+  }[] | null,
+  goModules?: {
+    sourcePath?: string | null,
+    modulePath?: string | null,
+    repositoryName?: string | null,
+    repositoryLocation?: string | null,
+    repositoryProjectId?: string | null,
+    moduleVersion?: string | null
+  }[] | null,
+  genericArtifacts?: {
+    folder?: string | null,
+    registryPath?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    groupId?: string | null,
+    version?: string | null,
+    deployFolder?: string | null,
+    path?: string | null,
+    artifactId?: string | null,
+    repository?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  priority?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  exitCode?: number | null,
+  entrypoint?: string | null,
+  name?: string | null,
+  env?: string[] | null,
+  results?: {
+    name?: string | null,
+    attestationType?: string | null,
+    attestationContent?: string | null
+  }[] | null,
+  waitFor?: string[] | null,
+  secretEnv?: string[] | null,
+  allowFailure?: boolean | null,
+  automapSubstitutions?: boolean | null,
+  args?: string[] | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  timing?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  status?: string | null,
+  pullTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  timeout?: string | null,
+  script?: string | null,
+  id?: string | null,
+  allowExitCodes?: number[] | null,
+  dir?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  config?: {
+    approvalRequired?: boolean | null
+  } | null,
+  result?: {
+    decision?: string | null,
+    approverAccount?: string | null,
+    approvalTime?: string | null,
+    url?: string | null,
+    comment?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  goModules?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    uri?: string | null
+  }[] | null,
+  buildStepImages?: string[] | null,
+  genericArtifacts?: {
+    artifactFingerprint?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    artifactRegistryPackage?: string | null,
+    uri?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  npmPackages?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  buildStepOutputs?: string[] | null,
+  artifactTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  artifactManifest?: string | null,
+  images?: {
+    ociMediaType?: string | null,
+    name?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    digest?: string | null
+  }[] | null,
+  numArtifacts?: string | number | null,
+  buildStepResults?: Record<string, {
+    results?: Record<string, string> | null
+  }> | null,
+  resourceUsage?: {
+    peakCpuUtilization?: number | null,
+    averageMemoryUtilization?: number | null,
+    totalCpuDuration?: string | null,
+    peakMemoryUtilization?: number | null,
+    averageCpuUtilization?: number | null
+  } | null,
+  pythonPackages?: {
+    uri?: string | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timing full type">
+
+```text
+Record<string, {
+  startTime?: string | null,
+  endTime?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceProvenance full type">
+
+```text
+{
+  resolvedStorageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  fileHashes?: Record<string, {
+    fileHash?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }> | null,
+  resolvedConnectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  resolvedGitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  resolvedRepoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  resolvedStorageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string | null,
+    env?: string | null
+  }[] | null,
+  inline?: {
+    kmsKeyName?: string | null,
+    envMap?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failureInfo full type">
+
+```text
+{
+  detail?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean | null,
+    destPath?: string | null,
+    depth?: string | number | null,
+    revision?: string | null,
+    recurseSubmodules?: boolean | null,
+    repository?: {
+      url?: string | null,
+      developerConnect?: string | null
+    } | null
+  } | null,
+  genericArtifact?: {
+    resource?: string | null,
+    destPath?: string | null
+  } | null,
+  empty?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.list
+
+`build.builds.list`
+
+Lists previously requested builds. Previously requested builds may still be in-progress, or may have finished successfully or unsuccessfully (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.builds.list({ projectId: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | The page token for the next page of Builds. If unspecified, the first page of results is returned. If the token is rejected for any reason, INVALID_ARGUMENT will be thrown. In this case, the token should be discarded, and pagination should be restarted from the first page of results. See https://google.aip.dev/158 for more. |
+| `pageSize` | `number` | No | Number of results to return in the list. |
+| `projectId` | `string` | Yes | Required. ID of the project. |
+| `parent` | `string` | No | The parent of the collection of `Builds`. Format: `projects/{project}/locations/{location}` |
+| `filter` | `string` | No | The raw filter text to constrain the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builds` | `object[] \| null` | No | Builds will be sorted by `create_time`, descending. |
+| `nextPageToken` | `string \| null` | No | Token to receive the next page of results. This will be absent if the end of the response list has been reached. |
+
+<AccordionGroup>
+<Accordion title="builds full type">
+
+```text
+{
+  createTime?: string | null,
+  finishTime?: string | null,
+  source?: {
+    repoSource?: {
+      projectId?: string | null,
+      dir?: string | null,
+      branchName?: string | null,
+      invertRegex?: boolean | null,
+      repoName?: string | null,
+      commitSha?: string | null,
+      substitutions?: Record<string, string> | null,
+      tagName?: string | null
+    } | null,
+    connectedRepository?: {
+      repository?: string | null,
+      revision?: string | null,
+      dir?: string | null
+    } | null,
+    storageSource?: {
+      object?: string | null,
+      sourceFetcher?: string | null,
+      generation?: string | number | null,
+      bucket?: string | null
+    } | null,
+    gitSource?: {
+      dir?: string | null,
+      url?: string | null,
+      revision?: string | null
+    } | null,
+    developerConnectConfig?: {
+      dir?: string | null,
+      gitRepositoryLink?: string | null,
+      revision?: string | null
+    } | null,
+    storageSourceManifest?: {
+      object?: string | null,
+      bucket?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  logUrl?: string | null,
+  options?: {
+    resolvedWorkerRelease?: string | null,
+    diskSizeGb?: string | number | null,
+    defaultLogsBucketBehavior?: string | null,
+    rankedMachineSeries?: string[] | null,
+    pubsubTopic?: string | null,
+    workerPool?: string | null,
+    workerRelease?: string | null,
+    logging?: string | null,
+    pool?: {
+      name?: string | null,
+      resolvedWorkerRelease?: string | null,
+      workerRelease?: string | null
+    } | null,
+    sourceProvenanceHash?: string[] | null,
+    enableStructuredLogging?: boolean | null,
+    logStreamingOption?: string | null,
+    volumes?: {
+      name?: string | null,
+      path?: string | null
+    }[] | null,
+    secretEnv?: string[] | null,
+    automapSubstitutions?: boolean | null,
+    dynamicSubstitutions?: boolean | null,
+    machineType?: string | null,
+    env?: string[] | null,
+    requestedVerifyOption?: string | null,
+    substitutionOption?: string | null
+  } | null,
+  statusDetail?: string | null,
+  secrets?: {
+    secretEnv?: Record<string, string> | null,
+    kmsKeyName?: string | null
+  }[] | null,
+  status?: string | null,
+  projectId?: string | null,
+  artifacts?: {
+    images?: string[] | null,
+    npmPackages?: {
+      packagePath?: string | null,
+      repository?: string | null
+    }[] | null,
+    objects?: {
+      timing?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      location?: string | null,
+      paths?: string[] | null
+    } | null,
+    pythonPackages?: {
+      repository?: string | null,
+      paths?: string[] | null
+    }[] | null,
+    oci?: {
+      registryPath?: string | null,
+      file?: string | null,
+      tags?: string[] | null
+    }[] | null,
+    goModules?: {
+      sourcePath?: string | null,
+      modulePath?: string | null,
+      repositoryName?: string | null,
+      repositoryLocation?: string | null,
+      repositoryProjectId?: string | null,
+      moduleVersion?: string | null
+    }[] | null,
+    genericArtifacts?: {
+      folder?: string | null,
+      registryPath?: string | null
+    }[] | null,
+    mavenArtifacts?: {
+      groupId?: string | null,
+      version?: string | null,
+      deployFolder?: string | null,
+      path?: string | null,
+      artifactId?: string | null,
+      repository?: string | null
+    }[] | null
+  } | null,
+  warnings?: {
+    priority?: string | null,
+    text?: string | null
+  }[] | null,
+  steps?: {
+    exitCode?: number | null,
+    entrypoint?: string | null,
+    name?: string | null,
+    env?: string[] | null,
+    results?: {
+      name?: string | null,
+      attestationType?: string | null,
+      attestationContent?: string | null
+    }[] | null,
+    waitFor?: string[] | null,
+    secretEnv?: string[] | null,
+    allowFailure?: boolean | null,
+    automapSubstitutions?: boolean | null,
+    args?: string[] | null,
+    volumes?: {
+      name?: string | null,
+      path?: string | null
+    }[] | null,
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    status?: string | null,
+    pullTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    timeout?: string | null,
+    script?: string | null,
+    id?: string | null,
+    allowExitCodes?: number[] | null,
+    dir?: string | null
+  }[] | null,
+  approval?: {
+    config?: {
+      approvalRequired?: boolean | null
+    } | null,
+    result?: {
+      decision?: string | null,
+      approverAccount?: string | null,
+      approvalTime?: string | null,
+      url?: string | null,
+      comment?: string | null
+    } | null,
+    state?: string | null
+  } | null,
+  startTime?: string | null,
+  buildTriggerId?: string | null,
+  substitutions?: Record<string, string> | null,
+  results?: {
+    goModules?: {
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      uri?: string | null
+    }[] | null,
+    buildStepImages?: string[] | null,
+    genericArtifacts?: {
+      artifactFingerprint?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      fileHashes?: Record<string, {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      }> | null,
+      artifactRegistryPackage?: string | null,
+      uri?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    }[] | null,
+    npmPackages?: {
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      uri?: string | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    }[] | null,
+    buildStepOutputs?: string[] | null,
+    artifactTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactManifest?: string | null,
+    images?: {
+      ociMediaType?: string | null,
+      name?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      artifactRegistryPackage?: string | null,
+      digest?: string | null
+    }[] | null,
+    numArtifacts?: string | number | null,
+    buildStepResults?: Record<string, {
+      results?: Record<string, string> | null
+    }> | null,
+    resourceUsage?: {
+      peakCpuUtilization?: number | null,
+      averageMemoryUtilization?: number | null,
+      totalCpuDuration?: string | null,
+      peakMemoryUtilization?: number | null,
+      averageCpuUtilization?: number | null
+    } | null,
+    pythonPackages?: {
+      uri?: string | null,
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      artifactRegistryPackage?: string | null
+    }[] | null,
+    mavenArtifacts?: {
+      uri?: string | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  serviceAccount?: string | null,
+  images?: string[] | null,
+  timing?: Record<string, {
+    startTime?: string | null,
+    endTime?: string | null
+  }> | null,
+  tags?: string[] | null,
+  gitConfig?: {
+    http?: {
+      proxySecretVersionName?: string | null
+    } | null
+  } | null,
+  timeout?: string | null,
+  sourceProvenance?: {
+    resolvedStorageSource?: {
+      object?: string | null,
+      sourceFetcher?: string | null,
+      generation?: string | number | null,
+      bucket?: string | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    resolvedConnectedRepository?: {
+      repository?: string | null,
+      revision?: string | null,
+      dir?: string | null
+    } | null,
+    resolvedGitSource?: {
+      dir?: string | null,
+      url?: string | null,
+      revision?: string | null
+    } | null,
+    resolvedRepoSource?: {
+      projectId?: string | null,
+      dir?: string | null,
+      branchName?: string | null,
+      invertRegex?: boolean | null,
+      repoName?: string | null,
+      commitSha?: string | null,
+      substitutions?: Record<string, string> | null,
+      tagName?: string | null
+    } | null,
+    resolvedStorageSourceManifest?: {
+      object?: string | null,
+      bucket?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  availableSecrets?: {
+    secretManager?: {
+      versionName?: string | null,
+      env?: string | null
+    }[] | null,
+    inline?: {
+      kmsKeyName?: string | null,
+      envMap?: Record<string, string> | null
+    }[] | null
+  } | null,
+  queueTtl?: string | null,
+  failureInfo?: {
+    detail?: string | null,
+    type?: string | null
+  } | null,
+  logsBucket?: string | null,
+  dependencies?: {
+    gitSource?: {
+      fetchTags?: boolean | null,
+      destPath?: string | null,
+      depth?: string | number | null,
+      revision?: string | null,
+      recurseSubmodules?: boolean | null,
+      repository?: {
+        url?: string | null,
+        developerConnect?: string | null
+      } | null
+    } | null,
+    genericArtifact?: {
+      resource?: string | null,
+      destPath?: string | null
+    } | null,
+    empty?: boolean | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builds.retry
+
+`build.builds.retry`
+
+Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:retry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.build.builds.retry({ id: 'b1a2c3', projectId: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Required. Build ID of the original build. |
+| `projectId` | `string` | Yes | Required. ID of the project. |
+| `body_id` | `string` | No | Required. Build ID of the original build. |
+| `name` | `string` | No | The name of the `Build` to retry. Format: `projects/{project}/locations/{location}/builds/{build}` |
+| `body_projectId` | `string` | No | Required. ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubEnterpriseConfigs.create
+
+`build.githubEnterpriseConfigs.create`
+
+Create an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.githubEnterpriseConfigs.create({
+	parent: 'projects/demo-project',
+	gheConfigId: 'ghe',
+	hostUrl: 'https://github.example.com',
+	appId: '12345',
+	displayName: 'GitHub Enterprise',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | ID of the project. |
+| `parent` | `string` | Yes | Name of the parent project. For example: projects/&#123;$project_number&#125; or projects/&#123;$project_id&#125; Format: `projects/<id>`. |
+| `gheConfigId` | `string` | No | Optional. The ID to use for the GithubEnterpriseConfig, which will become the final component of the GithubEnterpriseConfig's resource name. ghe_config_id must meet the following requirements: + They must contain only alphanumeric characters and dashes. + They can be 1-64 characters long. + They must begin and end with an alphanumeric character |
+| `name` | `string` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string` | No | The URL of the github enterprise host the configuration is for. |
+| `secrets` | `object` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string,
+  privateKeyName?: string,
+  oauthClientIdName?: string,
+  oauthSecretName?: string,
+  privateKeyVersionName?: string,
+  webhookSecretName?: string,
+  webhookSecretVersionName?: string,
+  oauthSecretVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubEnterpriseConfigs.delete
+
+`build.githubEnterpriseConfigs.delete`
+
+Delete an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.build.githubEnterpriseConfigs.delete({ name: 'projects/demo-project/githubEnterpriseConfigs/ghe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | This field should contain the name of the enterprise config resource. For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/githubEnterpriseConfigs/<id>`. |
+| `projectId` | `string` | No | ID of the project |
+| `configId` | `string` | No | Unique identifier of the `GitHubEnterpriseConfig` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubEnterpriseConfigs.get
+
+`build.githubEnterpriseConfigs.get`
+
+Retrieve a GitHubEnterpriseConfig
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.githubEnterpriseConfigs.get({ name: 'projects/demo-project/githubEnterpriseConfigs/ghe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | This field should contain the name of the enterprise config resource. For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/githubEnterpriseConfigs/<id>`. |
+| `configId` | `string` | No | Unique identifier of the `GitHubEnterpriseConfig` |
+| `projectId` | `string` | No | ID of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string \| null` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string \| null` | No | The URL of the github enterprise host the configuration is for. |
+| `createTime` | `string \| null` | No | Output only. Time when the installation was associated with the project. |
+| `secrets` | `object \| null` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number \| null` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string \| null` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string \| null` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string \| null` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string | null,
+  privateKeyName?: string | null,
+  oauthClientIdName?: string | null,
+  oauthSecretName?: string | null,
+  privateKeyVersionName?: string | null,
+  webhookSecretName?: string | null,
+  webhookSecretVersionName?: string | null,
+  oauthSecretVersionName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubEnterpriseConfigs.list
+
+`build.githubEnterpriseConfigs.list`
+
+List all GitHubEnterpriseConfigs for a given project
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.githubEnterpriseConfigs.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | ID of the project |
+| `parent` | `string` | Yes | Name of the parent project. For example: projects/&#123;$project_number&#125; or projects/&#123;$project_id&#125; Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | A list of GitHubEnterpriseConfigs |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  name?: string | null,
+  peeredNetwork?: string | null,
+  hostUrl?: string | null,
+  createTime?: string | null,
+  secrets?: {
+    oauthClientIdVersionName?: string | null,
+    privateKeyName?: string | null,
+    oauthClientIdName?: string | null,
+    oauthSecretName?: string | null,
+    privateKeyVersionName?: string | null,
+    webhookSecretName?: string | null,
+    webhookSecretVersionName?: string | null,
+    oauthSecretVersionName?: string | null
+  } | null,
+  appId?: string | number | null,
+  displayName?: string | null,
+  webhookKey?: string | null,
+  sslCa?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubEnterpriseConfigs.patch
+
+`build.githubEnterpriseConfigs.patch`
+
+Update an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.githubEnterpriseConfigs.patch({ name: 'projects/demo-project/githubEnterpriseConfigs/ghe', displayName: 'Production', updateMask: 'displayName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Update mask for the resource. If this is set, the server will only update the fields specified in the field mask. Otherwise, a full update of the mutable resource fields will be performed. |
+| `name` | `string` | Yes | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/githubEnterpriseConfigs/<id>`. |
+| `body_name` | `string` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string` | No | The URL of the github enterprise host the configuration is for. |
+| `secrets` | `object` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string,
+  privateKeyName?: string,
+  oauthClientIdName?: string,
+  oauthSecretName?: string,
+  privateKeyVersionName?: string,
+  webhookSecretName?: string,
+  webhookSecretVersionName?: string,
+  oauthSecretVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.connectedRepositories.batchCreate
+
+`build.locations.bitbucketServerConfigs.connectedRepositories.batchCreate`
+
+Batch connecting Bitbucket Server repositories to Cloud Build
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.connectedRepositories.batchCreate({
+	parent: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs',
+	requests: [{
+		parent: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs',
+		bitbucketServerConnectedRepository: {
+			parent: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs',
+			repo: { projectKey: 'APP', repoSlug: 'api' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The name of the `BitbucketServerConfig` that added connected repository. Format: `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}` Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+| `requests` | `object[]` | No | Required. Requests to connect Bitbucket Server repositories. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  parent?: string,
+  bitbucketServerConnectedRepository?: {
+    repo?: {
+      repoSlug?: string,
+      projectKey?: string
+    },
+    parent?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.create
+
+`build.locations.bitbucketServerConfigs.create`
+
+Creates a new `BitbucketServerConfig`. This API is experimental
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	bitbucketServerConfigId: 'bbs',
+	hostUri: 'https://bitbucket.example.com',
+	username: 'build-bot',
+	apiKey: 'the API key linked to the host',
+	secrets: { adminAccessTokenVersionName: 'projects/demo-project/secrets/bbs-admin/versions/1', readAccessTokenVersionName: 'projects/demo-project/secrets/bbs-read/versions/1', webhookSecretVersionName: 'projects/demo-project/secrets/bbs-hook/versions/1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitbucketServerConfigId` | `string` | No | Optional. The ID to use for the BitbucketServerConfig, which will become the final component of the BitbucketServerConfig's resource name. bitbucket_server_config_id must meet the following requirements: + They must contain only alphanumeric characters and dashes. + They can be 1-64 characters long. + They must begin and end with an alphanumeric character. |
+| `parent` | `string` | Yes | Required. Name of the parent resource. Format: `projects/<id>/locations/<id>`. |
+| `peeredNetworkIpRange` | `string` | No | Immutable. IP range within the peered network. This is specified in CIDR notation with a slash and the subnet prefix size. You can optionally specify an IP address before the subnet prefix value. e.g. `192.168.0.0/29` would specify an IP range starting at 192.168.0.0 with a 29 bit prefix size. `/16` would specify a prefix size of 16 bits, with an automatically determined IP within the peered VPC. If unspecified, a value of `/24` will be used. The field only has an effect if peered_network is set. |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the Bitbucket Server instance. The VPC network must be enabled for private service connection. This should be set if the Bitbucket Server instance is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the Bitbucket Server instance will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `username` | `string` | No | Username of the account Cloud Build will use on Bitbucket Server. |
+| `secrets` | `object` | No | BitbucketServerSecrets represents the secrets in Secret Manager for a Bitbucket Server. |
+| `createTime` | `string` | No | Time when the config was created. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to Bitbucket Server. The format should be PEM format but the extension can be one of .pem, .cer, or .crt. |
+| `name` | `string` | No | Identifier. The resource name for the config. |
+| `apiKey` | `string` | No | Required. Immutable. API Key that will be attached to webhook. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+| `hostUri` | `string` | No | Required. Immutable. The URI of the Bitbucket Server host. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  webhookSecretVersionName?: string,
+  readAccessTokenVersionName?: string,
+  adminAccessTokenVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.delete
+
+`build.locations.bitbucketServerConfigs.delete`
+
+Delete a `BitbucketServerConfig`. This API is experimental
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.delete({ name: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The config resource name. Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.get
+
+`build.locations.bitbucketServerConfigs.get`
+
+Retrieve a `BitbucketServerConfig`. This API is experimental
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.get({ name: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The config resource name. Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `peeredNetworkIpRange` | `string \| null` | No | Immutable. IP range within the peered network. This is specified in CIDR notation with a slash and the subnet prefix size. You can optionally specify an IP address before the subnet prefix value. e.g. `192.168.0.0/29` would specify an IP range starting at 192.168.0.0 with a 29 bit prefix size. `/16` would specify a prefix size of 16 bits, with an automatically determined IP within the peered VPC. If unspecified, a value of `/24` will be used. The field only has an effect if peered_network is set. |
+| `peeredNetwork` | `string \| null` | No | Optional. The network to be used when reaching out to the Bitbucket Server instance. The VPC network must be enabled for private service connection. This should be set if the Bitbucket Server instance is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the Bitbucket Server instance will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `connectedRepositories` | `object[] \| null` | No | Output only. Connected Bitbucket Server repositories for this config. |
+| `username` | `string \| null` | No | Username of the account Cloud Build will use on Bitbucket Server. |
+| `secrets` | `object \| null` | No | BitbucketServerSecrets represents the secrets in Secret Manager for a Bitbucket Server. |
+| `createTime` | `string \| null` | No | Time when the config was created. |
+| `webhookKey` | `string \| null` | No | Output only. UUID included in webhook requests. The UUID is used to look up the corresponding config. |
+| `sslCa` | `string \| null` | No | Optional. SSL certificate to use for requests to Bitbucket Server. The format should be PEM format but the extension can be one of .pem, .cer, or .crt. |
+| `name` | `string \| null` | No | Identifier. The resource name for the config. |
+| `apiKey` | `string \| null` | No | Required. Immutable. API Key that will be attached to webhook. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+| `hostUri` | `string \| null` | No | Required. Immutable. The URI of the Bitbucket Server host. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+
+<AccordionGroup>
+<Accordion title="connectedRepositories full type">
+
+```text
+{
+  repoSlug?: string | null,
+  webhookId?: number | null,
+  projectKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  webhookSecretVersionName?: string | null,
+  readAccessTokenVersionName?: string | null,
+  adminAccessTokenVersionName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.list
+
+`build.locations.bitbucketServerConfigs.list`
+
+List all `BitbucketServerConfigs` for a given project. This API is experimental (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | A page token, received from a previous `ListBitbucketServerConfigsRequest` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBitbucketServerConfigsRequest` must match the call that provided the page token. |
+| `parent` | `string` | Yes | Required. Name of the parent resource. Format: `projects/<id>/locations/<id>`. |
+| `pageSize` | `number` | No | The maximum number of configs to return. The service may return fewer than this value. If unspecified, at most 50 configs will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `bitbucketServerConfigs` | `object[] \| null` | No | A list of BitbucketServerConfigs |
+
+<AccordionGroup>
+<Accordion title="bitbucketServerConfigs full type">
+
+```text
+{
+  peeredNetworkIpRange?: string | null,
+  peeredNetwork?: string | null,
+  connectedRepositories?: {
+    repoSlug?: string | null,
+    webhookId?: number | null,
+    projectKey?: string | null
+  }[] | null,
+  username?: string | null,
+  secrets?: {
+    webhookSecretVersionName?: string | null,
+    readAccessTokenVersionName?: string | null,
+    adminAccessTokenVersionName?: string | null
+  } | null,
+  createTime?: string | null,
+  webhookKey?: string | null,
+  sslCa?: string | null,
+  name?: string | null,
+  apiKey?: string | null,
+  hostUri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.patch
+
+`build.locations.bitbucketServerConfigs.patch`
+
+Updates an existing `BitbucketServerConfig`. This API is experimental
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.patch({ name: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs', updateMask: 'username', username: 'build-bot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Identifier. The resource name for the config. Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+| `updateMask` | `string` | No | Update mask for the resource. If this is set, the server will only update the fields specified in the field mask. Otherwise, a full update of the mutable resource fields will be performed. |
+| `peeredNetworkIpRange` | `string` | No | Immutable. IP range within the peered network. This is specified in CIDR notation with a slash and the subnet prefix size. You can optionally specify an IP address before the subnet prefix value. e.g. `192.168.0.0/29` would specify an IP range starting at 192.168.0.0 with a 29 bit prefix size. `/16` would specify a prefix size of 16 bits, with an automatically determined IP within the peered VPC. If unspecified, a value of `/24` will be used. The field only has an effect if peered_network is set. |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the Bitbucket Server instance. The VPC network must be enabled for private service connection. This should be set if the Bitbucket Server instance is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the Bitbucket Server instance will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `username` | `string` | No | Username of the account Cloud Build will use on Bitbucket Server. |
+| `secrets` | `object` | No | BitbucketServerSecrets represents the secrets in Secret Manager for a Bitbucket Server. |
+| `createTime` | `string` | No | Time when the config was created. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to Bitbucket Server. The format should be PEM format but the extension can be one of .pem, .cer, or .crt. |
+| `body_name` | `string` | No | Identifier. The resource name for the config. |
+| `apiKey` | `string` | No | Required. Immutable. API Key that will be attached to webhook. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+| `hostUri` | `string` | No | Required. Immutable. The URI of the Bitbucket Server host. Once this field has been set, it cannot be changed. If you need to change it, please create another BitbucketServerConfig. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  webhookSecretVersionName?: string,
+  readAccessTokenVersionName?: string,
+  adminAccessTokenVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.bitbucketServerConfigs.removeBitbucketServerConnectedRepository
+
+`build.locations.bitbucketServerConfigs.removeBitbucketServerConnectedRepository`
+
+Remove a Bitbucket Server repository from a given BitbucketServerConfig's connected repositories. This API is experimental
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.removeBitbucketServerConnectedRepository({
+	config: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs',
+	connectedRepository: { projectKey: 'APP', repoSlug: 'api' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `string` | Yes | Required. The name of the `BitbucketServerConfig` to remove a connected repository. Format: `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}` Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+| `connectedRepository` | `object` | No | BitbucketServerRepositoryId identifies a specific repository hosted on a Bitbucket Server. |
+
+<AccordionGroup>
+<Accordion title="connectedRepository full type">
+
+```text
+{
+  repoSlug?: string,
+  projectKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.bitbucketServerConfigs.repos.list
+
+`build.locations.bitbucketServerConfigs.repos.list`
+
+List all repositories for a given `BitbucketServerConfig`. This API is experimental (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.bitbucketServerConfigs.repos.list({ parent: 'projects/demo-project/locations/us-central1/bitbucketServerConfigs/bbs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. Name of the parent resource. Format: `projects/<id>/locations/<id>/bitbucketServerConfigs/<id>`. |
+| `pageSize` | `number` | No | The maximum number of configs to return. The service may return fewer than this value. The maximum value is 1000; values above 1000 will be coerced to 1000. |
+| `pageToken` | `string` | No | A page token, received from a previous `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBitbucketServerConfigsRequest` must match the call that provided the page token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitbucketServerRepositories` | `object[] \| null` | No | List of Bitbucket Server repositories. |
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+
+<AccordionGroup>
+<Accordion title="bitbucketServerRepositories full type">
+
+```text
+{
+  displayName?: string | null,
+  description?: string | null,
+  repoId?: {
+    repoSlug?: string | null,
+    webhookId?: number | null,
+    projectKey?: string | null
+  } | null,
+  browseUri?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.approve
+
+`build.locations.builds.approve`
+
+Approves or rejects a pending build. If approved, the returned long-running operation (LRO) will be analogous to the LRO returned from a CreateBuild call
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.approve({
+	name: 'projects/demo-project/locations/us-central1/builds/b1a2c3',
+	approvalResult: { decision: 'APPROVED', comment: 'Ship it' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Name of the target build. For example: "projects/&#123;$project_id&#125;/builds/&#123;$build_id&#125;" Format: `projects/<id>/locations/<id>/builds/<id>`. |
+| `approvalResult` | `object` | No | ApprovalResult describes the decision and associated metadata of a manual approval of a build. |
+
+<AccordionGroup>
+<Accordion title="approvalResult full type">
+
+```text
+{
+  decision?: DECISION_UNSPECIFIED | APPROVED | REJECTED,
+  url?: string,
+  comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.cancel
+
+`build.locations.builds.cancel`
+
+Cancels a build in progress. Note: This method only cancels builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:cancel
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.cancel({ name: 'projects/demo-project/locations/us-central1/builds/b1a2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the `Build` to cancel. Format: `projects/{project}/locations/{location}/builds/{build}` Format: `projects/<id>/locations/<id>/builds/<id>`. |
+| `id` | `string` | No | Required. ID of the build. |
+| `body_name` | `string` | No | The name of the `Build` to cancel. Format: `projects/{project}/locations/{location}/builds/{build}` |
+| `projectId` | `string` | No | Required. ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createTime` | `string \| null` | No | Output only. Time at which the request to create the build was received. |
+| `finishTime` | `string \| null` | No | Output only. Time at which execution of the build was finished. The difference between finish_time and start_time is the duration of the build's execution. |
+| `source` | `object \| null` | No | Location of the source in a supported storage service. |
+| `logUrl` | `string \| null` | No | Output only. URL to logs for this build in Google Cloud Console. |
+| `options` | `object \| null` | No | Optional arguments to enable specific features of builds. |
+| `statusDetail` | `string \| null` | No | Output only. Customer-readable message about the current status. |
+| `secrets` | `object[] \| null` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `status` | `string \| null` | No | Output only. Status of the build. |
+| `projectId` | `string \| null` | No | Output only. ID of the project. |
+| `artifacts` | `object \| null` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `warnings` | `object[] \| null` | No | Output only. Non-fatal problems encountered during the execution of the build. |
+| `steps` | `object[] \| null` | No | Required. The operations to be performed on the workspace. |
+| `approval` | `object \| null` | No | BuildApproval describes a build's approval configuration, state, and result. |
+| `startTime` | `string \| null` | No | Output only. Time at which execution of the build was started. |
+| `buildTriggerId` | `string \| null` | No | Output only. The ID of the `BuildTrigger` that triggered this build, if it was triggered automatically. |
+| `substitutions` | `Record<string, string> \| null` | No | Substitutions data for `Build` resource. |
+| `results` | `object \| null` | No | Artifacts created by the build pipeline. |
+| `id` | `string \| null` | No | Output only. Unique identifier of the build. |
+| `serviceAccount` | `string \| null` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[] \| null` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `timing` | `object \| null` | No | Output only. Stores timing information for phases of the build. Valid keys are: * BUILD: time to execute all build steps. * PUSH: time to push all artifacts including docker images and non docker artifacts. * FETCHSOURCE: time to fetch source. * SETUPBUILD: time to set up build. If the build does not specify source or images, these keys will not be included. |
+| `tags` | `string[] \| null` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object \| null` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string \| null` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `sourceProvenance` | `object \| null` | No | Provenance of the source. Ways to find the original source, or verify that some source was used for this build. |
+| `availableSecrets` | `object \| null` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string \| null` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `failureInfo` | `object \| null` | No | A fatal problem encountered during the execution of the build. |
+| `logsBucket` | `string \| null` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[] \| null` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+| `name` | `string \| null` | No | Output only. The 'Build' name with format: `projects/{project}/locations/{location}/builds/{build}`, where &#123;build&#125; is a unique identifier generated by the service. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  connectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  storageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  gitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  developerConnectConfig?: {
+    dir?: string | null,
+    gitRepositoryLink?: string | null,
+    revision?: string | null
+  } | null,
+  storageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  resolvedWorkerRelease?: string | null,
+  diskSizeGb?: string | number | null,
+  defaultLogsBucketBehavior?: string | null,
+  rankedMachineSeries?: string[] | null,
+  pubsubTopic?: string | null,
+  workerPool?: string | null,
+  workerRelease?: string | null,
+  logging?: string | null,
+  pool?: {
+    name?: string | null,
+    resolvedWorkerRelease?: string | null,
+    workerRelease?: string | null
+  } | null,
+  sourceProvenanceHash?: string[] | null,
+  enableStructuredLogging?: boolean | null,
+  logStreamingOption?: string | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  secretEnv?: string[] | null,
+  automapSubstitutions?: boolean | null,
+  dynamicSubstitutions?: boolean | null,
+  machineType?: string | null,
+  env?: string[] | null,
+  requestedVerifyOption?: string | null,
+  substitutionOption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string> | null,
+  kmsKeyName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[] | null,
+  npmPackages?: {
+    packagePath?: string | null,
+    repository?: string | null
+  }[] | null,
+  objects?: {
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    location?: string | null,
+    paths?: string[] | null
+  } | null,
+  pythonPackages?: {
+    repository?: string | null,
+    paths?: string[] | null
+  }[] | null,
+  oci?: {
+    registryPath?: string | null,
+    file?: string | null,
+    tags?: string[] | null
+  }[] | null,
+  goModules?: {
+    sourcePath?: string | null,
+    modulePath?: string | null,
+    repositoryName?: string | null,
+    repositoryLocation?: string | null,
+    repositoryProjectId?: string | null,
+    moduleVersion?: string | null
+  }[] | null,
+  genericArtifacts?: {
+    folder?: string | null,
+    registryPath?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    groupId?: string | null,
+    version?: string | null,
+    deployFolder?: string | null,
+    path?: string | null,
+    artifactId?: string | null,
+    repository?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  priority?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  exitCode?: number | null,
+  entrypoint?: string | null,
+  name?: string | null,
+  env?: string[] | null,
+  results?: {
+    name?: string | null,
+    attestationType?: string | null,
+    attestationContent?: string | null
+  }[] | null,
+  waitFor?: string[] | null,
+  secretEnv?: string[] | null,
+  allowFailure?: boolean | null,
+  automapSubstitutions?: boolean | null,
+  args?: string[] | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  timing?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  status?: string | null,
+  pullTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  timeout?: string | null,
+  script?: string | null,
+  id?: string | null,
+  allowExitCodes?: number[] | null,
+  dir?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  config?: {
+    approvalRequired?: boolean | null
+  } | null,
+  result?: {
+    decision?: string | null,
+    approverAccount?: string | null,
+    approvalTime?: string | null,
+    url?: string | null,
+    comment?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  goModules?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    uri?: string | null
+  }[] | null,
+  buildStepImages?: string[] | null,
+  genericArtifacts?: {
+    artifactFingerprint?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    artifactRegistryPackage?: string | null,
+    uri?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  npmPackages?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  buildStepOutputs?: string[] | null,
+  artifactTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  artifactManifest?: string | null,
+  images?: {
+    ociMediaType?: string | null,
+    name?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    digest?: string | null
+  }[] | null,
+  numArtifacts?: string | number | null,
+  buildStepResults?: Record<string, {
+    results?: Record<string, string> | null
+  }> | null,
+  resourceUsage?: {
+    peakCpuUtilization?: number | null,
+    averageMemoryUtilization?: number | null,
+    totalCpuDuration?: string | null,
+    peakMemoryUtilization?: number | null,
+    averageCpuUtilization?: number | null
+  } | null,
+  pythonPackages?: {
+    uri?: string | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timing full type">
+
+```text
+Record<string, {
+  startTime?: string | null,
+  endTime?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceProvenance full type">
+
+```text
+{
+  resolvedStorageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  fileHashes?: Record<string, {
+    fileHash?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }> | null,
+  resolvedConnectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  resolvedGitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  resolvedRepoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  resolvedStorageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string | null,
+    env?: string | null
+  }[] | null,
+  inline?: {
+    kmsKeyName?: string | null,
+    envMap?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failureInfo full type">
+
+```text
+{
+  detail?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean | null,
+    destPath?: string | null,
+    depth?: string | number | null,
+    revision?: string | null,
+    recurseSubmodules?: boolean | null,
+    repository?: {
+      url?: string | null,
+      developerConnect?: string | null
+    } | null
+  } | null,
+  genericArtifact?: {
+    resource?: string | null,
+    destPath?: string | null
+  } | null,
+  empty?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.create
+
+`build.locations.builds.create`
+
+Starts a build with the specified configuration. This method returns a long-running `Operation`, which includes the build ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	steps: [{
+		name: 'gcr.io/cloud-builders/docker',
+		args: ['build', '-t', 'us-central1-docker.pkg.dev/demo-project/docker/api:v1', '.'],
+	}],
+	images: ['us-central1-docker.pkg.dev/demo-project/docker/api:v1'],
+	source: {
+		storageSource: { bucket: 'demo-bucket', object: 'source.tgz' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent resource where this build will be created. Format: `projects/{project}/locations/{location}` Format: `projects/<id>/locations/<id>`. |
+| `projectId` | `string` | No | Required. ID of the project. |
+| `source` | `object` | No | Location of the source in a supported storage service. |
+| `options` | `object` | No | Optional arguments to enable specific features of builds. |
+| `secrets` | `object[]` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `artifacts` | `object` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `steps` | `object[]` | No | Required. The operations to be performed on the workspace. |
+| `substitutions` | `Record<string, string>` | No | Substitutions data for `Build` resource. |
+| `serviceAccount` | `string` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[]` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `tags` | `string[]` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `availableSecrets` | `object` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `logsBucket` | `string` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[]` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string,
+    dir?: string,
+    branchName?: string,
+    invertRegex?: boolean,
+    repoName?: string,
+    commitSha?: string,
+    substitutions?: Record<string, string>,
+    tagName?: string
+  },
+  connectedRepository?: {
+    repository?: string,
+    revision?: string,
+    dir?: string
+  },
+  storageSource?: {
+    object?: string,
+    sourceFetcher?: SOURCE_FETCHER_UNSPECIFIED | GSUTIL | GCS_FETCHER,
+    generation?: string | number,
+    bucket?: string
+  },
+  gitSource?: {
+    dir?: string,
+    url?: string,
+    revision?: string
+  },
+  developerConnectConfig?: {
+    dir?: string,
+    gitRepositoryLink?: string,
+    revision?: string
+  },
+  storageSourceManifest?: {
+    object?: string,
+    bucket?: string,
+    generation?: string | number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  diskSizeGb?: string | number,
+  defaultLogsBucketBehavior?: DEFAULT_LOGS_BUCKET_BEHAVIOR_UNSPECIFIED | REGIONAL_USER_OWNED_BUCKET | LEGACY_BUCKET,
+  rankedMachineSeries?: (MACHINE_SERIES_UNSPECIFIED | MACHINE_SERIES_E | MACHINE_SERIES_N | MACHINE_SERIES_C)[],
+  pubsubTopic?: string,
+  workerPool?: string,
+  workerRelease?: string,
+  logging?: LOGGING_UNSPECIFIED | LEGACY | GCS_ONLY | STACKDRIVER_ONLY | CLOUD_LOGGING_ONLY | NONE,
+  pool?: {
+    name?: string
+  },
+  sourceProvenanceHash?: (NONE | SHA256 | MD5 | GO_MODULE_H1 | SHA512 | DIRSUM_SHA256)[],
+  enableStructuredLogging?: boolean,
+  logStreamingOption?: STREAM_DEFAULT | STREAM_ON | STREAM_OFF,
+  volumes?: {
+    name?: string,
+    path?: string
+  }[],
+  secretEnv?: string[],
+  automapSubstitutions?: boolean,
+  dynamicSubstitutions?: boolean,
+  machineType?: UNSPECIFIED | N1_HIGHCPU_8 | N1_HIGHCPU_32 | E2_HIGHCPU_8 | E2_HIGHCPU_32 | E2_MEDIUM | E2_STANDARD_2,
+  env?: string[],
+  requestedVerifyOption?: NOT_VERIFIED | VERIFIED | BEST_EFFORT,
+  substitutionOption?: MUST_MATCH | ALLOW_LOOSE
+}
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string>,
+  kmsKeyName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[],
+  npmPackages?: {
+    packagePath?: string,
+    repository?: string
+  }[],
+  objects?: {
+    location?: string,
+    paths?: string[]
+  },
+  pythonPackages?: {
+    repository?: string,
+    paths?: string[]
+  }[],
+  oci?: {
+    registryPath?: string,
+    file?: string,
+    tags?: string[]
+  }[],
+  goModules?: {
+    sourcePath?: string,
+    modulePath?: string,
+    repositoryName?: string,
+    repositoryLocation?: string,
+    repositoryProjectId?: string,
+    moduleVersion?: string
+  }[],
+  genericArtifacts?: {
+    folder?: string,
+    registryPath?: string
+  }[],
+  mavenArtifacts?: {
+    groupId?: string,
+    version?: string,
+    deployFolder?: string,
+    path?: string,
+    artifactId?: string,
+    repository?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  entrypoint?: string,
+  name?: string,
+  env?: string[],
+  results?: {
+    name?: string,
+    attestationType?: string,
+    attestationContent?: string
+  }[],
+  waitFor?: string[],
+  secretEnv?: string[],
+  allowFailure?: boolean,
+  automapSubstitutions?: boolean,
+  args?: string[],
+  volumes?: {
+    name?: string,
+    path?: string
+  }[],
+  timeout?: string,
+  script?: string,
+  id?: string,
+  allowExitCodes?: number[],
+  dir?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string,
+    env?: string
+  }[],
+  inline?: {
+    kmsKeyName?: string,
+    envMap?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean,
+    destPath?: string,
+    depth?: string | number,
+    revision?: string,
+    recurseSubmodules?: boolean,
+    repository?: {
+      url?: string,
+      developerConnect?: string
+    }
+  },
+  genericArtifact?: {
+    resource?: string,
+    destPath?: string
+  },
+  empty?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.get
+
+`build.locations.builds.get`
+
+Returns information about a previously requested build. The `Build` that is returned includes its status (such as `SUCCESS`, `FAILURE`, or `WORKING`), and timing information
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.get({ name: 'projects/demo-project/locations/us-central1/builds/b1a2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the `Build` to retrieve. Format: `projects/{project}/locations/{location}/builds/{build}` Format: `projects/<id>/locations/<id>/builds/<id>`. |
+| `projectId` | `string` | No | Required. ID of the project. |
+| `id` | `string` | No | Required. ID of the build. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createTime` | `string \| null` | No | Output only. Time at which the request to create the build was received. |
+| `finishTime` | `string \| null` | No | Output only. Time at which execution of the build was finished. The difference between finish_time and start_time is the duration of the build's execution. |
+| `source` | `object \| null` | No | Location of the source in a supported storage service. |
+| `logUrl` | `string \| null` | No | Output only. URL to logs for this build in Google Cloud Console. |
+| `options` | `object \| null` | No | Optional arguments to enable specific features of builds. |
+| `statusDetail` | `string \| null` | No | Output only. Customer-readable message about the current status. |
+| `secrets` | `object[] \| null` | No | Secrets to decrypt using Cloud Key Management Service. Note: Secret Manager is the recommended technique for managing sensitive data with Cloud Build. Use `available_secrets` to configure builds to access secrets from Secret Manager. For instructions, see: https://cloud.google.com/cloud-build/docs/securing-builds/use-secrets |
+| `status` | `string \| null` | No | Output only. Status of the build. |
+| `projectId` | `string \| null` | No | Output only. ID of the project. |
+| `artifacts` | `object \| null` | No | Artifacts produced by a build that should be uploaded upon successful completion of all build steps. |
+| `warnings` | `object[] \| null` | No | Output only. Non-fatal problems encountered during the execution of the build. |
+| `steps` | `object[] \| null` | No | Required. The operations to be performed on the workspace. |
+| `approval` | `object \| null` | No | BuildApproval describes a build's approval configuration, state, and result. |
+| `startTime` | `string \| null` | No | Output only. Time at which execution of the build was started. |
+| `buildTriggerId` | `string \| null` | No | Output only. The ID of the `BuildTrigger` that triggered this build, if it was triggered automatically. |
+| `substitutions` | `Record<string, string> \| null` | No | Substitutions data for `Build` resource. |
+| `results` | `object \| null` | No | Artifacts created by the build pipeline. |
+| `id` | `string \| null` | No | Output only. Unique identifier of the build. |
+| `serviceAccount` | `string \| null` | No | IAM service account whose credentials will be used at build runtime. Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`. ACCOUNT can be email address or uniqueId of the service account. |
+| `images` | `string[] \| null` | No | A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the `Build` resource's results field. If any of the images fail to be pushed, the build status is marked `FAILURE`. |
+| `timing` | `object \| null` | No | Output only. Stores timing information for phases of the build. Valid keys are: * BUILD: time to execute all build steps. * PUSH: time to push all artifacts including docker images and non docker artifacts. * FETCHSOURCE: time to fetch source. * SETUPBUILD: time to set up build. If the build does not specify source or images, these keys will not be included. |
+| `tags` | `string[] \| null` | No | Tags for annotation of a `Build`. These are not docker tags. |
+| `gitConfig` | `object \| null` | No | GitConfig is a configuration for git operations. |
+| `timeout` | `string \| null` | No | Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be `TIMEOUT`. `timeout` starts ticking from `startTime`. Default time is 60 minutes. |
+| `sourceProvenance` | `object \| null` | No | Provenance of the source. Ways to find the original source, or verify that some source was used for this build. |
+| `availableSecrets` | `object \| null` | No | Secrets and secret environment variables. |
+| `queueTtl` | `string \| null` | No | TTL in queue for this build. If provided and the build is enqueued longer than this value, the build will expire and the build status will be `EXPIRED`. The TTL starts ticking from create_time. |
+| `failureInfo` | `object \| null` | No | A fatal problem encountered during the execution of the build. |
+| `logsBucket` | `string \| null` | No | Cloud Storage bucket where logs should be written (see [Bucket Name Requirements](https://cloud.google.com/storage/docs/bucket-naming#requirements)). Logs file names will be of the format `${logs_bucket}/log-${build_id}.txt`. |
+| `dependencies` | `object[] \| null` | No | Optional. Dependencies that the Cloud Build worker will fetch before executing user steps. |
+| `name` | `string \| null` | No | Output only. The 'Build' name with format: `projects/{project}/locations/{location}/builds/{build}`, where &#123;build&#125; is a unique identifier generated by the service. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  repoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  connectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  storageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  gitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  developerConnectConfig?: {
+    dir?: string | null,
+    gitRepositoryLink?: string | null,
+    revision?: string | null
+  } | null,
+  storageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  resolvedWorkerRelease?: string | null,
+  diskSizeGb?: string | number | null,
+  defaultLogsBucketBehavior?: string | null,
+  rankedMachineSeries?: string[] | null,
+  pubsubTopic?: string | null,
+  workerPool?: string | null,
+  workerRelease?: string | null,
+  logging?: string | null,
+  pool?: {
+    name?: string | null,
+    resolvedWorkerRelease?: string | null,
+    workerRelease?: string | null
+  } | null,
+  sourceProvenanceHash?: string[] | null,
+  enableStructuredLogging?: boolean | null,
+  logStreamingOption?: string | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  secretEnv?: string[] | null,
+  automapSubstitutions?: boolean | null,
+  dynamicSubstitutions?: boolean | null,
+  machineType?: string | null,
+  env?: string[] | null,
+  requestedVerifyOption?: string | null,
+  substitutionOption?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="secrets full type">
+
+```text
+{
+  secretEnv?: Record<string, string> | null,
+  kmsKeyName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+{
+  images?: string[] | null,
+  npmPackages?: {
+    packagePath?: string | null,
+    repository?: string | null
+  }[] | null,
+  objects?: {
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    location?: string | null,
+    paths?: string[] | null
+  } | null,
+  pythonPackages?: {
+    repository?: string | null,
+    paths?: string[] | null
+  }[] | null,
+  oci?: {
+    registryPath?: string | null,
+    file?: string | null,
+    tags?: string[] | null
+  }[] | null,
+  goModules?: {
+    sourcePath?: string | null,
+    modulePath?: string | null,
+    repositoryName?: string | null,
+    repositoryLocation?: string | null,
+    repositoryProjectId?: string | null,
+    moduleVersion?: string | null
+  }[] | null,
+  genericArtifacts?: {
+    folder?: string | null,
+    registryPath?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    groupId?: string | null,
+    version?: string | null,
+    deployFolder?: string | null,
+    path?: string | null,
+    artifactId?: string | null,
+    repository?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  priority?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  exitCode?: number | null,
+  entrypoint?: string | null,
+  name?: string | null,
+  env?: string[] | null,
+  results?: {
+    name?: string | null,
+    attestationType?: string | null,
+    attestationContent?: string | null
+  }[] | null,
+  waitFor?: string[] | null,
+  secretEnv?: string[] | null,
+  allowFailure?: boolean | null,
+  automapSubstitutions?: boolean | null,
+  args?: string[] | null,
+  volumes?: {
+    name?: string | null,
+    path?: string | null
+  }[] | null,
+  timing?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  status?: string | null,
+  pullTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  timeout?: string | null,
+  script?: string | null,
+  id?: string | null,
+  allowExitCodes?: number[] | null,
+  dir?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  config?: {
+    approvalRequired?: boolean | null
+  } | null,
+  result?: {
+    decision?: string | null,
+    approverAccount?: string | null,
+    approvalTime?: string | null,
+    url?: string | null,
+    comment?: string | null
+  } | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  goModules?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    uri?: string | null
+  }[] | null,
+  buildStepImages?: string[] | null,
+  genericArtifacts?: {
+    artifactFingerprint?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    artifactRegistryPackage?: string | null,
+    uri?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  npmPackages?: {
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  }[] | null,
+  buildStepOutputs?: string[] | null,
+  artifactTiming?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  artifactManifest?: string | null,
+  images?: {
+    ociMediaType?: string | null,
+    name?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null,
+    digest?: string | null
+  }[] | null,
+  numArtifacts?: string | number | null,
+  buildStepResults?: Record<string, {
+    results?: Record<string, string> | null
+  }> | null,
+  resourceUsage?: {
+    peakCpuUtilization?: number | null,
+    averageMemoryUtilization?: number | null,
+    totalCpuDuration?: string | null,
+    peakMemoryUtilization?: number | null,
+    averageCpuUtilization?: number | null
+  } | null,
+  pythonPackages?: {
+    uri?: string | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactRegistryPackage?: string | null
+  }[] | null,
+  mavenArtifacts?: {
+    uri?: string | null,
+    artifactRegistryPackage?: string | null,
+    pushTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    fileHashes?: {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="timing full type">
+
+```text
+Record<string, {
+  startTime?: string | null,
+  endTime?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="gitConfig full type">
+
+```text
+{
+  http?: {
+    proxySecretVersionName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceProvenance full type">
+
+```text
+{
+  resolvedStorageSource?: {
+    object?: string | null,
+    sourceFetcher?: string | null,
+    generation?: string | number | null,
+    bucket?: string | null
+  } | null,
+  fileHashes?: Record<string, {
+    fileHash?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  }> | null,
+  resolvedConnectedRepository?: {
+    repository?: string | null,
+    revision?: string | null,
+    dir?: string | null
+  } | null,
+  resolvedGitSource?: {
+    dir?: string | null,
+    url?: string | null,
+    revision?: string | null
+  } | null,
+  resolvedRepoSource?: {
+    projectId?: string | null,
+    dir?: string | null,
+    branchName?: string | null,
+    invertRegex?: boolean | null,
+    repoName?: string | null,
+    commitSha?: string | null,
+    substitutions?: Record<string, string> | null,
+    tagName?: string | null
+  } | null,
+  resolvedStorageSourceManifest?: {
+    object?: string | null,
+    bucket?: string | null,
+    generation?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableSecrets full type">
+
+```text
+{
+  secretManager?: {
+    versionName?: string | null,
+    env?: string | null
+  }[] | null,
+  inline?: {
+    kmsKeyName?: string | null,
+    envMap?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failureInfo full type">
+
+```text
+{
+  detail?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  gitSource?: {
+    fetchTags?: boolean | null,
+    destPath?: string | null,
+    depth?: string | number | null,
+    revision?: string | null,
+    recurseSubmodules?: boolean | null,
+    repository?: {
+      url?: string | null,
+      developerConnect?: string | null
+    } | null
+  } | null,
+  genericArtifact?: {
+    resource?: string | null,
+    destPath?: string | null
+  } | null,
+  empty?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.list
+
+`build.locations.builds.list`
+
+Lists previously requested builds. Previously requested builds may still be in-progress, or may have finished successfully or unsuccessfully (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | The parent of the collection of `Builds`. Format: `projects/{project}/locations/{location}` Format: `projects/<id>/locations/<id>`. |
+| `pageSize` | `number` | No | Number of results to return in the list. |
+| `filter` | `string` | No | The raw filter text to constrain the results. |
+| `projectId` | `string` | No | Required. ID of the project. |
+| `pageToken` | `string` | No | The page token for the next page of Builds. If unspecified, the first page of results is returned. If the token is rejected for any reason, INVALID_ARGUMENT will be thrown. In this case, the token should be discarded, and pagination should be restarted from the first page of results. See https://google.aip.dev/158 for more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `builds` | `object[] \| null` | No | Builds will be sorted by `create_time`, descending. |
+| `nextPageToken` | `string \| null` | No | Token to receive the next page of results. This will be absent if the end of the response list has been reached. |
+
+<AccordionGroup>
+<Accordion title="builds full type">
+
+```text
+{
+  createTime?: string | null,
+  finishTime?: string | null,
+  source?: {
+    repoSource?: {
+      projectId?: string | null,
+      dir?: string | null,
+      branchName?: string | null,
+      invertRegex?: boolean | null,
+      repoName?: string | null,
+      commitSha?: string | null,
+      substitutions?: Record<string, string> | null,
+      tagName?: string | null
+    } | null,
+    connectedRepository?: {
+      repository?: string | null,
+      revision?: string | null,
+      dir?: string | null
+    } | null,
+    storageSource?: {
+      object?: string | null,
+      sourceFetcher?: string | null,
+      generation?: string | number | null,
+      bucket?: string | null
+    } | null,
+    gitSource?: {
+      dir?: string | null,
+      url?: string | null,
+      revision?: string | null
+    } | null,
+    developerConnectConfig?: {
+      dir?: string | null,
+      gitRepositoryLink?: string | null,
+      revision?: string | null
+    } | null,
+    storageSourceManifest?: {
+      object?: string | null,
+      bucket?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  logUrl?: string | null,
+  options?: {
+    resolvedWorkerRelease?: string | null,
+    diskSizeGb?: string | number | null,
+    defaultLogsBucketBehavior?: string | null,
+    rankedMachineSeries?: string[] | null,
+    pubsubTopic?: string | null,
+    workerPool?: string | null,
+    workerRelease?: string | null,
+    logging?: string | null,
+    pool?: {
+      name?: string | null,
+      resolvedWorkerRelease?: string | null,
+      workerRelease?: string | null
+    } | null,
+    sourceProvenanceHash?: string[] | null,
+    enableStructuredLogging?: boolean | null,
+    logStreamingOption?: string | null,
+    volumes?: {
+      name?: string | null,
+      path?: string | null
+    }[] | null,
+    secretEnv?: string[] | null,
+    automapSubstitutions?: boolean | null,
+    dynamicSubstitutions?: boolean | null,
+    machineType?: string | null,
+    env?: string[] | null,
+    requestedVerifyOption?: string | null,
+    substitutionOption?: string | null
+  } | null,
+  statusDetail?: string | null,
+  secrets?: {
+    secretEnv?: Record<string, string> | null,
+    kmsKeyName?: string | null
+  }[] | null,
+  status?: string | null,
+  projectId?: string | null,
+  artifacts?: {
+    images?: string[] | null,
+    npmPackages?: {
+      packagePath?: string | null,
+      repository?: string | null
+    }[] | null,
+    objects?: {
+      timing?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      location?: string | null,
+      paths?: string[] | null
+    } | null,
+    pythonPackages?: {
+      repository?: string | null,
+      paths?: string[] | null
+    }[] | null,
+    oci?: {
+      registryPath?: string | null,
+      file?: string | null,
+      tags?: string[] | null
+    }[] | null,
+    goModules?: {
+      sourcePath?: string | null,
+      modulePath?: string | null,
+      repositoryName?: string | null,
+      repositoryLocation?: string | null,
+      repositoryProjectId?: string | null,
+      moduleVersion?: string | null
+    }[] | null,
+    genericArtifacts?: {
+      folder?: string | null,
+      registryPath?: string | null
+    }[] | null,
+    mavenArtifacts?: {
+      groupId?: string | null,
+      version?: string | null,
+      deployFolder?: string | null,
+      path?: string | null,
+      artifactId?: string | null,
+      repository?: string | null
+    }[] | null
+  } | null,
+  warnings?: {
+    priority?: string | null,
+    text?: string | null
+  }[] | null,
+  steps?: {
+    exitCode?: number | null,
+    entrypoint?: string | null,
+    name?: string | null,
+    env?: string[] | null,
+    results?: {
+      name?: string | null,
+      attestationType?: string | null,
+      attestationContent?: string | null
+    }[] | null,
+    waitFor?: string[] | null,
+    secretEnv?: string[] | null,
+    allowFailure?: boolean | null,
+    automapSubstitutions?: boolean | null,
+    args?: string[] | null,
+    volumes?: {
+      name?: string | null,
+      path?: string | null
+    }[] | null,
+    timing?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    status?: string | null,
+    pullTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    timeout?: string | null,
+    script?: string | null,
+    id?: string | null,
+    allowExitCodes?: number[] | null,
+    dir?: string | null
+  }[] | null,
+  approval?: {
+    config?: {
+      approvalRequired?: boolean | null
+    } | null,
+    result?: {
+      decision?: string | null,
+      approverAccount?: string | null,
+      approvalTime?: string | null,
+      url?: string | null,
+      comment?: string | null
+    } | null,
+    state?: string | null
+  } | null,
+  startTime?: string | null,
+  buildTriggerId?: string | null,
+  substitutions?: Record<string, string> | null,
+  results?: {
+    goModules?: {
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      uri?: string | null
+    }[] | null,
+    buildStepImages?: string[] | null,
+    genericArtifacts?: {
+      artifactFingerprint?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      fileHashes?: Record<string, {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      }> | null,
+      artifactRegistryPackage?: string | null,
+      uri?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    }[] | null,
+    npmPackages?: {
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      uri?: string | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    }[] | null,
+    buildStepOutputs?: string[] | null,
+    artifactTiming?: {
+      startTime?: string | null,
+      endTime?: string | null
+    } | null,
+    artifactManifest?: string | null,
+    images?: {
+      ociMediaType?: string | null,
+      name?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      artifactRegistryPackage?: string | null,
+      digest?: string | null
+    }[] | null,
+    numArtifacts?: string | number | null,
+    buildStepResults?: Record<string, {
+      results?: Record<string, string> | null
+    }> | null,
+    resourceUsage?: {
+      peakCpuUtilization?: number | null,
+      averageMemoryUtilization?: number | null,
+      totalCpuDuration?: string | null,
+      peakMemoryUtilization?: number | null,
+      averageCpuUtilization?: number | null
+    } | null,
+    pythonPackages?: {
+      uri?: string | null,
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      artifactRegistryPackage?: string | null
+    }[] | null,
+    mavenArtifacts?: {
+      uri?: string | null,
+      artifactRegistryPackage?: string | null,
+      pushTiming?: {
+        startTime?: string | null,
+        endTime?: string | null
+      } | null,
+      fileHashes?: {
+        fileHash?: {
+          type?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  serviceAccount?: string | null,
+  images?: string[] | null,
+  timing?: Record<string, {
+    startTime?: string | null,
+    endTime?: string | null
+  }> | null,
+  tags?: string[] | null,
+  gitConfig?: {
+    http?: {
+      proxySecretVersionName?: string | null
+    } | null
+  } | null,
+  timeout?: string | null,
+  sourceProvenance?: {
+    resolvedStorageSource?: {
+      object?: string | null,
+      sourceFetcher?: string | null,
+      generation?: string | number | null,
+      bucket?: string | null
+    } | null,
+    fileHashes?: Record<string, {
+      fileHash?: {
+        type?: string | null,
+        value?: string | null
+      }[] | null
+    }> | null,
+    resolvedConnectedRepository?: {
+      repository?: string | null,
+      revision?: string | null,
+      dir?: string | null
+    } | null,
+    resolvedGitSource?: {
+      dir?: string | null,
+      url?: string | null,
+      revision?: string | null
+    } | null,
+    resolvedRepoSource?: {
+      projectId?: string | null,
+      dir?: string | null,
+      branchName?: string | null,
+      invertRegex?: boolean | null,
+      repoName?: string | null,
+      commitSha?: string | null,
+      substitutions?: Record<string, string> | null,
+      tagName?: string | null
+    } | null,
+    resolvedStorageSourceManifest?: {
+      object?: string | null,
+      bucket?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  availableSecrets?: {
+    secretManager?: {
+      versionName?: string | null,
+      env?: string | null
+    }[] | null,
+    inline?: {
+      kmsKeyName?: string | null,
+      envMap?: Record<string, string> | null
+    }[] | null
+  } | null,
+  queueTtl?: string | null,
+  failureInfo?: {
+    detail?: string | null,
+    type?: string | null
+  } | null,
+  logsBucket?: string | null,
+  dependencies?: {
+    gitSource?: {
+      fetchTags?: boolean | null,
+      destPath?: string | null,
+      depth?: string | number | null,
+      revision?: string | null,
+      recurseSubmodules?: boolean | null,
+      repository?: {
+        url?: string | null,
+        developerConnect?: string | null
+      } | null
+    } | null,
+    genericArtifact?: {
+      resource?: string | null,
+      destPath?: string | null
+    } | null,
+    empty?: boolean | null
+  }[] | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.builds.retry
+
+`build.locations.builds.retry`
+
+Creates a new build based on the specified build. Note: This method only creates builds in the "global" region when using the legacy resource path projects/&#123;project_id&#125;/builds/&#123;id&#125;:retry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.build.locations.builds.retry({ name: 'projects/demo-project/locations/us-central1/builds/b1a2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the `Build` to retry. Format: `projects/{project}/locations/{location}/builds/{build}` Format: `projects/<id>/locations/<id>/builds/<id>`. |
+| `id` | `string` | No | Required. Build ID of the original build. |
+| `body_name` | `string` | No | The name of the `Build` to retry. Format: `projects/{project}/locations/{location}/builds/{build}` |
+| `projectId` | `string` | No | Required. ID of the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.getDefaultServiceAccount
+
+`build.locations.getDefaultServiceAccount`
+
+Returns the `DefaultServiceAccount` used by the project
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.getDefaultServiceAccount({ name: 'projects/demo-project/locations/us-central1/defaultServiceAccount' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the `DefaultServiceAccount` to retrieve. Format: `projects/{project}/locations/{location}/defaultServiceAccount` Format: `projects/<id>/locations/<id>/defaultServiceAccount`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. Format: `projects/{project}/locations/{location}/defaultServiceAccount`. |
+| `serviceAccountEmail` | `string \| null` | No | Output only. The email address of the service account identity that will be used for a build by default. This is returned in the format `projects/{project}/serviceAccounts/{service_account}` where `{service_account}` could be the legacy Cloud Build SA, in the format [PROJECT_NUMBER]@cloudbuild.gserviceaccount.com or the Compute SA, in the format [PROJECT_NUMBER]-compute@developer.gserviceaccount.com. If no service account will be used by default, this will be empty. |
+
+
+
+---
+
+## locations.githubEnterpriseConfigs.create
+
+`build.locations.githubEnterpriseConfigs.create`
+
+Create an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.githubEnterpriseConfigs.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	gheConfigId: 'ghe',
+	hostUrl: 'https://github.example.com',
+	appId: '12345',
+	displayName: 'GitHub Enterprise',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | ID of the project. |
+| `parent` | `string` | Yes | Name of the parent project. For example: projects/&#123;$project_number&#125; or projects/&#123;$project_id&#125; Format: `projects/<id>/locations/<id>`. |
+| `gheConfigId` | `string` | No | Optional. The ID to use for the GithubEnterpriseConfig, which will become the final component of the GithubEnterpriseConfig's resource name. ghe_config_id must meet the following requirements: + They must contain only alphanumeric characters and dashes. + They can be 1-64 characters long. + They must begin and end with an alphanumeric character |
+| `name` | `string` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string` | No | The URL of the github enterprise host the configuration is for. |
+| `secrets` | `object` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string,
+  privateKeyName?: string,
+  oauthClientIdName?: string,
+  oauthSecretName?: string,
+  privateKeyVersionName?: string,
+  webhookSecretName?: string,
+  webhookSecretVersionName?: string,
+  oauthSecretVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.githubEnterpriseConfigs.delete
+
+`build.locations.githubEnterpriseConfigs.delete`
+
+Delete an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.build.locations.githubEnterpriseConfigs.delete({ name: 'projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | ID of the project |
+| `name` | `string` | Yes | This field should contain the name of the enterprise config resource. For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/locations/<id>/githubEnterpriseConfigs/<id>`. |
+| `configId` | `string` | No | Unique identifier of the `GitHubEnterpriseConfig` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.githubEnterpriseConfigs.get
+
+`build.locations.githubEnterpriseConfigs.get`
+
+Retrieve a GitHubEnterpriseConfig
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.githubEnterpriseConfigs.get({ name: 'projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | This field should contain the name of the enterprise config resource. For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/locations/<id>/githubEnterpriseConfigs/<id>`. |
+| `configId` | `string` | No | Unique identifier of the `GitHubEnterpriseConfig` |
+| `projectId` | `string` | No | ID of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string \| null` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string \| null` | No | The URL of the github enterprise host the configuration is for. |
+| `createTime` | `string \| null` | No | Output only. Time when the installation was associated with the project. |
+| `secrets` | `object \| null` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number \| null` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string \| null` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string \| null` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string \| null` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string | null,
+  privateKeyName?: string | null,
+  oauthClientIdName?: string | null,
+  oauthSecretName?: string | null,
+  privateKeyVersionName?: string | null,
+  webhookSecretName?: string | null,
+  webhookSecretVersionName?: string | null,
+  oauthSecretVersionName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.githubEnterpriseConfigs.list
+
+`build.locations.githubEnterpriseConfigs.list`
+
+List all GitHubEnterpriseConfigs for a given project
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.githubEnterpriseConfigs.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Name of the parent project. For example: projects/&#123;$project_number&#125; or projects/&#123;$project_id&#125; Format: `projects/<id>/locations/<id>`. |
+| `projectId` | `string` | No | ID of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | A list of GitHubEnterpriseConfigs |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  name?: string | null,
+  peeredNetwork?: string | null,
+  hostUrl?: string | null,
+  createTime?: string | null,
+  secrets?: {
+    oauthClientIdVersionName?: string | null,
+    privateKeyName?: string | null,
+    oauthClientIdName?: string | null,
+    oauthSecretName?: string | null,
+    privateKeyVersionName?: string | null,
+    webhookSecretName?: string | null,
+    webhookSecretVersionName?: string | null,
+    oauthSecretVersionName?: string | null
+  } | null,
+  appId?: string | number | null,
+  displayName?: string | null,
+  webhookKey?: string | null,
+  sslCa?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.githubEnterpriseConfigs.patch
+
+`build.locations.githubEnterpriseConfigs.patch`
+
+Update an association between a GCP project and a GitHub Enterprise server
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.githubEnterpriseConfigs.patch({ name: 'projects/demo-project/locations/us-central1/githubEnterpriseConfigs/ghe', displayName: 'Production', updateMask: 'displayName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" Format: `projects/<id>/locations/<id>/githubEnterpriseConfigs/<id>`. |
+| `updateMask` | `string` | No | Update mask for the resource. If this is set, the server will only update the fields specified in the field mask. Otherwise, a full update of the mutable resource fields will be performed. |
+| `body_name` | `string` | No | Identifier. The full resource name for the GitHubEnterpriseConfig For example: "projects/&#123;$project_id&#125;/locations/&#123;$location_id&#125;/githubEnterpriseConfigs/&#123;$config_id&#125;" |
+| `peeredNetwork` | `string` | No | Optional. The network to be used when reaching out to the GitHub Enterprise server. The VPC network must be enabled for private service connection. This should be set if the GitHub Enterprise server is hosted on-premises and not reachable by public internet. If this field is left empty, no network peering will occur and calls to the GitHub Enterprise server will be made over the public internet. Must be in the format `projects/{project}/global/networks/{network}`, where &#123;project&#125; is a project number or id and &#123;network&#125; is the name of a VPC network in the project. |
+| `hostUrl` | `string` | No | The URL of the github enterprise host the configuration is for. |
+| `secrets` | `object` | No | GitHubEnterpriseSecrets represents the names of all necessary secrets in Secret Manager for a GitHub Enterprise server. Format is: projects//secrets/. |
+| `appId` | `string \| number` | No | Required. The GitHub app id of the Cloud Build app on the GitHub Enterprise server. |
+| `displayName` | `string` | No | Optional. Name to display for this config. |
+| `webhookKey` | `string` | No | The key that should be attached to webhook calls to the ReceiveWebhook endpoint. |
+| `sslCa` | `string` | No | Optional. SSL certificate to use for requests to GitHub Enterprise. |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  oauthClientIdVersionName?: string,
+  privateKeyName?: string,
+  oauthClientIdName?: string,
+  oauthSecretName?: string,
+  privateKeyVersionName?: string,
+  webhookSecretName?: string,
+  webhookSecretVersionName?: string,
+  oauthSecretVersionName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.cancel
+
+`build.locations.operations.cancel`
+
+Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.build.locations.operations.cancel({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be cancelled. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+| `body` | `object` | No | The request message for Operations.CancelOperation. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.operations.get
+
+`build.locations.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.build.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

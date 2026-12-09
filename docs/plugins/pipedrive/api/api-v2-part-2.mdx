@@ -1,0 +1,911 @@
+---
+title: "Pipedrive API: Api V2, part 2 of 2"
+sidebarTitle: "Api V2 (2/2)"
+description: "Pipedrive API reference for Api V2, part 2 of 2: 12 `pipedrive.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `apiV2.projects.getProjects` to `apiV2.users.getUserFollowers`. Part of the [Pipedrive API reference](/plugins/pipedrive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## projects.getProjects
+
+`apiV2.projects.getProjects`
+
+Get all projects (GET /projects; 10 API tokens; OAuth scopes: projects:read, projects:full)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.projects.getProjects({ query: { "filter_id": 1, "status": "x", "phase_id": 1, "deal_id": 1, "person_id": 1, "org_id": 1, "limit": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+GET https://api.pipedrive.com/api/v2/projects. The official OpenAPI x-token-cost is 10 API tokens. OAuth scope(s): projects:read, projects:full. See https://developers.pipedrive.com/docs/api/v1/Projects. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter_id?: number,
+  status?: string,
+  phase_id?: number,
+  deal_id?: number,
+  person_id?: number,
+  org_id?: number,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  board_id?: number | null,
+  phase_id?: number | null,
+  owner_id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  deal_ids?: number[] | null,
+  person_ids?: number[] | null,
+  org_ids?: number[] | null,
+  label_ids?: number[] | null,
+  health_status?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  status_change_time?: string | null,
+  archive_time?: string | null | null,
+  custom_fields?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.getProjectUsers
+
+`apiV2.projects.getProjectUsers`
+
+List permitted users (GET /projects/&#123;id&#125;/permittedUsers; 5 API tokens; OAuth scopes: projects:read, projects:full)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.projects.getProjectUsers({ path: { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+GET https://api.pipedrive.com/api/v2/projects/&#123;id&#125;/permittedUsers. The official OpenAPI x-token-cost is 5 API tokens. OAuth scope(s): projects:read, projects:full. See https://developers.pipedrive.com/docs/api/v1/Projects. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `number[] \| null` | No | — |
+
+
+
+---
+
+## projects.searchProjects
+
+`apiV2.projects.searchProjects`
+
+Search projects (GET /projects/search; 20 API tokens; OAuth scopes: projects:read, projects:full, search:read)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.projects.searchProjects({ query: { "term": "acme", "fields": ["custom_fields"], "exact_match": false, "person_id": 1, "organization_id": 1, "limit": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+GET https://api.pipedrive.com/api/v2/projects/search. The official OpenAPI x-token-cost is 20 API tokens. OAuth scope(s): projects:read, projects:full, search:read. See https://developers.pipedrive.com/docs/api/v1/Projects. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  term: string,
+  fields?: (custom_fields | notes | title | description)[],
+  exact_match?: boolean,
+  person_id?: number,
+  organization_id?: number,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    result_score?: number | null,
+    item?: {
+      id?: number | null,
+      type?: string | null,
+      title?: string | null,
+      status?: string | null | null,
+      owner?: {
+        id?: number | null | null
+      } | null,
+      board_id?: number | null | null,
+      phase?: {
+        id?: number | null,
+        name?: string | null
+      } | null | null,
+      person?: {
+        id?: number | null,
+        name?: string | null | null
+      } | null | null,
+      organization?: {
+        id?: number | null,
+        name?: string | null | null,
+        address?: string | null | null
+      } | null | null,
+      deal?: {
+        id?: number | null,
+        title?: string | null | null
+      } | null | null,
+      deal_count?: number | null,
+      description?: string | null | null,
+      end_date?: string | null | null,
+      custom_fields?: string[] | null,
+      notes?: string[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.updateProject
+
+`apiV2.projects.updateProject`
+
+Update a project (PATCH /projects/&#123;id&#125;; 5 API tokens; OAuth scopes: projects:full)
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedrive.api.apiV2.projects.updateProject({ path: { "id": 1 }, body: {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+PATCH https://api.pipedrive.com/api/v2/projects/&#123;id&#125;. The official OpenAPI x-token-cost is 5 API tokens. OAuth scope(s): projects:full. See https://developers.pipedrive.com/docs/api/v1/Projects. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  status?: string,
+  board_id?: number,
+  phase_id?: number,
+  owner_id?: number,
+  start_date?: string,
+  end_date?: string,
+  deal_ids?: number[],
+  person_ids?: number[],
+  org_ids?: number[],
+  label_ids?: number[],
+  health_status?: number,
+  template_id?: number,
+  custom_fields?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  board_id?: number | null,
+  phase_id?: number | null,
+  owner_id?: number | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  deal_ids?: number[] | null,
+  person_ids?: number[] | null,
+  org_ids?: number[] | null,
+  label_ids?: number[] | null,
+  health_status?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null,
+  status_change_time?: string | null,
+  archive_time?: string | null | null,
+  custom_fields?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projectTemplates.getProjectTemplate
+
+`apiV2.projectTemplates.getProjectTemplate`
+
+Get details of a template (GET /projectTemplates/&#123;id&#125;; 1 API tokens; OAuth scopes: projects:read, projects:full)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.projectTemplates.getProjectTemplate({ path: { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+GET https://api.pipedrive.com/api/v2/projectTemplates/&#123;id&#125;. The official OpenAPI x-token-cost is 1 API tokens. OAuth scope(s): projects:read, projects:full. See https://developers.pipedrive.com/docs/api/v1/ProjectTemplates. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  projects_board_id?: number | null,
+  owner_id?: number | null,
+  add_time?: string | null,
+  update_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projectTemplates.getProjectTemplates
+
+`apiV2.projectTemplates.getProjectTemplates`
+
+Get all project templates (GET /projectTemplates; 10 API tokens; OAuth scopes: projects:read, projects:full)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.projectTemplates.getProjectTemplates({ query: { "limit": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+GET https://api.pipedrive.com/api/v2/projectTemplates. The official OpenAPI x-token-cost is 10 API tokens. OAuth scope(s): projects:read, projects:full. See https://developers.pipedrive.com/docs/api/v1/ProjectTemplates. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  description?: string | null,
+  projects_board_id?: number | null,
+  owner_id?: number | null,
+  add_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.addStage
+
+`apiV2.stages.addStage`
+
+Add a new stage (POST /stages; 5 API tokens; OAuth scopes: admin)
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedrive.api.apiV2.stages.addStage({ body: { "name": "x", "pipeline_id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+POST https://api.pipedrive.com/api/v2/stages. The official OpenAPI x-token-cost is 5 API tokens. OAuth scope(s): admin. See https://developers.pipedrive.com/docs/api/v1/Stages. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  pipeline_id: number,
+  deal_probability?: number,
+  is_deal_rot_enabled?: boolean,
+  days_to_rotten?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_nr?: number | null,
+  name?: string | null,
+  is_deleted?: boolean | null,
+  deal_probability?: number | null,
+  pipeline_id?: number | null,
+  is_deal_rot_enabled?: boolean | null,
+  days_to_rotten?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.deleteStage
+
+`apiV2.stages.deleteStage`
+
+Delete a stage (DELETE /stages/&#123;id&#125;; 3 API tokens; OAuth scopes: admin)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipedrive.api.apiV2.stages.deleteStage({ path: { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+DELETE https://api.pipedrive.com/api/v2/stages/&#123;id&#125;. The official OpenAPI x-token-cost is 3 API tokens. OAuth scope(s): admin. See https://developers.pipedrive.com/docs/api/v1/Stages. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.getStage
+
+`apiV2.stages.getStage`
+
+Get one stage (GET /stages/&#123;id&#125;; 1 API tokens; OAuth scopes: deals:read, deals:full, admin)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.stages.getStage({ path: { "id": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+GET https://api.pipedrive.com/api/v2/stages/&#123;id&#125;. The official OpenAPI x-token-cost is 1 API tokens. OAuth scope(s): deals:read, deals:full, admin. See https://developers.pipedrive.com/docs/api/v1/Stages. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_nr?: number | null,
+  name?: string | null,
+  is_deleted?: boolean | null,
+  deal_probability?: number | null,
+  pipeline_id?: number | null,
+  is_deal_rot_enabled?: boolean | null,
+  days_to_rotten?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.getStages
+
+`apiV2.stages.getStages`
+
+Get all stages (GET /stages; 5 API tokens; OAuth scopes: deals:read, deals:full, admin)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.stages.getStages({ query: { "pipeline_id": 1, "sort_by": "id", "sort_direction": "asc", "limit": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+GET https://api.pipedrive.com/api/v2/stages. The official OpenAPI x-token-cost is 5 API tokens. OAuth scope(s): deals:read, deals:full, admin. See https://developers.pipedrive.com/docs/api/v1/Stages. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  pipeline_id?: number,
+  sort_by?: id | update_time | add_time | order_nr,
+  sort_direction?: asc | desc,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_nr?: number | null,
+  name?: string | null,
+  is_deleted?: boolean | null,
+  deal_probability?: number | null,
+  pipeline_id?: number | null,
+  is_deal_rot_enabled?: boolean | null,
+  days_to_rotten?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stages.updateStage
+
+`apiV2.stages.updateStage`
+
+Update stage details (PATCH /stages/&#123;id&#125;; 5 API tokens; OAuth scopes: admin)
+
+**Risk:** `write`
+
+```ts
+await corsair.pipedrive.api.apiV2.stages.updateStage({ path: { "id": 1 }, body: {  } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+PATCH https://api.pipedrive.com/api/v2/stages/&#123;id&#125;. The official OpenAPI x-token-cost is 5 API tokens. OAuth scope(s): admin. See https://developers.pipedrive.com/docs/api/v1/Stages. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  pipeline_id?: number,
+  deal_probability?: number,
+  is_deal_rot_enabled?: boolean,
+  days_to_rotten?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_nr?: number | null,
+  name?: string | null,
+  is_deleted?: boolean | null,
+  deal_probability?: number | null,
+  pipeline_id?: number | null,
+  is_deal_rot_enabled?: boolean | null,
+  days_to_rotten?: number | null | null,
+  add_time?: string | null,
+  update_time?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.getUserFollowers
+
+`apiV2.users.getUserFollowers`
+
+List followers of a user (GET /users/&#123;id&#125;/followers; 10 API tokens; OAuth scopes: users:read)
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedrive.api.apiV2.users.getUserFollowers({ path: { "id": 1 }, query: { "limit": 1 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+GET https://api.pipedrive.com/api/v2/users/&#123;id&#125;/followers. The official OpenAPI x-token-cost is 10 API tokens. OAuth scope(s): users:read. See https://developers.pipedrive.com/docs/api/v1/Users. API tokens use x-api-token; OAuth access tokens use Bearer authorization.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `additional_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number | null,
+  add_time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="additional_data full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

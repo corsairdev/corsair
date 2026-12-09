@@ -1,0 +1,340 @@
+---
+title: "Pinterest API: Ssio"
+sidebarTitle: "Ssio"
+description: "Pinterest API reference for Ssio: 6 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInsertionOrder
+
+`ssio.createInsertionOrder`
+
+Create insertion order through SSIO for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.ssio.createInsertionOrder({
+	ad_account_id: '549755885175',
+	accepted_terms_id: '3e3dd022-5ad9-57d6-b5dd-ff448d5ea3bc',
+	billing_contact_email: 'ada@northwind-outfitters.com',
+	billing_contact_firstname: 'Mary',
+	billing_contact_lastname: 'Smith',
+	billto_billing_address_id: '3c8eff91-c631-5faa-a886-b94239f360be',
+	billto_business_address_id: '88ced779-5689-50de-8660-b72cbd4b9de5',
+	billto_company_id: '49abb077-bd33-5b9b-90db-5829dfda9706',
+	currency_info: 'UNK',
+	media_contact_email: 'ada@northwind-outfitters.com',
+	media_contact_firstname: 'John',
+	media_contact_lastname: 'Doe',
+	order_line_type: 'BUDGET',
+	order_name: 'northwind-ordername',
+	pmp_id: 'da883af4-3875-538c-ad89-0138bdb9f7d7',
+	po_number: 'northwind-ponumber',
+	start_date: '2026-11-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `accepted_terms_id` | `string` | Yes | The SFDC id for the terms |
+| `accepted_terms_time` | `number` | No | The UTC timestamp (to the nearest sec) of when terms were accepted |
+| `agency_link` | `string` | No | URL link for agency |
+| `billing_contact_email` | `string` | Yes | The billing contact email |
+| `billing_contact_firstname` | `string` | Yes | The billing contact first name |
+| `billing_contact_lastname` | `string` | Yes | The billing contact last name |
+| `billto_billing_address_id` | `string` | Yes | The bill-to billing address id |
+| `billto_business_address_id` | `string` | Yes | The bill-to business address id |
+| `billto_company_id` | `string` | Yes | The bill-to company id |
+| `budget_amount` | `number` | No | If Budget order line, the budget amount. |
+| `currency_info` | `UNK \| USD \| GBP \| CAD \| EUR \| AUD \| NZD \| SEK \| ILS \| CHF \| HKD \| JPY \| SGD \| KRW \| NOK \| DKK \| PLN \| RON \| HUF \| CZK \| BRL \| MXN \| ARS \| CLP \| COP \| INR \| TRY` | Yes | Currency Codes from ISO 4217 |
+| `end_date` | `string` | No | End date of time period. Format: YYYY-MM-DD |
+| `estimated_monthly_spend` | `number` | No | If Ongoing (perpetual) order line, the estimated monthly spend |
+| `media_contact_email` | `string` | Yes | The media contact email |
+| `media_contact_firstname` | `string` | Yes | The media contact first name |
+| `media_contact_lastname` | `string` | Yes | The media contact last name |
+| `order_line_type` | `BUDGET \| PERPETUALS` | Yes | Type can be Budget or Perpetual |
+| `order_name` | `string` | Yes | The order name |
+| `pmp_id` | `string` | Yes | The pmp id |
+| `po_number` | `string` | Yes | The po number |
+| `start_date` | `string` | Yes | Starting date of time period. Format: YYYY-MM-DD |
+| `user_email` | `string` | No | The email of user submitting the insertion order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_order_id` | `string \| null` | No | Salesforce order id |
+
+
+
+---
+
+## getAccount
+
+`ssio.getAccount`
+
+Get Salesforce account details including bill-to information to be used in insertion orders process for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.ssio.getAccount({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billto_infos` | `object[] \| null` | No | An array of Salesforce account information that includes address, io terms, etc. |
+| `can_edit` | `boolean \| null` | No | Advertiser eligible to update order lines |
+| `currency` | `string \| null` | No | — |
+| `eligible` | `boolean \| null` | No | Advertiser eligible to create order lines |
+| `error` | `string \| null` | No | Error indicator from Salesforce which could be "No Error" |
+| `pmp_names` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billto_infos full type">
+
+```text
+{
+  addresses?: {
+    address_id?: string | null,
+    display?: string | null,
+    order_legal_entity?: string | null,
+    purpose?: string | null
+  }[] | null,
+  id?: string | null,
+  io_terms?: string | null,
+  io_terms_id?: string | null,
+  io_type?: string | null,
+  row_terms?: string | null,
+  row_terms_id?: string | null,
+  us_terms?: string | null,
+  us_terms_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pmp_names full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsertionOrderStatus
+
+`ssio.getInsertionOrderStatus`
+
+Get insertion order status for `pin_order_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.ssio.getInsertionOrderStatus({ ad_account_id: '549755885175', pin_order_id: '9991h00000046NyCAI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `pin_order_id` | `string` | Yes | The pin order id associated with the ssio insertion order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creation_time` | `string \| null \| null` | No | Salesforce insertion order creation time |
+| `pin_order_id` | `string \| null` | No | Salesforce order id |
+| `status` | `string \| null` | No | Salesforce insertion order status |
+
+
+
+---
+
+## listInsertionOrderStatuses
+
+`ssio.listInsertionOrderStatuses`
+
+Get insertion order status for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.ssio.listInsertionOrderStatuses({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  creation_time?: string | null | null,
+  pin_order_id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrderLines
+
+`ssio.listOrderLines`
+
+Get Salesforce order lines for account id `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.ssio.listOrderLines({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_order_id` | `string` | No | The pin order id associated with the SSIO insertion order |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accepted_terms_id?: string | null | null,
+  accepted_terms_time?: string | null | null,
+  ads_manager_order_line_id?: string | null | null,
+  agency_link?: string | null | null,
+  bill_to_company_name?: string | null | null,
+  billing_contact_email?: string | null | null,
+  billing_contact_firstname?: string | null | null,
+  billing_contact_lastname?: string | null | null,
+  budget_amount?: number | null | null,
+  currency_info?: string | null,
+  end_date?: string | null | null,
+  estimated_monthly_spend?: number | null | null,
+  last_modified_date_time?: string | null | null,
+  media_contact_email?: string | null | null,
+  media_contact_firstname?: string | null | null,
+  media_contact_lastname?: string | null | null,
+  order_name?: string | null | null,
+  pin_order_id?: string | null | null,
+  pmp_name?: string | null | null,
+  po_number?: string | null | null,
+  salesforce_order_line_id?: string | null | null,
+  start_date?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInsertionOrder
+
+`ssio.updateInsertionOrder`
+
+Edit insertion order through SSIO for `ad_account_id`. - The token's `user_account` must either be the owner of the specified ad account, or have one of the necessary roles granted via Business Access: Admin, Finance, Campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.ssio.updateInsertionOrder({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `ads_manager_order_line_id` | `string` | No | Ads manager OrderLineId |
+| `agency_link` | `string` | No | URL link for agency |
+| `billing_contact_email` | `string` | No | The billing contact email |
+| `billing_contact_firstname` | `string` | No | The billing contact first name |
+| `billing_contact_lastname` | `string` | No | The billing contact last name |
+| `budget_amount` | `number` | No | If Budget order line, the budget amount. |
+| `end_date` | `string` | No | End date of time period. Format: YYYY-MM-DD |
+| `media_contact_email` | `string` | No | The media contact email |
+| `media_contact_firstname` | `string` | No | The media contact first name |
+| `media_contact_lastname` | `string` | No | The media contact last name |
+| `oracle_line_id` | `string` | No | LineId in the Oracle DB |
+| `po_number` | `string` | No | The po number |
+| `salesforce_order_id` | `string` | No | OrderId in SFDC |
+| `salesforce_order_line_id` | `string` | No | OrderLineId in SFDC |
+| `start_date` | `string` | No | Starting date of time period. Format: YYYY-MM-DD |
+| `user_email` | `string` | No | The email of user submitting the insertion order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_order_id` | `string \| null` | No | Salesforce order id |
+
+
+
+---
+

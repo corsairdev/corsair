@@ -1,0 +1,6274 @@
+---
+title: "Affinity API: Lists, part 1 of 2"
+sidebarTitle: "Lists (1/2)"
+description: "Affinity API reference for Lists, part 1 of 2: 17 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `lists.create` to `lists.entryFields.list`. Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Create a new List. The List type determines the kind of entities (Companies, Persons, or Opportunities) that can be added. The requester is recorded as the creator and the owner.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.lists.create({ name: 'My Companies', type: 'company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the List |
+| `type` | `company \| opportunity \| person` | Yes | The entity type for the List |
+| `isPublic` | `boolean` | No | Whether the List is public. Public Lists are visible to all users in the organization. Creating a public List requires the "Share accessible Lists globally" permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the list |
+| `name` | `string \| null` | No | The name of the list |
+| `creatorId` | `number \| null` | No | The ID of the user that created this list |
+| `ownerId` | `number \| null` | No | The ID of the user that owns this list |
+| `isPublic` | `boolean \| null` | No | Whether or not the list is public |
+| `type` | `string \| null` | No | The entity type for this list |
+| `createdAt` | `string \| null` | No | The date and time the list was created |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+(Beta) Deletes a List. The List and its List Entries stop being visible immediately. A subsequent `GET` on the List returns `404 Not Found`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.lists.delete({ listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## dropdownOptions.create
+
+`lists.dropdownOptions.create`
+
+Create a dropdown option for a List Field.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.lists.dropdownOptions.create({
+	listId: 1,
+	fieldId: 'affinity-data-location',
+	type: 'dropdown',
+	text: 'Seed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `fieldId` | `string` | Yes | Field ID |
+| `type` | `dropdown \| ranked-dropdown \| status-dropdown` | Yes | The type of dropdown option |
+| `text` | `string` | Yes | Dropdown option text |
+| `rank` | `number` | No | Dropdown option rank (sort order) |
+| `color` | `white \| gray \| blue \| green \| purple \| orange \| red` | No | Dropdown option color |
+| `statusCategory` | `open \| won \| lost \| on-hold` | No | Dropdown option's status category |
+| `winRate` | `number` | No | The user-designated probability that an entity in this status will progress to a `won` status. Only valid when `statusCategory` is `open`. Must be an integer between 0 and 100 inclusive. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  text?: string | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  text?: string | null,
+  type?: string | null,
+  rank?: number | null,
+  color?: string | null | null
+} | {
+  id?: number | null,
+  text?: string | null,
+  type?: string | null,
+  rank?: number | null,
+  color?: string | null | null,
+  statusCategory?: string | null,
+  winRate?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dropdownOptions.delete
+
+`lists.dropdownOptions.delete`
+
+Delete a dropdown option for a List Field. **Warning:** This permanently removes the option and clears every field value currently set to it across all List Entries. The cleared values cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.lists.dropdownOptions.delete({ listId: 1, fieldId: 'affinity-data-location', dropdownOptionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `fieldId` | `string` | Yes | Field ID |
+| `dropdownOptionId` | `number` | Yes | Dropdown option ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## dropdownOptions.get
+
+`lists.dropdownOptions.get`
+
+Get a single dropdown option for a List Field.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.dropdownOptions.get({ listId: 1, fieldId: 'affinity-data-location', dropdownOptionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `fieldId` | `string` | Yes | Field ID |
+| `dropdownOptionId` | `number` | Yes | Dropdown option ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  text?: string | null,
+  type?: string | null
+} | {
+  id?: number | null,
+  text?: string | null,
+  type?: string | null,
+  rank?: number | null,
+  color?: string | null | null
+} | {
+  id?: number | null,
+  text?: string | null,
+  type?: string | null,
+  rank?: number | null,
+  color?: string | null | null,
+  statusCategory?: string | null,
+  winRate?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dropdownOptions.list
+
+`lists.dropdownOptions.list`
+
+Returns the dropdown options for a specific dropdown, ranked-dropdown, or status-dropdown field on a List. Use the returned dropdown option IDs when writing dropdown field values via the field update endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.dropdownOptions.list({ listId: 1, fieldId: 'affinity-data-location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `fieldId` | `string` | Yes | Field ID |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of DropdownOption results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    text?: string | null,
+    type?: string | null
+  } | {
+    id?: number | null,
+    text?: string | null,
+    type?: string | null,
+    rank?: number | null,
+    color?: string | null | null
+  } | {
+    id?: number | null,
+    text?: string | null,
+    type?: string | null,
+    rank?: number | null,
+    color?: string | null | null,
+    statusCategory?: string | null,
+    winRate?: number | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dropdownOptions.update
+
+`lists.dropdownOptions.update`
+
+Update a dropdown option for a List Field.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.lists.dropdownOptions.update({
+	listId: 1,
+	fieldId: 'affinity-data-location',
+	dropdownOptionId: 1,
+	text: 'Series A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `fieldId` | `string` | Yes | Field ID |
+| `dropdownOptionId` | `number` | Yes | Dropdown option ID |
+| `text` | `string` | No | Dropdown option text |
+| `rank` | `number` | No | Dropdown option rank (sort order) |
+| `color` | `white \| gray \| blue \| green \| purple \| orange \| red` | No | Dropdown option color |
+| `statusCategory` | `open \| won \| lost \| on-hold` | No | Dropdown option's status category |
+| `winRate` | `number` | No | The user-designated probability that an entity in this status will progress to a `won` status. Only valid when `statusCategory` is `open`. Must be an integer between 0 and 100 inclusive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## entries.create
+
+`lists.entries.create`
+
+(Beta) Adds a Company or Person to a List as a new List Entry. Opportunities cannot be added with this endpoint. The type of the entity referenced by `entity.id` is determined by the List's type: a Company ID for a company List, a Person ID for a person List. If no entity of the List's type exists with the given ID, the request is rejected with `400 Bad Request`. Only the List's own required fields are checked. Required fields on the entity itself were already enforced when the entity was created, so they are not re-checked here.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.lists.entries.create({
+	listId: 1,
+	entity: { id: 12345 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `entity` | `object` | Yes | The Company or Person to add to the List. Provide its `id`; the entity must exist and match the List's type (a Company ID for a company List, a Person ID for a person List). |
+| `creatorId` | `number` | No | The internal Person ID to record as the List Entry's creator. Defaults to the authenticated user. Must be an internal Person in the same organization as the caller. |
+| `fields` | `object[]` | No | Field values to set on the new List Entry. Use it for the List's required Fields. It also accepts global Fields and association Fields. It does not accept a Field of another List. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  value: {
+    type: company-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: company,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: datetime,
+    data: string | null
+  } | {
+    type: dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: dropdown-multi,
+    data: {
+      dropdownOptionId: number
+    }[] | null
+  } | {
+    type: number,
+    data: number | null
+  } | {
+    type: number-multi,
+    data: number[] | null,
+    totalCount?: number
+  } | {
+    type: location,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    } | null
+  } | {
+    type: location-multi,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    }[] | null,
+    totalCount?: number
+  } | {
+    type: person,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: person-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: ranked-dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: filterable-text | text,
+    data: string | null
+  } | {
+    type: filterable-text-multi,
+    data: string[] | null,
+    totalCount?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    name?: string | null,
+    domain?: string | null | null,
+    domains?: string[] | null,
+    isGlobal?: boolean | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    name?: string | null,
+    listId?: number | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null,
+    isRestricted?: boolean | null,
+    isRedacted?: boolean | null
+  } | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    firstName?: string | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    emailAddresses?: string[] | null,
+    type?: string | null,
+    contactStatus?: string | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null,
+    introductionSummary?: {
+      recentIntroductionCount?: number | null,
+      lastIntroductionAt?: string | null | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## entries.delete
+
+`lists.entries.delete`
+
+(Beta) Removes a Company or Person List Entry from a List. The underlying Company or Person is unaffected: only the List membership is removed. Opportunity List Entries cannot be removed with this endpoint. Attempting to remove an Opportunity List Entry returns `400 Bad Request`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.lists.entries.delete({ listId: 1, listEntryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Affinity accepted the call; it answered with no body. |
+
+
+
+---
+
+## entries.get
+
+`lists.entries.get`
+
+Retrieve a single list entry. Returns basic information and field data, including list-specific field data. To retrieve field data, you must use either the `fieldIds` or the `fieldTypes` parameter to specify the Fields for which you want data returned. These Field IDs and Types can be found using the GET `/v2/lists/{listId}/fields` endpoint. When no `fieldIds` or `fieldTypes` are provided, the List Entry will be returned without any field data attached.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entries.get({ listId: 1, listEntryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+| `fieldIds` | `string[]` | No | Field IDs for which to return field data |
+| `fieldTypes` | `(enriched \| global \| list \| relationship-intelligence)[]` | No | Field Types for which to return field data |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    name?: string | null,
+    domain?: string | null | null,
+    domains?: string[] | null,
+    isGlobal?: boolean | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null
+  } | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    name?: string | null,
+    listId?: number | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null,
+    isRestricted?: boolean | null,
+    isRedacted?: boolean | null
+  } | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  listId?: number | null,
+  createdAt?: string | null,
+  creatorId?: number | null | null,
+  entity?: {
+    id?: number | null,
+    firstName?: string | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    emailAddresses?: string[] | null,
+    type?: string | null,
+    contactStatus?: string | null,
+    fields?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      enrichmentSource?: string | null | null,
+      value?: {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          domain?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: number[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: number | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          calculatedValue?: number | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          type?: string | null,
+          id?: number | null,
+          direction?: string | null,
+          sentAt?: string | null,
+          manualCreator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          participants?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          subject?: string | null | null,
+          sentAt?: string | null,
+          from?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          } | null,
+          to?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null,
+          cc?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          title?: string | null | null,
+          allDay?: boolean | null,
+          startTime?: string | null,
+          endTime?: string | null | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | {
+          type?: string | null,
+          id?: number | null,
+          startTime?: string | null,
+          attendees?: {
+            emailAddress?: string | null | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null | null
+          }[] | null
+        } | null | null,
+        internalPerson?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          name?: string | null,
+          type?: string | null,
+          entityCount?: number | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          streetAddress?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          content?: {
+            html?: string | null | null
+          } | null,
+          creator?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null,
+          mentions?: {
+            id?: number | null,
+            type?: string | null,
+            person?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          createdAt?: string | null,
+          updatedAt?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        }[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          dropdownOptionId?: number | null,
+          text?: string | null,
+          rank?: number | null,
+          color?: string | null | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: {
+          id?: number | null,
+          type?: string | null,
+          content?: string | null | null,
+          createdAt?: string | null,
+          dueDate?: string | null
+        } | null | null
+      } | {
+        type?: string | null,
+        data?: string[] | null | null,
+        totalCount?: number | null
+      } | {
+        type?: string | null,
+        data?: string | null | null
+      } | null
+    }[] | null,
+    introductionSummary?: {
+      recentIntroductionCount?: number | null,
+      lastIntroductionAt?: string | null | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## entries.list
+
+`lists.entries.list`
+
+Paginate through the List Entries (AKA rows) on a given List. Returns basic information and field data, including list-specific field data, on each Company, Person, or Opportunity on the List. List Entries also include metadata about their creation, i.e., when they were added to the List and by whom. To retrieve field data, you must use either the `fieldIds` or the `fieldTypes` parameter to specify the Fields for which you want data returned. These Field IDs and Types can be found using the GET `/v2/lists/{listId}/fields` endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entries.list({ listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `fieldIds` | `string[]` | No | Field IDs for which to return field data |
+| `fieldTypes` | `(enriched \| global \| list \| relationship-intelligence)[]` | No | Field Types for which to return field data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of ListEntryWithEntity results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null,
+      domains?: string[] | null,
+      isGlobal?: boolean | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      listId?: number | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      isRestricted?: boolean | null,
+      isRedacted?: boolean | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      emailAddresses?: string[] | null,
+      type?: string | null,
+      contactStatus?: string | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      introductionSummary?: {
+        recentIntroductionCount?: number | null,
+        lastIntroductionAt?: string | null | null
+      } | null
+    } | null
+  }
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entries.listBySavedView
+
+`lists.entries.listBySavedView`
+
+Paginate through the List Entries (AKA rows) on a given Saved View. Use this endpoint when you need to filter entities or only want **some** field data to be returned: This endpoint respects the filters set on a Saved View via web app, and only returns field data corresponding to the columns that have been pulled into the Saved View via web app. This endpoint preserves the Saved View's sort order when the Saved View uses the new Lists experience in the web app. For other Saved Views, it does not yet preserve sort order.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entries.listBySavedView({ listId: 1, viewId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `viewId` | `number` | Yes | Saved view ID |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of ListEntryWithEntity results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null,
+      domains?: string[] | null,
+      isGlobal?: boolean | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      listId?: number | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      isRestricted?: boolean | null,
+      isRedacted?: boolean | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      emailAddresses?: string[] | null,
+      type?: string | null,
+      contactStatus?: string | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      introductionSummary?: {
+        recentIntroductionCount?: number | null,
+        lastIntroductionAt?: string | null | null
+      } | null
+    } | null
+  }
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entries.listFieldValueChanges
+
+`lists.entries.listFieldValueChanges`
+
+Paginate through the historical value changes on the fields of a List Entry. For an overview of field value changes, including which fields support change tracking and how the action types behave, see Field Value Changes. Each change includes who made the change, when it occurred, the action that was performed, and the value that was set. Changes are sorted by `changedAt` in ascending order (oldest first). You can filter field value changes using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entries.listFieldValueChanges({ listId: 1, listEntryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+| `filter` | `string` | No | Filter options |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The field value changes for this page |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: number | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: number | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: {
+      referenceType?: string | null,
+      dropdownOptionId?: number | null,
+      text?: string | null,
+      rank?: number | null,
+      color?: string | null | null
+    } | {
+      referenceType?: string | null,
+      displayValue?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    field?: {
+      id?: string | null,
+      entityType?: string | null,
+      name?: string | null,
+      type?: string | null
+    } | null,
+    entity?: {
+      id?: number | null
+    } | null,
+    listEntry?: {
+      id?: number | null,
+      listId?: number | null
+    } | null | null,
+    changer?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      emailAddress?: string | null
+    } | null | null,
+    changedAt?: string | null,
+    actionType?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entries.search
+
+`lists.entries.search`
+
+(Beta) Search for List Entries on a List matching the given criteria. Accepts an optional combination of filters, sorts, and a search term. All fields in the request body are optional. Omitting the body entirely is equivalent to `GET /v2/lists/{listId}/list-entries` with default pagination. Requires the "Export data from Lists" permission. ### Field IDs Field IDs used in `filters`, `sorts`, and `search.fieldIds` follow the formats described in Working with Field Data.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entries.search({ listId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | The ID of the List to search |
+| `fieldIds` | `string[]` | No | Specific field IDs for which to return field data on each List Entry. Cannot be used together with `fieldTypes` — use one or the other. Use `GET /v2/lists/{listId}/fields` to discover available field IDs. |
+| `fieldTypes` | `(enriched \| global \| list \| relationship-intelligence)[]` | No | A category of fields for which to return field data on each List Entry. Cannot be used together with `fieldIds` — use one or the other. |
+| `cursor` | `string` | No | Cursor for the next or previous page. |
+| `limit` | `number` | No | Maximum number of List Entries to return per page |
+| `totalCount` | `boolean` | No | When `true`, includes the total count of matching List Entries in the pagination response. Adds additional query cost; use only when needed. |
+| `filters` | `object` | No | A logical group of filters combined with AND or OR. Groups can be nested to build complex filter trees. Each group may contain up to 50 items. Items can be individual filters or nested filter groups. |
+| `sorts` | `object[]` | No | One or more sort criteria, applied in order. Supports up to 5 sort items. Use the relevant fields endpoint for your resource type to discover sortable fields. |
+| `search` | `object` | No | A single keyword or phrase to match against field values. Multiple terms or comma-separated values are not supported; use a single search string. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  operator: and | or,
+  filters: (
+    {
+      valueType: company,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-any-of | is-none-of,
+      value: {
+        id: number
+      }[]
+    } | {
+      valueType: company,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: company-multi,
+      fieldId: string,
+      attributeId?: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: {
+        id: number
+      }[]
+    } | {
+      valueType: company-multi,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: person,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-any-of | is-none-of,
+      value: {
+        id: number
+      }[]
+    } | {
+      valueType: person,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: person-multi,
+      fieldId: string,
+      attributeId?: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: {
+        id: number
+      }[]
+    } | {
+      valueType: person-multi,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: dropdown,
+      fieldId: string,
+      operator: is-any-of | is-none-of,
+      value: {
+        dropdownOptionId: number
+      }[]
+    } | {
+      valueType: dropdown,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: dropdown-multi,
+      fieldId: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: {
+        dropdownOptionId: number
+      }[]
+    } | {
+      valueType: dropdown-multi,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: ranked-dropdown,
+      fieldId: string,
+      operator: is-any-of | is-none-of,
+      value: {
+        dropdownOptionId: number
+      }[]
+    } | {
+      valueType: ranked-dropdown,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-on | is-not-on | is-before | is-on-or-before | is-after | is-on-or-after,
+      value: string
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-between,
+      value: string[]
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-within-the-last | is-not-within-the-last | is-within-the-next | is-not-within-the-next,
+      value: {
+        amount: number[],
+        unit: minute | hour | day | week | month | quarter | year
+      }
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-between-relative,
+      value: {
+        amount: number[],
+        unit: minute | hour | day | week | month | quarter | year
+      }
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-exactly-relative | is-not-exactly-relative | is-more-than-relative | is-more-than-or-equal-to-relative | is-less-than-relative | is-less-than-or-equal-to-relative,
+      value: {
+        amount: number,
+        unit: minute | hour | day | week | month | quarter | year
+      }
+    } | {
+      valueType: date,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: number,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-equal-to | is-not-equal-to | is-greater-than | is-greater-than-or-equal-to | is-less-than | is-less-than-or-equal-to,
+      value: number
+    } | {
+      valueType: number,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-between,
+      value: number[]
+    } | {
+      valueType: number,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: filterable-text,
+      fieldId: string,
+      operator: is-any-of | is-none-of,
+      value: string[]
+    } | {
+      valueType: filterable-text,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: filterable-text-multi,
+      fieldId: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: string[]
+    } | {
+      valueType: filterable-text-multi,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: text,
+      fieldId: string,
+      attributeId?: string,
+      operator: contains | does-not-contain | starts-with | ends-with,
+      value: string
+    } | {
+      valueType: text,
+      fieldId: string,
+      attributeId?: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: location,
+      fieldId: string,
+      operator: is-any-of | is-none-of,
+      value: {
+        streetAddress?: string,
+        city?: string,
+        state?: string,
+        country?: string,
+        continent?: string
+      }[]
+    } | {
+      valueType: location,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: location-multi,
+      fieldId: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: {
+        streetAddress?: string,
+        city?: string,
+        state?: string,
+        country?: string,
+        continent?: string
+      }[]
+    } | {
+      valueType: location-multi,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      valueType: list-multi,
+      fieldId: string,
+      operator: has-any-of | has-none-of | has-all-of,
+      value: {
+        id: number
+      }[]
+    } | {
+      valueType: list-multi,
+      fieldId: string,
+      operator: is-empty | is-not-empty
+    } | {
+      operator: and | or,
+      filters: (
+        {
+          valueType: company,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-any-of | is-none-of,
+          value: {
+            id: number
+          }[]
+        } | {
+          valueType: company,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: company-multi,
+          fieldId: string,
+          attributeId?: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: {
+            id: number
+          }[]
+        } | {
+          valueType: company-multi,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: person,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-any-of | is-none-of,
+          value: {
+            id: number
+          }[]
+        } | {
+          valueType: person,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: person-multi,
+          fieldId: string,
+          attributeId?: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: {
+            id: number
+          }[]
+        } | {
+          valueType: person-multi,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: dropdown,
+          fieldId: string,
+          operator: is-any-of | is-none-of,
+          value: {
+            dropdownOptionId: number
+          }[]
+        } | {
+          valueType: dropdown,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: dropdown-multi,
+          fieldId: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: {
+            dropdownOptionId: number
+          }[]
+        } | {
+          valueType: dropdown-multi,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: ranked-dropdown,
+          fieldId: string,
+          operator: is-any-of | is-none-of,
+          value: {
+            dropdownOptionId: number
+          }[]
+        } | {
+          valueType: ranked-dropdown,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-on | is-not-on | is-before | is-on-or-before | is-after | is-on-or-after,
+          value: string
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-between,
+          value: string[]
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-within-the-last | is-not-within-the-last | is-within-the-next | is-not-within-the-next,
+          value: {
+            amount: number[],
+            unit: minute | hour | day | week | month | quarter | year
+          }
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-between-relative,
+          value: {
+            amount: number[],
+            unit: minute | hour | day | week | month | quarter | year
+          }
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-exactly-relative | is-not-exactly-relative | is-more-than-relative | is-more-than-or-equal-to-relative | is-less-than-relative | is-less-than-or-equal-to-relative,
+          value: {
+            amount: number,
+            unit: minute | hour | day | week | month | quarter | year
+          }
+        } | {
+          valueType: date,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: number,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-equal-to | is-not-equal-to | is-greater-than | is-greater-than-or-equal-to | is-less-than | is-less-than-or-equal-to,
+          value: number
+        } | {
+          valueType: number,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-between,
+          value: number[]
+        } | {
+          valueType: number,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: filterable-text,
+          fieldId: string,
+          operator: is-any-of | is-none-of,
+          value: string[]
+        } | {
+          valueType: filterable-text,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: filterable-text-multi,
+          fieldId: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: string[]
+        } | {
+          valueType: filterable-text-multi,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: text,
+          fieldId: string,
+          attributeId?: string,
+          operator: contains | does-not-contain | starts-with | ends-with,
+          value: string
+        } | {
+          valueType: text,
+          fieldId: string,
+          attributeId?: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: location,
+          fieldId: string,
+          operator: is-any-of | is-none-of,
+          value: {
+            streetAddress?: string,
+            city?: string,
+            state?: string,
+            country?: string,
+            continent?: string
+          }[]
+        } | {
+          valueType: location,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: location-multi,
+          fieldId: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: {
+            streetAddress?: string,
+            city?: string,
+            state?: string,
+            country?: string,
+            continent?: string
+          }[]
+        } | {
+          valueType: location-multi,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | {
+          valueType: list-multi,
+          fieldId: string,
+          operator: has-any-of | has-none-of | has-all-of,
+          value: {
+            id: number
+          }[]
+        } | {
+          valueType: list-multi,
+          fieldId: string,
+          operator: is-empty | is-not-empty
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  fieldId: string,
+  attributeId?: string,
+  direction: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  term: string,
+  fieldIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of ListEntryWithEntity results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null,
+      domains?: string[] | null,
+      isGlobal?: boolean | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      name?: string | null,
+      listId?: number | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      isRestricted?: boolean | null,
+      isRedacted?: boolean | null
+    } | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    listId?: number | null,
+    createdAt?: string | null,
+    creatorId?: number | null | null,
+    entity?: {
+      id?: number | null,
+      firstName?: string | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      emailAddresses?: string[] | null,
+      type?: string | null,
+      contactStatus?: string | null,
+      fields?: {
+        id?: string | null,
+        name?: string | null,
+        type?: string | null,
+        enrichmentSource?: string | null | null,
+        value?: {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            domain?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: number[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: number | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            calculatedValue?: number | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            type?: string | null,
+            id?: number | null,
+            direction?: string | null,
+            sentAt?: string | null,
+            manualCreator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            participants?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            subject?: string | null | null,
+            sentAt?: string | null,
+            from?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            } | null,
+            to?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null,
+            cc?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            title?: string | null | null,
+            allDay?: boolean | null,
+            startTime?: string | null,
+            endTime?: string | null | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | {
+            type?: string | null,
+            id?: number | null,
+            startTime?: string | null,
+            attendees?: {
+              emailAddress?: string | null | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null | null
+            }[] | null
+          } | null | null,
+          internalPerson?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            name?: string | null,
+            type?: string | null,
+            entityCount?: number | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            streetAddress?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            content?: {
+              html?: string | null | null
+            } | null,
+            creator?: {
+              id?: number | null,
+              firstName?: string | null | null,
+              lastName?: string | null | null,
+              primaryEmailAddress?: string | null | null,
+              type?: string | null
+            } | null,
+            mentions?: {
+              id?: number | null,
+              type?: string | null,
+              person?: {
+                id?: number | null,
+                firstName?: string | null | null,
+                lastName?: string | null | null,
+                primaryEmailAddress?: string | null | null,
+                type?: string | null
+              } | null
+            }[] | null,
+            createdAt?: string | null,
+            updatedAt?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          }[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            firstName?: string | null | null,
+            lastName?: string | null | null,
+            primaryEmailAddress?: string | null | null,
+            type?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            dropdownOptionId?: number | null,
+            text?: string | null,
+            rank?: number | null,
+            color?: string | null | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: {
+            id?: number | null,
+            type?: string | null,
+            content?: string | null | null,
+            createdAt?: string | null,
+            dueDate?: string | null
+          } | null | null
+        } | {
+          type?: string | null,
+          data?: string[] | null | null,
+          totalCount?: number | null
+        } | {
+          type?: string | null,
+          data?: string | null | null
+        } | null
+      }[] | null,
+      introductionSummary?: {
+        recentIntroductionCount?: number | null,
+        lastIntroductionAt?: string | null | null
+      } | null
+    } | null
+  }
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entryFields.batchUpdate
+
+`lists.entryFields.batchUpdate`
+
+Perform batch operations on a list entry's fields. Currently the only operation at the endpoint is `update-fields`, which allows you to update multiple field values with a single request. This is equivalent to calling the single field update endpoint multiple times. You can update up to 100 fields per request. Requires the "Export data from Lists" permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.affinity.api.lists.entryFields.batchUpdate({
+	listId: 1,
+	listEntryId: 1,
+	operation: 'update-fields',
+	updates: [{ id: 'field-105' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+| `operation` | `update-fields` | Yes | — |
+| `updates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id: string,
+  value?: {
+    type: company-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: company,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: datetime,
+    data: string | null
+  } | {
+    type: dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: dropdown-multi,
+    data: {
+      dropdownOptionId: number
+    }[] | null
+  } | {
+    type: number,
+    data: number | null
+  } | {
+    type: number-multi,
+    data: number[] | null,
+    totalCount?: number
+  } | {
+    type: location,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    } | null
+  } | {
+    type: location-multi,
+    data: {
+      streetAddress: string | null,
+      city: string | null,
+      state: string | null,
+      country: string | null,
+      continent: string | null
+    }[] | null,
+    totalCount?: number
+  } | {
+    type: person,
+    data: {
+      id: number
+    } | null
+  } | {
+    type: person-multi,
+    data: {
+      id: number
+    }[] | null
+  } | {
+    type: ranked-dropdown,
+    data: {
+      dropdownOptionId: number
+    } | null
+  } | {
+    type: filterable-text | text,
+    data: string | null
+  } | {
+    type: filterable-text-multi,
+    data: string[] | null,
+    totalCount?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `string \| null` | No | — |
+
+
+
+---
+
+## entryFields.get
+
+`lists.entryFields.get`
+
+Returns a single field value on a list entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entryFields.get({ listId: 1, listEntryId: 1, fieldId: 'affinity-data-location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+| `fieldId` | `string` | Yes | Field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The field's unique identifier |
+| `name` | `string \| null` | No | The field's name |
+| `type` | `string \| null` | No | The field's category. `hidden` is a redaction state rather than a category: it signals a field on a restricted opportunity the caller cannot manage, whose value is masked. |
+| `enrichmentSource` | `string \| null \| null` | No | The source of the data in this Field (if it is enriched) |
+| `value` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    domain?: string | null | null
+  }[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    domain?: string | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: string | null | null
+} | {
+  type?: string | null,
+  data?: {
+    dropdownOptionId?: number | null,
+    text?: string | null
+  }[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: {
+    dropdownOptionId?: number | null,
+    text?: string | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: number[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: number | null | null
+} | {
+  type?: string | null,
+  data?: {
+    calculatedValue?: number | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    type?: string | null,
+    id?: number | null,
+    direction?: string | null,
+    sentAt?: string | null,
+    manualCreator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    participants?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null
+  } | {
+    type?: string | null,
+    id?: number | null,
+    subject?: string | null | null,
+    sentAt?: string | null,
+    from?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    } | null,
+    to?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null,
+    cc?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    id?: number | null,
+    title?: string | null | null,
+    allDay?: boolean | null,
+    startTime?: string | null,
+    endTime?: string | null | null,
+    attendees?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null
+  } | {
+    type?: string | null,
+    id?: number | null,
+    startTime?: string | null,
+    attendees?: {
+      emailAddress?: string | null | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null | null
+    }[] | null
+  } | null | null,
+  internalPerson?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    entityCount?: number | null
+  }[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: {
+    streetAddress?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    continent?: string | null | null
+  }[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: {
+    streetAddress?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null,
+    continent?: string | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    content?: {
+      html?: string | null | null
+    } | null,
+    creator?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null,
+    mentions?: {
+      id?: number | null,
+      type?: string | null,
+      person?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  }[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    primaryEmailAddress?: string | null | null,
+    type?: string | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    dropdownOptionId?: number | null,
+    text?: string | null,
+    rank?: number | null,
+    color?: string | null | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: {
+    id?: number | null,
+    type?: string | null,
+    content?: string | null | null,
+    createdAt?: string | null,
+    dueDate?: string | null
+  } | null | null
+} | {
+  type?: string | null,
+  data?: string[] | null | null,
+  totalCount?: number | null
+} | {
+  type?: string | null,
+  data?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entryFields.list
+
+`lists.entryFields.list`
+
+Paginate through all field values on a single list entry. All fields will be included by default. The `ids` and `types` parameters can be used to filter the collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.lists.entryFields.list({ listId: 1, listEntryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | List ID |
+| `listEntryId` | `number` | Yes | List Entry ID |
+| `ids` | `string[]` | No | Field IDs for which to return field data |
+| `types` | `(enriched \| global \| list \| relationship-intelligence)[]` | No | Field Types for which to return field data |
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A page of Field results |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enrichmentSource?: string | null | null,
+  value?: {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      domain?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: number[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: number | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      calculatedValue?: number | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      type?: string | null,
+      id?: number | null,
+      direction?: string | null,
+      sentAt?: string | null,
+      manualCreator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      participants?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      subject?: string | null | null,
+      sentAt?: string | null,
+      from?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      } | null,
+      to?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null,
+      cc?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      title?: string | null | null,
+      allDay?: boolean | null,
+      startTime?: string | null,
+      endTime?: string | null | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | {
+      type?: string | null,
+      id?: number | null,
+      startTime?: string | null,
+      attendees?: {
+        emailAddress?: string | null | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null | null
+      }[] | null
+    } | null | null,
+    internalPerson?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      entityCount?: number | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      streetAddress?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      content?: {
+        html?: string | null | null
+      } | null,
+      creator?: {
+        id?: number | null,
+        firstName?: string | null | null,
+        lastName?: string | null | null,
+        primaryEmailAddress?: string | null | null,
+        type?: string | null
+      } | null,
+      mentions?: {
+        id?: number | null,
+        type?: string | null,
+        person?: {
+          id?: number | null,
+          firstName?: string | null | null,
+          lastName?: string | null | null,
+          primaryEmailAddress?: string | null | null,
+          type?: string | null
+        } | null
+      }[] | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    }[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      firstName?: string | null | null,
+      lastName?: string | null | null,
+      primaryEmailAddress?: string | null | null,
+      type?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      dropdownOptionId?: number | null,
+      text?: string | null,
+      rank?: number | null,
+      color?: string | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: {
+      id?: number | null,
+      type?: string | null,
+      content?: string | null | null,
+      createdAt?: string | null,
+      dueDate?: string | null
+    } | null | null
+  } | {
+    type?: string | null,
+    data?: string[] | null | null,
+    totalCount?: number | null
+  } | {
+    type?: string | null,
+    data?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

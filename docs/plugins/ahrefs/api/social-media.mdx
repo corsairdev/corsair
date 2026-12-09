@@ -1,0 +1,469 @@
+---
+title: "Ahrefs API: Social Media"
+sidebarTitle: "Social Media"
+description: "Ahrefs API reference for Social Media: 9 `ahrefs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ahrefs API reference](/plugins/ahrefs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activityHistory
+
+`socialMedia.activityHistory`
+
+List the activity log of a social media post
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.activityHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number` | Yes | Unique identifier for the post. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  action_type?: string | null,
+  activity_id?: number | null,
+  channel_id?: string | null,
+  channel_kind?: string | null,
+  created_at?: string | null,
+  user_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authors
+
+`socialMedia.authors`
+
+List social media post authors in the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.authors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="authors full type">
+
+```text
+{
+  author_id?: string | null,
+  author_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## channelMetrics
+
+`socialMedia.channelMetrics`
+
+Get follower count history for a social media channel
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.channelMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Unique identifier for the social media channel. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  follower_count?: number | null,
+  retrieved_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## channels
+
+`socialMedia.channels`
+
+List connected social media channels
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.channels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  channel_display_name?: string | null,
+  channel_id?: string | null,
+  channel_kind?: string | null,
+  channel_profile_image_url?: string | null,
+  channel_status?: string | null,
+  channel_username?: string | null,
+  external_channel_id?: string | null,
+  token_validity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPost
+
+`socialMedia.createPost`
+
+Create a social media post: publish now, schedule it or save a draft
+
+**Risk:** `write`
+
+```ts
+await corsair.ahrefs.api.socialMedia.createPost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `json` | No | — |
+| `channel_ids` | `string[]` | Yes | Non-empty list of channel IDs to publish the post to. |
+| `text_content` | `string` | Yes | Text content of the post. |
+| `timing` | `publish_now \| scheduled \| draft` | Yes | When to publish the post. |
+| `scheduled_at` | `string` | No | Timestamp for scheduled posts (required when timing is scheduled) |
+| `auto_comment` | `string` | No | Auto-comment text posted after publishing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  author_id?: string | null,
+  author_name?: string | null,
+  auto_comment?: string | null,
+  channels?: any[] | null,
+  created_at?: string | null,
+  external_post_id?: string | null,
+  permalink?: string | null,
+  post_id?: number | null,
+  status_timestamp?: string | null,
+  text_content?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePost
+
+`socialMedia.deletePost`
+
+Delete a social media post
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ahrefs.api.socialMedia.deletePost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `json` | No | — |
+| `post_id` | `number` | Yes | Unique identifier for the post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  author_id?: string | null,
+  author_name?: string | null,
+  auto_comment?: string | null,
+  channels?: any[] | null,
+  created_at?: string | null,
+  external_post_id?: string | null,
+  permalink?: string | null,
+  post_id?: number | null,
+  status_timestamp?: string | null,
+  text_content?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postMetrics
+
+`socialMedia.postMetrics`
+
+Get views, likes and platform metrics for a published post
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.postMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_post_id` | `string` | Yes | Platform-specific post identifier. |
+| `channel_id` | `string` | Yes | Unique identifier for the social media channel. |
+| `date_from` | `string` | Yes | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  facebook_metrics?: Record<string, any> | null,
+  instagram_metrics?: Record<string, any> | null,
+  likes?: number | null,
+  linkedin_metrics?: Record<string, any> | null,
+  retrieved_at?: string | null,
+  threads_metrics?: Record<string, any> | null,
+  tiktok_metrics?: Record<string, any> | null,
+  twitter_metrics?: Record<string, any> | null,
+  unique_views?: number | null,
+  views?: number | null,
+  youtube_metrics?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts
+
+`socialMedia.posts`
+
+List social media posts by status, channel or author
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.socialMedia.posts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `published \| scheduled \| draft \| failed \| deleted` | Yes | The publishing lifecycle stage of the post. |
+| `channel_ids` | `string` | No | Comma-separated list of channel IDs to filter by. |
+| `author_ids` | `string` | No | Comma-separated list of author user IDs to filter by. |
+| `search_query` | `string` | No | Text search query to filter posts by content. |
+| `date_from` | `string` | No | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `order_by` | `date \| views \| unique_views \| comments \| likes` | No | Sort field for posts. |
+| `order_direction` | `asc \| desc` | No | The order in which results are returned, ascending or descending. |
+| `limit` | `number` | No | The number of results to return. |
+| `offset` | `number` | No | The number of results to skip. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  author_id?: string | null,
+  author_name?: string | null,
+  auto_comment?: string | null,
+  channels?: any[] | null,
+  created_at?: string | null,
+  external_post_id?: string | null,
+  permalink?: string | null,
+  post_id?: number | null,
+  status_timestamp?: string | null,
+  text_content?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePost
+
+`socialMedia.updatePost`
+
+Update a social media post's text, channels or timing
+
+**Risk:** `write`
+
+```ts
+await corsair.ahrefs.api.socialMedia.updatePost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `json` | No | — |
+| `post_id` | `number` | Yes | Unique identifier for the post. |
+| `channel_ids` | `string[]` | No | Non-empty list of channel IDs to publish the post to. |
+| `text_content` | `string` | No | Text content of the post. |
+| `timing` | `publish_now \| scheduled \| draft` | No | When to publish the post. |
+| `scheduled_at` | `string` | No | Timestamp for scheduled posts (required when timing is scheduled) |
+| `auto_comment` | `string` | No | Auto-comment text posted after publishing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  author_id?: string | null,
+  author_name?: string | null,
+  auto_comment?: string | null,
+  channels?: any[] | null,
+  created_at?: string | null,
+  external_post_id?: string | null,
+  permalink?: string | null,
+  post_id?: number | null,
+  status_timestamp?: string | null,
+  text_content?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

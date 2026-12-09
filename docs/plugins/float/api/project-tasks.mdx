@@ -1,0 +1,266 @@
+---
+title: "Float API: Project Tasks"
+sidebarTitle: "Project Tasks"
+description: "Float API reference for Project Tasks: 6 `float.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Float API reference](/plugins/float/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectTasks.create`
+
+Add a new project task.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projectTasks.create({ project_id: 57891, task_name: 'Design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | Yes | The ID of the project the project task belongs to |
+| `phase_id` | `number` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string` | Yes | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_meta_id` | `number \| null` | No | The ID of the project task (named for backwards compatibility) |
+| `project_id` | `number \| null` | No | The ID of the project the project task belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string \| null` | No | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number \| null` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+| `count_tasks` | `number \| null` | No | The number of allocations (`task_id`) this project task is associated with. |
+| `count_logged_time` | `number \| null` | No | The number of logged time entries (`logged_time_id`) this project task is associated with. |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+
+## delete
+
+`projectTasks.delete`
+
+Delete a project task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.projectTasks.delete({ project_task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_task_id` | `number` | Yes | The project tasks ID as described in the `task_meta_id` field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Float accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectTasks.get`
+
+Retrieve a single project task.
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectTasks.get({ project_task_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_task_id` | `number` | Yes | The project tasks ID as described in the `task_meta_id` field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_meta_id` | `number \| null` | No | The ID of the project task (named for backwards compatibility) |
+| `project_id` | `number \| null` | No | The ID of the project the project task belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string \| null` | No | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number \| null` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+| `count_tasks` | `number \| null` | No | The number of allocations (`task_id`) this project task is associated with. |
+| `count_logged_time` | `number \| null` | No | The number of logged time entries (`logged_time_id`) this project task is associated with. |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+
+## list
+
+`projectTasks.list`
+
+List project tasks (GET /project-tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.float.api.projectTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `number` | No | A project ID to filter the response on |
+| `billable` | `number` | No | Filter response on `1` = billable or `0` = non-billable entities |
+| `page` | `number \| string` | No | The page number of the page of results to return, default `1` |
+| `perPage` | `number` | No | The number of items per page, max is `200` |
+| `sort` | `string` | No | A field to sort the list values in the response, ascending (default), pre-fix `-` to apply descending. (Limited fields, varies per endpoint) |
+| `fields` | `string[]` | No | Comma-delimited set of fields to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as page to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  task_meta_id?: number | null,
+  project_id?: number | null,
+  phase_id?: number | null,
+  task_name?: string | null,
+  billable?: number | null,
+  budget?: number | null,
+  count_tasks?: number | null,
+  count_logged_time?: number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`projectTasks.merge`
+
+Merges project tasks and all associations into a single, new or existing, project task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.float.api.projectTasks.merge({
+	task_meta_ids: [1],
+	task_name: 'Design',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_meta_ids` | `number[]` | Yes | List of project task IDs as described by `task_meta_id` |
+| `task_name` | `string` | Yes | The final name of the merged project task, an empty strings is valid. The final merged task will attempt to match existing names and if found merge into that `task_meta_id` |
+| `billable` | `number` | No | The final state of the merged project tasks; `1` = Billable, `0` = Non-billable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_meta_id` | `number \| null` | No | The ID of the project task (named for backwards compatibility) |
+| `project_id` | `number \| null` | No | The ID of the project the project task belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string \| null` | No | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number \| null` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+| `count_tasks` | `number \| null` | No | The number of allocations (`task_id`) this project task is associated with. |
+| `count_logged_time` | `number \| null` | No | The number of logged time entries (`logged_time_id`) this project task is associated with. |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+
+## update
+
+`projectTasks.update`
+
+Update a project tasks details.
+
+**Risk:** `write`
+
+```ts
+await corsair.float.api.projectTasks.update({ project_task_id: 1, project_id: 57891, task_name: 'Design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_task_id` | `number` | Yes | The project tasks ID as described in the `task_meta_id` field |
+| `project_id` | `number` | Yes | The ID of the project the project task belongs to |
+| `phase_id` | `number` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string` | Yes | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_meta_id` | `number \| null` | No | The ID of the project task (named for backwards compatibility) |
+| `project_id` | `number \| null` | No | The ID of the project the project task belongs to |
+| `phase_id` | `number \| null` | No | The ID of the phase the project task belongs to; `0` indicates it does not belong to a phase |
+| `task_name` | `string \| null` | No | The name of the project task, an empty string is valid and is the default on the UI when a project task has not been chosen |
+| `billable` | `number \| null` | No | `1` = Billable, `0` = Non-billable - Billable project tasks may not belong to non-billable projects or phases |
+| `budget` | `number \| null` | No | The budget amount for 'hours by task' or 'fee by task' project budgets |
+| `count_tasks` | `number \| null` | No | The number of allocations (`task_id`) this project task is associated with. |
+| `count_logged_time` | `number \| null` | No | The number of logged time entries (`logged_time_id`) this project task is associated with. |
+| `created` | `string \| null` | No | Date this record was created |
+| `modified` | `string \| null` | No | Date this record was last modified |
+
+
+
+---
+

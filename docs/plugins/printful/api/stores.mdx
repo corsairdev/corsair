@@ -1,0 +1,242 @@
+---
+title: "Printful API: Stores"
+sidebarTitle: "Stores"
+description: "Printful API reference for Stores: 3 `printful.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`stores.get`
+
+Retrieve a single store. Printful GET /v2/stores/&#123;store_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.stores.get({ store_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number` | Yes | ID of the resource, assigned by Printful |
+| `storeId` | `string` | No | Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the Store |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReports
+
+`stores.getReports`
+
+Retrieve statistics for a single store. Printful GET /v2/stores/&#123;store_id&#125;/statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.stores.getReports({
+	store_id: 1,
+	date_from: '2022-08-01',
+	date_to: '2022-08-31',
+	report_types: 'sales_and_costs',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number` | Yes | Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `date_from` | `string` | Yes | The beginning of the period to get the statistics from (date in `Y-m-d` format). |
+| `date_to` | `string` | Yes | The end of the period to get the statistics from (date in `Y-m-d` format). |
+| `currency` | `string` | No | The currency (3-letter code) to return the statistics in. The store currency will be used by default. |
+| `report_types` | `sales_and_costs \| profit \| average_fulfillment_type \| costs_by_amount \| costs_by_product \| costs_by_variant \| printful_costs \| sales_and_costs_summary \| total_paid_orders` | Yes | A comma-separated list of report types to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Statistics for a single store |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  store_id?: number | null,
+  currency?: string | null,
+  sales_and_costs?: {
+    date?: string | null,
+    sales?: string | null,
+    fulfillment?: string | null,
+    profit?: string | null,
+    sales_discount?: string | null,
+    fulfillment_discount?: string | null,
+    sales_shipping?: string | null,
+    fulfillment_shipping?: string | null
+  }[] | null,
+  sales_and_costs_summary?: {
+    date?: string | null,
+    order_count?: number | null,
+    costs?: string | null,
+    profit?: string | null
+  }[] | null,
+  printful_costs?: {
+    value?: string | null,
+    relative_difference?: string | null | null
+  } | null,
+  profit?: {
+    value?: string | null,
+    relative_difference?: string | null | null
+  } | null,
+  total_paid_orders?: {
+    value?: number | null,
+    relative_difference?: string | null | null
+  } | null,
+  costs_by_amount?: {
+    date?: string | null,
+    product_amount?: string | null,
+    digitization?: string | null,
+    branding?: string | null,
+    vat?: string | null,
+    sales_tax?: string | null,
+    shipping?: string | null,
+    discount?: string | null,
+    total?: string | null
+  }[] | null,
+  costs_by_product?: {
+    product_id?: number | null,
+    product_name?: string | null,
+    fulfillment?: string | null,
+    sales?: string | null,
+    quantity?: number | null
+  }[] | null,
+  costs_by_variant?: {
+    variant_id?: number | null,
+    variant_name?: string | null,
+    product_id?: number | null,
+    fulfillment?: string | null,
+    sales?: string | null,
+    quantity?: number | null
+  }[] | null,
+  average_fulfillment_time?: {
+    value?: string | null,
+    relative_difference?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stores.list`
+
+Retrieves a list of stores. Printful GET /v2/stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.stores.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use. The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `paging` | `object \| null` | No | Paging information |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  next?: {
+    href?: string | null
+  } | null,
+  previous?: {
+    href?: string | null
+  } | null,
+  first?: {
+    href?: string | null
+  } | null,
+  last?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,264 @@
+---
+title: "Plaid API: Item"
+sidebarTitle: "Item"
+description: "Plaid API reference for Item: 5 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accessToken.invalidate
+
+`item.accessToken.invalidate`
+
+Invalidate access_token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.item.accessToken.invalidate({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_access_token` | `string \| null` | No | The access token associated with the Item for which data is being requested. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## get
+
+`item.get`
+
+Retrieve an Item (POST /item/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.item.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | Metadata about the Item |
+| `status` | `object \| null` | No | An object with information about the status of the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null,
+  created_at?: string | null | null,
+  consented_use_cases?: string[] | null,
+  consented_data_scopes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  investments?: {
+    last_successful_update?: string | null | null,
+    last_failed_update?: string | null | null
+  } | null | null,
+  transactions?: {
+    last_successful_update?: string | null | null,
+    last_failed_update?: string | null | null
+  } | null | null,
+  last_webhook?: {
+    sent_at?: string | null | null,
+    code_sent?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publicToken.exchange
+
+`item.publicToken.exchange`
+
+Exchange public token for an access token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.item.publicToken.exchange({ public_token: 'public-sandbox-b0e2c4ee-a763-4df5-bfe9-46a46bce993d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_token` | `string` | Yes | Your `public_token`, obtained from the Link `onSuccess` callback or `/sandbox/public_token/create`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | The access token associated with the Item for which data is being requested. |
+| `item_id` | `string \| null` | No | The `item_id` value of the Item associated with the returned `access_token` |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## remove
+
+`item.remove`
+
+Remove an Item (POST /item/remove).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.item.remove({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `reason_code` | `FRAUD_FIRST_PARTY \| FRAUD_FALSE_IDENTITY \| FRAUD_ABUSE \| FRAUD_OTHER \| CONNECTION_IS_NON_FUNCTIONAL \| OTHER \| null` | No | The reason for removing the Item `FRAUD_FIRST_PARTY`: The end user who owns the connected bank account committed fraud `FRAUD_FALSE_IDENTITY`: The end user created the connection using false identity information or stolen credentials `FRAUD_ABUSE`: The end user is abusing the client's service or platform through their connected account `FRAUD_OTHER`: Other fraud-related reasons involving the end user not covered by the specific fraud categories `CONNECTION_IS_NON_FUNCTIONAL`: The connection to the end user's financial institution is broken and cannot be restored `OTHER`: Any other reason for removing the connection not covered by the above categories |
+| `reason_note` | `string \| null` | No | Additional context or details about the reason for removing the Item. Personally identifiable information, such as an email address or phone number, should not be included in the `reason_note`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## webhook.update
+
+`item.webhook.update`
+
+Update Webhook URL (POST /item/webhook/update).
+
+**Risk:** `write`
+
+```ts
+await corsair.plaid.api.item.webhook.update({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `webhook` | `string \| null` | No | The new webhook URL to associate with the Item. To remove a webhook from an Item, set to `null`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

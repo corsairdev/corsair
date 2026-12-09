@@ -1,0 +1,416 @@
+---
+title: "Bird API: Lookup"
+sidebarTitle: "Lookup"
+description: "Bird API reference for Lookup: 5 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEmailLookup
+
+`lookup.createEmailLookup`
+
+Create an email address lookup.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.lookup.createEmailLookup({ email: 'jane.doe@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `email` | `string` | Yes | The email address to look up. Send it exactly as you hold it. The part before the `@` is case-sensitive, so the API does not lowercase it. A display-name form such as `Aisha <aisha@example.com>` is rejected rather than unwrapped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address that was looked up, exactly as you sent it. |
+| `valid` | `boolean \| null` | No | The provider's validity assessment for the address. Read it with `result` and `delivery_confidence` when deciding whether to send; it does not guarantee delivery. |
+| `result` | `string \| null` | No | The verdict on the address, and the one field to decide on. - `valid`: the address exists and accepts mail. - `neutral`: it could not be confirmed either way, usually because the receiving domain answers every recipient the same. - `risky`: it probably accepts mail but is likelier than most to bounce or complain. Examples include role, disposable, and low-reputation addresses. - `undeliverable`: it does not accept mail, and `reason` says why. - `typo`: the address looks misspelled, and `did_you_mean` contains the correction. Open enum: further verdicts may be added over time, so treat an unrecognized value as a future one rather than an error. Branch on the values you know and fall back on `delivery_confidence`, which is always present and always comparable. |
+| `delivery_confidence` | `number \| null` | No | How likely mail to this address is to be delivered, from 0 (certain not to be) to 100 (certain to be). Read it alongside `result` rather than instead of it, because the same score can sit under `neutral` or `risky` for different reasons. |
+| `flags` | `string[] \| null` | No | Notable characteristics of the address. Empty when none apply. |
+| `reason` | `string \| null` | No | An explanation for the assessment. Can accompany an undeliverable, risky, or typo result; omitted when no recognized reason is available. |
+| `did_you_mean` | `string \| null` | No | The address this one looks like a misspelling of. Absent unless a correction was found, which in practice means `result` is `typo`. Offer it to whoever typed the original rather than sending to it unasked, because it is a guess and the address they meant may be neither one. |
+
+
+
+---
+
+## createEmailLookupBatch
+
+`lookup.createEmailLookupBatch`
+
+Create a batch of email address lookups.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.lookup.createEmailLookupBatch({
+	emails: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `emails` | `string[]` | Yes | Addresses to assess in submission order. Surrounding whitespace is trimmed and case is preserved. Malformed addresses receive individual assessments. Duplicates are assessed and billed at each position. The request must also fit within the 128 KiB request-body limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One assessment per submitted address, in submission order, including duplicates. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  valid?: boolean | null,
+  result?: string | null,
+  delivery_confidence?: number | null,
+  flags?: string[] | null,
+  reason?: string | null,
+  did_you_mean?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPhoneNumberLookup
+
+`lookup.createPhoneNumberLookup`
+
+Create a phone number lookup.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.lookup.createPhoneNumberLookup({ phone_number: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `phone_number` | `string` | Yes | The phone number to look up, in international format: the country calling code, then the national number. The leading `+` is optional, and `00` works in its place, so `+31612345678`, `31612345678` and `0031612345678` are all the same number. A number written for dialling inside one country, with no country code, is rejected rather than guessed at. |
+| `type` | `(classification \| porting \| presence \| roaming \| sim_swap \| score)[]` | No | Properties to add to the base lookup. Omit this field or send an empty array to request only the base lookup. Each delivered property is billed in addition to the base lookup. A property that could not be answered is returned with its status and is not billed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string \| null` | No | The number that was looked up, in E.164 format. |
+| `country_code` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 country of the number. Absent when the number belongs to no single country, as a non-geographic range does. |
+| `network_info` | `object \| null` | No | The network that serves the number today. Absent when no network could be identified. |
+| `original_network_info` | `object \| null` | No | The network that issued the number's range. It differs from `network_info` when the number has been ported. Absent when the issuing network could not be identified. |
+| `flags` | `string[] \| null` | No | Notable characteristics of the number. Empty when none apply. |
+| `line_type` | `string \| null` | No | What kind of line the number is, as reported by the carrier platform. This is included in every base lookup, regardless of which properties you request. - `unknown`: the carrier platform holds no classification for the range. - `other`: it holds a classification with no equivalent here. - `m2m`: a range reserved for machine-to-machine traffic, belonging to no individual subscriber. For the allocated service of the range at finer precision, request the `classification` property. That answers from a different source, with its own wider vocabulary, and is reported separately so you can always tell the two apart. |
+| `classification` | `object \| null` | No | The allocated service of the number's range. Absent unless you requested the `classification` property. |
+| `presence` | `object \| null` | No | Whether the number is live on its network. Absent unless you requested the `presence` property. |
+| `roaming` | `object \| null` | No | Whether the number is roaming. Absent unless you requested the `roaming` property. |
+| `sim_swap` | `object \| null` | No | When the number's SIM last changed. Absent unless you requested the `sim_swap` property. |
+| `porting` | `object \| null` | No | The number's porting record. Absent unless you requested the `porting` property. |
+| `score` | `object \| null` | No | The number's credibility score. Absent unless you requested the `score` property. |
+
+<AccordionGroup>
+<Accordion title="network_info full type">
+
+```text
+{
+  carrier_name?: string | null | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_network_info full type">
+
+```text
+{
+  carrier_name?: string | null | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presence full type">
+
+```text
+{
+  status?: string | null,
+  reachable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roaming full type">
+
+```text
+{
+  status?: string | null,
+  is_roaming?: boolean | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sim_swap full type">
+
+```text
+{
+  status?: string | null,
+  last_swapped_at?: string | null | null,
+  min_days?: number | null | null,
+  max_days?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="porting full type">
+
+```text
+{
+  status?: string | null,
+  ported?: boolean | null,
+  last_ported_at?: string | null | null,
+  last_ported_at_is_approximate?: boolean | null,
+  history?: {
+    occurred_at?: string | null | null,
+    action?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="score full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailLookup
+
+`lookup.getEmailLookup`
+
+Get an email address lookup by URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.lookup.getEmailLookup({ address: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | Yes | The email address to look up. Percent-encode it, because a local part may legally contain characters a URL path reads as structure. The `@` itself is safe either way. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address that was looked up, exactly as you sent it. |
+| `valid` | `boolean \| null` | No | The provider's validity assessment for the address. Read it with `result` and `delivery_confidence` when deciding whether to send; it does not guarantee delivery. |
+| `result` | `string \| null` | No | The verdict on the address, and the one field to decide on. - `valid`: the address exists and accepts mail. - `neutral`: it could not be confirmed either way, usually because the receiving domain answers every recipient the same. - `risky`: it probably accepts mail but is likelier than most to bounce or complain. Examples include role, disposable, and low-reputation addresses. - `undeliverable`: it does not accept mail, and `reason` says why. - `typo`: the address looks misspelled, and `did_you_mean` contains the correction. Open enum: further verdicts may be added over time, so treat an unrecognized value as a future one rather than an error. Branch on the values you know and fall back on `delivery_confidence`, which is always present and always comparable. |
+| `delivery_confidence` | `number \| null` | No | How likely mail to this address is to be delivered, from 0 (certain not to be) to 100 (certain to be). Read it alongside `result` rather than instead of it, because the same score can sit under `neutral` or `risky` for different reasons. |
+| `flags` | `string[] \| null` | No | Notable characteristics of the address. Empty when none apply. |
+| `reason` | `string \| null` | No | An explanation for the assessment. Can accompany an undeliverable, risky, or typo result; omitted when no recognized reason is available. |
+| `did_you_mean` | `string \| null` | No | The address this one looks like a misspelling of. Absent unless a correction was found, which in practice means `result` is `typo`. Offer it to whoever typed the original rather than sending to it unasked, because it is a guess and the address they meant may be neither one. |
+
+
+
+---
+
+## getPhoneNumberLookup
+
+`lookup.getPhoneNumberLookup`
+
+Get a phone number lookup by URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.lookup.getPhoneNumberLookup({ number: 'Northwind' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | The number to look up, in international format. The leading `+` is optional, and `00` works in its place, so `31612345678` and `+31612345678` are the same number, with nothing to percent-encode. If you do send the `+`, percent-encode it as `%2B` when your client does not do that for you. |
+| `type` | `(classification \| porting \| presence \| roaming \| sim_swap \| score)[]` | No | An additional data block to request. Repeat the parameter for multiple blocks; each block is billed separately only when its status is `ok`. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string \| null` | No | The number that was looked up, in E.164 format. |
+| `country_code` | `string \| null \| null` | No | The ISO 3166-1 alpha-2 country of the number. Absent when the number belongs to no single country, as a non-geographic range does. |
+| `network_info` | `object \| null` | No | The network that serves the number today. Absent when no network could be identified. |
+| `original_network_info` | `object \| null` | No | The network that issued the number's range. It differs from `network_info` when the number has been ported. Absent when the issuing network could not be identified. |
+| `flags` | `string[] \| null` | No | Notable characteristics of the number. Empty when none apply. |
+| `line_type` | `string \| null` | No | What kind of line the number is, as reported by the carrier platform. This is included in every base lookup, regardless of which properties you request. - `unknown`: the carrier platform holds no classification for the range. - `other`: it holds a classification with no equivalent here. - `m2m`: a range reserved for machine-to-machine traffic, belonging to no individual subscriber. For the allocated service of the range at finer precision, request the `classification` property. That answers from a different source, with its own wider vocabulary, and is reported separately so you can always tell the two apart. |
+| `classification` | `object \| null` | No | The allocated service of the number's range. Absent unless you requested the `classification` property. |
+| `presence` | `object \| null` | No | Whether the number is live on its network. Absent unless you requested the `presence` property. |
+| `roaming` | `object \| null` | No | Whether the number is roaming. Absent unless you requested the `roaming` property. |
+| `sim_swap` | `object \| null` | No | When the number's SIM last changed. Absent unless you requested the `sim_swap` property. |
+| `porting` | `object \| null` | No | The number's porting record. Absent unless you requested the `porting` property. |
+| `score` | `object \| null` | No | The number's credibility score. Absent unless you requested the `score` property. |
+
+<AccordionGroup>
+<Accordion title="network_info full type">
+
+```text
+{
+  carrier_name?: string | null | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="original_network_info full type">
+
+```text
+{
+  carrier_name?: string | null | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="classification full type">
+
+```text
+{
+  status?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presence full type">
+
+```text
+{
+  status?: string | null,
+  reachable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="roaming full type">
+
+```text
+{
+  status?: string | null,
+  is_roaming?: boolean | null,
+  mcc?: string | null | null,
+  mnc?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sim_swap full type">
+
+```text
+{
+  status?: string | null,
+  last_swapped_at?: string | null | null,
+  min_days?: number | null | null,
+  max_days?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="porting full type">
+
+```text
+{
+  status?: string | null,
+  ported?: boolean | null,
+  last_ported_at?: string | null | null,
+  last_ported_at_is_approximate?: boolean | null,
+  history?: {
+    occurred_at?: string | null | null,
+    action?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="score full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

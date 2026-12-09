@@ -1,0 +1,215 @@
+---
+title: "QuickBooks API: Exchangerate"
+sidebarTitle: "Exchangerate"
+description: "QuickBooks API reference for Exchangerate: 3 `quickbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks API reference](/plugins/quickbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`exchangerate.get`
+
+QuickBooks Get an exchangerate for an individual currency code.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.exchangerate.get({"realmId":"12345678","currencyCode":"USD","asOfDate":"2026-11-18"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `currencyCode` | `string` | Yes | — |
+| `asOfDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExchangeRate` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ExchangeRate full type">
+
+```text
+{
+  SyncToken?: string,
+  AsOfDate?: string,
+  CustomField?: {
+    DefinitionId: string,
+    StringValue?: string,
+    Type?: StringType | BooleanType | NumberType | DateType,
+    Name?: string
+  }[],
+  SourceCurrencyCode?: string,
+  Rate?: number,
+  TargetCurrencyCode?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`exchangerate.list`
+
+QuickBooks Query exchangerate objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.quickbooks.api.exchangerate.list({"realmId":"12345678"});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `startPosition` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `QueryResponse` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="QueryResponse full type">
+
+```text
+{
+  startPosition?: number,
+  maxResults?: number,
+  totalCount?: number,
+  ExchangeRate?: {
+    SyncToken?: string,
+    AsOfDate?: string,
+    CustomField?: {
+      DefinitionId: string,
+      StringValue?: string,
+      Type?: StringType | BooleanType | NumberType | DateType,
+      Name?: string
+    }[],
+    SourceCurrencyCode?: string,
+    Rate?: number,
+    TargetCurrencyCode?: string,
+    MetaData?: {
+      CreateTime?: string,
+      LastUpdatedTime?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`exchangerate.update`
+
+QuickBooks Update an exchangerate
+
+**Risk:** `write`
+
+```ts
+await corsair.quickbooks.api.exchangerate.update({"realmId":"12345678","body":{"SyncToken":"0","SourceCurrencyCode":"EUR","Rate":1.08,"AsOfDate":"2026-11-18"}});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realmId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Needs multicurrency turned on for the company. Without it, exchangerate.get still returns Intuit's daily rate, but that record has no SyncToken and can't be updated.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SyncToken: string,
+  AsOfDate: string,
+  CustomField?: {
+    DefinitionId: string,
+    StringValue?: string,
+    Type?: StringType | BooleanType | NumberType | DateType,
+    Name?: string
+  }[],
+  SourceCurrencyCode: string,
+  Rate: number,
+  TargetCurrencyCode?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExchangeRate` | `object` | Yes | — |
+| `time` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ExchangeRate full type">
+
+```text
+{
+  SyncToken?: string,
+  AsOfDate?: string,
+  CustomField?: {
+    DefinitionId: string,
+    StringValue?: string,
+    Type?: StringType | BooleanType | NumberType | DateType,
+    Name?: string
+  }[],
+  SourceCurrencyCode?: string,
+  Rate?: number,
+  TargetCurrencyCode?: string,
+  MetaData?: {
+    CreateTime?: string,
+    LastUpdatedTime?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

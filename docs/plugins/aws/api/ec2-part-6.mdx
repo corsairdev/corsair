@@ -1,0 +1,6030 @@
+---
+title: "AWS API: Ec2, part 6 of 11"
+sidebarTitle: "Ec2 (6/11)"
+description: "AWS API reference for Ec2, part 6 of 11: 60 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `ec2.describeKeyPairs` to `ec2.describeSpotFleetRequestHistory`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## describeKeyPairs
+
+`ec2.describeKeyPairs`
+
+Describes the specified key pairs or all of your key pairs. For more information about key pairs, see Amazon EC2 key pairs in the Amazon EC2 User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeKeyPairs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyNames` | `string[]` | No | The key pair names. Default: Describes all of your key pairs. |
+| `KeyPairIds` | `string[]` | No | The IDs of the key pairs. |
+| `IncludePublicKey` | `boolean` | No | If true, the public key material is included in the response. Default: false |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. key-pair-id - The ID of the key pair. fingerprint - The fingerprint of the key pair. key-name - The name of the key pair. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyPairs` | `object[] \| null` | No | Information about the key pairs. |
+
+<AccordionGroup>
+<Accordion title="KeyPairs full type">
+
+```text
+(
+  {
+    KeyPairId?: string | null,
+    KeyType?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    PublicKey?: string | null,
+    CreateTime?: string | null,
+    KeyName?: string | null,
+    KeyFingerprint?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLaunchTemplates
+
+`ec2.describeLaunchTemplates`
+
+Describes one or more launch templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLaunchTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `LaunchTemplateIds` | `string[]` | No | One or more launch template IDs. |
+| `LaunchTemplateNames` | `string[]` | No | One or more launch template names. |
+| `Filters` | `object[]` | No | One or more filters. create-time - The time the launch template was created. launch-template-name - The name of the launch template. |
+| `NextToken` | `string` | No | The token to request the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned NextToken value. |
+| `IncludeManagedResources` | `boolean` | No | Indicates whether to include managed resources in the output. If this parameter is set to true, the output includes resources that are managed by Amaz… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LaunchTemplates` | `object[] \| null` | No | Information about the launch templates. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LaunchTemplates full type">
+
+```text
+(
+  {
+    LaunchTemplateId?: string | null,
+    LaunchTemplateName?: string | null,
+    CreateTime?: string | null,
+    CreatedBy?: string | null,
+    DefaultVersionNumber?: number | null,
+    LatestVersionNumber?: number | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Operator?: {
+      Managed?: boolean | null,
+      Principal?: string | null,
+      HiddenByDefault?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLaunchTemplateVersions
+
+`ec2.describeLaunchTemplateVersions`
+
+Describes one or more versions of a specified launch template. You can describe all versions, individual versions, or a range of versions. You can also describe all the latest versions or all the default versions of all the launch templates in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLaunchTemplateVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `LaunchTemplateId` | `string` | No | The ID of the launch template. To describe one or more versions of a specified launch template, you must specify either the launch template ID or the… |
+| `LaunchTemplateName` | `string` | No | The name of the launch template. To describe one or more versions of a specified launch template, you must specify either the launch template name or… |
+| `Versions` | `string[]` | No | One or more versions of the launch template. Valid values depend on whether you are describing a specified launch template (by ID or name) or all laun… |
+| `MinVersion` | `string` | No | The version number after which to describe launch template versions. |
+| `MaxVersion` | `string` | No | The version number up to which to describe launch template versions. |
+| `NextToken` | `string` | No | The token to request the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned NextToken value. |
+| `Filters` | `object[]` | No | One or more filters. create-time - The time the launch template version was created. |
+| `ResolveAlias` | `boolean` | No | If true, and if a Systems Manager parameter is specified for ImageId, the AMI ID is displayed in the response for imageId. |
+| `IncludeManagedResources` | `boolean` | No | Indicates whether to include managed resources in the output. If this parameter is set to true, the output includes resources that are managed by Amaz… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LaunchTemplateVersions` | `object[] \| null` | No | Information about the launch template versions. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LaunchTemplateVersions full type">
+
+```text
+(
+  {
+    LaunchTemplateId?: string | null,
+    LaunchTemplateName?: string | null,
+    VersionNumber?: number | null,
+    VersionDescription?: string | null,
+    CreateTime?: string | null,
+    CreatedBy?: string | null,
+    DefaultVersion?: boolean | null,
+    LaunchTemplateData?: {
+      KernelId?: string | null,
+      EbsOptimized?: boolean | null,
+      IamInstanceProfile?: {
+        Arn?: string | null,
+        Name?: string | null
+      } | null,
+      BlockDeviceMappings?: (
+        {
+          DeviceName?: string | null,
+          VirtualName?: string | null,
+          Ebs?: {
+            Encrypted?: boolean | null,
+            DeleteOnTermination?: boolean | null,
+            Iops?: number | null,
+            KmsKeyId?: string | null,
+            SnapshotId?: string | null,
+            VolumeSize?: number | null,
+            VolumeType?: string | null,
+            Throughput?: number | null,
+            VolumeInitializationRate?: number | null,
+            EbsCardIndex?: number | null,
+            MultiAvailabilityZoneConfiguration?: {
+              ConfigurationType?: string | null,
+              StandbyAvailabilityZones?: (
+                {
+                  AvailabilityZone?: string | null,
+                  AvailabilityZoneId?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          NoDevice?: string | null
+        } | null
+      )[] | null,
+      NetworkInterfaces?: (
+        {
+          AssociateCarrierIpAddress?: boolean | null,
+          AssociatePublicIpAddress?: boolean | null,
+          DeleteOnTermination?: boolean | null,
+          Description?: string | null,
+          DeviceIndex?: number | null,
+          Groups?: (string | null)[] | null,
+          InterfaceType?: string | null,
+          Ipv6AddressCount?: number | null,
+          Ipv6Addresses?: (
+            {
+              Ipv6Address?: string | null,
+              IsPrimaryIpv6?: boolean | null
+            } | null
+          )[] | null,
+          NetworkInterfaceId?: string | null,
+          PrivateIpAddress?: string | null,
+          PrivateIpAddresses?: (
+            {
+              Primary?: boolean | null,
+              PrivateIpAddress?: string | null
+            } | null
+          )[] | null,
+          SecondaryPrivateIpAddressCount?: number | null,
+          SubnetId?: string | null,
+          NetworkCardIndex?: number | null,
+          Ipv4Prefixes?: (
+            {
+              Ipv4Prefix?: string | null
+            } | null
+          )[] | null,
+          Ipv4PrefixCount?: number | null,
+          Ipv6Prefixes?: (
+            {
+              Ipv6Prefix?: string | null
+            } | null
+          )[] | null,
+          Ipv6PrefixCount?: number | null,
+          PrimaryIpv6?: boolean | null,
+          EnaSrdSpecification?: {
+            EnaSrdEnabled?: boolean | null,
+            EnaSrdUdpSpecification?: {
+              EnaSrdUdpEnabled?: boolean | null
+            } | null
+          } | null,
+          ConnectionTrackingSpecification?: {
+            TcpEstablishedTimeout?: number | null,
+            UdpTimeout?: number | null,
+            UdpStreamTimeout?: number | null
+          } | null,
+          EnaQueueCount?: number | null
+        } | null
+      )[] | null,
+      ImageId?: string | null,
+      InstanceType?: string | null,
+      KeyName?: string | null,
+      Monitoring?: {
+        Enabled?: boolean | null,
+        MetricCategoryIds?: (string | null)[] | null
+      } | null,
+      Placement?: {
+        AvailabilityZone?: string | null,
+        AvailabilityZoneId?: string | null,
+        Affinity?: string | null,
+        GroupName?: string | null,
+        HostId?: string | null,
+        Tenancy?: string | null,
+        SpreadDomain?: string | null,
+        HostResourceGroupArn?: string | null,
+        PartitionNumber?: number | null,
+        GroupId?: string | null
+      } | null,
+      RamDiskId?: string | null,
+      DisableApiTermination?: boolean | null,
+      InstanceInitiatedShutdownBehavior?: string | null,
+      UserData?: string | null,
+      TagSpecifications?: (
+        {
+          ResourceType?: string | null,
+          Tags?: (
+            {
+              Key?: string | null,
+              Value?: string | null
+            } | null
+          )[] | null
+        } | null
+      )[] | null,
+      ElasticGpuSpecifications?: (
+        {
+          Type?: string | null
+        } | null
+      )[] | null,
+      ElasticInferenceAccelerators?: (
+        {
+          Type?: string | null,
+          Count?: number | null
+        } | null
+      )[] | null,
+      SecurityGroupIds?: (string | null)[] | null,
+      SecurityGroups?: (string | null)[] | null,
+      InstanceMarketOptions?: {
+        MarketType?: string | null,
+        SpotOptions?: {
+          MaxPrice?: string | null,
+          SpotInstanceType?: string | null,
+          BlockDurationMinutes?: number | null,
+          ValidUntil?: string | null,
+          InstanceInterruptionBehavior?: string | null
+        } | null
+      } | null,
+      CreditSpecification?: {
+        CpuCredits?: string | null
+      } | null,
+      CpuOptions?: {
+        CoreCount?: number | null,
+        ThreadsPerCore?: number | null,
+        AmdSevSnp?: string | null,
+        NestedVirtualization?: string | null
+      } | null,
+      CapacityReservationSpecification?: {
+        CapacityReservationPreference?: string | null,
+        CapacityReservationTarget?: {
+          CapacityReservationId?: string | null,
+          CapacityReservationResourceGroupArn?: string | null
+        } | null
+      } | null,
+      LicenseSpecifications?: (
+        {
+          LicenseConfigurationArn?: string | null
+        } | null
+      )[] | null,
+      HibernationOptions?: {
+        Configured?: boolean | null
+      } | null,
+      MetadataOptions?: {
+        State?: string | null,
+        HttpTokens?: string | null,
+        HttpPutResponseHopLimit?: number | null,
+        HttpEndpoint?: string | null,
+        HttpProtocolIpv6?: string | null,
+        InstanceMetadataTags?: string | null
+      } | null,
+      EnclaveOptions?: {
+        Enabled?: boolean | null
+      } | null,
+      InstanceRequirements?: {
+        VCpuCount?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        MemoryMiB?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        CpuManufacturers?: (string | null)[] | null,
+        MemoryGiBPerVCpu?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        ExcludedInstanceTypes?: (string | null)[] | null,
+        InstanceGenerations?: (string | null)[] | null,
+        SpotMaxPricePercentageOverLowestPrice?: number | null,
+        OnDemandMaxPricePercentageOverLowestPrice?: number | null,
+        BareMetal?: string | null,
+        BurstablePerformance?: string | null,
+        RequireHibernateSupport?: boolean | null,
+        NetworkInterfaceCount?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        LocalStorage?: string | null,
+        LocalStorageTypes?: (string | null)[] | null,
+        TotalLocalStorageGB?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        BaselineEbsBandwidthMbps?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        AcceleratorTypes?: (string | null)[] | null,
+        AcceleratorCount?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        AcceleratorManufacturers?: (string | null)[] | null,
+        AcceleratorNames?: (string | null)[] | null,
+        AcceleratorTotalMemoryMiB?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        NetworkBandwidthGbps?: {
+          Min?: number | null,
+          Max?: number | null
+        } | null,
+        AllowedInstanceTypes?: (string | null)[] | null,
+        MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null,
+        BaselinePerformanceFactors?: {
+          Cpu?: {
+            References?: (
+              {
+                InstanceFamily?: string | null
+              } | null
+            )[] | null
+          } | null
+        } | null,
+        RequireEncryptionInTransit?: boolean | null
+      } | null,
+      PrivateDnsNameOptions?: {
+        HostnameType?: string | null,
+        EnableResourceNameDnsARecord?: boolean | null,
+        EnableResourceNameDnsAAAARecord?: boolean | null
+      } | null,
+      MaintenanceOptions?: {
+        AutoRecovery?: string | null
+      } | null,
+      DisableApiStop?: boolean | null,
+      Operator?: {
+        Managed?: boolean | null,
+        Principal?: string | null,
+        HiddenByDefault?: boolean | null
+      } | null,
+      NetworkPerformanceOptions?: {
+        BandwidthWeighting?: string | null
+      } | null,
+      SecondaryInterfaces?: (
+        {
+          DeleteOnTermination?: boolean | null,
+          DeviceIndex?: number | null,
+          PrivateIpAddresses?: (
+            {
+              PrivateIpAddress?: string | null
+            } | null
+          )[] | null,
+          PrivateIpAddressCount?: number | null,
+          SecondarySubnetId?: string | null,
+          InterfaceType?: string | null,
+          NetworkCardIndex?: number | null,
+          Ipv6Addresses?: (
+            {
+              Ipv6Address?: string | null
+            } | null
+          )[] | null,
+          Ipv6AddressCount?: number | null,
+          EnaQueueCount?: number | null,
+          VlanMode?: string | null
+        } | null
+      )[] | null
+    } | null,
+    Operator?: {
+      Managed?: boolean | null,
+      Principal?: string | null,
+      HiddenByDefault?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGatewayRouteTables
+
+`ec2.describeLocalGatewayRouteTables`
+
+Describes one or more local gateway route tables. By default, all local gateway route tables are described. Alternatively, you can filter the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGatewayRouteTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableIds` | `string[]` | No | The IDs of the local gateway route tables. |
+| `Filters` | `object[]` | No | One or more filters. local-gateway-id - The ID of a local gateway. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTables` | `object[] \| null` | No | Information about the local gateway route tables. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTables full type">
+
+```text
+(
+  {
+    LocalGatewayRouteTableId?: string | null,
+    LocalGatewayRouteTableArn?: string | null,
+    LocalGatewayId?: string | null,
+    OutpostArn?: string | null,
+    OwnerId?: string | null,
+    State?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Mode?: string | null,
+    StateReason?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGatewayRouteTableVirtualInterfaceGroupAssociations
+
+`ec2.describeLocalGatewayRouteTableVirtualInterfaceGroupAssociations`
+
+Describes the associations between virtual interface groups and local gateway route tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGatewayRouteTableVirtualInterfaceGroupAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVirtualInterfaceGroupAssociationIds` | `string[]` | No | The IDs of the associations. |
+| `Filters` | `object[]` | No | One or more filters. local-gateway-id - The ID of a local gateway. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVirtualInterfaceGroupAssociations` | `object[] \| null` | No | Information about the associations. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTableVirtualInterfaceGroupAssociations full type">
+
+```text
+(
+  {
+    LocalGatewayRouteTableVirtualInterfaceGroupAssociationId?: string | null,
+    LocalGatewayVirtualInterfaceGroupId?: string | null,
+    LocalGatewayId?: string | null,
+    LocalGatewayRouteTableId?: string | null,
+    LocalGatewayRouteTableArn?: string | null,
+    OwnerId?: string | null,
+    State?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGatewayRouteTableVpcAssociations
+
+`ec2.describeLocalGatewayRouteTableVpcAssociations`
+
+Describes the specified associations between VPCs and local gateway route tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGatewayRouteTableVpcAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVpcAssociationIds` | `string[]` | No | The IDs of the associations. |
+| `Filters` | `object[]` | No | One or more filters. local-gateway-id - The ID of a local gateway. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVpcAssociations` | `object[] \| null` | No | Information about the associations. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTableVpcAssociations full type">
+
+```text
+(
+  {
+    LocalGatewayRouteTableVpcAssociationId?: string | null,
+    LocalGatewayRouteTableId?: string | null,
+    LocalGatewayRouteTableArn?: string | null,
+    LocalGatewayId?: string | null,
+    VpcId?: string | null,
+    OwnerId?: string | null,
+    State?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGateways
+
+`ec2.describeLocalGateways`
+
+Describes one or more local gateways. By default, all local gateways are described. Alternatively, you can filter the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGateways({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayIds` | `string[]` | No | The IDs of the local gateways. |
+| `Filters` | `object[]` | No | One or more filters. local-gateway-id - The ID of a local gateway. outpost-arn - The Amazon Resource Name (ARN) of the Outpost. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGateways` | `object[] \| null` | No | Information about the local gateways. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGateways full type">
+
+```text
+(
+  {
+    LocalGatewayId?: string | null,
+    OutpostArn?: string | null,
+    OwnerId?: string | null,
+    State?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGatewayVirtualInterfaceGroups
+
+`ec2.describeLocalGatewayVirtualInterfaceGroups`
+
+Describes the specified local gateway virtual interface groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGatewayVirtualInterfaceGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceGroupIds` | `string[]` | No | The IDs of the virtual interface groups. |
+| `Filters` | `object[]` | No | One or more filters. local-gateway-id - The ID of a local gateway. local-gateway-virtual-interface-group-id - The ID of the virtual interface group. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceGroups` | `object[] \| null` | No | The virtual interface groups. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayVirtualInterfaceGroups full type">
+
+```text
+(
+  {
+    LocalGatewayVirtualInterfaceGroupId?: string | null,
+    LocalGatewayVirtualInterfaceIds?: (string | null)[] | null,
+    LocalGatewayId?: string | null,
+    OwnerId?: string | null,
+    LocalBgpAsn?: number | null,
+    LocalBgpAsnExtended?: number | null,
+    LocalGatewayVirtualInterfaceGroupArn?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ConfigurationState?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLocalGatewayVirtualInterfaces
+
+`ec2.describeLocalGatewayVirtualInterfaces`
+
+Describes the specified local gateway virtual interfaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLocalGatewayVirtualInterfaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceIds` | `string[]` | No | The IDs of the virtual interfaces. |
+| `Filters` | `object[]` | No | One or more filters. local-address - The local address. local-bgp-asn - The Border Gateway Protocol (BGP) Autonomous System Number (ASN) of the local… |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaces` | `object[] \| null` | No | Information about the virtual interfaces. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayVirtualInterfaces full type">
+
+```text
+(
+  {
+    LocalGatewayVirtualInterfaceId?: string | null,
+    LocalGatewayId?: string | null,
+    LocalGatewayVirtualInterfaceGroupId?: string | null,
+    LocalGatewayVirtualInterfaceArn?: string | null,
+    OutpostLagId?: string | null,
+    Vlan?: number | null,
+    LocalAddress?: string | null,
+    PeerAddress?: string | null,
+    LocalBgpAsn?: number | null,
+    PeerBgpAsn?: number | null,
+    PeerBgpAsnExtended?: number | null,
+    OwnerId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ConfigurationState?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeLockedSnapshots
+
+`ec2.describeLockedSnapshots`
+
+Describes the lock status for a snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeLockedSnapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | The filters. lock-state - The state of the snapshot lock (compliance-cooloff \| governance \| compliance \| expired). |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `SnapshotIds` | `string[]` | No | The IDs of the snapshots for which to view the lock status. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Snapshots` | `object[] \| null` | No | Information about the snapshots. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="Snapshots full type">
+
+```text
+(
+  {
+    OwnerId?: string | null,
+    SnapshotId?: string | null,
+    LockState?: string | null,
+    LockDuration?: number | null,
+    CoolOffPeriod?: number | null,
+    CoolOffPeriodExpiresOn?: string | null,
+    LockCreatedOn?: string | null,
+    LockDurationStartTime?: string | null,
+    LockExpiresOn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMacHosts
+
+`ec2.describeMacHosts`
+
+Describes the specified EC2 Mac Dedicated Host or all of your EC2 Mac Dedicated Hosts.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeMacHosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | The filters. availability-zone - The Availability Zone of the EC2 Mac Dedicated Host. |
+| `HostIds` | `string[]` | No | The IDs of the EC2 Mac Dedicated Hosts. |
+| `MaxResults` | `number` | No | The maximum number of results to return for the request in a single page. |
+| `NextToken` | `string` | No | The token to use to retrieve the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MacHosts` | `object[] \| null` | No | Information about the EC2 Mac Dedicated Hosts. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. |
+
+<AccordionGroup>
+<Accordion title="MacHosts full type">
+
+```text
+(
+  {
+    HostId?: string | null,
+    MacOSLatestSupportedVersions?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMacModificationTasks
+
+`ec2.describeMacModificationTasks`
+
+Describes a System Integrity Protection (SIP) modification task or volume ownership delegation task for an Amazon EC2 Mac instance. For more information, see Configure SIP for Amazon EC2 instances in the Amazon EC2 User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeMacModificationTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | Specifies one or more filters for the request: instance-id - The ID of the instance for which the task was created. |
+| `MacModificationTaskIds` | `string[]` | No | The ID of task. |
+| `MaxResults` | `number` | No | The maximum number of results to return for the request in a single page. |
+| `NextToken` | `string` | No | The token to use to retrieve the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MacModificationTasks` | `object[] \| null` | No | Information about the tasks. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="MacModificationTasks full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    MacModificationTaskId?: string | null,
+    MacSystemIntegrityProtectionConfig?: {
+      AppleInternal?: string | null,
+      BaseSystem?: string | null,
+      DebuggingRestrictions?: string | null,
+      DTraceRestrictions?: string | null,
+      FilesystemProtections?: string | null,
+      KextSigning?: string | null,
+      NvramProtections?: string | null,
+      Status?: string | null
+    } | null,
+    StartTime?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    TaskState?: string | null,
+    TaskType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeManagedPrefixLists
+
+`ec2.describeManagedPrefixLists`
+
+Describes your managed prefix lists and any Amazon Web Services-managed prefix lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeManagedPrefixLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | One or more filters. owner-id - The ID of the prefix list owner. prefix-list-id - The ID of the prefix list. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `PrefixListIds` | `string[]` | No | One or more prefix list IDs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+| `PrefixLists` | `object[] \| null` | No | Information about the prefix lists. |
+
+<AccordionGroup>
+<Accordion title="PrefixLists full type">
+
+```text
+(
+  {
+    PrefixListId?: string | null,
+    AddressFamily?: string | null,
+    State?: string | null,
+    StateMessage?: string | null,
+    PrefixListArn?: string | null,
+    PrefixListName?: string | null,
+    MaxEntries?: number | null,
+    Version?: number | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    OwnerId?: string | null,
+    IpamPrefixListResolverTargetId?: string | null,
+    IpamPrefixListResolverSyncEnabled?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMetricCategories
+
+`ec2.describeMetricCategories`
+
+Describes the specified metric categories, or all of your metric categories. For more information, see Use metric categories for additional metrics in the Amazon EC2 User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeMetricCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricCategoryIds` | `string[]` | No | The IDs of the metric categories. If you specify IDs, you can't specify MaxResults or NextToken. |
+| `Filters` | `object[]` | No | The filters. metric-name - The name of a metric in the metric category. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricCategories` | `object[] \| null` | No | Information about the metric categories. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="MetricCategories full type">
+
+```text
+(
+  {
+    MetricCategoryId?: string | null,
+    Metrics?: (string | null)[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMovingAddresses
+
+`ec2.describeMovingAddresses`
+
+This action is deprecated. Describes your Elastic IP addresses that are being moved from or being restored to the EC2-Classic platform. This request does not return information about any other Elastic IP addresses in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeMovingAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `PublicIps` | `string[]` | No | One or more Elastic IP addresses. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `Filters` | `object[]` | No | One or more filters. moving-status - The status of the Elastic IP address (MovingToVpc \| RestoringToClassic). |
+| `MaxResults` | `number` | No | The maximum number of results to return for the request in a single page. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MovingAddressStatuses` | `object[] \| null` | No | The status for each Elastic IP address. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="MovingAddressStatuses full type">
+
+```text
+(
+  {
+    MoveStatus?: string | null,
+    PublicIp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNatGateways
+
+`ec2.describeNatGateways`
+
+Describes your NAT gateways. The default is to describe all your NAT gateways. Alternatively, you can specify specific NAT gateway IDs or filter the results to include only the NAT gateways that match specific criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNatGateways({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filter` | `object[]` | No | The filters. nat-gateway-id - The ID of the NAT gateway. state - The state of the NAT gateway (pending \| failed \| available \| deleting \| deleted). |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `NatGatewayIds` | `string[]` | No | The IDs of the NAT gateways. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filter full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGateways` | `object[] \| null` | No | Information about the NAT gateways. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="NatGateways full type">
+
+```text
+(
+  {
+    CreateTime?: string | null,
+    DeleteTime?: string | null,
+    FailureCode?: string | null,
+    FailureMessage?: string | null,
+    NatGatewayAddresses?: (
+      {
+        AllocationId?: string | null,
+        NetworkInterfaceId?: string | null,
+        PrivateIp?: string | null,
+        PublicIp?: string | null,
+        AssociationId?: string | null,
+        IsPrimary?: boolean | null,
+        FailureMessage?: string | null,
+        Status?: string | null,
+        AvailabilityZone?: string | null,
+        AvailabilityZoneId?: string | null
+      } | null
+    )[] | null,
+    NatGatewayId?: string | null,
+    ProvisionedBandwidth?: {
+      ProvisionTime?: string | null,
+      Provisioned?: string | null,
+      RequestTime?: string | null,
+      Requested?: string | null,
+      Status?: string | null
+    } | null,
+    State?: string | null,
+    SubnetId?: string | null,
+    VpcId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ConnectivityType?: string | null,
+    AvailabilityMode?: string | null,
+    AutoScalingIps?: string | null,
+    AutoProvisionZones?: string | null,
+    AttachedAppliances?: (
+      {
+        Type?: string | null,
+        ApplianceArn?: string | null,
+        VpcEndpointId?: string | null,
+        AttachmentState?: string | null,
+        ModificationState?: string | null,
+        FailureCode?: string | null,
+        FailureMessage?: string | null
+      } | null
+    )[] | null,
+    RouteTableId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkAcls
+
+`ec2.describeNetworkAcls`
+
+Describes your network ACLs. The default is to describe all your network ACLs. Alternatively, you can specify specific network ACL IDs or filter the results to include only the network ACLs that match specific criteria. For more information, see Network ACLs in the Amazon VPC User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkAcls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkAclIds` | `string[]` | No | The IDs of the network ACLs. |
+| `Filters` | `object[]` | No | The filters. association.association-id - The ID of an association ID for the ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkAcls` | `object[] \| null` | No | Information about the network ACLs. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkAcls full type">
+
+```text
+(
+  {
+    Associations?: (
+      {
+        NetworkAclAssociationId?: string | null,
+        NetworkAclId?: string | null,
+        SubnetId?: string | null
+      } | null
+    )[] | null,
+    Entries?: (
+      {
+        CidrBlock?: string | null,
+        Egress?: boolean | null,
+        IcmpTypeCode?: {
+          Code?: number | null,
+          Type?: number | null
+        } | null,
+        Ipv6CidrBlock?: string | null,
+        PortRange?: {
+          From?: number | null,
+          To?: number | null
+        } | null,
+        Protocol?: string | null,
+        RuleAction?: string | null,
+        RuleNumber?: number | null
+      } | null
+    )[] | null,
+    IsDefault?: boolean | null,
+    NetworkAclId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    VpcId?: string | null,
+    OwnerId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkingFlexCostAllocationPolicies
+
+`ec2.describeNetworkingFlexCostAllocationPolicies`
+
+Describes one or more of your flex cost allocation policies. We recommend using pagination to ensure that the operation returns quickly and successfully.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkingFlexCostAllocationPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FcaPolicyIds` | `string[]` | No | The IDs of the flex cost allocation policies to describe. |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. The range is 5 to 1000. |
+| `Filters` | `object[]` | No | The filters. fca-policy-id - The ID of the policy. managed-by - The entity that manages the policy (account \| declarative-policy). |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FlexCostAllocationPolicies` | `object[] \| null` | No | Information about the flex cost allocation policies. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="FlexCostAllocationPolicies full type">
+
+```text
+(
+  {
+    FcaPolicyId?: string | null,
+    FcaPolicyArn?: string | null,
+    NetworkResourceType?: string | null,
+    NatFcaPolicyDocument?: {
+      ReportingGranularity?: (string | null)[] | null,
+      Dimensions?: (string | null)[] | null,
+      CidrRangeSpecifications?: {
+        PrefixesType?: string | null,
+        Prefixes?: (
+          {
+            CidrRange?: string | null,
+            CidrLabel?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    InstanceFcaPolicyDocument?: {
+      ReportingGranularity?: (string | null)[] | null,
+      Dimensions?: (string | null)[] | null,
+      CidrRangeSpecifications?: {
+        PrefixesType?: string | null,
+        Prefixes?: (
+          {
+            CidrRange?: string | null,
+            CidrLabel?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    PcxFcaPolicyDocument?: {
+      ReportingGranularity?: (string | null)[] | null,
+      Dimensions?: (string | null)[] | null,
+      CidrRangeSpecifications?: {
+        PrefixesType?: string | null,
+        Prefixes?: (
+          {
+            CidrRange?: string | null,
+            CidrLabel?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    ShowBackEnabled?: boolean | null,
+    OwnerAccount?: string | null,
+    Description?: string | null,
+    LatestVersion?: number | null,
+    VersionExpectedEffectiveAt?: string | null,
+    PolicyCreatedAt?: string | null,
+    UpdatedAt?: string | null,
+    ManagedBy?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkingFlexCostAllocationPolicyAssociations
+
+`ec2.describeNetworkingFlexCostAllocationPolicyAssociations`
+
+Describes the associations between your flex cost allocation policies and network resources. We recommend using pagination to ensure that the operation returns quickly and successfully.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkingFlexCostAllocationPolicyAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FcaPolicyAssociationIds` | `string[]` | No | The IDs of the policy associations to describe. |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. The range is 5 to 1000. |
+| `Filters` | `object[]` | No | The filters. fca-policy-id - The ID of the policy. managed-by - The entity that manages the association (account \| declarative-policy). |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FcaPolicyAssociations` | `object[] \| null` | No | Information about the policy associations. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="FcaPolicyAssociations full type">
+
+```text
+(
+  {
+    FcaPolicyAssociationId?: string | null,
+    FcaPolicyId?: string | null,
+    NetworkResourceId?: string | null,
+    OwnerAccount?: string | null,
+    AssociatedAt?: string | null,
+    ExpectedEffectiveAt?: string | null,
+    AssociationMode?: string | null,
+    ManagedBy?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInsightsAccessScopeAnalyses
+
+`ec2.describeNetworkInsightsAccessScopeAnalyses`
+
+Describes the specified Network Access Scope analyses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInsightsAccessScopeAnalyses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeAnalysisIds` | `string[]` | No | The IDs of the Network Access Scope analyses. |
+| `NetworkInsightsAccessScopeId` | `string` | No | The ID of the Network Access Scope. |
+| `AnalysisStartTimeBegin` | `string \| number \| Date` | No | Filters the results based on the start time. The analysis must have started on or after this time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `AnalysisStartTimeEnd` | `string \| number \| Date` | No | Filters the results based on the start time. The analysis must have started on or before this time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Filters` | `object[]` | No | There are no supported filters. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeAnalyses` | `object[] \| null` | No | The Network Access Scope analyses. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsAccessScopeAnalyses full type">
+
+```text
+(
+  {
+    NetworkInsightsAccessScopeAnalysisId?: string | null,
+    NetworkInsightsAccessScopeAnalysisArn?: string | null,
+    NetworkInsightsAccessScopeId?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    WarningMessage?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    FindingsFound?: string | null,
+    AnalyzedEniCount?: number | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInsightsAccessScopes
+
+`ec2.describeNetworkInsightsAccessScopes`
+
+Describes the specified Network Access Scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInsightsAccessScopes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeIds` | `string[]` | No | The IDs of the Network Access Scopes. |
+| `Filters` | `object[]` | No | There are no supported filters. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopes` | `object[] \| null` | No | The Network Access Scopes. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsAccessScopes full type">
+
+```text
+(
+  {
+    NetworkInsightsAccessScopeId?: string | null,
+    NetworkInsightsAccessScopeArn?: string | null,
+    CreatedDate?: string | null,
+    UpdatedDate?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInsightsAnalyses
+
+`ec2.describeNetworkInsightsAnalyses`
+
+Describes one or more of your network insights analyses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInsightsAnalyses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAnalysisIds` | `string[]` | No | The ID of the network insights analyses. You must specify either analysis IDs or a path ID. |
+| `NetworkInsightsPathId` | `string` | No | The ID of the path. You must specify either a path ID or analysis IDs. |
+| `AnalysisStartTime` | `string \| number \| Date` | No | The time when the network insights analyses started. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `AnalysisEndTime` | `string \| number \| Date` | No | The time when the network insights analyses ended. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: path-found - A Boolean value that indicates whether a feasible path is found. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAnalyses` | `object[] \| null` | No | Information about the network insights analyses. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsAnalyses full type">
+
+```text
+(
+  {
+    NetworkInsightsAnalysisId?: string | null,
+    NetworkInsightsAnalysisArn?: string | null,
+    NetworkInsightsPathId?: string | null,
+    AdditionalAccounts?: (string | null)[] | null,
+    FilterInArns?: (string | null)[] | null,
+    FilterOutArns?: (string | null)[] | null,
+    StartDate?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    WarningMessage?: string | null,
+    NetworkPathFound?: boolean | null,
+    ForwardPathComponents?: (
+      {
+        SequenceNumber?: number | null,
+        AclRule?: {
+          Cidr?: string | null,
+          Egress?: boolean | null,
+          PortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          Protocol?: string | null,
+          RuleAction?: string | null,
+          RuleNumber?: number | null
+        } | null,
+        AttachedTo?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Component?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        DestinationVpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        OutboundHeader?: {
+          DestinationAddresses?: (string | null)[] | null,
+          DestinationPortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocol?: string | null,
+          SourceAddresses?: (string | null)[] | null,
+          SourcePortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null
+        } | null,
+        InboundHeader?: {
+          DestinationAddresses?: (string | null)[] | null,
+          DestinationPortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocol?: string | null,
+          SourceAddresses?: (string | null)[] | null,
+          SourcePortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null
+        } | null,
+        RouteTableRoute?: {
+          DestinationCidr?: string | null,
+          DestinationPrefixListId?: string | null,
+          EgressOnlyInternetGatewayId?: string | null,
+          GatewayId?: string | null,
+          InstanceId?: string | null,
+          NatGatewayId?: string | null,
+          NetworkInterfaceId?: string | null,
+          Origin?: string | null,
+          TransitGatewayId?: string | null,
+          VpcPeeringConnectionId?: string | null,
+          State?: string | null,
+          CarrierGatewayId?: string | null,
+          CoreNetworkArn?: string | null,
+          LocalGatewayId?: string | null
+        } | null,
+        SecurityGroupRule?: {
+          Cidr?: string | null,
+          Direction?: string | null,
+          SecurityGroupId?: string | null,
+          PortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          PrefixListId?: string | null,
+          Protocol?: string | null
+        } | null,
+        SourceVpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Subnet?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Vpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        AdditionalDetails?: (
+          {
+            AdditionalDetailType?: string | null,
+            Component?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpcEndpointService?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            RuleOptions?: (
+              {
+                Keyword?: string | null,
+                Settings?: (string | null)[] | null
+              } | null
+            )[] | null,
+            RuleGroupTypePairs?: (
+              {
+                RuleGroupArn?: string | null,
+                RuleGroupType?: string | null
+              } | null
+            )[] | null,
+            RuleGroupRuleOptionsPairs?: (
+              {
+                RuleGroupArn?: string | null,
+                RuleOptions?: (
+                  {
+                    Keyword?: string | null,
+                    Settings?: (string | null)[] | null
+                  } | null
+                )[] | null
+              } | null
+            )[] | null,
+            ServiceName?: string | null,
+            LoadBalancers?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        TransitGateway?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        TransitGatewayRouteTableRoute?: {
+          DestinationCidr?: string | null,
+          State?: string | null,
+          RouteOrigin?: string | null,
+          PrefixListId?: string | null,
+          AttachmentId?: string | null,
+          ResourceId?: string | null,
+          ResourceType?: string | null
+        } | null,
+        TransitGatewayPolicyTableEntry?: {
+          RuleNumber?: number | null,
+          Protocol?: string | null,
+          SourceCidr?: string | null,
+          DestinationCidr?: string | null,
+          SourcePortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          DestinationPortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          TargetRouteTableId?: string | null
+        } | null,
+        Explanations?: (
+          {
+            Acl?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            AclRule?: {
+              Cidr?: string | null,
+              Egress?: boolean | null,
+              PortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              Protocol?: string | null,
+              RuleAction?: string | null,
+              RuleNumber?: number | null
+            } | null,
+            Address?: string | null,
+            Addresses?: (string | null)[] | null,
+            AttachedTo?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            AvailabilityZones?: (string | null)[] | null,
+            AvailabilityZoneIds?: (string | null)[] | null,
+            Cidrs?: (string | null)[] | null,
+            Component?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            CustomerGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Destination?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            DestinationVpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Direction?: string | null,
+            ExplanationCode?: string | null,
+            IngressRouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            InternetGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            LoadBalancerArn?: string | null,
+            ClassicLoadBalancerListener?: {
+              LoadBalancerPort?: number | null,
+              InstancePort?: number | null
+            } | null,
+            LoadBalancerListenerPort?: number | null,
+            LoadBalancerTarget?: {
+              Address?: string | null,
+              AvailabilityZone?: string | null,
+              AvailabilityZoneId?: string | null,
+              Instance?: {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null,
+              Port?: number | null
+            } | null,
+            LoadBalancerTargetGroup?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            LoadBalancerTargetGroups?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null,
+            LoadBalancerTargetPort?: number | null,
+            ElasticLoadBalancerListener?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            MissingComponent?: string | null,
+            NatGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            NetworkInterface?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            PacketField?: string | null,
+            VpcPeeringConnection?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Port?: number | null,
+            PortRanges?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            PrefixList?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Protocols?: (string | null)[] | null,
+            RouteTableRoute?: {
+              DestinationCidr?: string | null,
+              DestinationPrefixListId?: string | null,
+              EgressOnlyInternetGatewayId?: string | null,
+              GatewayId?: string | null,
+              InstanceId?: string | null,
+              NatGatewayId?: string | null,
+              NetworkInterfaceId?: string | null,
+              Origin?: string | null,
+              TransitGatewayId?: string | null,
+              VpcPeeringConnectionId?: string | null,
+              State?: string | null,
+              CarrierGatewayId?: string | null,
+              CoreNetworkArn?: string | null,
+              LocalGatewayId?: string | null
+            } | null,
+            RouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SecurityGroup?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SecurityGroupRule?: {
+              Cidr?: string | null,
+              Direction?: string | null,
+              SecurityGroupId?: string | null,
+              PortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              PrefixListId?: string | null,
+              Protocol?: string | null
+            } | null,
+            SecurityGroups?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null,
+            SourceVpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            State?: string | null,
+            Subnet?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SubnetRouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Vpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpcEndpoint?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpnConnection?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpnGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            TransitGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            TransitGatewayRouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            TransitGatewayRouteTableRoute?: {
+              DestinationCidr?: string | null,
+              State?: string | null,
+              RouteOrigin?: string | null,
+              PrefixListId?: string | null,
+              AttachmentId?: string | null,
+              ResourceId?: string | null,
+              ResourceType?: string | null
+            } | null,
+            TransitGatewayPolicyTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            TransitGatewayPolicyTableEntry?: {
+              RuleNumber?: number | null,
+              Protocol?: string | null,
+              SourceCidr?: string | null,
+              DestinationCidr?: string | null,
+              SourcePortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              DestinationPortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              TargetRouteTableId?: string | null
+            } | null,
+            TransitGatewayAttachment?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            ComponentAccount?: string | null,
+            ComponentRegion?: string | null,
+            FirewallStatelessRule?: {
+              RuleGroupArn?: string | null,
+              Sources?: (string | null)[] | null,
+              Destinations?: (string | null)[] | null,
+              SourcePorts?: (
+                {
+                  From?: number | null,
+                  To?: number | null
+                } | null
+              )[] | null,
+              DestinationPorts?: (
+                {
+                  From?: number | null,
+                  To?: number | null
+                } | null
+              )[] | null,
+              Protocols?: (number | null)[] | null,
+              RuleAction?: string | null,
+              Priority?: number | null
+            } | null,
+            FirewallStatefulRule?: {
+              RuleGroupArn?: string | null,
+              Sources?: (string | null)[] | null,
+              Destinations?: (string | null)[] | null,
+              SourcePorts?: (
+                {
+                  From?: number | null,
+                  To?: number | null
+                } | null
+              )[] | null,
+              DestinationPorts?: (
+                {
+                  From?: number | null,
+                  To?: number | null
+                } | null
+              )[] | null,
+              Protocol?: string | null,
+              RuleAction?: string | null,
+              Direction?: string | null
+            } | null
+          } | null
+        )[] | null,
+        ElasticLoadBalancerListener?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        FirewallStatelessRule?: {
+          RuleGroupArn?: string | null,
+          Sources?: (string | null)[] | null,
+          Destinations?: (string | null)[] | null,
+          SourcePorts?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          DestinationPorts?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocols?: (number | null)[] | null,
+          RuleAction?: string | null,
+          Priority?: number | null
+        } | null,
+        FirewallStatefulRule?: {
+          RuleGroupArn?: string | null,
+          Sources?: (string | null)[] | null,
+          Destinations?: (string | null)[] | null,
+          SourcePorts?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          DestinationPorts?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocol?: string | null,
+          RuleAction?: string | null,
+          Direction?: string | null
+        } | null,
+        ServiceName?: string | null
+      } | null
+    )[] | null,
+    ReturnPathComponents?: (
+      {
+        SequenceNumber?: number | null,
+        AclRule?: {
+          Cidr?: string | null,
+          Egress?: boolean | null,
+          PortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          Protocol?: string | null,
+          RuleAction?: string | null,
+          RuleNumber?: number | null
+        } | null,
+        AttachedTo?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Component?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        DestinationVpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        OutboundHeader?: {
+          DestinationAddresses?: (string | null)[] | null,
+          DestinationPortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocol?: string | null,
+          SourceAddresses?: (string | null)[] | null,
+          SourcePortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null
+        } | null,
+        InboundHeader?: {
+          DestinationAddresses?: (string | null)[] | null,
+          DestinationPortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null,
+          Protocol?: string | null,
+          SourceAddresses?: (string | null)[] | null,
+          SourcePortRanges?: (
+            {
+              From?: number | null,
+              To?: number | null
+            } | null
+          )[] | null
+        } | null,
+        RouteTableRoute?: {
+          DestinationCidr?: string | null,
+          DestinationPrefixListId?: string | null,
+          EgressOnlyInternetGatewayId?: string | null,
+          GatewayId?: string | null,
+          InstanceId?: string | null,
+          NatGatewayId?: string | null,
+          NetworkInterfaceId?: string | null,
+          Origin?: string | null,
+          TransitGatewayId?: string | null,
+          VpcPeeringConnectionId?: string | null,
+          State?: string | null,
+          CarrierGatewayId?: string | null,
+          CoreNetworkArn?: string | null,
+          LocalGatewayId?: string | null
+        } | null,
+        SecurityGroupRule?: {
+          Cidr?: string | null,
+          Direction?: string | null,
+          SecurityGroupId?: string | null,
+          PortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          PrefixListId?: string | null,
+          Protocol?: string | null
+        } | null,
+        SourceVpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Subnet?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        Vpc?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        AdditionalDetails?: (
+          {
+            AdditionalDetailType?: string | null,
+            Component?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpcEndpointService?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            RuleOptions?: (
+              {
+                Keyword?: string | null,
+                Settings?: (string | null)[] | null
+              } | null
+            )[] | null,
+            RuleGroupTypePairs?: (
+              {
+                RuleGroupArn?: string | null,
+                RuleGroupType?: string | null
+              } | null
+            )[] | null,
+            RuleGroupRuleOptionsPairs?: (
+              {
+                RuleGroupArn?: string | null,
+                RuleOptions?: (
+                  {
+                    Keyword?: string | null,
+                    Settings?: (string | null)[] | null
+                  } | null
+                )[] | null
+              } | null
+            )[] | null,
+            ServiceName?: string | null,
+            LoadBalancers?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null
+          } | null
+        )[] | null,
+        TransitGateway?: {
+          Id?: string | null,
+          Arn?: string | null,
+          Name?: string | null
+        } | null,
+        TransitGatewayRouteTableRoute?: {
+          DestinationCidr?: string | null,
+          State?: string | null,
+          RouteOrigin?: string | null,
+          PrefixListId?: string | null,
+          AttachmentId?: string | null,
+          ResourceId?: string | null,
+          ResourceType?: string | null
+        } | null,
+        TransitGatewayPolicyTableEntry?: {
+          RuleNumber?: number | null,
+          Protocol?: string | null,
+          SourceCidr?: string | null,
+          DestinationCidr?: string | null,
+          SourcePortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          DestinationPortRange?: {
+            From?: number | null,
+            To?: number | null
+          } | null,
+          TargetRouteTableId?: string | null
+        } | null,
+        Explanations?: (
+          {
+            Acl?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            AclRule?: {
+              Cidr?: string | null,
+              Egress?: boolean | null,
+              PortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              Protocol?: string | null,
+              RuleAction?: string | null,
+              RuleNumber?: number | null
+            } | null,
+            Address?: string | null,
+            Addresses?: (string | null)[] | null,
+            AttachedTo?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            AvailabilityZones?: (string | null)[] | null,
+            AvailabilityZoneIds?: (string | null)[] | null,
+            Cidrs?: (string | null)[] | null,
+            Component?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            CustomerGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Destination?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            DestinationVpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Direction?: string | null,
+            ExplanationCode?: string | null,
+            IngressRouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            InternetGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            LoadBalancerArn?: string | null,
+            ClassicLoadBalancerListener?: {
+              LoadBalancerPort?: number | null,
+              InstancePort?: number | null
+            } | null,
+            LoadBalancerListenerPort?: number | null,
+            LoadBalancerTarget?: {
+              Address?: string | null,
+              AvailabilityZone?: string | null,
+              AvailabilityZoneId?: string | null,
+              Instance?: {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null,
+              Port?: number | null
+            } | null,
+            LoadBalancerTargetGroup?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            LoadBalancerTargetGroups?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null,
+            LoadBalancerTargetPort?: number | null,
+            ElasticLoadBalancerListener?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            MissingComponent?: string | null,
+            NatGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            NetworkInterface?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            PacketField?: string | null,
+            VpcPeeringConnection?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Port?: number | null,
+            PortRanges?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            PrefixList?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Protocols?: (string | null)[] | null,
+            RouteTableRoute?: {
+              DestinationCidr?: string | null,
+              DestinationPrefixListId?: string | null,
+              EgressOnlyInternetGatewayId?: string | null,
+              GatewayId?: string | null,
+              InstanceId?: string | null,
+              NatGatewayId?: string | null,
+              NetworkInterfaceId?: string | null,
+              Origin?: string | null,
+              TransitGatewayId?: string | null,
+              VpcPeeringConnectionId?: string | null,
+              State?: string | null,
+              CarrierGatewayId?: string | null,
+              CoreNetworkArn?: string | null,
+              LocalGatewayId?: string | null
+            } | null,
+            RouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SecurityGroup?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SecurityGroupRule?: {
+              Cidr?: string | null,
+              Direction?: string | null,
+              SecurityGroupId?: string | null,
+              PortRange?: {
+                From?: number | null,
+                To?: number | null
+              } | null,
+              PrefixListId?: string | null,
+              Protocol?: string | null
+            } | null,
+            SecurityGroups?: (
+              {
+                Id?: string | null,
+                Arn?: string | null,
+                Name?: string | null
+              } | null
+            )[] | null,
+            SourceVpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            State?: string | null,
+            Subnet?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            SubnetRouteTable?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            Vpc?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpcEndpoint?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpnConnection?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+            VpnGateway?: {
+              Id?: string | null,
+              Arn?: string | null,
+              Name?: string | null
+            } | null,
+… 444 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInsightsPaths
+
+`ec2.describeNetworkInsightsPaths`
+
+Describes one or more of your paths.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInsightsPaths({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsPathIds` | `string[]` | No | The IDs of the paths. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: destination - The ID of the resource. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsPaths` | `object[] \| null` | No | Information about the paths. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInsightsPaths full type">
+
+```text
+(
+  {
+    NetworkInsightsPathId?: string | null,
+    NetworkInsightsPathArn?: string | null,
+    CreatedDate?: string | null,
+    Source?: string | null,
+    Destination?: string | null,
+    SourceArn?: string | null,
+    DestinationArn?: string | null,
+    SourceIp?: string | null,
+    DestinationIp?: string | null,
+    Protocol?: string | null,
+    DestinationPort?: number | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    FilterAtSource?: {
+      SourceAddress?: string | null,
+      SourcePortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      DestinationAddress?: string | null,
+      DestinationPortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null
+    } | null,
+    FilterAtDestination?: {
+      SourceAddress?: string | null,
+      SourcePortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      DestinationAddress?: string | null,
+      DestinationPortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInterfaceAttribute
+
+`ec2.describeNetworkInterfaceAttribute`
+
+Describes a network interface attribute. You can specify only one attribute at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInterfaceAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `Attribute` | `string` | No | The attribute of the network interface. This parameter is required. One of: description, groupSet, sourceDestCheck, attachment, associatePublicIpAddress. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attachment` | `object \| null` | No | The attachment (if any) of the network interface. |
+| `Description` | `object \| null` | No | The description of the network interface. |
+| `Groups` | `object[] \| null` | No | The security groups associated with the network interface. |
+| `NetworkInterfaceId` | `string \| null` | No | The ID of the network interface. |
+| `SourceDestCheck` | `object \| null` | No | Indicates whether source/destination checking is enabled. |
+| `AssociatePublicIpAddress` | `boolean \| null` | No | Indicates whether to assign a public IPv4 address to a network interface. |
+
+<AccordionGroup>
+<Accordion title="Attachment full type">
+
+```text
+{
+  AttachTime?: string | null,
+  AttachmentId?: string | null,
+  DeleteOnTermination?: boolean | null,
+  DeviceIndex?: number | null,
+  NetworkCardIndex?: number | null,
+  InstanceId?: string | null,
+  InstanceOwnerId?: string | null,
+  Status?: string | null,
+  EnaSrdSpecification?: {
+    EnaSrdEnabled?: boolean | null,
+    EnaSrdUdpSpecification?: {
+      EnaSrdUdpEnabled?: boolean | null
+    } | null
+  } | null,
+  EnaQueueCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Description full type">
+
+```text
+{
+  Value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Groups full type">
+
+```text
+(
+  {
+    GroupId?: string | null,
+    GroupName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SourceDestCheck full type">
+
+```text
+{
+  Value?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInterfacePermissions
+
+`ec2.describeNetworkInterfacePermissions`
+
+Describes the permissions for your network interfaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInterfacePermissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfacePermissionIds` | `string[]` | No | The network interface permission IDs. |
+| `Filters` | `object[]` | No | One or more filters. network-interface-permission.network-interface-permission-id - The ID of the permission. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfacePermissions` | `object[] \| null` | No | The network interface permissions. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInterfacePermissions full type">
+
+```text
+(
+  {
+    NetworkInterfacePermissionId?: string | null,
+    NetworkInterfaceId?: string | null,
+    AwsAccountId?: string | null,
+    AwsService?: string | null,
+    Permission?: string | null,
+    PermissionState?: {
+      State?: string | null,
+      StatusMessage?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeNetworkInterfaces
+
+`ec2.describeNetworkInterfaces`
+
+Describes the specified network interfaces or all your network interfaces. If you have a large number of network interfaces, the operation fails unless you use pagination or one of the following filters: attachment.instance-id, group-id, mac-address, private-dns-name, private-ip-address, subnet-id,…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeNetworkInterfaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `IncludeManagedResources` | `boolean` | No | Indicates whether to include managed resources in the output. If this parameter is set to true, the output includes resources that are managed by Amaz… |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInterfaceIds` | `string[]` | No | The network interface IDs. Default: Describes all your network interfaces. |
+| `Filters` | `object[]` | No | One or more filters. association.allocation-id - The allocation ID returned when you allocated the Elastic IP address (IPv4) for your network interfac… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfaces` | `object[] \| null` | No | Information about the network interfaces. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="NetworkInterfaces full type">
+
+```text
+(
+  {
+    Association?: {
+      AllocationId?: string | null,
+      AssociationId?: string | null,
+      IpOwnerId?: string | null,
+      PublicDnsName?: string | null,
+      PublicIp?: string | null,
+      CustomerOwnedIp?: string | null,
+      CarrierIp?: string | null
+    } | null,
+    Attachment?: {
+      AttachTime?: string | null,
+      AttachmentId?: string | null,
+      DeleteOnTermination?: boolean | null,
+      DeviceIndex?: number | null,
+      NetworkCardIndex?: number | null,
+      InstanceId?: string | null,
+      InstanceOwnerId?: string | null,
+      Status?: string | null,
+      EnaSrdSpecification?: {
+        EnaSrdEnabled?: boolean | null,
+        EnaSrdUdpSpecification?: {
+          EnaSrdUdpEnabled?: boolean | null
+        } | null
+      } | null,
+      EnaQueueCount?: number | null
+    } | null,
+    AvailabilityZone?: string | null,
+    ConnectionTrackingConfiguration?: {
+      TcpEstablishedTimeout?: number | null,
+      UdpStreamTimeout?: number | null,
+      UdpTimeout?: number | null
+    } | null,
+    Description?: string | null,
+    Groups?: (
+      {
+        GroupId?: string | null,
+        GroupName?: string | null
+      } | null
+    )[] | null,
+    InterfaceType?: string | null,
+    Ipv6Addresses?: (
+      {
+        Ipv6Address?: string | null,
+        PublicIpv6DnsName?: string | null,
+        IsPrimaryIpv6?: boolean | null
+      } | null
+    )[] | null,
+    MacAddress?: string | null,
+    NetworkInterfaceId?: string | null,
+    OutpostArn?: string | null,
+    OwnerId?: string | null,
+    PrivateDnsName?: string | null,
+    PublicDnsName?: string | null,
+    PublicIpDnsNameOptions?: {
+      DnsHostnameType?: string | null,
+      PublicIpv4DnsName?: string | null,
+      PublicIpv6DnsName?: string | null,
+      PublicDualStackDnsName?: string | null
+    } | null,
+    PrivateIpAddress?: string | null,
+    PrivateIpAddresses?: (
+      {
+        Association?: {
+          AllocationId?: string | null,
+          AssociationId?: string | null,
+          IpOwnerId?: string | null,
+          PublicDnsName?: string | null,
+          PublicIp?: string | null,
+          CustomerOwnedIp?: string | null,
+          CarrierIp?: string | null
+        } | null,
+        Primary?: boolean | null,
+        PrivateDnsName?: string | null,
+        PrivateIpAddress?: string | null
+      } | null
+    )[] | null,
+    Ipv4Prefixes?: (
+      {
+        Ipv4Prefix?: string | null
+      } | null
+    )[] | null,
+    Ipv6Prefixes?: (
+      {
+        Ipv6Prefix?: string | null
+      } | null
+    )[] | null,
+    RequesterId?: string | null,
+    RequesterManaged?: boolean | null,
+    SourceDestCheck?: boolean | null,
+    Status?: string | null,
+    SubnetId?: string | null,
+    TagSet?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    VpcId?: string | null,
+    DenyAllIgwTraffic?: boolean | null,
+    Ipv6Native?: boolean | null,
+    Ipv6Address?: string | null,
+    Operator?: {
+      Managed?: boolean | null,
+      Principal?: string | null,
+      HiddenByDefault?: boolean | null
+    } | null,
+    AssociatedSubnets?: (string | null)[] | null,
+    AvailabilityZoneId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOutpostLags
+
+`ec2.describeOutpostLags`
+
+Describes the Outposts link aggregation groups (LAGs). LAGs are only available for second-generation Outposts racks at this time.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeOutpostLags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OutpostLagIds` | `string[]` | No | The IDs of the Outpost LAGs. |
+| `Filters` | `object[]` | No | The filters to use for narrowing down the request. The following filters are supported: service-link-virtual-interface-id - The ID of the service link… |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OutpostLags` | `object[] \| null` | No | The Outpost LAGs. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="OutpostLags full type">
+
+```text
+(
+  {
+    OutpostArn?: string | null,
+    OwnerId?: string | null,
+    State?: string | null,
+    OutpostLagId?: string | null,
+    LocalGatewayVirtualInterfaceIds?: (string | null)[] | null,
+    ServiceLinkVirtualInterfaceIds?: (string | null)[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePlacementGroups
+
+`ec2.describePlacementGroups`
+
+Describes the specified placement groups or all of your placement groups. To describe a specific placement group that is shared with your account, you must specify the ID of the placement group using the GroupId parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describePlacementGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupIds` | `string[]` | No | The IDs of the placement groups. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `GroupNames` | `string[]` | No | The names of the placement groups. Constraints: You can specify a name only if the placement group is owned by your account. |
+| `Filters` | `object[]` | No | The filters. group-name - The name of the placement group. group-arn - The Amazon Resource Name (ARN) of the placement group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PlacementGroups` | `object[] \| null` | No | Information about the placement groups. |
+
+<AccordionGroup>
+<Accordion title="PlacementGroups full type">
+
+```text
+(
+  {
+    GroupName?: string | null,
+    State?: string | null,
+    Strategy?: string | null,
+    PartitionCount?: number | null,
+    GroupId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    GroupArn?: string | null,
+    SpreadLevel?: string | null,
+    LinkedGroupId?: string | null,
+    Operator?: {
+      Managed?: boolean | null,
+      Principal?: string | null,
+      HiddenByDefault?: boolean | null
+    } | null,
+    ParentGroupId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePrefixLists
+
+`ec2.describePrefixLists`
+
+Describes available Amazon Web Services services in a prefix list format, which includes the prefix list name and prefix list ID of the service and the IP address range for the service.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describePrefixLists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | One or more filters. prefix-list-id: The ID of a prefix list. prefix-list-name: The name of a prefix list. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `PrefixListIds` | `string[]` | No | One or more prefix list IDs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+| `PrefixLists` | `object[] \| null` | No | All available prefix lists. |
+
+<AccordionGroup>
+<Accordion title="PrefixLists full type">
+
+```text
+(
+  {
+    Cidrs?: (string | null)[] | null,
+    PrefixListId?: string | null,
+    PrefixListName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePrincipalIdFormat
+
+`ec2.describePrincipalIdFormat`
+
+Describes the ID format settings for the root user and all IAM roles and IAM users that have explicitly specified a longer ID (17-character ID) preference. By default, all IAM roles and IAM users default to the same ID settings as the root user, unless they explicitly override the settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describePrincipalIdFormat({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Resources` | `string[]` | No | The type of resource: bundle \| conversion-task \| customer-gateway \| dhcp-options \| elastic-ip-allocation \| elastic-ip-association \| export-task \| flow… |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned NextToken value. |
+| `NextToken` | `string` | No | The token to request the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Principals` | `object[] \| null` | No | Information about the ID format settings for the ARN. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="Principals full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    Statuses?: (
+      {
+        Deadline?: string | null,
+        Resource?: string | null,
+        UseLongIds?: boolean | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePublicIpv4Pools
+
+`ec2.describePublicIpv4Pools`
+
+Describes the specified IPv4 address pools.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describePublicIpv4Pools({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PoolIds` | `string[]` | No | The IDs of the address pools. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `Filters` | `object[]` | No | One or more filters. tag: - The key/value combination of a tag assigned to the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicIpv4Pools` | `object[] \| null` | No | Information about the address pools. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="PublicIpv4Pools full type">
+
+```text
+(
+  {
+    PoolId?: string | null,
+    Description?: string | null,
+    PoolAddressRanges?: (
+      {
+        FirstAddress?: string | null,
+        LastAddress?: string | null,
+        AddressCount?: number | null,
+        AvailableAddressCount?: number | null
+      } | null
+    )[] | null,
+    TotalAddressCount?: number | null,
+    TotalAvailableAddressCount?: number | null,
+    NetworkBorderGroup?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRegions
+
+`ec2.describeRegions`
+
+Describes the Regions that are enabled for your account, or all Regions. For a list of the Regions supported by Amazon EC2, see Amazon EC2 service endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegionNames` | `string[]` | No | The names of the Regions. You can specify any Regions, whether they are enabled and disabled for your account. |
+| `AllRegions` | `boolean` | No | Indicates whether to display all Regions, including Regions that are disabled for your account. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. endpoint - The endpoint of the Region (for example, ec2.us-east-1.amazonaws.com). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Regions` | `object[] \| null` | No | Information about the Regions. |
+
+<AccordionGroup>
+<Accordion title="Regions full type">
+
+```text
+(
+  {
+    OptInStatus?: string | null,
+    Geography?: (
+      {
+        Name?: string | null
+      } | null
+    )[] | null,
+    RegionName?: string | null,
+    Endpoint?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReplaceRootVolumeTasks
+
+`ec2.describeReplaceRootVolumeTasks`
+
+Describes a root volume replacement task. For more information, see Replace a root volume in the Amazon EC2 User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeReplaceRootVolumeTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReplaceRootVolumeTaskIds` | `string[]` | No | The ID of the root volume replacement task to view. |
+| `Filters` | `object[]` | No | Filter to use: instance-id - The ID of the instance for which the root volume replacement task was created. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReplaceRootVolumeTasks` | `object[] \| null` | No | Information about the root volume replacement task. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="ReplaceRootVolumeTasks full type">
+
+```text
+(
+  {
+    ReplaceRootVolumeTaskId?: string | null,
+    InstanceId?: string | null,
+    TaskState?: string | null,
+    StartTime?: string | null,
+    CompleteTime?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ImageId?: string | null,
+    SnapshotId?: string | null,
+    DeleteReplacedRootVolume?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedInstances
+
+`ec2.describeReservedInstances`
+
+Describes one or more of the Reserved Instances that you purchased. For more information about Reserved Instances, see Reserved Instances in the Amazon EC2 User Guide . The order of the elements in the response, including those within nested structures, might vary.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeReservedInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OfferingClass` | `string` | No | Describes whether the Reserved Instance is Standard or Convertible. One of: standard, convertible. |
+| `ReservedInstancesIds` | `string[]` | No | One or more Reserved Instance IDs. Default: Describes all your Reserved Instances, or only those otherwise specified. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | One or more filters. availability-zone - The Availability Zone where the Reserved Instance can be used. |
+| `OfferingType` | `string` | No | The Reserved Instance offering type. If you are using tools that predate the 2011-11-01 API version, you only have access to the Medium Utilization Re… One of: Heavy Utilization, Medium Utilization, Light Utilization, No Upfront, Partial Upfront, All Upfront. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedInstances` | `object[] \| null` | No | A list of Reserved Instances. |
+
+<AccordionGroup>
+<Accordion title="ReservedInstances full type">
+
+```text
+(
+  {
+    CurrencyCode?: string | null,
+    InstanceTenancy?: string | null,
+    OfferingClass?: string | null,
+    OfferingType?: string | null,
+    RecurringCharges?: (
+      {
+        Amount?: number | null,
+        Frequency?: string | null
+      } | null
+    )[] | null,
+    Scope?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AvailabilityZoneId?: string | null,
+    ReservedInstancesId?: string | null,
+    InstanceType?: string | null,
+    AvailabilityZone?: string | null,
+    Start?: string | null,
+    End?: string | null,
+    Duration?: number | null,
+    UsagePrice?: number | null,
+    FixedPrice?: number | null,
+    InstanceCount?: number | null,
+    ProductDescription?: string | null,
+    State?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedInstancesListings
+
+`ec2.describeReservedInstancesListings`
+
+Describes your account's Reserved Instance listings in the Reserved Instance Marketplace. The Reserved Instance Marketplace matches sellers who want to resell Reserved Instance capacity that they no longer need with buyers who want to purchase additional capacity.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeReservedInstancesListings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedInstancesId` | `string` | No | One or more Reserved Instance IDs. |
+| `ReservedInstancesListingId` | `string` | No | One or more Reserved Instance listing IDs. |
+| `Filters` | `object[]` | No | One or more filters. reserved-instances-id - The ID of the Reserved Instances. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedInstancesListings` | `object[] \| null` | No | Information about the Reserved Instance listing. |
+
+<AccordionGroup>
+<Accordion title="ReservedInstancesListings full type">
+
+```text
+(
+  {
+    ClientToken?: string | null,
+    CreateDate?: string | null,
+    InstanceCounts?: (
+      {
+        InstanceCount?: number | null,
+        State?: string | null
+      } | null
+    )[] | null,
+    PriceSchedules?: (
+      {
+        Active?: boolean | null,
+        CurrencyCode?: string | null,
+        Price?: number | null,
+        Term?: number | null
+      } | null
+    )[] | null,
+    ReservedInstancesId?: string | null,
+    ReservedInstancesListingId?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    UpdateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedInstancesModifications
+
+`ec2.describeReservedInstancesModifications`
+
+Describes the modifications made to your Reserved Instances. If no parameter is specified, information about all your Reserved Instances modification requests is returned. If a modification ID is specified, only information about the specific modification is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeReservedInstancesModifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedInstancesModificationIds` | `string[]` | No | IDs for the submitted modification request. |
+| `NextToken` | `string` | No | The token to retrieve the next page of results. |
+| `Filters` | `object[]` | No | One or more filters. client-token - The idempotency token for the modification request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+| `ReservedInstancesModifications` | `object[] \| null` | No | The Reserved Instance modification information. |
+
+<AccordionGroup>
+<Accordion title="ReservedInstancesModifications full type">
+
+```text
+(
+  {
+    ClientToken?: string | null,
+    CreateDate?: string | null,
+    EffectiveDate?: string | null,
+    ModificationResults?: (
+      {
+        ReservedInstancesId?: string | null,
+        TargetConfiguration?: {
+          AvailabilityZone?: string | null,
+          InstanceCount?: number | null,
+          InstanceType?: string | null,
+          Platform?: string | null,
+          Scope?: string | null,
+          AvailabilityZoneId?: string | null
+        } | null
+      } | null
+    )[] | null,
+    ReservedInstancesIds?: (
+      {
+        ReservedInstancesId?: string | null
+      } | null
+    )[] | null,
+    ReservedInstancesModificationId?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    UpdateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedInstancesOfferings
+
+`ec2.describeReservedInstancesOfferings`
+
+Describes Reserved Instance offerings that are available for purchase. With Reserved Instances, you purchase the right to launch instances for a period of time.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeReservedInstancesOfferings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AvailabilityZone` | `string` | No | The Availability Zone in which the Reserved Instance can be used. Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. |
+| `IncludeMarketplace` | `boolean` | No | Include Reserved Instance Marketplace offerings in the response. |
+| `InstanceType` | `string` | No | The instance type that the reservation will cover (for example, m1.small). One of: a1.medium, a1.large, a1.xlarge, a1.2xlarge, a1.4xlarge, a1.metal, c1.medium, c1.xlarge, c3.large, c3.xlarge, c3.2xlarge, c3.4xlarge, c3.8xlarge, c4.large, c4.xlarge, c4.2xlarge, c4.4xlarge, c4.8xlarge, c5.large, c5.xlarge, c5.2xlarge, c5.4xlarge, c5.9xlarge, c5.12xlarge, c5.18xlarge, c5.24xlarge, c5.metal, c5a.large, c5a.xlarge, c5a.2xlarge, c5a.4xlarge, c5a.8xlarge, c5a.12xlarge, c5a.16xlarge, c5a.24xlarge, c5ad.large, c5ad.xlarge, c5ad.2xlarge, c5ad.4xlarge, c5ad.8xlarge, … (1437 values). |
+| `MaxDuration` | `number` | No | The maximum duration (in seconds) to filter when searching for offerings. Default: 94608000 (3 years) |
+| `MaxInstanceCount` | `number` | No | The maximum number of instances to filter when searching for offerings. Default: 20 |
+| `MinDuration` | `number` | No | The minimum duration (in seconds) to filter when searching for offerings. Default: 2592000 (1 month) |
+| `OfferingClass` | `string` | No | The offering class of the Reserved Instance. Can be standard or convertible. One of: standard, convertible. |
+| `ProductDescription` | `string` | No | The Reserved Instance product platform description. Instances that include (Amazon VPC) in the description are for use with Amazon VPC. One of: Linux/UNIX, Linux/UNIX (Amazon VPC), Windows, Windows (Amazon VPC). |
+| `ReservedInstancesOfferingIds` | `string[]` | No | One or more Reserved Instances offering IDs. |
+| `AvailabilityZoneId` | `string` | No | The ID of the Availability Zone. Either AvailabilityZone or AvailabilityZoneId can be specified, but not both. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | One or more filters. availability-zone - The Availability Zone where the Reserved Instance can be used. |
+| `InstanceTenancy` | `string` | No | The tenancy of the instances covered by the reservation. A Reserved Instance with a tenancy of dedicated is applied to instances that run in a VPC on… One of: default, dedicated, host. |
+| `OfferingType` | `string` | No | The Reserved Instance offering type. If you are using tools that predate the 2011-11-01 API version, you only have access to the Medium Utilization Re… One of: Heavy Utilization, Medium Utilization, Light Utilization, No Upfront, Partial Upfront, All Upfront. |
+| `NextToken` | `string` | No | The token to retrieve the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return for the request in a single page. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+| `ReservedInstancesOfferings` | `object[] \| null` | No | A list of Reserved Instances offerings. |
+
+<AccordionGroup>
+<Accordion title="ReservedInstancesOfferings full type">
+
+```text
+(
+  {
+    CurrencyCode?: string | null,
+    InstanceTenancy?: string | null,
+    Marketplace?: boolean | null,
+    OfferingClass?: string | null,
+    OfferingType?: string | null,
+    PricingDetails?: (
+      {
+        Count?: number | null,
+        Price?: number | null
+      } | null
+    )[] | null,
+    RecurringCharges?: (
+      {
+        Amount?: number | null,
+        Frequency?: string | null
+      } | null
+    )[] | null,
+    Scope?: string | null,
+    AvailabilityZoneId?: string | null,
+    ReservedInstancesOfferingId?: string | null,
+    InstanceType?: string | null,
+    AvailabilityZone?: string | null,
+    Duration?: number | null,
+    UsagePrice?: number | null,
+    FixedPrice?: number | null,
+    ProductDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRouteServerEndpoints
+
+`ec2.describeRouteServerEndpoints`
+
+Describes one or more route server endpoints. A route server endpoint is an Amazon Web Services-managed component inside a subnet that facilitates BGP (Border Gateway Protocol) connections between your route server and your BGP peers.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeRouteServerEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerEndpointIds` | `string[]` | No | The IDs of the route server endpoints to describe. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. |
+| `Filters` | `object[]` | No | One or more filters to apply to the describe request. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerEndpoints` | `object[] \| null` | No | Information about the described route server endpoints. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="RouteServerEndpoints full type">
+
+```text
+(
+  {
+    RouteServerId?: string | null,
+    RouteServerEndpointId?: string | null,
+    VpcId?: string | null,
+    SubnetId?: string | null,
+    EniId?: string | null,
+    EniAddress?: string | null,
+    State?: string | null,
+    FailureReason?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRouteServerPeers
+
+`ec2.describeRouteServerPeers`
+
+Describes one or more route server peers. A route server peer is a session between a route server endpoint and the device deployed in Amazon Web Services (such as a firewall appliance or other network security function running on an EC2 instance).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeRouteServerPeers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerPeerIds` | `string[]` | No | The IDs of the route server peers to describe. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. |
+| `Filters` | `object[]` | No | One or more filters to apply to the describe request. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerPeers` | `object[] \| null` | No | Information about the described route server peers. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="RouteServerPeers full type">
+
+```text
+(
+  {
+    RouteServerPeerId?: string | null,
+    RouteServerEndpointId?: string | null,
+    RouteServerId?: string | null,
+    VpcId?: string | null,
+    SubnetId?: string | null,
+    State?: string | null,
+    FailureReason?: string | null,
+    EndpointEniId?: string | null,
+    EndpointEniAddress?: string | null,
+    PeerAddress?: string | null,
+    BgpOptions?: {
+      PeerAsn?: number | null,
+      PeerLivenessDetection?: string | null
+    } | null,
+    BgpStatus?: {
+      Status?: string | null
+    } | null,
+    BfdStatus?: {
+      Status?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRouteServers
+
+`ec2.describeRouteServers`
+
+Describes one or more route servers. Amazon VPC Route Server simplifies routing for traffic between workloads that are deployed within a VPC and its internet gateways.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeRouteServers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerIds` | `string[]` | No | The IDs of the route servers to describe. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. |
+| `Filters` | `object[]` | No | One or more filters to apply to the describe request. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServers` | `object[] \| null` | No | Information about the described route servers. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="RouteServers full type">
+
+```text
+(
+  {
+    RouteServerId?: string | null,
+    AmazonSideAsn?: number | null,
+    State?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    PersistRoutesState?: string | null,
+    PersistRoutesDuration?: number | null,
+    SnsNotificationsEnabled?: boolean | null,
+    SnsTopicArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeRouteTables
+
+`ec2.describeRouteTables`
+
+Describes your route tables. The default is to describe all your route tables. Alternatively, you can specify specific route table IDs or filter the results to include only the route tables that match specific criteria. Each subnet in your VPC must be associated with a route table.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeRouteTables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `RouteTableIds` | `string[]` | No | The IDs of the route tables. |
+| `Filters` | `object[]` | No | The filters. association.gateway-id - The ID of the gateway involved in the association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteTables` | `object[] \| null` | No | Information about the route tables. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="RouteTables full type">
+
+```text
+(
+  {
+    Associations?: (
+      {
+        Main?: boolean | null,
+        RouteTableAssociationId?: string | null,
+        RouteTableId?: string | null,
+        SubnetId?: string | null,
+        GatewayId?: string | null,
+        PublicIpv4Pool?: string | null,
+        AssociationState?: {
+          State?: string | null,
+          StatusMessage?: string | null
+        } | null
+      } | null
+    )[] | null,
+    PropagatingVgws?: (
+      {
+        GatewayId?: string | null
+      } | null
+    )[] | null,
+    RouteTableId?: string | null,
+    Routes?: (
+      {
+        DestinationCidrBlock?: string | null,
+        DestinationIpv6CidrBlock?: string | null,
+        DestinationPrefixListId?: string | null,
+        EgressOnlyInternetGatewayId?: string | null,
+        GatewayId?: string | null,
+        InstanceId?: string | null,
+        InstanceOwnerId?: string | null,
+        NatGatewayId?: string | null,
+        TransitGatewayId?: string | null,
+        LocalGatewayId?: string | null,
+        CarrierGatewayId?: string | null,
+        NetworkInterfaceId?: string | null,
+        Origin?: string | null,
+        State?: string | null,
+        VpcPeeringConnectionId?: string | null,
+        CoreNetworkArn?: string | null,
+        OdbNetworkArn?: string | null,
+        IpAddress?: string | null,
+        IgwFirewall?: {
+          FirewallArn?: string | null,
+          Status?: string | null
+        } | null
+      } | null
+    )[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    VpcId?: string | null,
+    OwnerId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeScheduledInstanceAvailability
+
+`ec2.describeScheduledInstanceAvailability`
+
+Finds available schedules that meet the specified criteria. You can search for an available schedule no more than 3 months in advance. You must meet the minimum required duration of 1,200 hours per year.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeScheduledInstanceAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. availability-zone - The Availability Zone (for example, us-west-2a). instance-type - The instance type (for example, c4.large). |
+| `FirstSlotStartTimeRange` | `object` | Yes | The time period for the first schedule to start. |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. This value can be between 5 and 300. The default value is 300. |
+| `MaxSlotDurationInHours` | `number` | No | The maximum available duration, in hours. This value must be greater than MinSlotDurationInHours and less than 1,720. |
+| `MinSlotDurationInHours` | `number` | No | The minimum available duration, in hours. The minimum required duration is 1,200 hours per year. |
+| `NextToken` | `string` | No | The token for the next set of results. |
+| `Recurrence` | `object` | Yes | The schedule recurrence. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="FirstSlotStartTimeRange full type">
+
+```text
+{
+  EarliestTime: string | number | Date,
+  LatestTime: string | number | Date
+}
+```
+</Accordion>
+
+<Accordion title="Recurrence full type">
+
+```text
+{
+  Frequency?: string,
+  Interval?: number,
+  OccurrenceDays?: number[],
+  OccurrenceRelativeToEnd?: boolean,
+  OccurrenceUnit?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token required to retrieve the next set of results. This value is null when there are no more results to return. |
+| `ScheduledInstanceAvailabilitySet` | `object[] \| null` | No | Information about the available Scheduled Instances. |
+
+<AccordionGroup>
+<Accordion title="ScheduledInstanceAvailabilitySet full type">
+
+```text
+(
+  {
+    AvailabilityZone?: string | null,
+    AvailableInstanceCount?: number | null,
+    FirstSlotStartTime?: string | null,
+    HourlyPrice?: string | null,
+    InstanceType?: string | null,
+    MaxTermDurationInDays?: number | null,
+    MinTermDurationInDays?: number | null,
+    NetworkPlatform?: string | null,
+    Platform?: string | null,
+    PurchaseToken?: string | null,
+    Recurrence?: {
+      Frequency?: string | null,
+      Interval?: number | null,
+      OccurrenceDaySet?: (number | null)[] | null,
+      OccurrenceRelativeToEnd?: boolean | null,
+      OccurrenceUnit?: string | null
+    } | null,
+    SlotDurationInHours?: number | null,
+    TotalScheduledInstanceHours?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeScheduledInstances
+
+`ec2.describeScheduledInstances`
+
+Describes the specified Scheduled Instances or all your Scheduled Instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeScheduledInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. availability-zone - The Availability Zone (for example, us-west-2a). instance-type - The instance type (for example, c4.large). |
+| `MaxResults` | `number` | No | The maximum number of results to return in a single call. This value can be between 5 and 300. The default value is 100. |
+| `NextToken` | `string` | No | The token for the next set of results. |
+| `ScheduledInstanceIds` | `string[]` | No | The Scheduled Instance IDs. |
+| `SlotStartTimeRange` | `object` | No | The time period for the first schedule to start. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="SlotStartTimeRange full type">
+
+```text
+{
+  EarliestTime?: string | number | Date,
+  LatestTime?: string | number | Date
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token required to retrieve the next set of results. This value is null when there are no more results to return. |
+| `ScheduledInstanceSet` | `object[] \| null` | No | Information about the Scheduled Instances. |
+
+<AccordionGroup>
+<Accordion title="ScheduledInstanceSet full type">
+
+```text
+(
+  {
+    AvailabilityZone?: string | null,
+    CreateDate?: string | null,
+    HourlyPrice?: string | null,
+    InstanceCount?: number | null,
+    InstanceType?: string | null,
+    NetworkPlatform?: string | null,
+    NextSlotStartTime?: string | null,
+    Platform?: string | null,
+    PreviousSlotEndTime?: string | null,
+    Recurrence?: {
+      Frequency?: string | null,
+      Interval?: number | null,
+      OccurrenceDaySet?: (number | null)[] | null,
+      OccurrenceRelativeToEnd?: boolean | null,
+      OccurrenceUnit?: string | null
+    } | null,
+    ScheduledInstanceId?: string | null,
+    SlotDurationInHours?: number | null,
+    TermEndDate?: string | null,
+    TermStartDate?: string | null,
+    TotalScheduledInstanceHours?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondaryInterfaces
+
+`ec2.describeSecondaryInterfaces`
+
+Describes one or more of your secondary interfaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondaryInterfaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: attachment.attachment-id – The ID of the secondary interface attachment. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `SecondaryInterfaceIds` | `string[]` | No | The IDs of the secondary interfaces. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryInterfaces` | `object[] \| null` | No | Information about the secondary interfaces. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondaryInterfaces full type">
+
+```text
+(
+  {
+    AvailabilityZone?: string | null,
+    AvailabilityZoneId?: string | null,
+    Attachment?: {
+      AttachmentId?: string | null,
+      AttachTime?: string | null,
+      DeleteOnTermination?: boolean | null,
+      DeviceIndex?: number | null,
+      EnaQueueCount?: number | null,
+      InstanceId?: string | null,
+      InstanceOwnerId?: string | null,
+      NetworkCardIndex?: number | null,
+      Status?: string | null
+    } | null,
+    MacAddress?: string | null,
+    OwnerId?: string | null,
+    PrivateIpv4Addresses?: (
+      {
+        PrivateIpAddress?: string | null
+      } | null
+    )[] | null,
+    SecondaryInterfaceId?: string | null,
+    SecondaryInterfaceArn?: string | null,
+    SecondaryInterfaceType?: string | null,
+    SecondarySubnetId?: string | null,
+    SecondaryNetworkId?: string | null,
+    SecondaryNetworkType?: string | null,
+    SourceDestCheck?: boolean | null,
+    Status?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Ipv6Addresses?: (
+      {
+        Ipv6Address?: string | null
+      } | null
+    )[] | null,
+    VlanMode?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondaryNetworkAclAssociations
+
+`ec2.describeSecondaryNetworkAclAssociations`
+
+Describes one or more secondary network ACL associations.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondaryNetworkAclAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: owner-id – The ID of the Amazon Web Services account that owns the association. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `SecondaryNetworkAclAssociationIds` | `string[]` | No | The IDs of the secondary network ACL associations. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAclAssociations` | `object[] \| null` | No | Information about the secondary network ACL associations. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAclAssociations full type">
+
+```text
+(
+  {
+    SecondaryNetworkAclAssociationId?: string | null,
+    SecondaryNetworkAclAssociationArn?: string | null,
+    SecondaryNetworkAclId?: string | null,
+    SecondarySubnetId?: string | null,
+    OwnerId?: string | null,
+    AvailabilityZoneId?: string | null,
+    AvailabilityZone?: string | null,
+    State?: string | null,
+    StateReason?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondaryNetworkAclEntries
+
+`ec2.describeSecondaryNetworkAclEntries`
+
+Describes the entries in your secondary network ACLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondaryNetworkAclEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: action – The action for the entry (allow \| deny). |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAclEntries` | `object[] \| null` | No | Information about the secondary network ACL entries. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAclEntries full type">
+
+```text
+(
+  {
+    SecondaryNetworkAclId?: string | null,
+    RuleNumber?: number | null,
+    Protocol?: number | null,
+    PortRange?: {
+      From?: number | null,
+      To?: number | null
+    } | null,
+    IcmpTypeCode?: {
+      Code?: number | null,
+      Type?: number | null
+    } | null,
+    Ipv4CidrBlock?: string | null,
+    Ipv6CidrBlock?: string | null,
+    Direction?: string | null,
+    Action?: string | null,
+    OwnerId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondaryNetworkAcls
+
+`ec2.describeSecondaryNetworkAcls`
+
+Describes one or more secondary network ACLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondaryNetworkAcls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: address-type – The address family of the secondary network ACL (ipv4 \| ipv6). |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `SecondaryNetworkAclIds` | `string[]` | No | The IDs of the secondary network ACLs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAcls` | `object[] \| null` | No | Information about the secondary network ACLs. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAcls full type">
+
+```text
+(
+  {
+    SecondaryNetworkAclId?: string | null,
+    SecondaryNetworkAclArn?: string | null,
+    SecondaryNetworkId?: string | null,
+    OwnerId?: string | null,
+    AvailabilityZoneId?: string | null,
+    AvailabilityZone?: string | null,
+    AddressType?: string | null,
+    State?: string | null,
+    StateReason?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondaryNetworks
+
+`ec2.describeSecondaryNetworks`
+
+Describes one or more secondary networks.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondaryNetworks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: availability-zone – The Availability Zone of the secondary network. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `SecondaryNetworkIds` | `string[]` | No | The IDs of the secondary networks. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworks` | `object[] \| null` | No | Information about the secondary networks. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworks full type">
+
+```text
+(
+  {
+    SecondaryNetworkId?: string | null,
+    SecondaryNetworkArn?: string | null,
+    OwnerId?: string | null,
+    Type?: string | null,
+    VlanMode?: string | null,
+    State?: string | null,
+    StateReason?: string | null,
+    Ipv4CidrBlockAssociations?: (
+      {
+        AssociationId?: string | null,
+        CidrBlock?: string | null,
+        State?: string | null,
+        StateReason?: string | null
+      } | null
+    )[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AvailabilityZone?: string | null,
+    AvailabilityZoneId?: string | null,
+    DefaultNativeVlan?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecondarySubnets
+
+`ec2.describeSecondarySubnets`
+
+Describes one or more of your secondary subnets.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecondarySubnets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. The following are the possible values: ipv4-cidr-block-association.association-id – The association ID for an IPv4 CIDR block associated… |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `SecondarySubnetIds` | `string[]` | No | The IDs of the secondary subnets. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondarySubnets` | `object[] \| null` | No | Information about the secondary subnets. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="SecondarySubnets full type">
+
+```text
+(
+  {
+    SecondarySubnetId?: string | null,
+    SecondarySubnetArn?: string | null,
+    SecondaryNetworkId?: string | null,
+    SecondaryNetworkType?: string | null,
+    OwnerId?: string | null,
+    AvailabilityZoneId?: string | null,
+    AvailabilityZone?: string | null,
+    Ipv4CidrBlockAssociations?: (
+      {
+        AssociationId?: string | null,
+        CidrBlock?: string | null,
+        State?: string | null,
+        StateReason?: string | null
+      } | null
+    )[] | null,
+    State?: string | null,
+    StateReason?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Ipv6CidrBlockAssociations?: (
+      {
+        AssociationId?: string | null,
+        Ipv6CidrBlock?: string | null,
+        State?: string | null,
+        StateReason?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecurityGroupReferences
+
+`ec2.describeSecurityGroupReferences`
+
+Describes the VPCs on the other side of a VPC peering or Transit Gateway connection that are referencing the security groups you've specified in this request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecurityGroupReferences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string[]` | Yes | The IDs of the security groups in your account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupReferenceSet` | `object[] \| null` | No | Information about the VPCs with the referencing security groups. |
+
+<AccordionGroup>
+<Accordion title="SecurityGroupReferenceSet full type">
+
+```text
+(
+  {
+    GroupId?: string | null,
+    ReferencingVpcId?: string | null,
+    VpcPeeringConnectionId?: string | null,
+    TransitGatewayId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecurityGroupRules
+
+`ec2.describeSecurityGroupRules`
+
+Describes one or more of your security group rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecurityGroupRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | One or more filters. group-id - The ID of the security group. security-group-rule-id - The ID of the security group rule. |
+| `SecurityGroupRuleIds` | `string[]` | No | The IDs of the security group rules. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupRules` | `object[] \| null` | No | Information about security group rules. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="SecurityGroupRules full type">
+
+```text
+(
+  {
+    SecurityGroupRuleId?: string | null,
+    GroupId?: string | null,
+    GroupOwnerId?: string | null,
+    IsEgress?: boolean | null,
+    IpProtocol?: string | null,
+    FromPort?: number | null,
+    ToPort?: number | null,
+    CidrIpv4?: string | null,
+    CidrIpv6?: string | null,
+    PrefixListId?: string | null,
+    ReferencedGroupInfo?: {
+      GroupId?: string | null,
+      PeeringStatus?: string | null,
+      UserId?: string | null,
+      VpcId?: string | null,
+      VpcPeeringConnectionId?: string | null
+    } | null,
+    Description?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    SecurityGroupRuleArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecurityGroups
+
+`ec2.describeSecurityGroups`
+
+Describes the specified security groups or all of your security groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecurityGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupIds` | `string[]` | No | The IDs of the security groups. Required for security groups in a nondefault VPC. Default: Describes all of your security groups. |
+| `GroupNames` | `string[]` | No | [Default VPC] The names of the security groups. You can specify either the security group name or the security group ID. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. If using multiple filters for rules, the results include security groups for which any combination of rules - not necessarily a single ru… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `SecurityGroups` | `object[] \| null` | No | Information about the security groups. |
+
+<AccordionGroup>
+<Accordion title="SecurityGroups full type">
+
+```text
+(
+  {
+    GroupId?: string | null,
+    IpPermissionsEgress?: (
+      {
+        IpProtocol?: string | null,
+        FromPort?: number | null,
+        ToPort?: number | null,
+        UserIdGroupPairs?: (
+          {
+            Description?: string | null,
+            UserId?: string | null,
+            GroupName?: string | null,
+            GroupId?: string | null,
+            VpcId?: string | null,
+            VpcPeeringConnectionId?: string | null,
+            PeeringStatus?: string | null
+          } | null
+        )[] | null,
+        IpRanges?: (
+          {
+            Description?: string | null,
+            CidrIp?: string | null
+          } | null
+        )[] | null,
+        Ipv6Ranges?: (
+          {
+            Description?: string | null,
+            CidrIpv6?: string | null
+          } | null
+        )[] | null,
+        PrefixListIds?: (
+          {
+            Description?: string | null,
+            PrefixListId?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    VpcId?: string | null,
+    SecurityGroupArn?: string | null,
+    OwnerId?: string | null,
+    GroupName?: string | null,
+    Description?: string | null,
+    IpPermissions?: (
+      {
+        IpProtocol?: string | null,
+        FromPort?: number | null,
+        ToPort?: number | null,
+        UserIdGroupPairs?: (
+          {
+            Description?: string | null,
+            UserId?: string | null,
+            GroupName?: string | null,
+            GroupId?: string | null,
+            VpcId?: string | null,
+            VpcPeeringConnectionId?: string | null,
+            PeeringStatus?: string | null
+          } | null
+        )[] | null,
+        IpRanges?: (
+          {
+            Description?: string | null,
+            CidrIp?: string | null
+          } | null
+        )[] | null,
+        Ipv6Ranges?: (
+          {
+            Description?: string | null,
+            CidrIpv6?: string | null
+          } | null
+        )[] | null,
+        PrefixListIds?: (
+          {
+            Description?: string | null,
+            PrefixListId?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSecurityGroupVpcAssociations
+
+`ec2.describeSecurityGroupVpcAssociations`
+
+Describes security group VPC associations made with AssociateSecurityGroupVpc.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSecurityGroupVpcAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | Security group VPC association filters. group-id: The security group ID. group-owner-id: The group owner ID. state: The state of the association. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupVpcAssociations` | `object[] \| null` | No | The security group VPC associations. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="SecurityGroupVpcAssociations full type">
+
+```text
+(
+  {
+    GroupId?: string | null,
+    VpcId?: string | null,
+    VpcOwnerId?: string | null,
+    State?: string | null,
+    StateReason?: string | null,
+    GroupOwnerId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeServiceLinkVirtualInterfaces
+
+`ec2.describeServiceLinkVirtualInterfaces`
+
+Describes the Outpost service link virtual interfaces.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeServiceLinkVirtualInterfaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServiceLinkVirtualInterfaceIds` | `string[]` | No | The IDs of the service link virtual interfaces. |
+| `Filters` | `object[]` | No | The filters to use for narrowing down the request. The following filters are supported: outpost-lag-id - The ID of the Outpost LAG. |
+| `MaxResults` | `number` | No | The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value. |
+| `NextToken` | `string` | No | The token for the next page of results. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServiceLinkVirtualInterfaces` | `object[] \| null` | No | Describes the service link virtual interfaces. |
+| `NextToken` | `string \| null` | No | The token to use to retrieve the next page of results. This value is null when there are no more results to return. |
+
+<AccordionGroup>
+<Accordion title="ServiceLinkVirtualInterfaces full type">
+
+```text
+(
+  {
+    ServiceLinkVirtualInterfaceId?: string | null,
+    ServiceLinkVirtualInterfaceArn?: string | null,
+    OutpostId?: string | null,
+    OutpostArn?: string | null,
+    OwnerId?: string | null,
+    LocalAddress?: string | null,
+    PeerAddress?: string | null,
+    PeerBgpAsn?: number | null,
+    Vlan?: number | null,
+    OutpostLagId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    ConfigurationState?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSnapshotAttribute
+
+`ec2.describeSnapshotAttribute`
+
+Describes the specified attribute of the specified snapshot. You can specify only one attribute at a time. For more information about EBS snapshots, see Amazon EBS snapshots in the Amazon EBS User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSnapshotAttribute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Attribute` | `string` | Yes | The snapshot attribute you would like to view. One of: productCodes, createVolumePermission. |
+| `SnapshotId` | `string` | Yes | The ID of the EBS snapshot. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductCodes` | `object[] \| null` | No | The product codes. |
+| `SnapshotId` | `string \| null` | No | The ID of the EBS snapshot. |
+| `CreateVolumePermissions` | `object[] \| null` | No | The users and groups that have the permissions for creating volumes from the snapshot. |
+
+<AccordionGroup>
+<Accordion title="ProductCodes full type">
+
+```text
+(
+  {
+    ProductCodeId?: string | null,
+    ProductCodeType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="CreateVolumePermissions full type">
+
+```text
+(
+  {
+    UserId?: string | null,
+    Group?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSnapshots
+
+`ec2.describeSnapshots`
+
+Describes the specified EBS snapshots available to you or all of the EBS snapshots available to you. The snapshots available to you include public snapshots, private snapshots that you own, and private snapshots owned by other Amazon Web Services accounts for which you have explicit create volume pe…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSnapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `OwnerIds` | `string[]` | No | Scopes the results to snapshots with the specified owners. You can specify a combination of Amazon Web Services account IDs, self, and amazon. |
+| `RestorableByUserIds` | `string[]` | No | The IDs of the Amazon Web Services accounts that can create volumes from the snapshot. |
+| `SnapshotIds` | `string[]` | No | The snapshot IDs. Default: Describes the snapshots for which you have create volume permissions. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Filters` | `object[]` | No | The filters. description - A description of the snapshot. encrypted - Indicates whether the snapshot is encrypted (true \| false) owner-alias - The own… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `Snapshots` | `object[] \| null` | No | Information about the snapshots. |
+
+<AccordionGroup>
+<Accordion title="Snapshots full type">
+
+```text
+(
+  {
+    OwnerAlias?: string | null,
+    OutpostArn?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    StorageTier?: string | null,
+    RestoreExpiryTime?: string | null,
+    SseType?: string | null,
+    AvailabilityZone?: string | null,
+    TransferType?: string | null,
+    CompletionDurationMinutes?: number | null,
+    CompletionTime?: string | null,
+    FullSnapshotSizeInBytes?: number | null,
+    AssociatedKmsKeys?: (
+      {
+        KmsKeyId?: string | null
+      } | null
+    )[] | null,
+    SnapshotId?: string | null,
+    VolumeId?: string | null,
+    State?: string | null,
+    StateMessage?: string | null,
+    StartTime?: string | null,
+    Progress?: string | null,
+    OwnerId?: string | null,
+    Description?: string | null,
+    VolumeSize?: number | null,
+    Encrypted?: boolean | null,
+    KmsKeyId?: string | null,
+    DataEncryptionKeyId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSnapshotTierStatus
+
+`ec2.describeSnapshotTierStatus`
+
+Describes the storage tier status of one or more Amazon EBS snapshots.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSnapshotTierStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | The filters. snapshot-id - The snapshot ID. volume-id - The ID of the volume the snapshot is for. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NextToken` | `string` | No | The token returned from a previous paginated request. Pagination continues from the end of the items returned by the previous request. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotTierStatuses` | `object[] \| null` | No | Information about the snapshot's storage tier. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+
+<AccordionGroup>
+<Accordion title="SnapshotTierStatuses full type">
+
+```text
+(
+  {
+    SnapshotId?: string | null,
+    VolumeId?: string | null,
+    Status?: string | null,
+    OwnerId?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    StorageTier?: string | null,
+    LastTieringStartTime?: string | null,
+    LastTieringProgress?: number | null,
+    LastTieringOperationStatus?: string | null,
+    LastTieringOperationStatusDetail?: string | null,
+    ArchivalCompleteTime?: string | null,
+    RestoreExpiryTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSpotDatafeedSubscription
+
+`ec2.describeSpotDatafeedSubscription`
+
+Describes the data feed for Spot Instances. For more information, see Spot Instance data feed in the Amazon EC2 User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSpotDatafeedSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SpotDatafeedSubscription` | `object \| null` | No | The Spot Instance data feed subscription. |
+
+<AccordionGroup>
+<Accordion title="SpotDatafeedSubscription full type">
+
+```text
+{
+  Bucket?: string | null,
+  Fault?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  OwnerId?: string | null,
+  Prefix?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSpotFleetInstances
+
+`ec2.describeSpotFleetInstances`
+
+Describes the running instances for the specified Spot Fleet.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSpotFleetInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SpotFleetRequestId` | `string` | Yes | The ID of the Spot Fleet request. |
+| `NextToken` | `string` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActiveInstances` | `object[] \| null` | No | The running instances. This list is refreshed periodically and might be out of date. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `SpotFleetRequestId` | `string \| null` | No | The ID of the Spot Fleet request. |
+
+<AccordionGroup>
+<Accordion title="ActiveInstances full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    InstanceType?: string | null,
+    SpotInstanceRequestId?: string | null,
+    InstanceHealth?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSpotFleetRequestHistory
+
+`ec2.describeSpotFleetRequestHistory`
+
+Describes the events for the specified Spot Fleet request during the specified time. Spot Fleet events are delayed by up to 30 seconds before they can be described. This ensures that you can query by the last evaluated time and not miss a recorded event.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.describeSpotFleetRequestHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SpotFleetRequestId` | `string` | Yes | The ID of the Spot Fleet request. |
+| `EventType` | `string` | No | The type of events to describe. By default, all events are described. One of: instanceChange, fleetRequestChange, error, information. |
+| `StartTime` | `string \| number \| Date` | Yes | The starting date and time for the events, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `NextToken` | `string` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this request. To get the next page of items, make another request with the token returned in the output. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HistoryRecords` | `object[] \| null` | No | Information about the events in the history of the Spot Fleet request. |
+| `LastEvaluatedTime` | `string \| null` | No | The last date and time for the events, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). All records up to this time were retrieved. ISO 8601 date-time. |
+| `NextToken` | `string \| null` | No | The token to include in another request to get the next page of items. This value is null when there are no more items to return. |
+| `SpotFleetRequestId` | `string \| null` | No | The ID of the Spot Fleet request. |
+| `StartTime` | `string \| null` | No | The starting date and time for the events, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="HistoryRecords full type">
+
+```text
+(
+  {
+    EventInformation?: {
+      EventDescription?: string | null,
+      EventSubType?: string | null,
+      InstanceId?: string | null
+    } | null,
+    EventType?: string | null,
+    Timestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,155 @@
+---
+title: "Kernel API: Report Types"
+sidebarTitle: "Report Types"
+description: "Kernel API reference for Report Types: 3 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`reportTypes.get`
+
+Get a report type and its schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.reportTypes.get({ type: 'my-report-type' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Report type name, such as task.result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | What the report type records and when to submit it |
+| `latest_version` | `number \| null` | No | Highest version that is not retired. A report submitted without a schema_version uses this version. It is 0 when every version is retired. |
+| `schema` | `object \| null` | No | JSON Schema (draft 2020-12) of the latest version, which a report's data must match. Its field descriptions and examples describe what to send. Null when every version is retired. |
+| `type` | `string \| null` | No | Report type name, such as task.result |
+| `versions` | `object[] \| null` | No | Every version of the type, oldest first, including retired versions. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="versions full type">
+
+```text
+{
+  retired?: boolean | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reportTypes.list`
+
+List report types.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.reportTypes.list({ task_id: 'task_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task the agent is finding a report type for. |
+| `limit` | `number` | No | Limit the number of report types to return. |
+| `offset` | `number` | No | Offset the number of report types to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  description?: string | null,
+  latest_version?: number | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.get
+
+`reportTypes.versions.get`
+
+Get one version of a report type's schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.reportTypes.versions.get({ type: 'my-report-type', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Report type name, such as task.result |
+| `version` | `number` | Yes | Schema version number, starting at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retired` | `boolean \| null` | No | Whether the version is retired. Retired versions are no longer accepted for new reports; existing reports keep them. |
+| `schema` | `object \| null` | No | JSON Schema (draft 2020-12) that a report's data must match. Its field descriptions and examples describe what to send. |
+| `type` | `string \| null` | No | Report type name, such as task.result |
+| `version` | `number \| null` | No | Schema version number, starting at 1. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

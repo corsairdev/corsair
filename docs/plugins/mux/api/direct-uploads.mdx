@@ -1,0 +1,627 @@
+---
+title: "Mux API: Direct Uploads"
+sidebarTitle: "Direct Uploads"
+description: "Mux API reference for Direct Uploads: 4 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`directUploads.cancel`
+
+Cancel a direct upload.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.directUploads.cancel({ UPLOAD_ID: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UPLOAD_ID` | `string` | Yes | ID of the Upload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  timeout?: number | null,
+  status?: string | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  asset_id?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | null
+  } | null,
+  cors_origin?: string | null,
+  url?: string | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`directUploads.create`
+
+Create a new direct upload URL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.directUploads.create({ cors_origin: 'northwind-corsorigin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `number` | No | Max time in seconds for the signed upload URL to be valid. If a successful upload has not occurred before the timeout limit, the direct upload is marked `timed_out` |
+| `cors_origin` | `string` | Yes | If the upload URL will be used in a browser, you must specify the origin in order for the signed URL to have the correct CORS headers. |
+| `new_asset_settings` | `object` | No | — |
+| `test` | `boolean` | No | Indicates if this is a test Direct Upload, in which case the Asset that gets created will be a `test` Asset. |
+
+<AccordionGroup>
+<Accordion title="new_asset_settings full type">
+
+```text
+{
+  input?: {
+    url?: string,
+    overlay_settings?: {
+      vertical_align?: top | middle | bottom,
+      vertical_margin?: string,
+      horizontal_align?: left | center | right,
+      horizontal_margin?: string,
+      width?: string,
+      height?: string,
+      opacity?: string
+    },
+    generated_subtitles?: {
+      name?: string,
+      passthrough?: string,
+      language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+    }[],
+    start_time?: number,
+    end_time?: number,
+    type?: video | audio | text,
+    text_type?: subtitles | chapters,
+    language_code?: string,
+    name?: string,
+    closed_captions?: boolean,
+    passthrough?: string
+  }[],
+  inputs?: {
+    url?: string,
+    overlay_settings?: {
+      vertical_align?: top | middle | bottom,
+      vertical_margin?: string,
+      horizontal_align?: left | center | right,
+      horizontal_margin?: string,
+      width?: string,
+      height?: string,
+      opacity?: string
+    },
+    generated_subtitles?: {
+      name?: string,
+      passthrough?: string,
+      language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+    }[],
+    start_time?: number,
+    end_time?: number,
+    type?: video | audio | text,
+    text_type?: subtitles | chapters,
+    language_code?: string,
+    name?: string,
+    closed_captions?: boolean,
+    passthrough?: string
+  }[],
+  playback_policy?: (public | signed | drm)[],
+  playback_policies?: (public | signed | drm)[],
+  advanced_playback_policies?: {
+    policy?: public | signed | drm,
+    drm_configuration_id?: string
+  }[],
+  passthrough?: string,
+  mp4_support?: none | standard | capped-1080p | audio-only | audio-only,
+  capped-1080p,
+  normalize_audio?: boolean,
+  master_access?: none | temporary,
+  test?: boolean,
+  max_resolution_tier?: 1080p | 1440p | 2160p,
+  encoding_tier?: smart | baseline | premium,
+  video_quality?: basic | plus | premium,
+  static_renditions?: {
+    resolution: highest | audio-only | 2160p | 1440p | 1080p | 720p | 540p | 480p | 360p | 270p,
+    passthrough?: string
+  }[],
+  meta?: {
+    title?: string,
+    creator_id?: string,
+    external_id?: string
+  },
+  copy_overlays?: boolean,
+  directives?: {
+    id: string
+  }[],
+  generate_shots?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  timeout?: number | null,
+  status?: string | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  asset_id?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | null
+  } | null,
+  cors_origin?: string | null,
+  url?: string | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`directUploads.get`
+
+Retrieve a single direct upload's info.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.directUploads.get({ UPLOAD_ID: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UPLOAD_ID` | `string` | Yes | ID of the Upload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  timeout?: number | null,
+  status?: string | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  asset_id?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | null
+  } | null,
+  cors_origin?: string | null,
+  url?: string | null,
+  test?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`directUploads.list`
+
+Lists direct uploads in the current environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.directUploads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to include in the response |
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  timeout?: number | null,
+  status?: string | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  asset_id?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | null
+  } | null,
+  cors_origin?: string | null,
+  url?: string | null,
+  test?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,463 @@
+---
+title: "GitHub API: Projects, part 2 of 2"
+sidebarTitle: "Projects (2/2)"
+description: "GitHub API reference for Projects, part 2 of 2: 5 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `projects.listItemsForUser` to `projects.updateItemForUser`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listItemsForUser
+
+`projects.listItemsForUser`
+
+List items for a user owned project. List all items for a specific user-owned project accessible by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listItemsForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `q` | `string` | No | Search query to filter items, see [Filtering projects](https://docs.github.com/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects) for more information. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: `fields[]=123&fields[]=456&fields[]=789` or `fields=123,456,789` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    content_type?: Issue | PullRequest | DraftIssue | string | null,
+    content?: {
+    } | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    item_url?: string | null | null,
+    fields?: (
+      {
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listViewItemsForOrg
+
+`projects.listViewItemsForOrg`
+
+List items for an organization project view. List items in an organization project with the saved view's filter applied. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listViewItemsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `view_number` | `number \| string` | Yes | The number that identifies the project view. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: `fields[]=123&fields[]=456&fields[]=789` or `fields=123,456,789` |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    content_type?: Issue | PullRequest | DraftIssue | string | null,
+    content?: {
+    } | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    item_url?: string | null | null,
+    fields?: (
+      {
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listViewItemsForUser
+
+`projects.listViewItemsForUser`
+
+List items for a user project view. List items in a user project with the saved view's filter applied. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listViewItemsForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `view_number` | `number \| string` | Yes | The number that identifies the project view. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: `fields[]=123&fields[]=456&fields[]=789` or `fields=123,456,789` |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    content_type?: Issue | PullRequest | DraftIssue | string | null,
+    content?: {
+    } | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    item_url?: string | null | null,
+    fields?: (
+      {
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateItemForOrg
+
+`projects.updateItemForOrg`
+
+Update project item for organization. Update a specific item in an organization-owned project. GitHub App permission: organization_projects (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.updateItemForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+| `fields` | `object[]` | Yes | A list of field updates to apply. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: number,
+  value: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains this item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `content` | `object \| null` | No | The content of the item, which varies by content type. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `item_url` | `string \| null \| null` | No | The API URL of this item. |
+| `fields` | `object[] \| null` | No | The fields and values associated with this item. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateItemForUser
+
+`projects.updateItemForUser`
+
+Update project item for user. Update a specific item in a user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.updateItemForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+| `fields` | `object[]` | Yes | A list of field updates to apply. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: number,
+  value: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains this item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `content` | `object \| null` | No | The content of the item, which varies by content type. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `item_url` | `string \| null \| null` | No | The API URL of this item. |
+| `fields` | `object[] \| null` | No | The fields and values associated with this item. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,560 @@
+---
+title: "Coda API: Pages"
+sidebarTitle: "Pages"
+description: "Coda API reference for Pages: 9 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## beginExport
+
+`pages.beginExport`
+
+Start an asynchronous export of page content
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.pages.beginExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+| `outputFormat` | `html \| markdown` | Yes | Supported output content formats that can be requested for getting content for an existing page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `href` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`pages.create`
+
+Create a new page in a doc
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.pages.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `name` | `string` | No | Name of the page. |
+| `subtitle` | `string` | No | Subtitle of the page. |
+| `iconName` | `string` | No | Name of the icon. |
+| `imageUrl` | `string` | No | Url of the cover image to use. |
+| `parentPageId` | `string` | No | The ID of this new page's parent, if creating a subpage. |
+| `pageContent` | `object` | No | Content that can be added to a page at creation time, either text (or rich text) or a URL to create a full-page embed. |
+
+<AccordionGroup>
+<Accordion title="pageContent full type">
+
+```text
+{
+  type: canvas,
+  canvasContent: {
+    format: html | markdown,
+    content: string
+  }
+} | {
+  type: embed,
+  url: string,
+  renderMethod?: compatibility | standard
+} | {
+  type: syncPage,
+  mode: page,
+  includeSubpages: boolean,
+  sourcePageId: string,
+  sourceDocId: string
+} | {
+  type: syncPage,
+  mode: document,
+  sourceDocId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.pages.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteContent
+
+`pages.deleteContent`
+
+Delete content elements from a page
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coda.api.pages.deleteContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+| `elementIds` | `string[]` | No | IDs of the elements to delete from the page. If omitted or empty, all content will be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`pages.get`
+
+Get details about a page
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.pages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `page` | Yes | — |
+| `href` | `string` | Yes | — |
+| `browserLink` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `subtitle` | `string` | No | — |
+| `icon` | `object` | No | — |
+| `image` | `object` | No | — |
+| `contentType` | `canvas \| embed \| syncPage` | Yes | — |
+| `isHidden` | `boolean` | Yes | — |
+| `isEffectivelyHidden` | `boolean` | Yes | — |
+| `parent` | `object` | No | — |
+| `children` | `object[]` | Yes | — |
+| `authors` | `object[]` | No | — |
+| `createdAt` | `string` | No | — |
+| `createdBy` | `object` | No | — |
+| `updatedAt` | `string` | No | — |
+| `updatedBy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  name: string,
+  type: string,
+  browserLink: string
+}
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  browserLink: string,
+  type?: string,
+  width?: number,
+  height?: number
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: string,
+  type: page,
+  href: string,
+  browserLink: string,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```text
+{
+  id: string,
+  type: page,
+  href: string,
+  browserLink: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="authors full type">
+
+```text
+{
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="updatedBy full type">
+
+```text
+{
+  @context: string,
+  @type: Person,
+  additionalType?: string,
+  name: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExportStatus
+
+`pages.getExportStatus`
+
+Check the status of a page content export
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.pages.getExportStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+| `requestId` | `string` | Yes | ID of the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `href` | `string` | Yes | — |
+| `downloadLink` | `string` | No | — |
+| `error` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`pages.list`
+
+List pages in a doc
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.pages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: page,
+  href: string,
+  browserLink: string,
+  name: string,
+  subtitle?: string,
+  icon?: {
+    name: string,
+    type: string,
+    browserLink: string
+  },
+  image?: {
+    browserLink: string,
+    type?: string,
+    width?: number,
+    height?: number
+  },
+  contentType: canvas | embed | syncPage,
+  isHidden: boolean,
+  isEffectivelyHidden: boolean,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  },
+  children: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }[],
+  authors?: {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  }[],
+  createdAt?: string,
+  createdBy?: {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  },
+  updatedAt?: string,
+  updatedBy?: {
+    @context: string,
+    @type: Person,
+    additionalType?: string,
+    name: string,
+    email?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContent
+
+`pages.listContent`
+
+List the content elements of a page
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.pages.listContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+| `limit` | `number` | No | Maximum number of content items to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `contentFormat` | `plainText` | No | The format to return content in. Defaults to plainText. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: line,
+  itemContent?: {
+    style: blockQuote | bulletedList | checkboxList | code | collapsibleList | h1 | h2 | h3 | numberedList | paragraph | pullQuote,
+    format: plainText,
+    content: string,
+    lineLevel?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Update the properties or content of a page
+
+**Risk:** `write`
+
+```ts
+await corsair.coda.api.pages.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `pageIdOrName` | `string` | Yes | ID or name of the page. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. If you provide a name and there are multiple pages with the same name, an arbitrary one will be selected. |
+| `name` | `string` | No | Name of the page. |
+| `subtitle` | `string` | No | Subtitle of the page. |
+| `iconName` | `string` | No | Name of the icon. |
+| `imageUrl` | `string` | No | Url of the cover image to use. |
+| `isHidden` | `boolean` | No | Whether the page is hidden or not. Note that for pages that cannot be hidden, like the sole top-level page in a doc, this will be ignored. |
+| `contentUpdate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contentUpdate full type">
+
+```text
+{
+  insertionMode: append | prepend | replace,
+  elementId?: string,
+  canvasContent: {
+    format: html | markdown,
+    content: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+

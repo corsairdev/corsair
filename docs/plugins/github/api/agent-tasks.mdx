@@ -1,0 +1,617 @@
+---
+title: "GitHub API: Agent Tasks"
+sidebarTitle: "Agent Tasks"
+description: "GitHub API reference for Agent Tasks: 5 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createTaskInRepo
+
+`agentTasks.createTaskInRepo`
+
+Start a task. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.agentTasks.createTaskInRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `prompt` | `string` | Yes | The user's prompt for the agent |
+| `model` | `string` | No | The model to use for this task. The allowed models may change over time and depend on the user's GitHub Copilot plan and organization policies. Currently supported values: `claude-sonnet-4.6`, `claude-opus-4.6`, `gpt-5.2-codex`, `gpt-5.3-codex`, `gpt-5.4`, `claude-sonnet-4.5`, `claude-opus-4.5` |
+| `custom_agent` | `string` | No | Optional identifier for a custom agent to use for this task. Use the custom agent's filename without the extension - for example, for a `.github/agents/performance-optimizer.agent.md` custom agent, use `performance-optimizer`. |
+| `create_pull_request` | `boolean` | No | Whether to create a PR. |
+| `base_ref` | `string` | No | Base ref for new branch/PR |
+| `head_ref` | `string` | No | Head ref for existing branch/PR. If provided with `base_ref`, the agent looks up open PR context for `head_ref` targeting `base_ref` and commits to `head_ref` instead of creating a new branch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique task identifier |
+| `url` | `string \| null` | No | API URL for this task |
+| `html_url` | `string \| null` | No | Web URL for this task |
+| `name` | `string \| null` | No | Human-readable name derived from the task prompt |
+| `creator` | `object \| null` | No | The entity who created this task |
+| `creator_type` | `user \| organization \| string \| null` | No | Type of the task creator |
+| `user_collaborators` | `object[] \| null` | No | User objects of collaborators on this task |
+| `owner` | `object \| null` | No | The owner of the repository |
+| `repository` | `object \| null` | No | The repository this task belongs to |
+| `state` | `queued \| in_progress \| completed \| failed \| idle \| waiting_for_user \| timed_out \| cancelled \| string \| null` | No | Current state of the task, derived from its most recent session |
+| `session_count` | `number \| null` | No | Number of sessions in this task |
+| `artifacts` | `object[] \| null` | No | Resources created by this task (PRs, branches, etc.) |
+| `archived_at` | `string \| null \| null` | No | Timestamp when the task was archived, null if not archived |
+| `updated_at` | `string \| null` | No | Timestamp of the most recent update |
+| `created_at` | `string \| null` | No | Timestamp when the task was created |
+| `custom_agent` | `object \| null` | No | Custom agent metadata associated with this task |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_collaborators full type">
+
+```text
+(
+  {
+    id?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+(
+  {
+    provider?: github | string | null,
+    type?: pull | branch | string | null,
+    data?: {
+      id?: number | null,
+      global_id?: string | null
+    } | {
+      head_ref?: string | null,
+      base_ref?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_agent full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskById
+
+`agentTasks.getTaskById`
+
+Get a task by ID. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentTasks.getTaskById({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The unique identifier of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique task identifier |
+| `url` | `string \| null` | No | API URL for this task |
+| `html_url` | `string \| null` | No | Web URL for this task |
+| `name` | `string \| null` | No | Human-readable name derived from the task prompt |
+| `creator` | `object \| null` | No | The entity who created this task |
+| `creator_type` | `user \| organization \| string \| null` | No | Type of the task creator |
+| `user_collaborators` | `object[] \| null` | No | User objects of collaborators on this task |
+| `owner` | `object \| null` | No | The owner of the repository |
+| `repository` | `object \| null` | No | The repository this task belongs to |
+| `state` | `queued \| in_progress \| completed \| failed \| idle \| waiting_for_user \| timed_out \| cancelled \| string \| null` | No | Current state of the task, derived from its most recent session |
+| `session_count` | `number \| null` | No | Number of sessions in this task |
+| `artifacts` | `object[] \| null` | No | Resources created by this task (PRs, branches, etc.) |
+| `archived_at` | `string \| null \| null` | No | Timestamp when the task was archived, null if not archived |
+| `updated_at` | `string \| null` | No | Timestamp of the most recent update |
+| `created_at` | `string \| null` | No | Timestamp when the task was created |
+| `custom_agent` | `object \| null` | No | Custom agent metadata associated with this task |
+| `sessions` | `object[] \| null` | No | Sessions associated with this task |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_collaborators full type">
+
+```text
+(
+  {
+    id?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+(
+  {
+    provider?: github | string | null,
+    type?: pull | branch | string | null,
+    data?: {
+      id?: number | null,
+      global_id?: string | null
+    } | {
+      head_ref?: string | null,
+      base_ref?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_agent full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    user?: {
+      id?: number | null
+    } | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    repository?: {
+      id?: number | null
+    } | null,
+    task_id?: string | null,
+    state?: queued | in_progress | completed | failed | idle | waiting_for_user | timed_out | cancelled | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    completed_at?: string | null,
+    prompt?: string | null,
+    head_ref?: string | null,
+    base_ref?: string | null,
+    model?: string | null,
+    usage?: {
+      type?: ai_credits | premium_requests | string | null,
+      amount?: number | null
+    } | null,
+    error?: {
+      message?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskByRepoAndId
+
+`agentTasks.getTaskByRepoAndId`
+
+Get a task by repo. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentTasks.getTaskByRepoAndId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `task_id` | `string` | Yes | The unique identifier of the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique task identifier |
+| `url` | `string \| null` | No | API URL for this task |
+| `html_url` | `string \| null` | No | Web URL for this task |
+| `name` | `string \| null` | No | Human-readable name derived from the task prompt |
+| `creator` | `object \| null` | No | The entity who created this task |
+| `creator_type` | `user \| organization \| string \| null` | No | Type of the task creator |
+| `user_collaborators` | `object[] \| null` | No | User objects of collaborators on this task |
+| `owner` | `object \| null` | No | The owner of the repository |
+| `repository` | `object \| null` | No | The repository this task belongs to |
+| `state` | `queued \| in_progress \| completed \| failed \| idle \| waiting_for_user \| timed_out \| cancelled \| string \| null` | No | Current state of the task, derived from its most recent session |
+| `session_count` | `number \| null` | No | Number of sessions in this task |
+| `artifacts` | `object[] \| null` | No | Resources created by this task (PRs, branches, etc.) |
+| `archived_at` | `string \| null \| null` | No | Timestamp when the task was archived, null if not archived |
+| `updated_at` | `string \| null` | No | Timestamp of the most recent update |
+| `created_at` | `string \| null` | No | Timestamp when the task was created |
+| `custom_agent` | `object \| null` | No | Custom agent metadata associated with this task |
+| `sessions` | `object[] \| null` | No | Sessions associated with this task |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_collaborators full type">
+
+```text
+(
+  {
+    id?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="artifacts full type">
+
+```text
+(
+  {
+    provider?: github | string | null,
+    type?: pull | branch | string | null,
+    data?: {
+      id?: number | null,
+      global_id?: string | null
+    } | {
+      head_ref?: string | null,
+      base_ref?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="custom_agent full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    user?: {
+      id?: number | null
+    } | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    repository?: {
+      id?: number | null
+    } | null,
+    task_id?: string | null,
+    state?: queued | in_progress | completed | failed | idle | waiting_for_user | timed_out | cancelled | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    completed_at?: string | null,
+    prompt?: string | null,
+    head_ref?: string | null,
+    base_ref?: string | null,
+    model?: string | null,
+    usage?: {
+      type?: ai_credits | premium_requests | string | null,
+      amount?: number | null
+    } | null,
+    error?: {
+      message?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`agentTasks.listTasks`
+
+List tasks. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentTasks.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `sort` | `updated_at \| created_at` | No | The field to sort results by. Can be `updated_at` or `created_at`. |
+| `direction` | `asc \| desc` | No | The direction to sort results. Can be `asc` or `desc`. |
+| `state` | `string` | No | Comma-separated list of task states to filter by. Can be any combination of: `queued`, `in_progress`, `completed`, `failed`, `idle`, `waiting_for_user`, `timed_out`, `cancelled`. |
+| `is_archived` | `boolean` | No | Filter by archived status. When `true`, returns only archived tasks. When `false` or omitted, returns only non-archived tasks. Defaults to `false`. |
+| `since` | `string` | No | Only show tasks updated at or after this time (ISO 8601 timestamp) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | List of tasks |
+| `total_active_count` | `number \| null` | No | Total count of active (non-archived) tasks |
+| `total_archived_count` | `number \| null` | No | Total count of archived tasks |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    creator_type?: user | organization | string | null,
+    user_collaborators?: (
+      {
+        id?: number | null
+      } | null
+    )[] | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    repository?: {
+      id?: number | null
+    } | null,
+    state?: queued | in_progress | completed | failed | idle | waiting_for_user | timed_out | cancelled | string | null,
+    session_count?: number | null,
+    artifacts?: (
+      {
+        provider?: github | string | null,
+        type?: pull | branch | string | null,
+        data?: {
+          id?: number | null,
+          global_id?: string | null
+        } | {
+          head_ref?: string | null,
+          base_ref?: string | null
+        } | null
+      } | null
+    )[] | null,
+    archived_at?: string | null | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    custom_agent?: {
+      id?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasksForRepo
+
+`agentTasks.listTasksForRepo`
+
+List tasks for repository. &gt; [!NOTE] &gt; This endpoint is in public preview and is subject to change. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.agentTasks.listTasksForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `sort` | `updated_at \| created_at` | No | The field to sort results by. Can be `updated_at` or `created_at`. |
+| `direction` | `asc \| desc` | No | The direction to sort results. Can be `asc` or `desc`. |
+| `state` | `string` | No | Comma-separated list of task states to filter by. Can be any combination of: `queued`, `in_progress`, `completed`, `failed`, `idle`, `waiting_for_user`, `timed_out`, `cancelled`. |
+| `is_archived` | `boolean` | No | Filter by archived status. When `true`, returns only archived tasks. When `false` or omitted, returns only non-archived tasks. Defaults to `false`. |
+| `since` | `string` | No | Only show tasks updated at or after this time (ISO 8601 timestamp) |
+| `creator_id` | `number[]` | No | Filter tasks by creator user ID. Accepts one or more user IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | List of tasks |
+| `total_active_count` | `number \| null` | No | Total count of active (non-archived) tasks |
+| `total_archived_count` | `number \| null` | No | Total count of archived tasks |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    name?: string | null,
+    creator?: {
+      id?: number | null
+    } | null,
+    creator_type?: user | organization | string | null,
+    user_collaborators?: (
+      {
+        id?: number | null
+      } | null
+    )[] | null,
+    owner?: {
+      id?: number | null
+    } | null,
+    repository?: {
+      id?: number | null
+    } | null,
+    state?: queued | in_progress | completed | failed | idle | waiting_for_user | timed_out | cancelled | string | null,
+    session_count?: number | null,
+    artifacts?: (
+      {
+        provider?: github | string | null,
+        type?: pull | branch | string | null,
+        data?: {
+          id?: number | null,
+          global_id?: string | null
+        } | {
+          head_ref?: string | null,
+          base_ref?: string | null
+        } | null
+      } | null
+    )[] | null,
+    archived_at?: string | null | null,
+    updated_at?: string | null,
+    created_at?: string | null,
+    custom_agent?: {
+      id?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

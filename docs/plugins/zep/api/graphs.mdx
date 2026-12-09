@@ -1,0 +1,5095 @@
+---
+title: "Zep API: Graphs"
+sidebarTitle: "Graphs"
+description: "Zep API reference for Graphs: 58 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`graphs.clone`
+
+Clone graph. (POST /graphs/&#123;graph_uuid&#125;/clone)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.clone({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="graph full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  graph_id?: string | null,
+  name?: string | null,
+  time_zone?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`graphs.create`
+
+Create graph. (POST /graphs)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_policy` | `object` | No | — |
+| `description` | `string` | No | A description of the graph. |
+| `name` | `string` | No | A display name for the graph. |
+| `time_zone` | `string` | No | The graph's IANA time zone. |
+
+<AccordionGroup>
+<Accordion title="content_policy full type">
+
+```text
+{
+  categories?: {
+    description?: string,
+    key?: string
+  }[],
+  project_revision?: number,
+  rules?: {
+    action?: exclude | include,
+    category_key?: string,
+    condition?: string,
+    description?: string,
+    edge_types?: string[],
+    entity_types?: string[],
+    patterns?: string[],
+    permitted_examples?: string[],
+    prohibited_examples?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the graph was created. |
+| `description` | `string \| null` | No | A description of the graph. |
+| `graph_id` | `string \| null` | No | The developer-assigned identifier of the graph, present only for standard graphs. |
+| `name` | `string \| null` | No | The display name of the graph. |
+| `time_zone` | `string \| null` | No | The graph's IANA time zone. |
+| `type` | `string \| null` | No | The kind of graph: user for a user's personal graph, or standard for a named graph created directly. |
+| `updated_at` | `string \| null` | No | The time the graph was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user this graph belongs to, present only for a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the graph. |
+
+
+
+---
+
+## delete
+
+`graphs.delete`
+
+Delete graph. Cannot be undone. (DELETE /graphs/&#123;graph_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.delete({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentSummaries.list
+
+`graphs.documentSummaries.list`
+
+List document summaries. Lists the document summaries of a graph and returns one page of results. The default page_size is 50, and the maximum page_size is 100. You can sort by uuid or created_at. The default sort is uuid in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.documentSummaries.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The document summaries on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  document_id?: string | null,
+  last_summarized_at?: string | null,
+  last_summarized_episode_valid_at?: string | null,
+  summary?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edges.add
+
+`graphs.edges.add`
+
+Add edges. Adds 1 to 100 edges. A name creates a node when deduplicate is false. When deduplicate is true, Zep matches a node by name first.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.edges.add({
+	graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	edges: [{
+		fact: 'example',
+		fact_name: 'example',
+		source_node: {},
+		target_node: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `deduplicate` | `boolean` | No | When true, Zep compares each edge with graph edges and can merge a duplicate or invalidate a contradicted edge. This adds an LLM call per edge. The default is false. |
+| `edges` | `object[]` | Yes | The edges to add to the graph. The request accepts 1 to 100 edges. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  attributes?: Record<string, any>,
+  expired_at?: string,
+  fact: string,
+  fact_name: string,
+  invalid_at?: string,
+  metadata?: Record<string, any>,
+  source_node: {
+    attributes?: Record<string, any>,
+    labels?: string[],
+    name?: string,
+    summary?: string,
+    uuid?: string
+  },
+  target_node: {
+    attributes?: Record<string, any>,
+    labels?: string[],
+    name?: string,
+    summary?: string,
+    uuid?: string
+  },
+  valid_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | The accept-time acknowledgements in request order. |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  fact_name?: string | null,
+  invalid_at?: string | null,
+  metadata?: Record<string, any> | null,
+  source_node?: {
+    attributes?: Record<string, any> | null,
+    labels?: string[] | null,
+    name?: string | null,
+    summary?: string | null,
+    uuid?: string | null
+  } | null,
+  source_node_uuid?: string | null,
+  target_node?: {
+    attributes?: Record<string, any> | null,
+    labels?: string[] | null,
+    name?: string | null,
+    summary?: string | null,
+    uuid?: string | null
+  } | null,
+  target_node_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edges.delete
+
+`graphs.edges.delete`
+
+Delete edge. Cannot be undone. (DELETE /graphs/&#123;graph_uuid&#125;/edges/&#123;edge_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.edges.delete({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', edge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `edge_uuid` | `string` | Yes | Edge UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edges.get
+
+`graphs.edges.get`
+
+Get edge. (GET /graphs/&#123;graph_uuid&#125;/edges/&#123;edge_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.edges.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', edge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `edge_uuid` | `string` | Yes | Edge UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the edge. |
+| `created_at` | `string \| null` | No | The time the edge was created. |
+| `episode_uuids` | `string[] \| null` | No | The episodes this edge was derived from. |
+| `expired_at` | `string \| null` | No | The time the fact was superseded or removed. |
+| `fact` | `string \| null` | No | The natural-language fact this edge represents. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this edge belongs to. |
+| `hyperedge_uuid` | `string \| null` | No | The unique identifier of the hyperedge this edge is a member of. Omitted when the edge is not part of a hyperedge. |
+| `invalid_at` | `string \| null` | No | The time at which the fact stopped being true. |
+| `name` | `string \| null` | No | The name of the edge, in upper snake case, for example RELATES_TO. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `scope` | `string \| null` | No | The kind of edge this is, for example entity or episodic. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the edge appears in a plain list rather than a search result. |
+| `source_node_labels` | `string[] \| null` | No | The current labels of the source node. This is read at request time rather than stored on the edge, and is omitted when the source node cannot be resolved. |
+| `source_node_name` | `string \| null` | No | The current name of the source node. This is read at request time rather than stored on the edge, and is omitted when the source node cannot be resolved. |
+| `source_node_uuid` | `string \| null` | No | The unique identifier of the edge's source node. |
+| `target_node_labels` | `string[] \| null` | No | The current labels of the target node. This is read at request time rather than stored on the edge, and is omitted when the target node cannot be resolved. |
+| `target_node_name` | `string \| null` | No | The current name of the target node. This is read at request time rather than stored on the edge, and is omitted when the target node cannot be resolved. |
+| `target_node_uuid` | `string \| null` | No | The unique identifier of the edge's target node. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the edge. |
+| `valid_at` | `string \| null` | No | The time from which the fact is considered true. |
+
+
+
+---
+
+## edges.list
+
+`graphs.edges.list`
+
+List edges. Lists the edges of a graph and returns one page of results. The default page_size is 50, and the maximum page_size is 100. You can sort by uuid, created_at, or valid_at. The default sort is uuid in descending order. An edge with no valid_at sorts as if its valid_at is 1970-01-01T00:00:00Z.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.edges.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at \| valid_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  content_policy_violated?: boolean,
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The edges on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  episode_uuids?: string[] | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  graph_uuid?: string | null,
+  hyperedge_uuid?: string | null,
+  invalid_at?: string | null,
+  name?: string | null,
+  relevance?: number | null,
+  scope?: string | null,
+  score?: number | null,
+  source_node_labels?: string[] | null,
+  source_node_name?: string | null,
+  source_node_uuid?: string | null,
+  target_node_labels?: string[] | null,
+  target_node_name?: string | null,
+  target_node_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edges.update
+
+`graphs.edges.update`
+
+Update edge. Updates one edge. When the edge belongs to a hyperedge, changing fact rewrites it on every member of that hyperedge in one all-or-nothing write, because the members share it. Attribute-only edits touch this edge alone.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.edges.update({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', edge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `edge_uuid` | `string` | Yes | Edge UUID |
+| `attributes` | `object \| null` | No | Additional attributes to merge onto the edge; a key set to null is removed. |
+| `fact` | `string` | No | The fact text describing the relationship between the source and target nodes. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the edge. |
+| `created_at` | `string \| null` | No | The time the edge was created. |
+| `episode_uuids` | `string[] \| null` | No | The episodes this edge was derived from. |
+| `expired_at` | `string \| null` | No | The time the fact was superseded or removed. |
+| `fact` | `string \| null` | No | The natural-language fact this edge represents. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this edge belongs to. |
+| `hyperedge_uuid` | `string \| null` | No | The unique identifier of the hyperedge this edge is a member of. Omitted when the edge is not part of a hyperedge. |
+| `invalid_at` | `string \| null` | No | The time at which the fact stopped being true. |
+| `name` | `string \| null` | No | The name of the edge, in upper snake case, for example RELATES_TO. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `scope` | `string \| null` | No | The kind of edge this is, for example entity or episodic. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the edge appears in a plain list rather than a search result. |
+| `source_node_labels` | `string[] \| null` | No | The current labels of the source node. This is read at request time rather than stored on the edge, and is omitted when the source node cannot be resolved. |
+| `source_node_name` | `string \| null` | No | The current name of the source node. This is read at request time rather than stored on the edge, and is omitted when the source node cannot be resolved. |
+| `source_node_uuid` | `string \| null` | No | The unique identifier of the edge's source node. |
+| `target_node_labels` | `string[] \| null` | No | The current labels of the target node. This is read at request time rather than stored on the edge, and is omitted when the target node cannot be resolved. |
+| `target_node_name` | `string \| null` | No | The current name of the target node. This is read at request time rather than stored on the edge, and is omitted when the target node cannot be resolved. |
+| `target_node_uuid` | `string \| null` | No | The unique identifier of the edge's target node. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the edge. |
+| `valid_at` | `string \| null` | No | The time from which the fact is considered true. |
+
+
+
+---
+
+## episodes.add
+
+`graphs.episodes.add`
+
+Add episode. (POST /graphs/&#123;graph_uuid&#125;/episodes)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.episodes.add({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `data` | `string` | Yes | The episode content to add to the graph. |
+| `document_id` | `string` | No | Groups this episode as a chunk of a document on the graph. |
+| `metadata` | `Record<string, any>` | No | Metadata to store on the episode. Max 10 keys. Values must be strings, numbers, booleans, or arrays of scalars. |
+| `reference_time` | `string` | No | The episode's reference time, used for temporal reasoning rather than ingestion time. Defaults to the ingestion time. |
+| `source_description` | `string` | No | A description of the source of this episode. |
+| `strict_ontology` | `boolean` | No | When true, prevents extraction of generic entity nodes that do not match the configured ontology. |
+| `type` | `text \| json \| message` | No | The data format of the episode: text, json, or message. Defaults to text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  content?: string | null,
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  document_id?: string | null,
+  expired_at?: string | null,
+  graph_uuid?: string | null,
+  metadata?: Record<string, any> | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  relevance?: number | null,
+  role?: string | null,
+  role_name?: string | null,
+  score?: number | null,
+  source?: string | null,
+  source_description?: string | null,
+  thread_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  wait_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.delete
+
+`graphs.episodes.delete`
+
+Delete episode. Cannot be undone. (DELETE /graphs/&#123;graph_uuid&#125;/episodes/&#123;episode_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.episodes.delete({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', episode_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `episode_uuid` | `string` | Yes | Episode UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.get
+
+`graphs.episodes.get`
+
+Get episode. (GET /graphs/&#123;graph_uuid&#125;/episodes/&#123;episode_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.episodes.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', episode_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `episode_uuid` | `string` | Yes | Episode UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The raw content of the episode. |
+| `content_policy` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The time Zep received the episode. |
+| `document_id` | `string \| null` | No | The developer-assigned identifier of the document this episode belongs to, present only for episodes added to a document. |
+| `expired_at` | `string \| null` | No | The time when Zep stopped the processing of the episode because the episode waited for more than 7 days. An expired episode is not in the graph. Add the episode again to process it. The field is omitted for an episode that did not expire. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this episode belongs to. |
+| `metadata` | `Record<string, any> \| null` | No | Custom metadata associated with the episode. |
+| `processed` | `boolean \| null` | No | Whether the episode has finished graph extraction and indexing. |
+| `reference_time` | `string \| null` | No | The episode's reference time, used for temporal reasoning: the time that the developer supplied on add, or the ingestion time when the developer supplied no time. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `role` | `string \| null` | No | — |
+| `role_name` | `string \| null` | No | The free-form display name of the episode's sender, present only when the episode was added as a message. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the episode appears in a plain list rather than a search result. |
+| `source` | `string \| null` | No | — |
+| `source_description` | `string \| null` | No | A free-form description of where the episode's content came from. |
+| `thread_uuid` | `string \| null` | No | The thread this episode belongs to, present only for episodes added to a thread. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the episode. |
+| `wait_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_policy full type">
+
+```text
+{
+  category_keys?: string[] | null,
+  dropped_count?: number | null,
+  retained_count?: number | null,
+  revision?: number | null,
+  status?: string | null,
+  violated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.getDebugLogs
+
+`graphs.episodes.getDebugLogs`
+
+Get episode debug logs. Returns the ingestion workflow log of an episode. The log exists only when debug logging was enabled for the project when the episode was ingested (see debug_log.enable).
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.episodes.getDebugLogs({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', episode_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `episode_uuid` | `string` | Yes | Episode UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_at` | `string \| null` | No | The time the ingestion workflow completed, present only after completion. |
+| `entries` | `object[] \| null` | No | The log entries, oldest first. |
+| `error` | `string \| null` | No | The error message, present only when the status is error. |
+| `started_at` | `string \| null` | No | The time the ingestion workflow started. |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  level?: string | null,
+  logged_at?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.list
+
+`graphs.episodes.list`
+
+List episodes. Lists the episodes of a graph. filters.mentioned_node_uuids restricts the results to episodes that mention any of the listed node UUIDs. The list can also contain episode UUIDs: an episode UUID matches that episode, so one request can return a known set of episodes. At most 256 entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.episodes.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `created_at \| uuid` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  content_policy_violated?: boolean,
+  document_id?: string,
+  mentioned_node_uuids?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The episodes on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: string | null,
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  document_id?: string | null,
+  expired_at?: string | null,
+  graph_uuid?: string | null,
+  metadata?: Record<string, any> | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  relevance?: number | null,
+  role?: string | null,
+  role_name?: string | null,
+  score?: number | null,
+  source?: string | null,
+  source_description?: string | null,
+  thread_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  wait_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.listIngestionTraces
+
+`graphs.episodes.listIngestionTraces`
+
+List episode ingestion traces. Returns the ingestion traces of an episode, oldest first. Each trace records the input and the output of one ingestion step, with an explanation on each output entry that has one.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.episodes.listIngestionTraces({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', episode_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `episode_uuid` | `string` | Yes | Episode UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The ingestion traces on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  error?: string | null,
+  input?: {
+    candidate_edges?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_uuids?: string[] | null,
+      expired_at?: string | null,
+      explanation?: string | null,
+      fact?: string | null,
+      invalid_at?: string | null,
+      name?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    candidate_nodes?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_indexes?: number[] | null,
+      explanation?: string | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    }[] | null,
+    custom_instructions?: string[] | null,
+    edge_types?: {
+      description?: string | null,
+      name?: string | null,
+      properties?: {
+        description?: string | null,
+        name?: string | null,
+        protected?: boolean | null,
+        type?: string | null
+      }[] | null,
+      source_targets?: {
+        source?: string | null,
+        target?: string | null
+      }[] | null
+    }[] | null,
+    entity_types?: {
+      description?: string | null,
+      identity_properties?: string[] | null,
+      name?: string | null,
+      parent?: string | null,
+      properties?: {
+        description?: string | null,
+        name?: string | null,
+        protected?: boolean | null,
+        type?: string | null
+      }[] | null
+    }[] | null,
+    episode_content?: string | null,
+    episodes?: {
+      content?: string | null,
+      source?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    extracted_edges?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_uuids?: string[] | null,
+      expired_at?: string | null,
+      explanation?: string | null,
+      fact?: string | null,
+      invalid_at?: string | null,
+      name?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    extracted_nodes?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_indexes?: number[] | null,
+      explanation?: string | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    }[] | null,
+    ignore_default_ontology?: boolean | null,
+    previous_episodes?: {
+      content?: string | null,
+      source?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    protected_attribute_conflicts?: {
+      attribute?: string | null,
+      extracted_value?: any | null,
+      node_uuid?: string | null,
+      stored_value?: any | null
+    }[] | null,
+    resolved_nodes?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_indexes?: number[] | null,
+      explanation?: string | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    }[] | null
+  } | null,
+  output?: {
+    candidate_outcomes?: {
+      candidate_uuid?: string | null,
+      extracted_uuid?: string | null,
+      outcome?: string | null
+    }[] | null,
+    edge_invalidations?: {
+      invalidated_edge_uuid?: string | null,
+      invalidating_edges?: {
+        explanation?: string | null,
+        uuid?: string | null
+      }[] | null
+    }[] | null,
+    edges?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_uuids?: string[] | null,
+      expired_at?: string | null,
+      explanation?: string | null,
+      fact?: string | null,
+      invalid_at?: string | null,
+      name?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    extracted_edges?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_uuids?: string[] | null,
+      expired_at?: string | null,
+      explanation?: string | null,
+      fact?: string | null,
+      invalid_at?: string | null,
+      name?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    extracted_nodes?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_indexes?: number[] | null,
+      explanation?: string | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    }[] | null,
+    new_edges?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_uuids?: string[] | null,
+      expired_at?: string | null,
+      explanation?: string | null,
+      fact?: string | null,
+      invalid_at?: string | null,
+      name?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null,
+      uuid?: string | null,
+      valid_at?: string | null
+    }[] | null,
+    node_duplicates?: {
+      existing_node?: {
+        attributes?: Record<string, any> | null,
+        created_at?: string | null,
+        episode_indexes?: number[] | null,
+        explanation?: string | null,
+        labels?: string[] | null,
+        name?: string | null,
+        summary?: string | null,
+        uuid?: string | null
+      } | null,
+      extracted_node?: {
+        attributes?: Record<string, any> | null,
+        created_at?: string | null,
+        episode_indexes?: number[] | null,
+        explanation?: string | null,
+        labels?: string[] | null,
+        name?: string | null,
+        summary?: string | null,
+        uuid?: string | null
+      } | null
+    }[] | null,
+    node_resolutions?: {
+      explanation?: string | null,
+      extracted_node_uuid?: string | null,
+      resolved_node_uuid?: string | null
+    }[] | null,
+    nodes?: {
+      attributes?: Record<string, any> | null,
+      created_at?: string | null,
+      episode_indexes?: number[] | null,
+      explanation?: string | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  step?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## episodes.update
+
+`graphs.episodes.update`
+
+Update episode. (PATCH /graphs/&#123;graph_uuid&#125;/episodes/&#123;episode_uuid&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.episodes.update({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', episode_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `episode_uuid` | `string` | Yes | Episode UUID |
+| `metadata` | `object \| null` | No | Metadata to merge onto the episode; a key set to null is removed. Max 10 keys after the merge. Values must be strings, numbers, booleans, or arrays of scalars. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The raw content of the episode. |
+| `content_policy` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The time Zep received the episode. |
+| `document_id` | `string \| null` | No | The developer-assigned identifier of the document this episode belongs to, present only for episodes added to a document. |
+| `expired_at` | `string \| null` | No | The time when Zep stopped the processing of the episode because the episode waited for more than 7 days. An expired episode is not in the graph. Add the episode again to process it. The field is omitted for an episode that did not expire. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this episode belongs to. |
+| `metadata` | `Record<string, any> \| null` | No | Custom metadata associated with the episode. |
+| `processed` | `boolean \| null` | No | Whether the episode has finished graph extraction and indexing. |
+| `reference_time` | `string \| null` | No | The episode's reference time, used for temporal reasoning: the time that the developer supplied on add, or the ingestion time when the developer supplied no time. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `role` | `string \| null` | No | — |
+| `role_name` | `string \| null` | No | The free-form display name of the episode's sender, present only when the episode was added as a message. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the episode appears in a plain list rather than a search result. |
+| `source` | `string \| null` | No | — |
+| `source_description` | `string \| null` | No | A free-form description of where the episode's content came from. |
+| `thread_uuid` | `string \| null` | No | The thread this episode belongs to, present only for episodes added to a thread. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the episode. |
+| `wait_status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_policy full type">
+
+```text
+{
+  category_keys?: string[] | null,
+  dropped_count?: number | null,
+  retained_count?: number | null,
+  revision?: number | null,
+  status?: string | null,
+  violated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`graphs.get`
+
+Get graph. (GET /graphs/&#123;graph_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the graph was created. |
+| `description` | `string \| null` | No | A description of the graph. |
+| `graph_id` | `string \| null` | No | The developer-assigned identifier of the graph, present only for standard graphs. |
+| `name` | `string \| null` | No | The display name of the graph. |
+| `time_zone` | `string \| null` | No | The graph's IANA time zone. |
+| `type` | `string \| null` | No | The kind of graph: user for a user's personal graph, or standard for a named graph created directly. |
+| `updated_at` | `string \| null` | No | The time the graph was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user this graph belongs to, present only for a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the graph. |
+
+
+
+---
+
+## getContentPolicy
+
+`graphs.getContentPolicy`
+
+Get graph content policy. Experimental: the request, the response, and the behavior of this operation can change. Returns the content policy the graph bound at creation. The policy of a graph does not change after creation. A graph without a content policy returns revision 0 with no categories and no rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getContentPolicy({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bound_at` | `string \| null` | No | When the graph bound the policy. |
+| `categories` | `object[] \| null` | No | The categories of the policy. |
+| `created_at` | `string \| null` | No | When this policy set was created. |
+| `project_revision` | `number \| null` | No | The project revision number this graph bound at creation. It always equals revision. |
+| `revision` | `number \| null` | No | The project revision number. 0 is the empty policy of a new project. |
+| `rules` | `object[] \| null` | No | The rules of the policy. |
+| `uuid` | `string \| null` | No | The identifier of this policy set. A project revision and every graph that binds it without additions share one uuid. |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  action?: string | null,
+  category_key?: string | null,
+  condition?: string | null,
+  description?: string | null,
+  edge_types?: string[] | null,
+  entity_types?: string[] | null,
+  id?: string | null,
+  patterns?: string[] | null,
+  permitted_examples?: string[] | null,
+  prohibited_examples?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContext
+
+`graphs.getContext`
+
+Assemble graph context. (POST /graphs/&#123;graph_uuid&#125;/context)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getContext({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `filters` | `object` | No | — |
+| `include_results` | `boolean` | No | When true, includes the raw graph results selected for the context block. |
+| `max_characters` | `number` | No | The maximum number of characters in the assembled context block. |
+| `query` | `string` | Yes | The search query used to assemble the context block. |
+| `recency_bias` | `off \| mild \| strong` | No | Adjusts result selection to favor more recent graph data. |
+| `template_uuid` | `string` | No | The UUID of a context template used to render the context block. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  content_policy_violated?: boolean,
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `string \| null` | No | The assembled context block of facts, entities, observations, and thread summaries. Pass it through the model provider's untrusted-data channel. |
+| `results` | `object \| null` | No | — |
+| `truncated` | `boolean \| null` | No | Whether the character budget limited the size of the context block. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  edges?: {
+    attributes?: Record<string, any> | null,
+    created_at?: string | null,
+    episode_uuids?: string[] | null,
+    expired_at?: string | null,
+    fact?: string | null,
+    graph_uuid?: string | null,
+    hyperedge_uuid?: string | null,
+    invalid_at?: string | null,
+    name?: string | null,
+    relevance?: number | null,
+    scope?: string | null,
+    score?: number | null,
+    selection_rank?: number | null,
+    source_node_labels?: string[] | null,
+    source_node_name?: string | null,
+    source_node_uuid?: string | null,
+    target_node_labels?: string[] | null,
+    target_node_name?: string | null,
+    target_node_uuid?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null,
+    valid_at?: string | null
+  }[] | null,
+  episodes?: {
+    content?: string | null,
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null
+    } | null,
+    created_at?: string | null,
+    document_id?: string | null,
+    expired_at?: string | null,
+    graph_uuid?: string | null,
+    metadata?: Record<string, any> | null,
+    processed?: boolean | null,
+    reference_time?: string | null,
+    relevance?: number | null,
+    role?: string | null,
+    role_name?: string | null,
+    score?: number | null,
+    selection_rank?: number | null,
+    source?: string | null,
+    source_description?: string | null,
+    thread_uuid?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null,
+    wait_status?: string | null
+  }[] | null,
+  nodes?: {
+    attributes?: Record<string, any> | null,
+    created_at?: string | null,
+    degree?: number | null,
+    episode_uuids?: string[] | null,
+    episode_uuids_truncated?: boolean | null,
+    graph_uuid?: string | null,
+    labels?: string[] | null,
+    name?: string | null,
+    relevance?: number | null,
+    score?: number | null,
+    selection_rank?: number | null,
+    summary?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null
+  }[] | null,
+  observations?: {
+    attributes?: Record<string, any> | null,
+    created_at?: string | null,
+    episode_uuids?: string[] | null,
+    graph_uuid?: string | null,
+    labels?: string[] | null,
+    name?: string | null,
+    relevance?: number | null,
+    score?: number | null,
+    selection_rank?: number | null,
+    summary?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null
+  }[] | null,
+  thread_summaries?: {
+    created_at?: string | null,
+    graph_uuid?: string | null,
+    last_summarized_at?: string | null,
+    last_summarized_episode_valid_at?: string | null,
+    relevance?: number | null,
+    score?: number | null,
+    selection_rank?: number | null,
+    summary?: string | null,
+    thread_uuid?: string | null,
+    uuid?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInclusionRules
+
+`graphs.getInclusionRules`
+
+Get graph inclusion rules. Returns the graph rules, for example &#123;"inclusion_rules":[],"inherited":true&#125;. A free project answered 404 not_found to both the read and the write (11-27): the feature may need enabling on the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getInclusionRules({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | Graph UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_rules` | `object[] \| null` | No | InclusionRules replaces the complete rule set at this scope. |
+| `inherited` | `boolean \| null` | No | Inherited identifies a graph that uses project defaults. |
+
+<AccordionGroup>
+<Accordion title="inclusion_rules full type">
+
+```text
+{
+  condition?: string | null,
+  effect?: string | null,
+  name?: string | null,
+  target?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstructions
+
+`graphs.getInstructions`
+
+Get graph instructions. (GET /graphs/&#123;graph_uuid&#125;/instructions)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getInstructions({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[] \| null` | No | The custom extraction instructions in effect at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKnowledge
+
+`graphs.getKnowledge`
+
+Get graph knowledge. Returns the domain knowledge in effect at this scope. The knowledge_api account flag must be enabled. Response example: &#123;"knowledge":[&#123;"name":"CRM","text":"CRM means the customer service."&#125;],"inherited":false&#125;
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getKnowledge({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph or its user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Inherited is true when the graph uses the project entries. |
+| `knowledge` | `object[] \| null` | No | The domain knowledge entries in effect at this scope. |
+
+<AccordionGroup>
+<Accordion title="knowledge full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getObservationSteering
+
+`graphs.getObservationSteering`
+
+Get graph observation steering. (GET /graphs/&#123;graph_uuid&#125;/observation-steering)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getObservationSteering({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instruction` | `string \| null` | No | The natural-language instruction steering how observations are generated at this scope. |
+| `types` | `object[] \| null` | No | The named observation types, each with a description, that generation should steer toward at this scope. |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  description?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOntology
+
+`graphs.getOntology`
+
+Get graph ontology. (GET /graphs/&#123;graph_uuid&#125;/ontology)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getOntology({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edge_type_hierarchy` | `object \| null` | No | The edge type hierarchy. Omitted when the ontology has no edge subtypes. |
+| `edge_types` | `object[] \| null` | No | The edge types defined in the ontology in effect at this scope. |
+| `entity_type_hierarchy` | `object \| null` | No | The entity type hierarchy. Omitted when the ontology has no entity subtypes. |
+| `entity_types` | `object[] \| null` | No | The entity types defined in the ontology in effect at this scope. |
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+
+<AccordionGroup>
+<Accordion title="edge_type_hierarchy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="edge_types full type">
+
+```text
+{
+  description?: string | null,
+  name?: string | null,
+  properties?: {
+    description?: string | null,
+    name?: string | null,
+    protected?: boolean | null,
+    type?: string | null
+  }[] | null,
+  source_targets?: {
+    source?: string | null,
+    target?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entity_type_hierarchy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="entity_types full type">
+
+```text
+{
+  description?: string | null,
+  identity_properties?: string[] | null,
+  name?: string | null,
+  properties?: {
+    description?: string | null,
+    name?: string | null,
+    protected?: boolean | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubgraph
+
+`graphs.getSubgraph`
+
+Get subgraph. (POST /graphs/&#123;graph_uuid&#125;/subgraph)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.getSubgraph({
+	graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	seed_node_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `depth` | `number` | No | The maximum traversal depth from the seed nodes. Defaults to 1. |
+| `direction` | `in \| out \| both` | No | The edge orientation to follow during expansion: in, out, or both. Defaults to both. |
+| `filters` | `object` | No | — |
+| `max_edges` | `number` | No | The maximum number of edges in the response. Defaults to 200. |
+| `max_nodes` | `number` | No | The maximum number of nodes in the response. Defaults to 100. |
+| `seed_node_uuids` | `string[]` | Yes | The node UUIDs to expand from, in traversal-priority order. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  content_policy_violated?: boolean,
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | Every traversed edge that passed the request filters; both endpoints of every edge are present in nodes. |
+| `nodes` | `object[] \| null` | No | Every admitted seed node and every node reached within the traversal budget. |
+| `truncated` | `boolean \| null` | No | Whether any budget or limit reduced the result. |
+| `truncation_reason` | `string \| null` | No | The binding limit that caused truncation, such as max_nodes or max_edges; present only when truncated is true. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  episode_uuids?: string[] | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  graph_uuid?: string | null,
+  hyperedge_uuid?: string | null,
+  invalid_at?: string | null,
+  name?: string | null,
+  relevance?: number | null,
+  scope?: string | null,
+  score?: number | null,
+  source_node_labels?: string[] | null,
+  source_node_name?: string | null,
+  source_node_uuid?: string | null,
+  target_node_labels?: string[] | null,
+  target_node_name?: string | null,
+  target_node_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  degree?: number | null,
+  episode_uuids?: string[] | null,
+  episode_uuids_truncated?: boolean | null,
+  graph_uuid?: string | null,
+  labels?: string[] | null,
+  name?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.add
+
+`graphs.hyperedges.add`
+
+Add hyperedge. Creates one hyperedge: a fact that relates more than two nodes, written onto one member edge per node pair. The member edges must span at least three distinct nodes, since two nodes are a pair of edges rather than a hyperedge; a single pair uses graph.edge.add.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.hyperedges.add({
+	graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	edges: [{
+		name: 'example',
+		source_node: {},
+		target_node: {},
+	}],
+	fact: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `attributes` | `Record<string, any>` | No | Additional attributes to store on every member edge. |
+| `edges` | `object[]` | Yes | The member edges to create. Each pair becomes one edge carrying the shared fact. |
+| `expired_at` | `string` | No | The time at which the fact was superseded or invalidated. |
+| `fact` | `string` | Yes | The natural-language fact, written onto every member edge. |
+| `invalid_at` | `string` | No | The time at which the fact stopped being true. |
+| `metadata` | `Record<string, any>` | No | Metadata attached to the episode created for this hyperedge. |
+| `valid_at` | `string` | No | The time at which the fact became true. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  name: string,
+  source_node: {
+    attributes?: Record<string, any>,
+    labels?: string[],
+    name?: string,
+    summary?: string,
+    uuid?: string
+  },
+  target_node: {
+    attributes?: Record<string, any>,
+    labels?: string[],
+    name?: string,
+    summary?: string,
+    uuid?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hyperedge` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hyperedge full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  edges?: {
+    name?: string | null,
+    source_node?: {
+      attributes?: Record<string, any> | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    } | null,
+    target_node?: {
+      attributes?: Record<string, any> | null,
+      labels?: string[] | null,
+      name?: string | null,
+      summary?: string | null,
+      uuid?: string | null
+    } | null,
+    uuid?: string | null
+  }[] | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  invalid_at?: string | null,
+  metadata?: Record<string, any> | null,
+  uuid?: string | null,
+  valid_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.createEdge
+
+`graphs.hyperedges.createEdge`
+
+Add hyperedge member. Adds one member edge to an existing hyperedge. The new member inherits the hyperedge's fact and timestamps and joins its episodes, so only its own name and node pair are supplied. The response contains the UUID that Zep assigned and the name and nodes that you supplied.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.hyperedges.createEdge({
+	graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	hyperedge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	name: 'example',
+	source_node: {},
+	target_node: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `hyperedge_uuid` | `string` | Yes | Hyperedge UUID |
+| `name` | `string` | Yes | The name of the new member edge, in upper snake case. |
+| `source_node` | `object` | Yes | — |
+| `target_node` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source_node full type">
+
+```text
+{
+  attributes?: Record<string, any>,
+  labels?: string[],
+  name?: string,
+  summary?: string,
+  uuid?: string
+}
+```
+</Accordion>
+
+<Accordion title="target_node full type">
+
+```text
+{
+  attributes?: Record<string, any>,
+  labels?: string[],
+  name?: string,
+  summary?: string,
+  uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edge` | `object \| null` | No | — |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="edge full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  fact_name?: string | null,
+  invalid_at?: string | null,
+  metadata?: Record<string, any> | null,
+  source_node?: {
+    attributes?: Record<string, any> | null,
+    labels?: string[] | null,
+    name?: string | null,
+    summary?: string | null,
+    uuid?: string | null
+  } | null,
+  source_node_uuid?: string | null,
+  target_node?: {
+    attributes?: Record<string, any> | null,
+    labels?: string[] | null,
+    name?: string | null,
+    summary?: string | null,
+    uuid?: string | null
+  } | null,
+  target_node_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.delete
+
+`graphs.hyperedges.delete`
+
+Delete hyperedge. Deletes every member edge of the hyperedge. After the task completes the hyperedge and each of its members are gone. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.hyperedges.delete({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', hyperedge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `hyperedge_uuid` | `string` | Yes | Hyperedge UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.deleteEdge
+
+`graphs.hyperedges.deleteEdge`
+
+Delete hyperedge member. Removes one member edge from the hyperedge. The remaining members stay in the hyperedge, and deleting the last member removes the hyperedge itself. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.hyperedges.deleteEdge({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', hyperedge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', edge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `hyperedge_uuid` | `string` | Yes | Hyperedge UUID |
+| `edge_uuid` | `string` | Yes | Edge UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.get
+
+`graphs.hyperedges.get`
+
+Get hyperedge. Returns one hyperedge assembled from its member edges. The fact and the validity timestamps are shared by every member and are reported on the hyperedge; each member reports only its own name and endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.hyperedges.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', hyperedge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `hyperedge_uuid` | `string` | Yes | Hyperedge UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the hyperedge was created. Every member edge shares this value. |
+| `edges` | `object[] \| null` | No | The member edges, ordered by uuid. Each carries only its own identity and endpoints; the shared fact and timestamps are on the hyperedge. |
+| `expired_at` | `string \| null` | No | The time the fact was superseded or removed. |
+| `fact` | `string \| null` | No | The natural-language fact this hyperedge represents. Every member edge carries the same fact. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this hyperedge belongs to. |
+| `invalid_at` | `string \| null` | No | The time at which the fact stopped being true. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the hyperedge. |
+| `valid_at` | `string \| null` | No | The time from which the fact is considered true. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  name?: string | null,
+  source_node_uuid?: string | null,
+  target_node_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.list
+
+`graphs.hyperedges.list`
+
+List hyperedges. Returns the graph's hyperedges. A hyperedge is listed while it has at least one member edge. Supported filters are node_uuids, edge_uuids and episode_uuids: a hyperedge matches a list when any of its members does, and must match every list supplied.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.hyperedges.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  edges?: {
+    name?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null,
+    uuid?: string | null
+  }[] | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  graph_uuid?: string | null,
+  invalid_at?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hyperedges.update
+
+`graphs.hyperedges.update`
+
+Update hyperedge. Updates the shared fact and writes it onto every member edge in one all-or-nothing write: either every member carries the new fact or none does. Only fact is accepted, because it is the only field the members share.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.hyperedges.update({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', hyperedge_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `hyperedge_uuid` | `string` | Yes | Hyperedge UUID |
+| `fact` | `string` | No | The natural-language fact, rewritten onto every member edge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the hyperedge was created. Every member edge shares this value. |
+| `edges` | `object[] \| null` | No | The member edges, ordered by uuid. Each carries only its own identity and endpoints; the shared fact and timestamps are on the hyperedge. |
+| `expired_at` | `string \| null` | No | The time the fact was superseded or removed. |
+| `fact` | `string \| null` | No | The natural-language fact this hyperedge represents. Every member edge carries the same fact. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this hyperedge belongs to. |
+| `invalid_at` | `string \| null` | No | The time at which the fact stopped being true. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the hyperedge. |
+| `valid_at` | `string \| null` | No | The time from which the fact is considered true. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  name?: string | null,
+  source_node_uuid?: string | null,
+  target_node_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`graphs.list`
+
+List graphs. (POST /graphs/list)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `created_at \| name \| uuid` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `search` | `string` | No | Filters results to graphs whose name, description, or graph ID contains this text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The graphs on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | The total number of graphs that match the request. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  graph_id?: string | null,
+  name?: string | null,
+  time_zone?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContentPolicyEvents
+
+`graphs.listContentPolicyEvents`
+
+List graph content policy events. Experimental: the request, the response, and the behavior of this operation can change. Lists the content policy decisions recorded for a graph, newest first. Each event carries identifiers only. A graph without a content policy returns an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.listContentPolicyEvents({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  drop_reason?: match | indeterminate | oversize | dependent,
+  episode_uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The events on this page, newest first. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of events that match the filters. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  artifact_kind?: string | null,
+  category_keys?: string[] | null,
+  decided_at?: string | null,
+  drop_reason?: string | null,
+  episode_uuid?: string | null,
+  id?: string | null,
+  matched_by?: string[] | null,
+  revision?: number | null,
+  rule_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetadataKeys
+
+`graphs.listMetadataKeys`
+
+List graph metadata keys. Returns the append-only metadata keys recorded for a graph. A key can remain in the list after no episode or message uses it.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.listMetadataKeys({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of keys per page. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The append-only keys recorded for the graph. A key can remain after no episode or message uses it. |
+| `next_cursor` | `string \| null` | No | The cursor for the next page, when more keys exist. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`graphs.lookup`
+
+Lookup graph by developer id. (POST /graphs/lookup)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The developer-assigned graph ID to resolve to a UUID. Mutually exclusive with user_id and thread_id. |
+| `thread_id` | `string` | No | The developer-assigned thread ID to resolve to a UUID. Mutually exclusive with user_id and graph_id. |
+| `user_id` | `string` | No | The developer-assigned user ID to resolve to a UUID. Mutually exclusive with thread_id and graph_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the graph was created. |
+| `description` | `string \| null` | No | A description of the graph. |
+| `graph_id` | `string \| null` | No | The developer-assigned identifier of the graph, present only for standard graphs. |
+| `name` | `string \| null` | No | The display name of the graph. |
+| `time_zone` | `string \| null` | No | The graph's IANA time zone. |
+| `type` | `string \| null` | No | The kind of graph: user for a user's personal graph, or standard for a named graph created directly. |
+| `updated_at` | `string \| null` | No | The time the graph was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user this graph belongs to, present only for a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the graph. |
+
+
+
+---
+
+## nodes.add
+
+`graphs.nodes.add`
+
+Add nodes. (POST /graphs/&#123;graph_uuid&#125;/nodes)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.nodes.add({
+	graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	nodes: [{ name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `nodes` | `object[]` | Yes | The nodes to add to the graph. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  attributes?: Record<string, any>,
+  label?: string,
+  metadata?: Record<string, any>,
+  name: string,
+  summary?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | An accept-time acknowledgement of the nodes you submitted, each carrying its assigned identifier and the fields you supplied, not the full stored node. |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  label?: string | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  summary?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.delete
+
+`graphs.nodes.delete`
+
+Delete node. Cannot be undone. (DELETE /graphs/&#123;graph_uuid&#125;/nodes/&#123;node_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.graphs.nodes.delete({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', node_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `node_uuid` | `string` | Yes | Node UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.get
+
+`graphs.nodes.get`
+
+Get node. (GET /graphs/&#123;graph_uuid&#125;/nodes/&#123;node_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.nodes.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', node_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `node_uuid` | `string` | Yes | Node UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the node, as defined by its entity type. |
+| `created_at` | `string \| null` | No | The time the node was created. |
+| `degree` | `number \| null` | No | The count of live entity edges that touch this node, in both directions. Present only when the list request orders by `degree`. |
+| `episode_uuids` | `string[] \| null` | No | The UUIDs of the live episodes that mention this node, newest first. The list is complete when `episode_uuids_truncated` is false. The list holds the newest 100 when the node has more than 100 source episodes; list episodes with the `mentioned_node_uuids` filter to read them all. |
+| `episode_uuids_truncated` | `boolean \| null` | No | True when the node has more than 100 source episodes, so `episode_uuids` holds only the newest 100, or when provenance is unavailable. False means `episode_uuids` is the complete set. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this node belongs to. |
+| `labels` | `string[] \| null` | No | The entity type labels assigned to the node. |
+| `name` | `string \| null` | No | The name of the entity that the node represents. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the node appears in a plain list rather than a search result. |
+| `summary` | `string \| null` | No | A generated summary of the entity that the node represents. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The node UUID, assigned by Zep. |
+
+
+
+---
+
+## nodes.list
+
+`graphs.nodes.list`
+
+List nodes. Lists the nodes of a graph and returns one page of results. The default page_size is 50, and the maximum page_size is 100. You can sort by uuid, created_at, or degree. The default sort is uuid in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.nodes.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at \| degree` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  content_policy_violated?: boolean,
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  degree?: number | null,
+  episode_uuids?: string[] | null,
+  episode_uuids_truncated?: boolean | null,
+  graph_uuid?: string | null,
+  labels?: string[] | null,
+  name?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.listNeighbors
+
+`graphs.nodes.listNeighbors`
+
+List node neighbors. (POST /graphs/&#123;graph_uuid&#125;/nodes/&#123;node_uuid&#125;/neighbors)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.nodes.listNeighbors({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', node_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `node_uuid` | `string` | Yes | Node UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `direction` | `in \| out \| both` | No | The edge orientation to follow from the node: in, out, or both. |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  content_policy_violated?: boolean,
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The neighboring nodes and their connecting edges on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  edges?: {
+    attributes?: Record<string, any> | null,
+    created_at?: string | null,
+    episode_uuids?: string[] | null,
+    expired_at?: string | null,
+    fact?: string | null,
+    graph_uuid?: string | null,
+    hyperedge_uuid?: string | null,
+    invalid_at?: string | null,
+    name?: string | null,
+    relevance?: number | null,
+    scope?: string | null,
+    score?: number | null,
+    source_node_labels?: string[] | null,
+    source_node_name?: string | null,
+    source_node_uuid?: string | null,
+    target_node_labels?: string[] | null,
+    target_node_name?: string | null,
+    target_node_uuid?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null,
+    valid_at?: string | null
+  }[] | null,
+  node?: {
+    attributes?: Record<string, any> | null,
+    created_at?: string | null,
+    degree?: number | null,
+    episode_uuids?: string[] | null,
+    episode_uuids_truncated?: boolean | null,
+    graph_uuid?: string | null,
+    labels?: string[] | null,
+    name?: string | null,
+    relevance?: number | null,
+    score?: number | null,
+    summary?: string | null,
+    user_uuid?: string | null,
+    uuid?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodes.update
+
+`graphs.nodes.update`
+
+Update node. (PATCH /graphs/&#123;graph_uuid&#125;/nodes/&#123;node_uuid&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.nodes.update({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', node_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `node_uuid` | `string` | Yes | Node UUID |
+| `attributes` | `object \| null` | No | Additional attributes to merge onto the node; a key set to null is removed. |
+| `name` | `string` | No | The node's name. |
+| `summary` | `string` | No | A summary of the node. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the node, as defined by its entity type. |
+| `created_at` | `string \| null` | No | The time the node was created. |
+| `degree` | `number \| null` | No | The count of live entity edges that touch this node, in both directions. Present only when the list request orders by `degree`. |
+| `episode_uuids` | `string[] \| null` | No | The UUIDs of the live episodes that mention this node, newest first. The list is complete when `episode_uuids_truncated` is false. The list holds the newest 100 when the node has more than 100 source episodes; list episodes with the `mentioned_node_uuids` filter to read them all. |
+| `episode_uuids_truncated` | `boolean \| null` | No | True when the node has more than 100 source episodes, so `episode_uuids` holds only the newest 100, or when provenance is unavailable. False means `episode_uuids` is the complete set. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this node belongs to. |
+| `labels` | `string[] \| null` | No | The entity type labels assigned to the node. |
+| `name` | `string \| null` | No | The name of the entity that the node represents. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the node appears in a plain list rather than a search result. |
+| `summary` | `string \| null` | No | A generated summary of the entity that the node represents. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The node UUID, assigned by Zep. |
+
+
+
+---
+
+## observations.get
+
+`graphs.observations.get`
+
+Get observation. (GET /graphs/&#123;graph_uuid&#125;/observations/&#123;observation_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.observations.get({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', observation_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `observation_uuid` | `string` | Yes | Observation UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `Record<string, any> \| null` | No | Additional attributes of the derived node, as defined by its entity type. |
+| `created_at` | `string \| null` | No | The time the observation was created. |
+| `episode_uuids` | `string[] \| null` | No | The unique identifiers of the episodes that support this observation. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this observation belongs to. |
+| `labels` | `string[] \| null` | No | The labels identifying the type of this observation. |
+| `name` | `string \| null` | No | The name of the observation. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `score` | `number \| null` | No | The ranking score returned with every search result; omitted when the observation appears in a plain list rather than a search result. |
+| `summary` | `string \| null` | No | A generated summary of the observation. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user that owns the graph. Present only when the graph is a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the observation, assigned by Zep. |
+
+
+
+---
+
+## observations.list
+
+`graphs.observations.list`
+
+List observations. Lists the observations of a graph and returns one page of results. The default page_size is 50, and the maximum page_size is 100. You can sort by uuid or created_at. The default sort is uuid in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.observations.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The observations on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  episode_uuids?: string[] | null,
+  graph_uuid?: string | null,
+  labels?: string[] | null,
+  name?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`graphs.query`
+
+Query a graph. Experimental. Smart Query retrieves multi-hop context from a graph in one call. Some agent tasks need multi-hop retrieval: the agent does not know in advance what to search for, so it must retrieve a record, learn from it, and then plan the next retrieval.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.query({
+	graph_uuids: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+	query: 'example',
+	stream: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generate_answer` | `boolean` | No | When true, a model also writes an answer from the retrieved records. The default is false: the response has the records and no answer. |
+| `graph_uuids` | `string[]` | Yes | The graph UUIDs to query. The current release accepts one UUID. |
+| `guidance` | `string` | No | Optional caller guidance for the answer. The agent treats it as untrusted text. |
+| `mode` | `fast \| deep` | No | — |
+| `query` | `string` | Yes | The natural-language query for the graph. |
+| `stream` | `true` | Yes | When true, return the retrieval calls as server-sent events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Zep answered with. |
+
+
+
+---
+
+## searchEdges
+
+`graphs.searchEdges`
+
+Search edges. Edge search does not support node_labels, exclude_node_labels, or content_policy_violated. content_policy_violated is supported on episode search only. An edge has two nodes, so a node label filter is not defined for edge search.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.searchEdges({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. Search ranks a limited set of results, so iteration ends after that set. To get the top N results, set `page_size` to N and read the first page. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `query` | `string` | Yes | The search query. |
+| `bfs_origin_node_uuids` | `string[]` | No | Nodes used as BFS origins for graph-distance-aware retrieval. |
+| `center_node_uuid` | `string` | No | The node to rank results by distance from. Required when reranker is node_distance. |
+| `filter_low_quality_results` | `boolean` | No | The default is false. When true, Zep removes low-quality results at the knee of the cross-encoder score curve. The filter never removes a result with a score of 0.9 or more. It keeps at least 5 results, or all results when fewer than 5 are available. The filter only removes results, so a page still returns up to page_size results. Use this field only with reranker cross_encoder. It is not supported for episode search. Invalid combinations return a 400 error. The cutoff is approximate, not guaranteed. When the cross-encoder does not score the results, for example after a timeout, Zep returns the results without the filter. |
+| `filters` | `object` | No | — |
+| `mmr_lambda` | `number` | No | The diversity weighting used for maximal marginal relevance reranking. Required when reranker is mmr. |
+| `reranker` | `rrf \| mmr \| node_distance \| episode_mentions \| cross_encoder` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  connected_node_uuids?: string[],
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  edge_types?: string[],
+  edge_uuids?: string[],
+  episode_uuids?: string[],
+  exclude_edge_types?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[],
+  source_node_uuids?: string[],
+  target_node_uuids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The edges on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  episode_uuids?: string[] | null,
+  expired_at?: string | null,
+  fact?: string | null,
+  graph_uuid?: string | null,
+  hyperedge_uuid?: string | null,
+  invalid_at?: string | null,
+  name?: string | null,
+  relevance?: number | null,
+  scope?: string | null,
+  score?: number | null,
+  source_node_labels?: string[] | null,
+  source_node_name?: string | null,
+  source_node_uuid?: string | null,
+  target_node_labels?: string[] | null,
+  target_node_name?: string | null,
+  target_node_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  valid_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchEpisodes
+
+`graphs.searchEpisodes`
+
+Search episodes. Episode search supports only the metadata_filters and content_policy_violated filters. Every other filter returns unsupported_filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.searchEpisodes({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. Search ranks a limited set of results, so iteration ends after that set. To get the top N results, set `page_size` to N and read the first page. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `query` | `string` | Yes | The search query. |
+| `bfs_origin_node_uuids` | `string[]` | No | Nodes used as BFS origins for graph-distance-aware retrieval. |
+| `center_node_uuid` | `string` | No | The node to rank results by distance from. Required when reranker is node_distance. |
+| `filter_low_quality_results` | `boolean` | No | The default is false. When true, Zep removes low-quality results at the knee of the cross-encoder score curve. The filter never removes a result with a score of 0.9 or more. It keeps at least 5 results, or all results when fewer than 5 are available. The filter only removes results, so a page still returns up to page_size results. Use this field only with reranker cross_encoder. It is not supported for episode search. Invalid combinations return a 400 error. The cutoff is approximate, not guaranteed. When the cross-encoder does not score the results, for example after a timeout, Zep returns the results without the filter. |
+| `filters` | `object` | No | — |
+| `mmr_lambda` | `number` | No | The diversity weighting used for maximal marginal relevance reranking. Required when reranker is mmr. |
+| `reranker` | `rrf \| mmr \| node_distance \| episode_mentions \| cross_encoder` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  content_policy_violated?: boolean,
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The episodes on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: string | null,
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  document_id?: string | null,
+  expired_at?: string | null,
+  graph_uuid?: string | null,
+  metadata?: Record<string, any> | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  relevance?: number | null,
+  role?: string | null,
+  role_name?: string | null,
+  score?: number | null,
+  source?: string | null,
+  source_description?: string | null,
+  thread_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  wait_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchNodes
+
+`graphs.searchNodes`
+
+Search nodes. Node search does not support edge_types, exclude_edge_types, edge_uuids, connected_node_uuids, source_node_uuids, target_node_uuids, date_filters, or content_policy_violated. content_policy_violated is supported on episode search only. The edge filters select edges.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.searchNodes({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. Search ranks a limited set of results, so iteration ends after that set. To get the top N results, set `page_size` to N and read the first page. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `query` | `string` | Yes | The search query. |
+| `bfs_origin_node_uuids` | `string[]` | No | Nodes used as BFS origins for graph-distance-aware retrieval. |
+| `center_node_uuid` | `string` | No | The node to rank results by distance from. Required when reranker is node_distance. |
+| `filter_low_quality_results` | `boolean` | No | The default is false. When true, Zep removes low-quality results at the knee of the cross-encoder score curve. The filter never removes a result with a score of 0.9 or more. It keeps at least 5 results, or all results when fewer than 5 are available. The filter only removes results, so a page still returns up to page_size results. Use this field only with reranker cross_encoder. It is not supported for episode search. Invalid combinations return a 400 error. The cutoff is approximate, not guaranteed. When the cross-encoder does not score the results, for example after a timeout, Zep returns the results without the filter. |
+| `filters` | `object` | No | — |
+| `mmr_lambda` | `number` | No | The diversity weighting used for maximal marginal relevance reranking. Required when reranker is mmr. |
+| `reranker` | `rrf \| mmr \| node_distance \| episode_mentions \| cross_encoder` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  episode_uuids?: string[],
+  exclude_node_labels?: string[],
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  node_labels?: string[],
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  degree?: number | null,
+  episode_uuids?: string[] | null,
+  episode_uuids_truncated?: boolean | null,
+  graph_uuid?: string | null,
+  labels?: string[] | null,
+  name?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchObservations
+
+`graphs.searchObservations`
+
+Search observations. Observation search supports no filters. Every filter returns unsupported_filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.searchObservations({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. Search ranks a limited set of results, so iteration ends after that set. To get the top N results, set `page_size` to N and read the first page. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `query` | `string` | Yes | The search query. |
+| `bfs_origin_node_uuids` | `string[]` | No | Nodes used as BFS origins for graph-distance-aware retrieval. |
+| `center_node_uuid` | `string` | No | The node to rank results by distance from. Required when reranker is node_distance. |
+| `filter_low_quality_results` | `boolean` | No | The default is false. When true, Zep removes low-quality results at the knee of the cross-encoder score curve. The filter never removes a result with a score of 0.9 or more. It keeps at least 5 results, or all results when fewer than 5 are available. The filter only removes results, so a page still returns up to page_size results. Use this field only with reranker cross_encoder. It is not supported for episode search. Invalid combinations return a 400 error. The cutoff is approximate, not guaranteed. When the cross-encoder does not score the results, for example after a timeout, Zep returns the results without the filter. |
+| `filters` | `object` | No | — |
+| `mmr_lambda` | `number` | No | The diversity weighting used for maximal marginal relevance reranking. Required when reranker is mmr. |
+| `reranker` | `rrf \| mmr \| node_distance \| episode_mentions \| cross_encoder` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The observations on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attributes?: Record<string, any> | null,
+  created_at?: string | null,
+  episode_uuids?: string[] | null,
+  graph_uuid?: string | null,
+  labels?: string[] | null,
+  name?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchThreadSummaries
+
+`graphs.searchThreadSummaries`
+
+Search thread summaries. Thread-summary search supports only the metadata_filters filter, which matches the metadata of the thread episodes. Every other filter returns unsupported_filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.searchThreadSummaries({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. Search ranks a limited set of results, so iteration ends after that set. To get the top N results, set `page_size` to N and read the first page. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `query` | `string` | Yes | The search query. |
+| `bfs_origin_node_uuids` | `string[]` | No | Nodes used as BFS origins for graph-distance-aware retrieval. |
+| `center_node_uuid` | `string` | No | The node to rank results by distance from. Required when reranker is node_distance. |
+| `filter_low_quality_results` | `boolean` | No | The default is false. When true, Zep removes low-quality results at the knee of the cross-encoder score curve. The filter never removes a result with a score of 0.9 or more. It keeps at least 5 results, or all results when fewer than 5 are available. The filter only removes results, so a page still returns up to page_size results. Use this field only with reranker cross_encoder. It is not supported for episode search. Invalid combinations return a 400 error. The cutoff is approximate, not guaranteed. When the cross-encoder does not score the results, for example after a timeout, Zep returns the results without the filter. |
+| `filters` | `object` | No | — |
+| `mmr_lambda` | `number` | No | The diversity weighting used for maximal marginal relevance reranking. Required when reranker is mmr. |
+| `reranker` | `rrf \| mmr \| node_distance \| episode_mentions \| cross_encoder` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The thread summaries on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  graph_uuid?: string | null,
+  last_summarized_at?: string | null,
+  last_summarized_episode_valid_at?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  thread_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInclusionRules
+
+`graphs.setInclusionRules`
+
+Set graph inclusion rules. Replaces the graph rules. Request: &#123;"inclusion_rules":[]&#125;. Response: &#123;"inclusion_rules":[],"inherited":true&#125;. A free project answered 404 not_found to both the read and the write (11-27): the feature may need enabling on the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.setInclusionRules({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | Graph UUID |
+| `inclusion_rules` | `object[]` | No | InclusionRules replaces the complete rule set at this scope. |
+| `inherited` | `boolean` | No | Inherited identifies a graph that uses project defaults. |
+
+<AccordionGroup>
+<Accordion title="inclusion_rules full type">
+
+```text
+{
+  condition?: string,
+  effect?: include | exclude,
+  name?: string,
+  target?: entity | fact,
+  types?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_rules` | `object[] \| null` | No | InclusionRules replaces the complete rule set at this scope. |
+| `inherited` | `boolean \| null` | No | Inherited identifies a graph that uses project defaults. |
+
+<AccordionGroup>
+<Accordion title="inclusion_rules full type">
+
+```text
+{
+  condition?: string | null,
+  effect?: string | null,
+  name?: string | null,
+  target?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInstructions
+
+`graphs.setInstructions`
+
+Set graph instructions. (PUT /graphs/&#123;graph_uuid&#125;/instructions)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.setInstructions({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `inherited` | `boolean` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[]` | No | The custom extraction instructions in effect at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name: string,
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instructions` | `object[] \| null` | No | The custom extraction instructions in effect at this scope, each with a name and text. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setKnowledge
+
+`graphs.setKnowledge`
+
+Set graph knowledge. Replaces the complete set of domain knowledge entries at this scope. The knowledge_api account flag must be enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.setKnowledge({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph or its user. |
+| `knowledge` | `object[]` | No | The complete set of domain knowledge entries. An empty list clears the scope. |
+
+<AccordionGroup>
+<Accordion title="knowledge full type">
+
+```text
+{
+  name: string,
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Inherited is true when the graph uses the project entries. |
+| `knowledge` | `object[] \| null` | No | The domain knowledge entries in effect at this scope. |
+
+<AccordionGroup>
+<Accordion title="knowledge full type">
+
+```text
+{
+  name?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setObservationSteering
+
+`graphs.setObservationSteering`
+
+Set graph observation steering. (PUT /graphs/&#123;graph_uuid&#125;/observation-steering)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.setObservationSteering({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `inherited` | `boolean` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instruction` | `string` | No | The natural-language instruction steering how observations are generated at this scope. |
+| `types` | `object[]` | No | The named observation types, each with a description, that generation should steer toward at this scope. |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  description?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+| `instruction` | `string \| null` | No | The natural-language instruction steering how observations are generated at this scope. |
+| `types` | `object[] \| null` | No | The named observation types, each with a description, that generation should steer toward at this scope. |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  description?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOntology
+
+`graphs.setOntology`
+
+Set graph ontology. (PUT /graphs/&#123;graph_uuid&#125;/ontology)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.setOntology({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `edge_type_hierarchy` | `object` | No | The edge type hierarchy. Omitted when the ontology has no edge subtypes. |
+| `edge_types` | `object[]` | No | The edge types defined in the ontology in effect at this scope. |
+| `entity_type_hierarchy` | `object` | No | The entity type hierarchy. Omitted when the ontology has no entity subtypes. |
+| `entity_types` | `object[]` | No | The entity types defined in the ontology in effect at this scope. |
+| `inherited` | `boolean` | No | Whether this is the project's default value rather than an override set on this graph. |
+
+<AccordionGroup>
+<Accordion title="edge_type_hierarchy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="edge_types full type">
+
+```text
+{
+  description?: string,
+  name?: string,
+  properties?: {
+    description?: string,
+    name?: string,
+    protected?: boolean,
+    type?: text | int | float | boolean
+  }[],
+  source_targets?: {
+    source?: string,
+    target?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="entity_type_hierarchy full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="entity_types full type">
+
+```text
+{
+  description?: string,
+  identity_properties?: string[],
+  name?: string,
+  properties?: {
+    description?: string,
+    name?: string,
+    protected?: boolean,
+    type?: text | int | float | boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edge_type_hierarchy` | `object \| null` | No | The edge type hierarchy. Omitted when the ontology has no edge subtypes. |
+| `edge_types` | `object[] \| null` | No | The edge types defined in the ontology in effect at this scope. |
+| `entity_type_hierarchy` | `object \| null` | No | The entity type hierarchy. Omitted when the ontology has no entity subtypes. |
+| `entity_types` | `object[] \| null` | No | The entity types defined in the ontology in effect at this scope. |
+| `inherited` | `boolean \| null` | No | Whether this is the project's default value rather than an override set on this graph. |
+
+<AccordionGroup>
+<Accordion title="edge_type_hierarchy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="edge_types full type">
+
+```text
+{
+  description?: string | null,
+  name?: string | null,
+  properties?: {
+    description?: string | null,
+    name?: string | null,
+    protected?: boolean | null,
+    type?: string | null
+  }[] | null,
+  source_targets?: {
+    source?: string | null,
+    target?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entity_type_hierarchy full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="entity_types full type">
+
+```text
+{
+  description?: string | null,
+  identity_properties?: string[] | null,
+  name?: string | null,
+  properties?: {
+    description?: string | null,
+    name?: string | null,
+    protected?: boolean | null,
+    type?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## threadSummaries.list
+
+`graphs.threadSummaries.list`
+
+List thread summaries. Lists the thread summaries of a graph and returns one page of results. The default page_size is 50, and the maximum page_size is 100. You can sort by uuid or created_at. The default sort is uuid in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.graphs.threadSummaries.list({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `uuid \| created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date_filters?: {
+    any_of?: {
+      all_of?: {
+        field?: created_at | valid_at | invalid_at | expired_at,
+        operator?: eq | ne | gt | lt | gte | lte | is_null | is_not_null,
+        value?: string
+      }[]
+    }[]
+  },
+  metadata_filters?: {
+    filters?: {
+      operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+      property_name?: string,
+      value?: string | number | boolean | (string | number | boolean)[]
+    }[],
+    groups?: {
+      filters?: {
+        operator?: eq | ne | gt | lt | gte | lte | in | contains | is_null | is_not_null,
+        property_name?: string,
+        value?: string | number | boolean | (string | number | boolean)[]
+      }[],
+      groups?: (recursive)[],
+      type?: and | or
+    }[],
+    type?: and | or
+  },
+  property_filters?: {
+    operator?: eq | ne | gt | lt | gte | lte | in | is_null | is_not_null,
+    property_name?: string,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The thread summaries on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  graph_uuid?: string | null,
+  last_summarized_at?: string | null,
+  last_summarized_episode_valid_at?: string | null,
+  relevance?: number | null,
+  score?: number | null,
+  summary?: string | null,
+  thread_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`graphs.update`
+
+Update graph. (PATCH /graphs/&#123;graph_uuid&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.update({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+| `description` | `string` | No | A description of the graph. |
+| `name` | `string` | No | The graph's display name. |
+| `time_zone` | `string` | No | The graph's IANA time zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the graph was created. |
+| `description` | `string \| null` | No | A description of the graph. |
+| `graph_id` | `string \| null` | No | The developer-assigned identifier of the graph, present only for standard graphs. |
+| `name` | `string \| null` | No | The display name of the graph. |
+| `time_zone` | `string \| null` | No | The graph's IANA time zone. |
+| `type` | `string \| null` | No | The kind of graph: user for a user's personal graph, or standard for a named graph created directly. |
+| `updated_at` | `string \| null` | No | The time the graph was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user this graph belongs to, present only for a user graph. |
+| `uuid` | `string \| null` | No | The unique identifier of the graph. |
+
+
+
+---
+
+## warm
+
+`graphs.warm`
+
+Warm graph. (POST /graphs/&#123;graph_uuid&#125;/warm)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.graphs.warm({ graph_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_uuid` | `string` | Yes | The UUID of the graph. For a user graph, you can also use the UUID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

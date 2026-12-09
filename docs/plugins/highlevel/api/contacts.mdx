@@ -1,0 +1,2504 @@
+---
+title: "HighLevel API: Contacts"
+sidebarTitle: "Contacts"
+description: "HighLevel API reference for Contacts: 31 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appointments.list
+
+`contacts.appointments.list`
+
+Get Appointments for Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.appointments.list({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of appointments |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  calendarId?: string | null,
+  status?: string | null,
+  title?: string | null,
+  assignedUserId?: string | null,
+  notes?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  address?: string | null,
+  locationId?: string | null,
+  contactId?: string | null,
+  groupId?: string | null,
+  appointmentStatus?: string | null,
+  users?: string[] | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  assignedResources?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkBusiness.create
+
+`contacts.bulkBusiness.create`
+
+Add/Remove Contacts From Business.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.bulkBusiness.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	ids: ['doc_8f2k1x9q'],
+	businessId: '5DP4iH6HLkQsiKESj6rh',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `ids` | `string[]` | Yes | List of contact Ids to update (maximum 50) |
+| `businessId` | `string \| null` | Yes | Business Id to assign to contacts. Pass null to remove business association. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the bulk update was successful |
+| `ids` | `string[] \| null` | No | List of contact Ids that were updated |
+
+
+
+---
+
+## bulkTagsUpdate.create
+
+`contacts.bulkTagsUpdate.create`
+
+Update Contacts Tags.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.bulkTagsUpdate.create({
+	type: 'add',
+	contacts: ['ocQHyuzHvysMo5N5VsXc'],
+	tags: ['Primary Tag'],
+	locationId: '5DP41231LkQsiKESj6rh',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `add \| remove` | Yes | — |
+| `contacts` | `string[]` | Yes | list of contact ids to be processed |
+| `tags` | `string[]` | Yes | list of tags to be added or removed |
+| `locationId` | `string` | Yes | location id from where the bulk request is executed |
+| `removeAllTags` | `boolean` | No | Option to implement remove all tags. if true, all tags will be removed from the contacts. Can only be used with remove type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | Indicates if the operation was successful |
+| `errorCount` | `number \| null` | No | Number of errors encountered during the operation |
+| `responses` | `string[] \| null` | No | Responses for each contact processed |
+
+
+
+---
+
+## campaigns.create
+
+`contacts.campaigns.create`
+
+Add Contact to Campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.contacts.campaigns.create({ contactId: 'ocQHyuzHvysMo5N5VsXc', campaignId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `campaignId` | `string` | Yes | Campaign Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the campaign operation was successful |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## campaigns.delete
+
+`contacts.campaigns.delete`
+
+Remove Contact From Campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.campaigns.delete({ contactId: 'ocQHyuzHvysMo5N5VsXc', campaignId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `campaignId` | `string` | Yes | Campaign Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the campaign operation was successful |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## campaigns.deleteAll
+
+`contacts.campaigns.deleteAll`
+
+Remove Contact From Every Campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.campaigns.deleteAll({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the campaign operation was successful |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create Contact (POST /contacts/).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.create({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | First name of the contact |
+| `lastName` | `string \| null` | No | Last name of the contact |
+| `name` | `string \| null` | No | Full name of the contact |
+| `email` | `string \| null` | No | Email address of the contact |
+| `locationId` | `string` | Yes | Location Id the contact should be created under |
+| `gender` | `string` | No | Gender of the contact. Before v4, Create, Update and Upsert accept it, and the contact returned by Get, lookup, duplicate search and the write responses includes it; Search results do not. Deprecated: from v4 on it is neither accepted nor returned, so store gender in a contact custom field instead. |
+| `phone` | `string \| null` | No | Phone number of the contact. Phone numbers in `phone` and `additionalPhones` are saved in E.164 format, for example `+14155550123`. Send E.164 when you can. A number without a country code is read as a number in the `country` you send. If you do not send `country`, the contact's saved country is used on update, then the location's country, then US. Spaces, dashes and brackets are removed. |
+| `address1` | `string \| null` | No | Street address of the contact |
+| `city` | `string \| null` | No | City of the contact |
+| `state` | `string \| null` | No | State of the contact |
+| `postalCode` | `string \| null` | No | Postal code of the contact. A number is saved as a string. On update, send `null` to remove it. An empty string leaves it unchanged. |
+| `website` | `string \| null` | No | Website URL of the contact |
+| `timezone` | `string \| null` | No | Timezone of the contact |
+| `dnd` | `boolean` | No | Global Do Not Disturb switch for all channels; `true` blocks every channel irrespective of current `dndSettings`, and it does not add or change any `dndSettings` entry |
+| `dndSettings` | `object` | No | Per-channel DND settings, independent of the global `dnd` switch; channel keys are `Call`, `Email`, `SMS`, `WhatsApp`, `GMB` and `FB` on this Version, and lowercase keys are rejected with 422. Channels you leave out keep their current status. The `permanent` status is normally set by the platform, for example after an SMS opt-out. Through this API: - Create Contact, and Upsert when it creates a contact, reject `permanent` on any channel with 401. - Update Contact, and Upsert when it updates a contact, can set `Email` to `permanent` and can change a `permanent` `Email` back to `active` or `inactive`. - Changing `SMS` or `WhatsApp` to or from `permanent` returns 401. Changing `Call`, `GMB` or `FB` to or from `permanent` returns 400. - Sending `permanent` for a channel that is already `permanent` is accepted. The status stays `permanent`, and the `message` and `code` of the channel are replaced with the values you send. |
+| `inboundDndSettings` | `object` | No | Do Not Disturb for inbound communication from the contact, independent of `dnd` and `dndSettings`; only the `all` key is accepted, with status `active` or `inactive`, and any other key is rejected with 422 |
+| `tags` | `string[]` | No | List of tags to assign to the contact |
+| `customFields` | `object[]` | No | List of custom field values to assign to the contact |
+| `source` | `string` | No | Source from which the contact was created |
+| `dateOfBirth` | `string \| null` | No | The birth date of the contact. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, YYYY_MM_DD, MM_DD_YYYY |
+| `country` | `string \| null` | No | Country of the contact, as an ISO 3166-1 alpha-2 code, for example `US` or `GB`. The code is not case-sensitive, and the English country name (or `UK`) is also accepted. Either way, the upper-case code is saved. An empty string, or any other value, is rejected with 422. A phone number sent without a country code is read as a number in this country. When a contact is created without a country, the location's country is saved, or the agency's country if the location has none. |
+| `companyName` | `string \| null` | No | Company name of the contact |
+| `assignedTo` | `string` | No | User's Id |
+| `additionalEmails` | `object[]` | No | ⚠️ Always send the primary together with the additionals (email with additionalEmails). Array of &#123; email &#125;, maximum 10. `email` stays the contact's primary email. Additional values are extra addresses on the same contact. If the location has uniqueness check enabled on email and any email you send (primary or additional) already belongs to another contact, the request fails with BadRequest (400) and nothing is saved. |
+| `additionalPhones` | `object[]` | No | ⚠️ Always send the primary together with the additionals (phone with additionalPhones). Array of &#123; phone, phoneLabel? &#125;, maximum 10. `phoneLabel` is one of Home, Work, Mobile, Landline. `phone` stays the contact's primary phone. Additional values are extra numbers on the same contact. If the location has uniqueness check enabled on phone and any phone number you send (primary or additional) already belongs to another contact, the request fails with BadRequest (400) and nothing is saved. |
+| `type` | `string` | No | Contact type. One of the options of the location's Contact Type field (`lead` and `customer` by default), matched by option value or option name, ignoring case. When it is not sent, or matches no option, the contact gets the first option. |
+
+<AccordionGroup>
+<Accordion title="dndSettings full type">
+
+```text
+{
+  Call?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  Email?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  SMS?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  WhatsApp?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  GMB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  FB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inboundDndSettings full type">
+
+```text
+{
+  all?: {
+    status: active | inactive,
+    message?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+(
+  {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: {
+    },
+    field_value?: {
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="additionalEmails full type">
+
+```text
+{
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="additionalPhones full type">
+
+```text
+{
+  phone: string,
+  phoneLabel?: Home | Work | Mobile | Landline
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | The newly created contact |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  gender?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  deleted?: boolean | null,
+  tags?: string[] | null,
+  type?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  locationId?: string | null,
+  firstName?: string | null,
+  firstNameLowerCase?: string | null,
+  fullNameLowerCase?: string | null,
+  lastName?: string | null,
+  lastNameLowerCase?: string | null,
+  email?: string | null,
+  emailLowerCase?: string | null,
+  bounceEmail?: boolean | null,
+  unsubscribeEmail?: boolean | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  dnd?: boolean | null,
+  dndSettings?: {
+    Call?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    Email?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    SMS?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    WhatsApp?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    GMB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    FB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  phone?: string | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  address1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  website?: string | null,
+  source?: string | null,
+  companyName?: string | null,
+  dateOfBirth?: string | null,
+  birthMonth?: number | null,
+  birthDay?: number | null,
+  lastSessionActivityAt?: string | null,
+  offers?: string[] | null,
+  products?: string[] | null,
+  businessId?: string | null,
+  assignedTo?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete Contact (DELETE /contacts/&#123;contactId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.delete({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Unique identifier of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the delete operation succeeded |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## findDuplicate
+
+`contacts.findDuplicate`
+
+Get Duplicate Contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.findDuplicate({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `number` | `string` | No | Phone number to look for. URL-encode it, so `+14155550123` becomes `%2B14155550123`. |
+| `email` | `string` | No | Email — URL-encoded. E.g. test+abc@gmail.com → test%2Babc%40gmail.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | The matching contact in the same shape as the Get Contact response, or `null` when no duplicate was found |
+| `matchingField` | `string \| null` | No | Field the duplicate was matched on. Absent when no duplicate was found. A match on `email` is reported as `contactId` (historical naming). |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  emailLowerCase?: string | null,
+  timezone?: string | null,
+  companyName?: string | null,
+  phone?: string | null,
+  dnd?: boolean | null,
+  type?: string | null,
+  source?: string | null,
+  assignedTo?: string | null,
+  address1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  website?: string | null,
+  tags?: string[] | null,
+  dateOfBirth?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  attachments?: string[] | null,
+  ssn?: string | null,
+  gender?: string | null,
+  keyword?: string | null,
+  firstNameLowerCase?: string | null,
+  fullNameLowerCase?: string | null,
+  lastNameLowerCase?: string | null,
+  lastActivity?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  businessId?: string | null,
+  attributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  lastAttributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  visitorId?: string | null,
+  phoneLabel?: string | null,
+  inboundDndSettings?: {
+    all?: {
+      status?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  review?: {
+    reviewEmailSent?: number | null,
+    reviewSmsSent?: number | null
+  } | null,
+  scoring?: Record<string, number> | null,
+  profilePhoto?: string | null,
+  externalImportMetaData?: {
+    importRequestId?: string | null,
+    appId?: string | null,
+    appName?: string | null,
+    userId?: string | null
+  } | null,
+  skipEmailVerification?: boolean | null,
+  dndSettings?: {
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## followers.create
+
+`contacts.followers.create`
+
+Add Followers (POST /contacts/&#123;contactId&#125;/followers).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.followers.create({
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	followers: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `followers` | `string[]` | Yes | List of user Ids to follow or unfollow the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `followers` | `string[] \| null` | No | Current followers after the operation |
+| `followersAdded` | `string[] \| null` | No | Followers that were added |
+
+
+
+---
+
+## followers.deleteMany
+
+`contacts.followers.deleteMany`
+
+Remove Followers (DELETE /contacts/&#123;contactId&#125;/followers).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.followers.deleteMany({
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	followers: ['Quarterly planning'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `followers` | `string[]` | Yes | List of user Ids to follow or unfollow the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `followers` | `string[] \| null` | No | Current followers after the operation |
+| `followersRemoved` | `string[] \| null` | No | Followers that were removed |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Get Contact (GET /contacts/&#123;contactId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.get({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | Contact details |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  emailLowerCase?: string | null,
+  timezone?: string | null,
+  companyName?: string | null,
+  phone?: string | null,
+  dnd?: boolean | null,
+  dndSettings?: {
+    Call?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    Email?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    SMS?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    WhatsApp?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    GMB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    FB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  source?: string | null,
+  assignedTo?: string | null,
+  address1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  website?: string | null,
+  tags?: string[] | null,
+  dateOfBirth?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  attachments?: string[] | null,
+  ssn?: string | null,
+  gender?: string | null,
+  keyword?: string | null,
+  firstNameLowerCase?: string | null,
+  fullNameLowerCase?: string | null,
+  lastNameLowerCase?: string | null,
+  lastActivity?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  businessId?: string | null,
+  attributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  lastAttributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  visitorId?: string | null,
+  phoneLabel?: string | null,
+  inboundDndSettings?: {
+    all?: {
+      status?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  review?: {
+    reviewEmailSent?: number | null,
+    reviewSmsSent?: number | null
+  } | null,
+  scoring?: Record<string, number> | null,
+  profilePhoto?: string | null,
+  externalImportMetaData?: {
+    importRequestId?: string | null,
+    appId?: string | null,
+    appName?: string | null,
+    userId?: string | null
+  } | null,
+  skipEmailVerification?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByBusiness
+
+`contacts.listByBusiness`
+
+Get Contacts By BusinessId.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.listByBusiness({ businessId: '5DP4iH6HLkQsiKESj6rh', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | Business Id |
+| `limit` | `string` | No | Maximum number of records per page (up to 100, default 25) |
+| `locationId` | `string` | Yes | Location Id |
+| `skip` | `string` | No | Number of records to skip |
+| `query` | `string` | No | Matches the start of the contact's name, company name, email or tag, or of the phone number when the value is a number. |
+| `startAfter` | `string \| string[]` | No | Cursor for the next page. Copy the `startAfter` value of the last contact in the previous response. It holds two values: the contact's indexed name and its contact identifier. - Send it as one comma-separated string (`startAfter=eleanor sakai,xurJiljRhcxpwRYXbxUU`) or as the parameter repeated twice (`startAfter=eleanor sakai&startAfter=xurJiljRhcxpwRYXbxUU`). - Use the repeated form when the name contains a comma. - When `startAfter` is sent, `skip` is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | Contacts linked to the business for this page, sorted by name. |
+| `count` | `number \| null` | No | Total number of contacts that match the request across all pages, not the number of contacts in this page. Not returned by default. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  _id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  assignedTo?: string | null,
+  startAfter?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.create
+
+`contacts.notes.create`
+
+Create Note (POST /contacts/&#123;contactId&#125;/notes).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.notes.create({ contactId: 'ocQHyuzHvysMo5N5VsXc', body: 'By submitting...' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `userId` | `string` | No | User Id of the note author |
+| `body` | `string` | Yes | Body content of the note |
+| `title` | `string` | No | Title of the note |
+| `color` | `string` | No | Hex color code for the note |
+| `pinned` | `boolean` | No | Whether the note is pinned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | Note details |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  bodyText?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  title?: string | null,
+  color?: string | null,
+  pinned?: boolean | null,
+  businessId?: string | null,
+  relations?: {
+    objectKey?: string | null,
+    recordId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.delete
+
+`contacts.notes.delete`
+
+Delete Note (DELETE /contacts/&#123;contactId&#125;/notes/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.notes.delete({ contactId: 'ocQHyuzHvysMo5N5VsXc', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `id` | `string` | Yes | Note Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the note was successfully deleted |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## notes.get
+
+`contacts.notes.get`
+
+Get Note (GET /contacts/&#123;contactId&#125;/notes/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.notes.get({ contactId: 'ocQHyuzHvysMo5N5VsXc', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `id` | `string` | Yes | Note Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | Note details |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  bodyText?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  title?: string | null,
+  color?: string | null,
+  pinned?: boolean | null,
+  businessId?: string | null,
+  relations?: {
+    objectKey?: string | null,
+    recordId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.list
+
+`contacts.notes.list`
+
+Get All Notes (GET /contacts/&#123;contactId&#125;/notes).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.notes.list({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[] \| null` | No | List of notes |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  bodyText?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  title?: string | null,
+  color?: string | null,
+  pinned?: boolean | null,
+  businessId?: string | null,
+  relations?: {
+    objectKey?: string | null,
+    recordId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## notes.update
+
+`contacts.notes.update`
+
+Update Note (PUT /contacts/&#123;contactId&#125;/notes/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.notes.update({ contactId: 'ocQHyuzHvysMo5N5VsXc', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `id` | `string` | Yes | Note Id |
+| `userId` | `string` | No | User Id of the note author |
+| `body` | `string` | No | Body content of the note |
+| `title` | `string` | No | Title of the note |
+| `color` | `string` | No | Hex color code for the note |
+| `pinned` | `boolean` | No | Whether the note is pinned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | Note details |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  bodyText?: string | null,
+  userId?: string | null,
+  dateAdded?: string | null,
+  contactId?: string | null,
+  title?: string | null,
+  color?: string | null,
+  pinned?: boolean | null,
+  businessId?: string | null,
+  relations?: {
+    objectKey?: string | null,
+    recordId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`contacts.search`
+
+Search Contacts (POST /contacts/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.search({ locationId: '5DP41231LkQsiKESj6rh', pageLimit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id to search in. **Required.** |
+| `pageLimit` | `number` | Yes | Number of contacts per page. **Required.** Maximum 500. |
+| `page` | `number` | No | Page number for standard pagination, starting at 1. - Standard pagination returns up to **10,000** records in total, at most 500 per request: `page × pageLimit` must not exceed 10,000. For example, `page: 20` with `pageLimit: 500` returns the last set. - To go past 10,000 records, use `searchAfter`. - ⚠️ `page` is ignored when `searchAfter` is a non-empty array: results start right after the cursor. Send one or the other. |
+| `searchAfter` | `(string \| number)[]` | No | Use this to get the next page of results. • Copy the `searchAfter` value from the last contact in the previous response and send it here unchanged. Its values can be numbers or strings. • You need it to go past the first **10,000** contacts. • When you send it, `page` is ignored. • To start from the first page, leave it out or send an empty list (`[]`). • If the response has no contacts, you have reached the end. |
+| `query` | `string` | No | Text to search for. It is matched against the contact fields marked searchable in the location's Custom Fields Settings. For email and phone, it also matches additional emails and phone numbers. Maximum 75 characters. |
+| `filters` | `object[]` | No | Filters, or groups of filters, to narrow the results. Each filter has three parts: 1. **Field**: the contact attribute the filter applies to, e.g. `firstNameLowerCase`. 2. **Operator**: the comparison to run on the field, e.g. `eq` or `contains`. 3. **Value**: the value the field is compared with; a string, number or other type that fits the field. - Each item is either a **filter** (`field`, `operator`, `value`) or a **group** (`group`: `AND` / `OR`, with nested `filters`). - ⚠️ By default every filter in the `filters` array is combined with **AND**. - Results can take a few seconds to reflect recent changes. Example: first name contains `john` and an email is set, and the city is New York or the state is California ```json [ { "group": "AND", "filters": [ { "field": "firstNameLowerCase", "operator": "contains", "value": "john" }, { "field": "email", "operator": "exists" } ] }, { "group": "OR", "filters": [ { "field": "city", "operator": "eq", "value": "New York" }, { "field": "state", "operator": "eq", "value": "California" } ] } ] ``` **Contacts changed since a time** (incremental sync): Filter `dateUpdated` using `range` with `gte` set to your last sync time. Sort by `dateUpdated` ascending and paginate using `searchAfter`. - **Time range:** `gte` and `lte` are inclusive; `gt` and `lt` are exclusive. Use ISO 8601 timestamps with a time zone (e.g., `2026-11-05T20:21:00.000Z`). `dateUpdated` has millisecond precision. - **Updates:** `dateUpdated` changes when a contact is updated, including custom field updates. Formula field recalculations do not update `dateUpdated`. - **Indexing delay:** Changes appear in search results after a delay that can vary. Start each sync from a time earlier than your previous sync time so the windows overlap, and de-duplicate by contact `id`. For more reliable tracking, periodically reconcile records or use [ContactCreate](/docs/webhook/ContactCreate) and [ContactUpdate](/docs/webhook/ContactUpdate) webhooks. - **Pagination:** To get the next page, pass the `searchAfter` value of the last returned contact unchanged. Results are not a snapshot, so contacts updated during pagination may appear more than once. To resume a later sync, filter by `dateUpdated` again instead of reusing an old `searchAfter`. - **Deletions:** Deleted contacts are excluded from results. Use the [ContactDelete](/docs/webhook/ContactDelete) webhook to track deletions. If a deleted contact is restored, its `dateUpdated` changes and the next sync returns it. |
+| `sort` | `object[]` | No | Sort order, applied in the order given. Contacts that tie are ordered by id, so `searchAfter` paging is stable. |
+| `assignedTo` | `string` | No | Only contacts assigned to this user. The same as a `filters` item on `assignedTo` with operator `eq`. |
+| `fastPagination` | `boolean` | No | Faster pagination for large result sets: the matching contacts are not counted, so the response carries `hasMore` instead of `total`. - `hasMore`: `true` when another page exists, `false` on the last page. - `total` is **not returned**. For the exact count, send the same filters without `fastPagination`; `pageLimit: 0` returns only `total`. - With `page`, the last page inside the **10,000**-result window returns `hasMore: false` even when more contacts match. Use `searchAfter` to page past it. Response without `fastPagination` (default) ```json { "contacts": [ { "id": "102goXVW3lIExEQPOnd3", "searchAfter": [ 1730700000000, "102goXVW3lIExEQPOnd3" ] } ], "total": 1245 } ``` Response with `fastPagination: true` ```json { "contacts": [ { "id": "102goXVW3lIExEQPOnd3", "searchAfter": [ 1730700000000, "102goXVW3lIExEQPOnd3" ] } ], "hasMore": true } ``` |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field?: string,
+  operator?: string,
+  value?: string | number | boolean | string[] | {
+  },
+  group?: AND | OR,
+  filters?: {
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  field?: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | List of contacts matching the search criteria. Omitted when `pageLimit` is 0. |
+| `total` | `number \| null` | No | Total number of contacts matching the search criteria. Not returned when `fastPagination` is true; for the exact count, send the same filters without `fastPagination`. |
+| `hasMore` | `boolean \| null` | No | Returned only when `fastPagination` is true, in place of `total`. `true` when another page exists, `false` on the last page. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  phoneLabel?: string | null,
+  country?: string | null,
+  address?: string | null,
+  source?: string | null,
+  type?: string | null,
+  locationId?: string | null,
+  dnd?: boolean | null,
+  state?: string | null,
+  businessName?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  tags?: string[] | null,
+  dateAdded?: string | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  phone?: string | null,
+  companyName?: string | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  dateUpdated?: string | null,
+  lastActivity?: string | null,
+  city?: string | null,
+  dateOfBirth?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  firstNameLowerCase?: string | null,
+  lastNameLowerCase?: string | null,
+  email?: string | null,
+  assignedTo?: string | null,
+  followers?: string[] | null,
+  validEmail?: boolean | null,
+  dndSettings?: {
+  } | null,
+  inboundDndSettings?: {
+  } | null,
+  website?: string | null,
+  contactName?: string | null,
+  timezone?: string | null,
+  attributionSource?: {
+    utmSource?: string | null,
+    utmKeyword?: string | null,
+    utmTerm?: string | null,
+    utmMatchtype?: string | null,
+    sessionSource?: string | null,
+    medium?: string | null,
+    mediumId?: string | null,
+    campaign?: string | null,
+    utmMedium?: string | null,
+    utmContent?: string | null,
+    gclid?: string | null,
+    fbclid?: string | null,
+    campaignId?: string | null,
+    adId?: string | null,
+    adGroupId?: string | null,
+    referrer?: string | null,
+    fbc?: string | null,
+    fbp?: string | null,
+    userAgent?: string | null,
+    ip?: string | null,
+    gaClientId?: string | null,
+    adName?: string | null,
+    gbraid?: string | null,
+    wbraid?: string | null,
+    url?: string | null,
+    adSource?: string | null
+  } | null,
+  lastAttributionSource?: {
+    utmSource?: string | null,
+    utmKeyword?: string | null,
+    utmTerm?: string | null,
+    utmMatchtype?: string | null,
+    sessionSource?: string | null,
+    medium?: string | null,
+    mediumId?: string | null,
+    campaign?: string | null,
+    utmMedium?: string | null,
+    utmContent?: string | null,
+    gclid?: string | null,
+    fbclid?: string | null,
+    campaignId?: string | null,
+    adId?: string | null,
+    adGroupId?: string | null,
+    referrer?: string | null,
+    fbc?: string | null,
+    fbp?: string | null,
+    userAgent?: string | null,
+    ip?: string | null,
+    gaClientId?: string | null,
+    adName?: string | null,
+    gbraid?: string | null,
+    wbraid?: string | null,
+    url?: string | null,
+    adSource?: string | null
+  } | null,
+  opportunities?: {
+  }[] | null,
+  postalCode?: string | null,
+  businessId?: string | null,
+  searchAfter?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags.create
+
+`contacts.tags.create`
+
+Add Tags (POST /contacts/&#123;contactId&#125;/tags).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.tags.create({
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	tags: ['Primary Tag'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `tags` | `string[]` | Yes | List of tags to add or remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | All tags on the contact after the operation |
+| `tagsAdded` | `string[] \| null` | No | Tags from the request that were not on the contact and were added by this request. Tags the contact already had are left out, so this is empty when nothing changed. |
+
+
+
+---
+
+## tags.deleteMany
+
+`contacts.tags.deleteMany`
+
+Remove Tags (DELETE /contacts/&#123;contactId&#125;/tags).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.tags.deleteMany({
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	tags: ['Primary Tag'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `tags` | `string[]` | Yes | List of tags to add or remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | Tags left on the contact after the operation |
+| `tagsRemoved` | `string[] \| null` | No | Tags from the request that were on the contact and were removed by this request. Tags that were not on the contact are left out, so this is empty when nothing changed. The tags stay on the location. |
+
+
+
+---
+
+## tasks.create
+
+`contacts.tasks.create`
+
+Create Task (POST /contacts/&#123;contactId&#125;/tasks).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.tasks.create({
+	contactId: 'ocQHyuzHvysMo5N5VsXc',
+	title: 'Welcome!',
+	dueDate: '2021-07-08T02:30:00.000Z',
+	completed: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `title` | `string` | Yes | Title of the task |
+| `body` | `string` | No | Body or description of the task |
+| `dueDate` | `string` | Yes | Due date of the task (ISO 8601 format) |
+| `completed` | `boolean` | Yes | Whether the task is completed |
+| `assignedTo` | `string` | No | User Id to whom the task is assigned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  body?: string | null,
+  assignedTo?: string | null,
+  dueDate?: string | null,
+  completed?: boolean | null,
+  contactId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.delete
+
+`contacts.tasks.delete`
+
+Delete Task (DELETE /contacts/&#123;contactId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.tasks.delete({ contactId: 'ocQHyuzHvysMo5N5VsXc', taskId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `taskId` | `string` | Yes | Task Id |
+| `deleteTask` | `boolean` | No | When `true`, deletes the task entirely. When `false` or omitted, only removes the task's association with this contact and keeps the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the task was successfully deleted |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## tasks.get
+
+`contacts.tasks.get`
+
+Get Task (GET /contacts/&#123;contactId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.tasks.get({ contactId: 'ocQHyuzHvysMo5N5VsXc', taskId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `taskId` | `string` | Yes | Task Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  body?: string | null,
+  assignedTo?: string | null,
+  dueDate?: string | null,
+  completed?: boolean | null,
+  contactId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.list
+
+`contacts.tasks.list`
+
+Get all Tasks (GET /contacts/&#123;contactId&#125;/tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.contacts.tasks.list({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | List of tasks |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  body?: string | null,
+  assignedTo?: string | null,
+  dueDate?: string | null,
+  completed?: boolean | null,
+  contactId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.update
+
+`contacts.tasks.update`
+
+Update Task (PUT /contacts/&#123;contactId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.tasks.update({ contactId: 'ocQHyuzHvysMo5N5VsXc', taskId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `taskId` | `string` | Yes | Task Id |
+| `title` | `string` | No | Title of the task |
+| `body` | `string` | No | Body or description of the task |
+| `dueDate` | `string` | No | Due date of the task (ISO 8601 format) |
+| `completed` | `boolean` | No | Whether the task is completed |
+| `assignedTo` | `string` | No | User Id to whom the task is assigned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  body?: string | null,
+  assignedTo?: string | null,
+  dueDate?: string | null,
+  completed?: boolean | null,
+  contactId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksCompleted.update
+
+`contacts.tasksCompleted.update`
+
+Update Task Completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.tasksCompleted.update({ contactId: 'ocQHyuzHvysMo5N5VsXc', taskId: 'ocQHyuzHvysMo5N5VsXc', completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `taskId` | `string` | Yes | Task Id |
+| `completed` | `boolean` | Yes | Whether the task is completed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | Task details |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  body?: string | null,
+  assignedTo?: string | null,
+  dueDate?: string | null,
+  completed?: boolean | null,
+  contactId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update Contact (PUT /contacts/&#123;contactId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.update({ contactId: 'ocQHyuzHvysMo5N5VsXc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `firstName` | `string \| null` | No | First name of the contact |
+| `lastName` | `string \| null` | No | Last name of the contact |
+| `name` | `string \| null` | No | Full name of the contact |
+| `email` | `string \| null` | No | Email address of the contact |
+| `phone` | `string \| null` | No | Phone number of the contact. Phone numbers in `phone` and `additionalPhones` are saved in E.164 format, for example `+14155550123`. Send E.164 when you can. A number without a country code is read as a number in the `country` you send. If you do not send `country`, the contact's saved country is used on update, then the location's country, then US. Spaces, dashes and brackets are removed. |
+| `address1` | `string \| null` | No | Street address of the contact |
+| `city` | `string \| null` | No | City of the contact |
+| `state` | `string \| null` | No | State of the contact |
+| `postalCode` | `string \| null` | No | Postal code of the contact. A number is saved as a string. On update, send `null` to remove it. An empty string leaves it unchanged. |
+| `website` | `string \| null` | No | Website URL of the contact |
+| `timezone` | `string \| null` | No | Timezone of the contact |
+| `dnd` | `boolean` | No | Global Do Not Disturb switch for all channels; `true` blocks every channel irrespective of current `dndSettings`, and it does not add or change any `dndSettings` entry |
+| `dndSettings` | `object` | No | Per-channel DND settings, independent of the global `dnd` switch; channel keys are `Call`, `Email`, `SMS`, `WhatsApp`, `GMB` and `FB` on this Version, and lowercase keys are rejected with 422. Channels you leave out keep their current status. The `permanent` status is normally set by the platform, for example after an SMS opt-out. Through this API: - Create Contact, and Upsert when it creates a contact, reject `permanent` on any channel with 401. - Update Contact, and Upsert when it updates a contact, can set `Email` to `permanent` and can change a `permanent` `Email` back to `active` or `inactive`. - Changing `SMS` or `WhatsApp` to or from `permanent` returns 401. Changing `Call`, `GMB` or `FB` to or from `permanent` returns 400. - Sending `permanent` for a channel that is already `permanent` is accepted. The status stays `permanent`, and the `message` and `code` of the channel are replaced with the values you send. |
+| `inboundDndSettings` | `object` | No | Do Not Disturb for inbound communication from the contact, independent of `dnd` and `dndSettings`; only the `all` key is accepted, with status `active` or `inactive`, and any other key is rejected with 422 |
+| `tags` | `string[]` | No | Replaces all of the contact's tags with this list. Tags that are not in the list are removed from the contact, and an empty array removes every tag. Leave this field out to keep the current tags. Tag names are saved in lowercase, and a tag that does not exist in the location yet is created. To add or remove tags without replacing the others, use Add Tags (`POST /contacts/{contactId}/tags`) or Remove Tags (`DELETE /contacts/{contactId}/tags`). |
+| `customFields` | `object[]` | No | List of custom field values to assign to the contact |
+| `source` | `string \| null` | No | Source from which the contact was updated |
+| `dateOfBirth` | `string \| null` | No | The birth date of the contact. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, YYYY_MM_DD, MM_DD_YYYY |
+| `gender` | `string` | No | Gender of the contact. Before v4, Create, Update and Upsert accept it, and the contact returned by Get, lookup, duplicate search and the write responses includes it; Search results do not. Deprecated: from v4 on it is neither accepted nor returned, so store gender in a contact custom field instead. |
+| `type` | `string` | No | Contact type. One of the options of the location's Contact Type field (`lead` and `customer` by default), matched by option value or option name, ignoring case. A value that matches no option does not change the contact's type. |
+| `country` | `string \| null` | No | Country of the contact, as an ISO 3166-1 alpha-2 code, for example `US` or `GB`. The code is not case-sensitive, and the English country name (or `UK`) is also accepted. Either way, the upper-case code is saved. A value that is not recognised is ignored and the current country is kept. An empty string is rejected with 422. A phone number sent without a country code is read as a number in this country. Send `null` to remove it. If the contact has no country and the request does not set one, the location's country is saved, or the agency's country if the location has none. |
+| `assignedTo` | `string \| null` | No | User's Id |
+| `additionalEmails` | `object[]` | No | ⚠️ Always send the primary together with the additionals (email with additionalEmails). Array of &#123; email &#125;, maximum 10. `email` stays the contact's primary email. Additional values are extra addresses on the same contact. If the location has uniqueness check enabled on email and any email you send (primary or additional) already belongs to another contact, the request fails with BadRequest (400) and nothing is saved. |
+| `additionalPhones` | `object[]` | No | ⚠️ Always send the primary together with the additionals (phone with additionalPhones). Array of &#123; phone, phoneLabel? &#125;, maximum 10. `phoneLabel` is one of Home, Work, Mobile, Landline. `phone` stays the contact's primary phone. Additional values are extra numbers on the same contact. If the location has uniqueness check enabled on phone and any phone number you send (primary or additional) already belongs to another contact, the request fails with BadRequest (400) and nothing is saved. |
+
+<AccordionGroup>
+<Accordion title="dndSettings full type">
+
+```text
+{
+  Call?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  Email?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  SMS?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  WhatsApp?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  GMB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  FB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inboundDndSettings full type">
+
+```text
+{
+  all?: {
+    status: active | inactive,
+    message?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+(
+  {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: {
+    },
+    field_value?: {
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="additionalEmails full type">
+
+```text
+{
+  email: string
+}[]
+```
+</Accordion>
+
+<Accordion title="additionalPhones full type">
+
+```text
+{
+  phone: string,
+  phoneLabel?: Home | Work | Mobile | Landline
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the update operation succeeded |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+| `contact` | `object \| null` | No | The updated contact details |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  emailLowerCase?: string | null,
+  timezone?: string | null,
+  companyName?: string | null,
+  phone?: string | null,
+  dnd?: boolean | null,
+  dndSettings?: {
+    Call?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    Email?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    SMS?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    WhatsApp?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    GMB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    FB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  source?: string | null,
+  assignedTo?: string | null,
+  address1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  website?: string | null,
+  tags?: string[] | null,
+  dateOfBirth?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  attachments?: string[] | null,
+  ssn?: string | null,
+  gender?: string | null,
+  keyword?: string | null,
+  firstNameLowerCase?: string | null,
+  fullNameLowerCase?: string | null,
+  lastNameLowerCase?: string | null,
+  lastActivity?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  businessId?: string | null,
+  attributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  lastAttributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  visitorId?: string | null,
+  phoneLabel?: string | null,
+  inboundDndSettings?: {
+    all?: {
+      status?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  review?: {
+    reviewEmailSent?: number | null,
+    reviewSmsSent?: number | null
+  } | null,
+  scoring?: Record<string, number> | null,
+  profilePhoto?: string | null,
+  externalImportMetaData?: {
+    importRequestId?: string | null,
+    appId?: string | null,
+    appName?: string | null,
+    userId?: string | null
+  } | null,
+  skipEmailVerification?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`contacts.upsert`
+
+Upsert Contact (POST /contacts/upsert).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.contacts.upsert({ locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string \| null` | No | First name of the contact |
+| `lastName` | `string \| null` | No | Last name of the contact |
+| `name` | `string \| null` | No | Full name of the contact |
+| `email` | `string \| null` | No | Email address of the contact |
+| `locationId` | `string` | Yes | Location Id the contact should be created under |
+| `gender` | `string` | No | Gender of the contact. Before v4, Create, Update and Upsert accept it, and the contact returned by Get, lookup, duplicate search and the write responses includes it; Search results do not. Deprecated: from v4 on it is neither accepted nor returned, so store gender in a contact custom field instead. |
+| `phone` | `string \| null` | No | Phone number of the contact. Phone numbers in `phone` and `additionalPhones` are saved in E.164 format, for example `+14155550123`. Send E.164 when you can. A number without a country code is read as a number in the `country` you send. If you do not send `country`, the contact's saved country is used on update, then the location's country, then US. Spaces, dashes and brackets are removed. |
+| `address1` | `string \| null` | No | Street address of the contact |
+| `city` | `string \| null` | No | City of the contact |
+| `state` | `string \| null` | No | State of the contact |
+| `postalCode` | `string \| null` | No | Postal code of the contact. A number is saved as a string. On update, send `null` to remove it. An empty string leaves it unchanged. |
+| `website` | `string \| null` | No | Website URL of the contact |
+| `timezone` | `string \| null` | No | Timezone of the contact |
+| `dnd` | `boolean` | No | Global Do Not Disturb switch for all channels; `true` blocks every channel irrespective of current `dndSettings`, and it does not add or change any `dndSettings` entry |
+| `dndSettings` | `object` | No | Per-channel DND settings, independent of the global `dnd` switch; channel keys are `Call`, `Email`, `SMS`, `WhatsApp`, `GMB` and `FB` on this Version, and lowercase keys are rejected with 422. Channels you leave out keep their current status. The `permanent` status is normally set by the platform, for example after an SMS opt-out. Through this API: - Create Contact, and Upsert when it creates a contact, reject `permanent` on any channel with 401. - Update Contact, and Upsert when it updates a contact, can set `Email` to `permanent` and can change a `permanent` `Email` back to `active` or `inactive`. - Changing `SMS` or `WhatsApp` to or from `permanent` returns 401. Changing `Call`, `GMB` or `FB` to or from `permanent` returns 400. - Sending `permanent` for a channel that is already `permanent` is accepted. The status stays `permanent`, and the `message` and `code` of the channel are replaced with the values you send. |
+| `inboundDndSettings` | `object` | No | Do Not Disturb for inbound communication from the contact, independent of `dnd` and `dndSettings`; only the `all` key is accepted, with status `active` or `inactive`, and any other key is rejected with 422 |
+| `tags` | `string[]` | No | Tags for the contact. When Upsert creates a contact, the contact gets these tags. When Upsert updates an existing contact, this list replaces all of the contact's tags: tags that are not in the list are removed, and an empty array removes every tag. Leave this field out to keep the current tags. Tag names are saved in lowercase, and a tag that does not exist in the location yet is created. To add or remove tags without replacing the others, use Add Tags (`POST /contacts/{contactId}/tags`) or Remove Tags (`DELETE /contacts/{contactId}/tags`). |
+| `customFields` | `object[]` | No | List of custom field values to assign to the contact |
+| `source` | `string` | No | Source from which the contact was created |
+| `dateOfBirth` | `string \| null` | No | The birth date of the contact. Supported formats: YYYY/MM/DD, MM/DD/YYYY, YYYY-MM-DD, MM-DD-YYYY, YYYY.MM.DD, MM.DD.YYYY, YYYY_MM_DD, MM_DD_YYYY |
+| `country` | `string \| null` | No | Country of the contact, as an ISO 3166-1 alpha-2 code, for example `US` or `GB`. The code is not case-sensitive, and the English country name (or `UK`) is also accepted. Either way, the upper-case code is saved. An empty string, or any other value, is rejected with 422. A phone number sent without a country code is read as a number in this country. When a contact is created without a country, the location's country is saved, or the agency's country if the location has none. |
+| `companyName` | `string \| null` | No | Company name of the contact |
+| `assignedTo` | `string` | No | User's Id |
+| `createNewIfDuplicateAllowed` | `boolean` | No | Set to `true` to always create a new contact, without looking for an existing one. This works only at a location that allows duplicate contacts (the "Allow Duplicate Contact" setting). - `true`, and the location allows duplicate contacts: Upsert creates a new contact. It does not look for a matching contact. - `true`, and the location does not allow duplicate contacts: this field is ignored. Upsert looks for a matching contact, updates it if found, and creates a new contact if not. - `false` or not sent: Upsert looks for a matching contact, updates it if found, and creates a new contact if not. This is the same whether or not the location allows duplicate contacts. See the Upsert Contact description for how a matching contact is found. |
+| `type` | `string` | No | Contact type. One of the options of the location's Contact Type field (`lead` and `customer` by default), matched by option value or option name, ignoring case. When Upsert creates the contact, a value that is not sent or matches no option gives the contact the first option. When Upsert updates a contact, a value that matches no option does not change the contact's type. |
+
+<AccordionGroup>
+<Accordion title="dndSettings full type">
+
+```text
+{
+  Call?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  Email?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  SMS?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  WhatsApp?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  GMB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  },
+  FB?: {
+    status: active | inactive | permanent,
+    message?: string,
+    code?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="inboundDndSettings full type">
+
+```text
+{
+  all?: {
+    status: active | inactive,
+    message?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+(
+  {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string,
+    field_value?: string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: number | string,
+    field_value?: number | string
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: string[],
+    field_value?: string[]
+  } | {
+    id?: string,
+    key?: string,
+    fieldValue?: {
+    },
+    field_value?: {
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new` | `boolean \| null` | No | Whether a new contact was created (true) or an existing one was updated (false) |
+| `contact` | `object \| null` | No | The upserted contact details |
+| `traceId` | `string \| null` | No | Unique trace identifier for this operation |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  locationId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  emailLowerCase?: string | null,
+  timezone?: string | null,
+  companyName?: string | null,
+  phone?: string | null,
+  dnd?: boolean | null,
+  dndSettings?: {
+    Call?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    Email?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    SMS?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    WhatsApp?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    GMB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null,
+    FB?: {
+      status?: string | null,
+      message?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  type?: string | null,
+  source?: string | null,
+  assignedTo?: string | null,
+  address1?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  website?: string | null,
+  tags?: string[] | null,
+  dateOfBirth?: string | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null,
+  attachments?: string[] | null,
+  ssn?: string | null,
+  gender?: string | null,
+  keyword?: string | null,
+  firstNameLowerCase?: string | null,
+  fullNameLowerCase?: string | null,
+  lastNameLowerCase?: string | null,
+  lastActivity?: string | null,
+  customFields?: {
+    id?: string | null,
+    value?: string | number | string[] | {
+    } | null
+  }[] | null,
+  businessId?: string | null,
+  attributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  lastAttributionSource?: {
+    url?: string | null,
+    campaign?: string | null | null,
+    utmSource?: string | null | null,
+    utmMedium?: string | null | null,
+    utmContent?: string | null | null,
+    referrer?: string | null | null,
+    campaignId?: string | null | null,
+    fbclid?: string | null | null,
+    gclid?: string | null | null,
+    msclikid?: string | null | null,
+    dclid?: string | null | null,
+    fbc?: string | null | null,
+    fbp?: string | null | null,
+    fbEventId?: string | null | null,
+    userAgent?: string | null | null,
+    ip?: string | null | null,
+    medium?: string | null | null,
+    mediumId?: string | null | null
+  } | null,
+  additionalEmails?: {
+    email?: string | null
+  }[] | null,
+  additionalPhones?: {
+    phone?: string | null,
+    phoneLabel?: string | null
+  }[] | null,
+  visitorId?: string | null,
+  phoneLabel?: string | null,
+  inboundDndSettings?: {
+    all?: {
+      status?: string | null,
+      message?: string | null
+    } | null
+  } | null,
+  review?: {
+    reviewEmailSent?: number | null,
+    reviewSmsSent?: number | null
+  } | null,
+  scoring?: Record<string, number> | null,
+  profilePhoto?: string | null,
+  externalImportMetaData?: {
+    importRequestId?: string | null,
+    appId?: string | null,
+    appName?: string | null,
+    userId?: string | null
+  } | null,
+  skipEmailVerification?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## workflow.create
+
+`contacts.workflow.create`
+
+Add Contact to Workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.contacts.workflow.create({ contactId: 'ocQHyuzHvysMo5N5VsXc', workflowId: 'f5a2ab74-4c1c-4ede-9c43-2ef1e01e0b38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `workflowId` | `string` | Yes | Workflow Id |
+| `eventStartTime` | `string` | No | Start time of the workflow event (ISO 8601 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the workflow operation was successful |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+
+## workflow.delete
+
+`contacts.workflow.delete`
+
+Delete Contact from Workflow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.contacts.workflow.delete({ contactId: 'ocQHyuzHvysMo5N5VsXc', workflowId: 'f5a2ab74-4c1c-4ede-9c43-2ef1e01e0b38' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact Id |
+| `workflowId` | `string` | Yes | Workflow Id |
+| `eventStartTime` | `string` | No | Start time of the workflow event (ISO 8601 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether the workflow operation was successful |
+| `succeded` | `boolean \| null` | No | Legacy misspelling of `succeeded`. Deprecated; use `succeeded`. |
+
+
+
+---
+

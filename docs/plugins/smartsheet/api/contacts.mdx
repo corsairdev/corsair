@@ -1,0 +1,94 @@
+---
+title: "Smartsheet API: Contacts"
+sidebarTitle: "Contacts"
+description: "Smartsheet API reference for Contacts: 2 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contacts.get`
+
+Get contact. Gets the specified contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.contacts.get({ contactId: 'AAAAATYU54QAD7_fNhTnhA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | ID of the contact being accessed. |
+| `include` | `profileImage` | No | A comma-separated list of optional elements to include in the response: * **profileImage** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Contact ID. |
+| `name` | `string \| null` | No | Contact's full name. |
+| `email` | `string \| null` | No | Contact's email address. |
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contacts. Gets a list of the user's Smartsheet contacts. &gt; **Note:** For pagination guidance, refer to Pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `modifiedSince` | `string \| number` | No | — |
+| `numericDates` | `boolean` | No | Set to `true` to use Unix timestamps--milliseconds since the Epoch (January 1, 1970, UTC)--for all date/time fields. **Important:** If you're also specifying date criteria (such as a modified since date) using another input parameter, use the same date format you're specifying here. |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | List of Contacts |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

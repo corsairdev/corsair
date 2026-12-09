@@ -1,0 +1,5928 @@
+---
+title: "Clover API: Orders, part 4 of 5"
+sidebarTitle: "Orders (4/5)"
+description: "Clover API reference for Orders, part 4 of 5: 5 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `orders.list` to `orders.removeOrderDiscount`. Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`orders.list`
+
+Gets a list of orders. Clover GET /v3/merchants/&#123;mId&#125;/orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orders.list({ mId: '3D19QN31ANYR5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `filter` | `string` | No | Filter fields to display search results: [employee.id, note, modifiedTime, orderType, touched, cardTransaction.last4, manualTransaction, employee.name, title, device.id, externalReferenceId, clientCreatedTime, total, payType, testMode, createdTime, id, state, deletedTime] `Note`: Search results for the list of orders list is restricted to the last 90 days if the filter fields include: [deletedTime, externalReferenceId, createdTime, total, payType, title, note, state, manualTransaction, cardTransaction.last4, testMode, touched] |
+| `expand` | `string` | No | Additional information provided as an expanded response: [employee, payments, refunds, credits, voids, payment.tender, payment.cardTransaction, lineItems, customers, serviceCharge, discounts, orderType, lineItems.discounts, lineItems.modifications] |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html) for the order amount. |
+| `customers` | `object[] \| null` | No | List of customers associated with this order. |
+| `employee` | `object \| null` | No | Employee who took this order. |
+| `total` | `number \| null` | No | Total price of the order. Format: Cents |
+| `externalReferenceId` | `string \| null` | No | External reference identifier for the order, such as an invoice or purchase order (PO) number. |
+| `unpaidBalance` | `number \| null` | No | Total unpaid balance Including refunds, manual refunds, tax, tip, service charge, non-revenue items, paid gift card activations, loads, and discounts. |
+| `paymentState` | `string \| null` | No | Payment status of the order. |
+| `title` | `string \| null` | No | Order title. |
+| `note` | `string \| null` | No | Any additional information about the order to print on the order receipt or displayed in apps. |
+| `orderType` | `object \| null` | No | — |
+| `taxRemoved` | `boolean \| null` | No | Indicates if applicable tax is removed from the order. Values: True - Tax is applicable on an order. False - Default; tax is removed from the order. |
+| `isVat` | `boolean \| null` | No | Indicates whether value-added tax applicable on the order. Values: True False |
+| `state` | `string \| null` | No | State of the order. If no value is set, the state defaults to null, which indicates a hidden order. A hidden order is not displayed in user interfaces and is retrieved using its identifier (Id). When an order is created using: REST API the value must be manually set to open. Android SDK the value must be left empty and is updated to open and locked automatically when actions such as taking payments and adding line items occur. The state value is not checked or enforced by the Clover server; at this time it is used for visualization purposes only. |
+| `manualTransaction` | `boolean \| null` | No | Indicates whether the order is a manual transaction, that is a transaction with an arbitrary amount defined and not associated with any inventory items. Example: The Clover Sale App and Clover Manual Transaction App create manual transactions. A manual transaction has a single associated line item to hold the sale amount, but the generated receipt displays this differently to indicate that it is not considered a typical order with inventory items. Values: True False |
+| `groupLineItems` | `boolean \| null` | No | Indicates whether similar line items should be grouped together on the receipt generated for the order. Item similarity is based on items with matching values for a set of properties including price, modifiers, and discounts. |
+| `testMode` | `boolean \| null` | No | Indicates whether the order was created in test mode. Payments made against test orders are not processed. You can delete test mode orders from the Orders App on the merchant's device or web dashboard. These are also deleted when the device sends a POST to the /v2/merchant/&#123;mId&#125;/orders/delete_all_tests endpoint. |
+| `payType` | `string \| null` | No | Choice to pay the amount. Values: `SPLIT_GUEST` `SPLIT_ITEM` `SPLIT_CUSTOM` `FULL` |
+| `createdTime` | `number \| null` | No | Time when order was created. |
+| `clientCreatedTime` | `number \| null` | No | Time when order was created on the client server. |
+| `modifiedTime` | `number \| null` | No | Time when order was modified. |
+| `deletedTimestamp` | `number \| null` | No | Time when order was deleted. |
+| `serviceCharge` | `object \| null` | No | Optional service charge (gratuity) applied to this order. |
+| `additionalCharges` | `object[] \| null` | No | — |
+| `discounts` | `object[] \| null` | No | Amount or percentage discounts applied to the order subtotal. `Note:` To retrieve discounts applied to individual items, use the [Get all line items for an order endpoint](v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/line_items?expand=discounts) with the discounts field expanded. |
+| `lineItems` | `object[] \| null` | No | Line items associated with this order. |
+| `payments` | `object[] \| null` | No | Payments that were made for this order. If multiple payments were made, then the payType field should reflect the method used to split the total amount. |
+| `refunds` | `object[] \| null` | No | Refunds that were made for this order. |
+| `credits` | `object[] \| null` | No | Credits associated with this order. |
+| `voids` | `object[] \| null` | No | Voided payments associated with this order. |
+| `preAuths` | `object[] \| null` | No | Pre-authorizations associated with this order. |
+| `device` | `object \| null` | No | Device which created the order, a 128-bit UUID, not a normal base-13 Clover ID. |
+| `authorizations` | `object[] \| null` | No | Card authorizations associated with this order. |
+| `merchant` | `object \| null` | No | — |
+| `printGroups` | `object[] \| null` | No | Print groups for line items of this order. |
+| `orderFulfillmentEvent` | `object \| null` | No | Latest order fulfillment event of this order. |
+
+<AccordionGroup>
+<Accordion title="customers full type">
+
+```text
+{
+  id?: string | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  marketingAllowed?: boolean | null,
+  customerSince?: number | null,
+  orders?: {
+    id?: string | null
+  }[] | null,
+  addresses?: {
+    address1?: string | null,
+    address2?: string | null,
+    address3?: string | null,
+    city?: string | null,
+    country?: string | null,
+    state?: string | null,
+    zip?: string | null
+  }[] | null,
+  emailAddresses?: {
+    id?: string | null,
+    emailAddress?: string | null,
+    verifiedTime?: number | null,
+    primaryEmail?: boolean | null,
+    customer?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  phoneNumbers?: {
+    id?: string | null,
+    phoneNumber?: string | null,
+    customer?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  cards?: {
+    id?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    expirationDate?: string | null,
+    additionalInfo?: {
+      default?: string | null
+    } | null,
+    cardType?: string | null,
+    token?: string | null,
+    tokenType?: string | null,
+    modifiedTime?: number | null,
+    customer?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    businessName?: string | null,
+    note?: string | null,
+    dobYear?: number | null,
+    dobMonth?: number | null,
+    dobDay?: number | null,
+    modifiedTime?: number | null,
+    customer?: {
+      id?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orderType full type">
+
+```text
+{
+  id?: string | null,
+  labelKey?: string | null,
+  label?: string | null,
+  taxable?: boolean | null,
+  isDefault?: boolean | null,
+  filterCategories?: boolean | null,
+  isHidden?: boolean | null,
+  fee?: number | null,
+  minOrderAmount?: number | null,
+  maxOrderAmount?: number | null,
+  maxRadius?: number | null,
+  avgOrderTime?: number | null,
+  hoursAvailable?: string | null,
+  customerIdMethod?: string | null,
+  isDeleted?: boolean | null,
+  systemOrderTypeId?: string | null,
+  hours?: {
+    id?: string | null,
+    name?: string | null,
+    reference?: {
+      id?: string | null
+    } | null,
+    sunday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    monday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    tuesday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    wednesday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    thursday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    friday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null,
+    saturday?: {
+      start?: number | null,
+      end?: number | null
+    }[] | null
+  } | null,
+  categories?: {
+    id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceCharge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  percentage?: number | null,
+  percentageDecimal?: number | null,
+  isAutoApplied?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string | null,
+  merchantAdditionalChargeRef?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  amount?: number | null,
+  percentageDecimal?: number | null,
+  createdTime?: number | null,
+  modifiedTime?: number | null,
+  deletedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  discount?: {
+    id?: string | null
+  } | null,
+  approver?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  amount?: number | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  id?: string | null,
+  item?: {
+    id?: string | null
+  } | null,
+  colorCode?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  price?: number | null,
+  priceWithModifiers?: number | null,
+  priceWithModifiersAndItemAndOrderDiscounts?: number | null,
+  unitQty?: number | null,
+  unitName?: string | null,
+  itemCode?: string | null,
+  note?: string | null,
+  printed?: boolean | null,
+  exchangedLineItem?: {
+    id?: string | null
+  } | null,
+  binName?: string | null,
+  userData?: string | null,
+  createdTime?: number | null,
+  orderClientCreatedTime?: number | null,
+  discounts?: {
+    id?: string | null,
+    discount?: {
+      id?: string | null
+    } | null,
+    approver?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    amount?: number | null,
+    percentage?: number | null
+  }[] | null,
+  orderLevelDiscounts?: {
+    id?: string | null,
+    discount?: {
+      id?: string | null
+    } | null,
+    approver?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    amount?: number | null,
+    percentage?: number | null
+  }[] | null,
+  discountAmount?: number | null,
+  orderLevelDiscountAmount?: number | null,
+  exchanged?: boolean | null,
+  modifications?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    amount?: number | null,
+    modifier?: {
+      id?: string | null,
+      name?: string | null,
+      alternateName?: string | null,
+      available?: boolean | null,
+      price?: number | null,
+      modifierGroup?: {
+        id?: string | null
+      } | null
+    } | null,
+    quantitySold?: number | null
+  }[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    showInReporting?: boolean | null,
+    items?: {
+      id?: string | null
+    }[] | null,
+    printers?: {
+      id?: string | null
+    }[] | null
+  }[] | null,
+  refunded?: boolean | null,
+  refund?: {
+    id?: string | null,
+    orderRef?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    amount?: number | null,
+    taxAmount?: number | null,
+    tipAmount?: number | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    lineItems?: {
+      id?: string | null
+    }[] | null,
+    overrideMerchantTender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    taxableAmountRates?: {
+      id?: string | null,
+      name?: string | null,
+      taxableAmount?: number | null,
+      rate?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null,
+      transactionRef?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    serviceChargeAmount?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    voided?: boolean | null,
+    voidReason?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    externalReferenceId?: string | null,
+    authCode?: string | null,
+    status?: string | null,
+    oceanGatewayInfo?: {
+      tranSource?: string | null,
+      tranChannel?: string | null,
+      transactionType?: string | null,
+      merchantId?: string | null,
+      terminalId?: string | null,
+      tenderType?: string | null,
+      entryMethod?: string | null,
+      transactionAmount?: string | null,
+      transactionCurrency?: string | null,
+      fpTransactionId?: string | null,
+      merchantTxnId?: string | null,
+      fpRefundTransactionId?: string | null,
+      transactionStatus?: string | null,
+      transactionStatusDescription?: string | null,
+      rrn?: string | null,
+      batchNo?: string | null,
+      invoiceNo?: string | null,
+      cardScheme?: string | null,
+      qrType?: string | null,
+      transactionDateTime?: string | null,
+      authCode?: string | null,
+      pan?: string | null,
+      customerMobile?: string | null,
+      customerName?: string | null,
+      customerRemarks?: string | null,
+      bankName?: string | null,
+      bankCode?: string | null,
+      emiDetails?: {
+        lenderName?: string | null,
+        tenure?: string | null,
+        interestRate?: string | null,
+        interest?: string | null,
+        emiAmount?: string | null,
+        lenderLoanId?: string | null,
+        fees?: string | null,
+        discountAmount?: string | null,
+        offerCashback?: string | null,
+        tranAmount?: string | null,
+        totalPayable?: string | null
+      } | null
+    } | null,
+    reason?: string | null
+  } | null,
+  isRevenue?: boolean | null,
+  taxRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxType?: string | null,
+    rate?: number | null,
+    isDefault?: boolean | null,
+    items?: {
+      id?: string | null
+    }[] | null,
+    taxAmount?: number | null,
+    deletedTime?: number | null,
+    modifiedTime?: number | null
+  }[] | null,
+  payments?: {
+    id?: string | null,
+    percentage?: number | null,
+    binName?: string | null,
+    refunded?: boolean | null
+  }[] | null,
+  revenueAmount?: number | null,
+  quantitySold?: number | null,
+  printGroup?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  order?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  tender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  amount?: number | null,
+  tipAmount?: number | null,
+  taxAmount?: number | null,
+  cashbackAmount?: number | null,
+  cashTendered?: number | null,
+  externalPaymentId?: string | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  modifiedTime?: number | null,
+  offline?: boolean | null,
+  result?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  serviceCharge?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  taxRates?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    isDefault?: boolean | null,
+    taxableAmount?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null
+  }[] | null,
+  refunds?: {
+    id?: string | null,
+    orderRef?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    amount?: number | null,
+    taxAmount?: number | null,
+    tipAmount?: number | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    lineItems?: {
+      id?: string | null
+    }[] | null,
+    overrideMerchantTender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    taxableAmountRates?: {
+      id?: string | null,
+      name?: string | null,
+      taxableAmount?: number | null,
+      rate?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null,
+      transactionRef?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    serviceChargeAmount?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    voided?: boolean | null,
+    voidReason?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    externalReferenceId?: string | null,
+    authCode?: string | null,
+    status?: string | null,
+    oceanGatewayInfo?: {
+      tranSource?: string | null,
+      tranChannel?: string | null,
+      transactionType?: string | null,
+      merchantId?: string | null,
+      terminalId?: string | null,
+      tenderType?: string | null,
+      entryMethod?: string | null,
+      transactionAmount?: string | null,
+      transactionCurrency?: string | null,
+      fpTransactionId?: string | null,
+      merchantTxnId?: string | null,
+      fpRefundTransactionId?: string | null,
+      transactionStatus?: string | null,
+      transactionStatusDescription?: string | null,
+      rrn?: string | null,
+      batchNo?: string | null,
+      invoiceNo?: string | null,
+      cardScheme?: string | null,
+      qrType?: string | null,
+      transactionDateTime?: string | null,
+      authCode?: string | null,
+      pan?: string | null,
+      customerMobile?: string | null,
+      customerName?: string | null,
+      customerRemarks?: string | null,
+      bankName?: string | null,
+      bankCode?: string | null,
+      emiDetails?: {
+        lenderName?: string | null,
+        tenure?: string | null,
+        interestRate?: string | null,
+        interest?: string | null,
+        emiAmount?: string | null,
+        lenderLoanId?: string | null,
+        fees?: string | null,
+        discountAmount?: string | null,
+        offerCashback?: string | null,
+        tranAmount?: string | null,
+        totalPayable?: string | null
+      } | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  note?: string | null,
+  lineItemPayments?: {
+    id?: string | null,
+    percentage?: number | null,
+    binName?: string | null,
+    refunded?: boolean | null
+  }[] | null,
+  authorization?: {
+    id?: string | null
+  } | null,
+  voidPaymentRef?: {
+    id?: string | null
+  } | null,
+  voidReason?: string | null,
+  voidReasonDetails?: {
+    txError?: string | null,
+    voidReasonCode?: string | null,
+    description?: string | null,
+    descriptionEnum?: string | null,
+    payFailureMessage?: string | null
+  } | null,
+  dccInfo?: {
+    inquiryRateId?: number | null,
+    dccApplied?: boolean | null,
+    foreignCurrencyCode?: string | null,
+    foreignAmount?: number | null,
+    exchangeRate?: number | null,
+    marginRatePercentage?: string | null,
+    exchangeRateSourceName?: string | null,
+    exchangeRateSourceTimeStamp?: string | null,
+    dccEligible?: boolean | null,
+    exchangeRateId?: string | null,
+    rateRequestId?: string | null,
+    baseAmount?: number | null,
+    baseCurrencyCode?: string | null
+  } | null,
+  transactionSettings?: {
+    cardEntryMethods?: number | null,
+    disableCashBack?: boolean | null,
+    cloverShouldHandleReceipts?: boolean | null,
+    forcePinEntryOnSwipe?: boolean | null,
+    disableRestartTransactionOnFailure?: boolean | null,
+    allowOfflinePayment?: boolean | null,
+    approveOfflinePaymentWithoutPrompt?: boolean | null,
+    forceOfflinePayment?: boolean | null,
+    signatureThreshold?: number | null,
+    signatureEntryLocation?: string | null,
+    tipMode?: string | null,
+    tippableAmount?: number | null,
+    disableReceiptSelection?: boolean | null,
+    disableDuplicateCheck?: boolean | null,
+    autoAcceptPaymentConfirmations?: boolean | null,
+    autoAcceptSignature?: boolean | null,
+    returnResultOnTransactionComplete?: boolean | null,
+    tipSuggestions?: {
+      id?: string | null,
+      name?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      isEnabled?: boolean | null,
+      flatTip?: number | null
+    }[] | null,
+    cashbackSuggestions?: {
+      amount?: number | null
+    }[] | null,
+    regionalExtras?: {
+      default?: string | null
+    } | null,
+    disableCreditSurcharge?: boolean | null,
+    receiptOptions?: {
+      default?: string | null
+    } | null,
+    remoteReceipts?: boolean | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string | null,
+    cashAdvanceCustomerIdentification?: {
+      idType?: string | null,
+      serialNumber?: string | null,
+      maskedSerialNumber?: string | null,
+      encryptedSerialNumber?: string | null,
+      expirationDate?: string | null,
+      issuingState?: string | null,
+      issuingCountry?: string | null,
+      customerName?: string | null,
+      addressStreet1?: string | null,
+      addressStreet2?: string | null,
+      addressCity?: string | null,
+      addressState?: string | null,
+      addressZipCode?: string | null,
+      addressCountry?: string | null,
+      tellerID?: number | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  signatureDisclaimer?: {
+    disclaimerText?: string | null,
+    disclaimerValues?: {
+      default?: string | null
+    } | null
+  } | null,
+  externalReferenceId?: string | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  increments?: {
+    id?: string | null,
+    amount?: number | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    result?: string | null,
+    createdTime?: number | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    incrementAmount?: number | null
+  }[] | null,
+  purchaseCardL2?: {
+    taxAmount?: number | null,
+    taxIndicator?: string | null,
+    vatTaxAmount?: number | null,
+    vatTaxRate?: number | null,
+    purchaseIdentifier?: string | null,
+    pcOrderNumber?: string | null,
+    discountAmount?: number | null,
+    freightAmount?: number | null,
+    dutyAmount?: number | null,
+    destinationPostalCode?: string | null,
+    shipFromPostalCode?: string | null,
+    destinationCountryCode?: string | null,
+    merchantTaxId?: string | null,
+    productDescription?: string | null
+  } | null,
+  purchaseCardL3?: {
+    serviceCode?: string | null,
+    magneticStripeInd?: boolean | null,
+    level3LineItems?: {
+      itemDescription?: string | null,
+      productCode?: string | null,
+      unitCost?: number | null,
+      quantity?: number | null,
+      discountAmount?: number | null,
+      unitOfMeasure?: string | null,
+      commodityCode?: string | null
+    }[] | null
+  } | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  terminalManagementComponents?: {
+    type?: string | null,
+    itemNumber?: string | null,
+    provider?: string | null,
+    serial?: string | null,
+    version?: string | null,
+    identification?: string | null,
+    standard?: {
+      component?: string | null,
+      identification?: string | null,
+      version?: string | null,
+      issuer?: string | null,
+      type?: string | null,
+      assigner?: string | null,
+      assessmentIdentifier?: string | null
+    } | null
+  }[] | null,
+  emiInfo?: {
+    mobileNumber?: string | null,
+    indicator?: string | null,
+    transactionAmount?: number | null,
+    productAmount?: number | null,
+    discountAmount?: number | null,
+    tenure?: number | null,
+    interestRate?: number | null,
+    interestAmount?: number | null,
+    processingFee?: number | null,
+    totalAmount?: number | null,
+    amountPerMonth?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  amount?: number | null,
+  taxAmount?: number | null,
+  tipAmount?: number | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  payment?: {
+    id?: string | null
+  } | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  lineItems?: {
+    id?: string | null
+  }[] | null,
+  overrideMerchantTender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  taxableAmountRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxableAmount?: number | null,
+    rate?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null,
+    transactionRef?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  serviceChargeAmount?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  voided?: boolean | null,
+  voidReason?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  externalReferenceId?: string | null,
+  authCode?: string | null,
+  status?: string | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  tender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  customers?: {
+    id?: string | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    marketingAllowed?: boolean | null,
+    customerSince?: number | null,
+    orders?: {
+      id?: string | null
+    }[] | null,
+    addresses?: {
+      address1?: string | null,
+      address2?: string | null,
+      address3?: string | null,
+      city?: string | null,
+      country?: string | null,
+      state?: string | null,
+      zip?: string | null
+    }[] | null,
+    emailAddresses?: {
+      id?: string | null,
+      emailAddress?: string | null,
+      verifiedTime?: number | null,
+      primaryEmail?: boolean | null,
+      customer?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    phoneNumbers?: {
+      id?: string | null,
+      phoneNumber?: string | null,
+      customer?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    cards?: {
+      id?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      expirationDate?: string | null,
+      additionalInfo?: {
+        default?: string | null
+      } | null,
+      cardType?: string | null,
+      token?: string | null,
+      tokenType?: string | null,
+      modifiedTime?: number | null,
+      customer?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    metadata?: {
+      businessName?: string | null,
+      note?: string | null,
+      dobYear?: number | null,
+      dobMonth?: number | null,
+      dobDay?: number | null,
+      modifiedTime?: number | null,
+      customer?: {
+        id?: string | null
+      } | null
+    } | null
+  } | null,
+  amount?: number | null,
+  taxAmount?: number | null,
+  taxRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxableAmount?: number | null,
+    rate?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null,
+    transactionRef?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  voided?: boolean | null,
+  voidReason?: string | null,
+  dccInfo?: {
+    inquiryRateId?: number | null,
+    dccApplied?: boolean | null,
+    foreignCurrencyCode?: string | null,
+    foreignAmount?: number | null,
+    exchangeRate?: number | null,
+    marginRatePercentage?: string | null,
+    exchangeRateSourceName?: string | null,
+    exchangeRateSourceTimeStamp?: string | null,
+    dccEligible?: boolean | null,
+    exchangeRateId?: string | null,
+    rateRequestId?: string | null,
+    baseAmount?: number | null,
+    baseCurrencyCode?: string | null
+  } | null,
+  transactionSettings?: {
+    cardEntryMethods?: number | null,
+    disableCashBack?: boolean | null,
+    cloverShouldHandleReceipts?: boolean | null,
+    forcePinEntryOnSwipe?: boolean | null,
+    disableRestartTransactionOnFailure?: boolean | null,
+    allowOfflinePayment?: boolean | null,
+    approveOfflinePaymentWithoutPrompt?: boolean | null,
+    forceOfflinePayment?: boolean | null,
+    signatureThreshold?: number | null,
+    signatureEntryLocation?: string | null,
+    tipMode?: string | null,
+    tippableAmount?: number | null,
+    disableReceiptSelection?: boolean | null,
+    disableDuplicateCheck?: boolean | null,
+    autoAcceptPaymentConfirmations?: boolean | null,
+    autoAcceptSignature?: boolean | null,
+    returnResultOnTransactionComplete?: boolean | null,
+    tipSuggestions?: {
+      id?: string | null,
+      name?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      isEnabled?: boolean | null,
+      flatTip?: number | null
+    }[] | null,
+    cashbackSuggestions?: {
+      amount?: number | null
+    }[] | null,
+    regionalExtras?: {
+      default?: string | null
+    } | null,
+    disableCreditSurcharge?: boolean | null,
+    receiptOptions?: {
+      default?: string | null
+    } | null,
+    remoteReceipts?: boolean | null
+  } | null,
+  creditRefunds?: {
+    id?: string | null,
+    orderRef?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    credit?: {
+      id?: string | null
+    } | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  result?: string | null,
+  reason?: string | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  externalReferenceId?: string | null,
+  CreditAttributes?: {
+    default?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voids full type">
+
+```text
+{
+  id?: string | null,
+  order?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  tender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  amount?: number | null,
+  tipAmount?: number | null,
+  taxAmount?: number | null,
+  cashbackAmount?: number | null,
+  cashTendered?: number | null,
+  externalPaymentId?: string | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  modifiedTime?: number | null,
+  offline?: boolean | null,
+  result?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  serviceCharge?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  taxRates?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    isDefault?: boolean | null,
+    taxableAmount?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null
+  }[] | null,
+  refunds?: {
+    id?: string | null,
+    orderRef?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    amount?: number | null,
+    taxAmount?: number | null,
+    tipAmount?: number | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    lineItems?: {
+      id?: string | null
+    }[] | null,
+    overrideMerchantTender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    taxableAmountRates?: {
+      id?: string | null,
+      name?: string | null,
+      taxableAmount?: number | null,
+      rate?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null,
+      transactionRef?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    serviceChargeAmount?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    voided?: boolean | null,
+    voidReason?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    externalReferenceId?: string | null,
+    authCode?: string | null,
+    status?: string | null,
+    oceanGatewayInfo?: {
+      tranSource?: string | null,
+      tranChannel?: string | null,
+      transactionType?: string | null,
+      merchantId?: string | null,
+      terminalId?: string | null,
+      tenderType?: string | null,
+      entryMethod?: string | null,
+      transactionAmount?: string | null,
+      transactionCurrency?: string | null,
+      fpTransactionId?: string | null,
+      merchantTxnId?: string | null,
+      fpRefundTransactionId?: string | null,
+      transactionStatus?: string | null,
+      transactionStatusDescription?: string | null,
+      rrn?: string | null,
+      batchNo?: string | null,
+      invoiceNo?: string | null,
+      cardScheme?: string | null,
+      qrType?: string | null,
+      transactionDateTime?: string | null,
+      authCode?: string | null,
+      pan?: string | null,
+      customerMobile?: string | null,
+      customerName?: string | null,
+      customerRemarks?: string | null,
+      bankName?: string | null,
+      bankCode?: string | null,
+      emiDetails?: {
+        lenderName?: string | null,
+        tenure?: string | null,
+        interestRate?: string | null,
+        interest?: string | null,
+        emiAmount?: string | null,
+        lenderLoanId?: string | null,
+        fees?: string | null,
+        discountAmount?: string | null,
+        offerCashback?: string | null,
+        tranAmount?: string | null,
+        totalPayable?: string | null
+      } | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  note?: string | null,
+  lineItemPayments?: {
+    id?: string | null,
+    percentage?: number | null,
+    binName?: string | null,
+    refunded?: boolean | null
+  }[] | null,
+  authorization?: {
+    id?: string | null
+  } | null,
+  voidPaymentRef?: {
+    id?: string | null
+  } | null,
+  voidReason?: string | null,
+  voidReasonDetails?: {
+    txError?: string | null,
+    voidReasonCode?: string | null,
+    description?: string | null,
+    descriptionEnum?: string | null,
+    payFailureMessage?: string | null
+  } | null,
+  dccInfo?: {
+    inquiryRateId?: number | null,
+    dccApplied?: boolean | null,
+    foreignCurrencyCode?: string | null,
+    foreignAmount?: number | null,
+    exchangeRate?: number | null,
+    marginRatePercentage?: string | null,
+    exchangeRateSourceName?: string | null,
+    exchangeRateSourceTimeStamp?: string | null,
+    dccEligible?: boolean | null,
+    exchangeRateId?: string | null,
+    rateRequestId?: string | null,
+    baseAmount?: number | null,
+    baseCurrencyCode?: string | null
+  } | null,
+  transactionSettings?: {
+    cardEntryMethods?: number | null,
+    disableCashBack?: boolean | null,
+    cloverShouldHandleReceipts?: boolean | null,
+    forcePinEntryOnSwipe?: boolean | null,
+    disableRestartTransactionOnFailure?: boolean | null,
+    allowOfflinePayment?: boolean | null,
+    approveOfflinePaymentWithoutPrompt?: boolean | null,
+    forceOfflinePayment?: boolean | null,
+    signatureThreshold?: number | null,
+    signatureEntryLocation?: string | null,
+    tipMode?: string | null,
+    tippableAmount?: number | null,
+    disableReceiptSelection?: boolean | null,
+    disableDuplicateCheck?: boolean | null,
+    autoAcceptPaymentConfirmations?: boolean | null,
+    autoAcceptSignature?: boolean | null,
+    returnResultOnTransactionComplete?: boolean | null,
+    tipSuggestions?: {
+      id?: string | null,
+      name?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      isEnabled?: boolean | null,
+      flatTip?: number | null
+    }[] | null,
+    cashbackSuggestions?: {
+      amount?: number | null
+    }[] | null,
+    regionalExtras?: {
+      default?: string | null
+    } | null,
+    disableCreditSurcharge?: boolean | null,
+    receiptOptions?: {
+      default?: string | null
+    } | null,
+    remoteReceipts?: boolean | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string | null,
+    cashAdvanceCustomerIdentification?: {
+      idType?: string | null,
+      serialNumber?: string | null,
+      maskedSerialNumber?: string | null,
+      encryptedSerialNumber?: string | null,
+      expirationDate?: string | null,
+      issuingState?: string | null,
+      issuingCountry?: string | null,
+      customerName?: string | null,
+      addressStreet1?: string | null,
+      addressStreet2?: string | null,
+      addressCity?: string | null,
+      addressState?: string | null,
+      addressZipCode?: string | null,
+      addressCountry?: string | null,
+      tellerID?: number | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  signatureDisclaimer?: {
+    disclaimerText?: string | null,
+    disclaimerValues?: {
+      default?: string | null
+    } | null
+  } | null,
+  externalReferenceId?: string | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  increments?: {
+    id?: string | null,
+    amount?: number | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    result?: string | null,
+    createdTime?: number | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    incrementAmount?: number | null
+  }[] | null,
+  purchaseCardL2?: {
+    taxAmount?: number | null,
+    taxIndicator?: string | null,
+    vatTaxAmount?: number | null,
+    vatTaxRate?: number | null,
+    purchaseIdentifier?: string | null,
+    pcOrderNumber?: string | null,
+    discountAmount?: number | null,
+    freightAmount?: number | null,
+    dutyAmount?: number | null,
+    destinationPostalCode?: string | null,
+    shipFromPostalCode?: string | null,
+    destinationCountryCode?: string | null,
+    merchantTaxId?: string | null,
+    productDescription?: string | null
+  } | null,
+  purchaseCardL3?: {
+    serviceCode?: string | null,
+    magneticStripeInd?: boolean | null,
+    level3LineItems?: {
+      itemDescription?: string | null,
+      productCode?: string | null,
+      unitCost?: number | null,
+      quantity?: number | null,
+      discountAmount?: number | null,
+      unitOfMeasure?: string | null,
+      commodityCode?: string | null
+    }[] | null
+  } | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  terminalManagementComponents?: {
+    type?: string | null,
+    itemNumber?: string | null,
+    provider?: string | null,
+    serial?: string | null,
+    version?: string | null,
+    identification?: string | null,
+    standard?: {
+      component?: string | null,
+      identification?: string | null,
+      version?: string | null,
+      issuer?: string | null,
+      type?: string | null,
+      assigner?: string | null,
+      assessmentIdentifier?: string | null
+    } | null
+  }[] | null,
+  emiInfo?: {
+    mobileNumber?: string | null,
+    indicator?: string | null,
+    transactionAmount?: number | null,
+    productAmount?: number | null,
+    discountAmount?: number | null,
+    tenure?: number | null,
+    interestRate?: number | null,
+    interestAmount?: number | null,
+    processingFee?: number | null,
+    totalAmount?: number | null,
+    amountPerMonth?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="preAuths full type">
+
+```text
+{
+  id?: string | null,
+  order?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  tender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  amount?: number | null,
+  tipAmount?: number | null,
+  taxAmount?: number | null,
+  cashbackAmount?: number | null,
+  cashTendered?: number | null,
+  externalPaymentId?: string | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  modifiedTime?: number | null,
+  offline?: boolean | null,
+  result?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  serviceCharge?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  taxRates?: {
+    id?: string | null,
+    name?: string | null,
+    rate?: number | null,
+    isDefault?: boolean | null,
+    taxableAmount?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null
+  }[] | null,
+  refunds?: {
+    id?: string | null,
+    orderRef?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    amount?: number | null,
+    taxAmount?: number | null,
+    tipAmount?: number | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    lineItems?: {
+      id?: string | null
+    }[] | null,
+    overrideMerchantTender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    taxableAmountRates?: {
+      id?: string | null,
+      name?: string | null,
+      taxableAmount?: number | null,
+      rate?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null,
+      transactionRef?: {
+        id?: string | null
+      } | null
+    }[] | null,
+    serviceChargeAmount?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    voided?: boolean | null,
+    voidReason?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    externalReferenceId?: string | null,
+    authCode?: string | null,
+    status?: string | null,
+    oceanGatewayInfo?: {
+      tranSource?: string | null,
+      tranChannel?: string | null,
+      transactionType?: string | null,
+      merchantId?: string | null,
+      terminalId?: string | null,
+      tenderType?: string | null,
+      entryMethod?: string | null,
+      transactionAmount?: string | null,
+      transactionCurrency?: string | null,
+      fpTransactionId?: string | null,
+      merchantTxnId?: string | null,
+      fpRefundTransactionId?: string | null,
+      transactionStatus?: string | null,
+      transactionStatusDescription?: string | null,
+      rrn?: string | null,
+      batchNo?: string | null,
+      invoiceNo?: string | null,
+      cardScheme?: string | null,
+      qrType?: string | null,
+      transactionDateTime?: string | null,
+      authCode?: string | null,
+      pan?: string | null,
+      customerMobile?: string | null,
+      customerName?: string | null,
+      customerRemarks?: string | null,
+      bankName?: string | null,
+      bankCode?: string | null,
+      emiDetails?: {
+        lenderName?: string | null,
+        tenure?: string | null,
+        interestRate?: string | null,
+        interest?: string | null,
+        emiAmount?: string | null,
+        lenderLoanId?: string | null,
+        fees?: string | null,
+        discountAmount?: string | null,
+        offerCashback?: string | null,
+        tranAmount?: string | null,
+        totalPayable?: string | null
+      } | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  note?: string | null,
+  lineItemPayments?: {
+    id?: string | null,
+    percentage?: number | null,
+    binName?: string | null,
+    refunded?: boolean | null
+  }[] | null,
+  authorization?: {
+    id?: string | null
+  } | null,
+  voidPaymentRef?: {
+    id?: string | null
+  } | null,
+  voidReason?: string | null,
+  voidReasonDetails?: {
+    txError?: string | null,
+    voidReasonCode?: string | null,
+    description?: string | null,
+    descriptionEnum?: string | null,
+    payFailureMessage?: string | null
+  } | null,
+  dccInfo?: {
+    inquiryRateId?: number | null,
+    dccApplied?: boolean | null,
+    foreignCurrencyCode?: string | null,
+    foreignAmount?: number | null,
+    exchangeRate?: number | null,
+    marginRatePercentage?: string | null,
+    exchangeRateSourceName?: string | null,
+    exchangeRateSourceTimeStamp?: string | null,
+    dccEligible?: boolean | null,
+    exchangeRateId?: string | null,
+    rateRequestId?: string | null,
+    baseAmount?: number | null,
+    baseCurrencyCode?: string | null
+  } | null,
+  transactionSettings?: {
+    cardEntryMethods?: number | null,
+    disableCashBack?: boolean | null,
+    cloverShouldHandleReceipts?: boolean | null,
+    forcePinEntryOnSwipe?: boolean | null,
+    disableRestartTransactionOnFailure?: boolean | null,
+    allowOfflinePayment?: boolean | null,
+    approveOfflinePaymentWithoutPrompt?: boolean | null,
+    forceOfflinePayment?: boolean | null,
+    signatureThreshold?: number | null,
+    signatureEntryLocation?: string | null,
+    tipMode?: string | null,
+    tippableAmount?: number | null,
+    disableReceiptSelection?: boolean | null,
+    disableDuplicateCheck?: boolean | null,
+    autoAcceptPaymentConfirmations?: boolean | null,
+    autoAcceptSignature?: boolean | null,
+    returnResultOnTransactionComplete?: boolean | null,
+    tipSuggestions?: {
+      id?: string | null,
+      name?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      isEnabled?: boolean | null,
+      flatTip?: number | null
+    }[] | null,
+    cashbackSuggestions?: {
+      amount?: number | null
+    }[] | null,
+    regionalExtras?: {
+      default?: string | null
+    } | null,
+    disableCreditSurcharge?: boolean | null,
+    receiptOptions?: {
+      default?: string | null
+    } | null,
+    remoteReceipts?: boolean | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  cashAdvanceExtra?: {
+    cashAdvanceSerialNum?: string | null,
+    cashAdvanceCustomerIdentification?: {
+      idType?: string | null,
+      serialNumber?: string | null,
+      maskedSerialNumber?: string | null,
+      encryptedSerialNumber?: string | null,
+      expirationDate?: string | null,
+      issuingState?: string | null,
+      issuingCountry?: string | null,
+      customerName?: string | null,
+      addressStreet1?: string | null,
+      addressStreet2?: string | null,
+      addressCity?: string | null,
+      addressState?: string | null,
+      addressZipCode?: string | null,
+      addressCountry?: string | null,
+      tellerID?: number | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  signatureDisclaimer?: {
+    disclaimerText?: string | null,
+    disclaimerValues?: {
+      default?: string | null
+    } | null
+  } | null,
+  externalReferenceId?: string | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  increments?: {
+    id?: string | null,
+    amount?: number | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    result?: string | null,
+    createdTime?: number | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    incrementAmount?: number | null
+  }[] | null,
+  purchaseCardL2?: {
+    taxAmount?: number | null,
+    taxIndicator?: string | null,
+    vatTaxAmount?: number | null,
+    vatTaxRate?: number | null,
+    purchaseIdentifier?: string | null,
+    pcOrderNumber?: string | null,
+    discountAmount?: number | null,
+    freightAmount?: number | null,
+    dutyAmount?: number | null,
+    destinationPostalCode?: string | null,
+    shipFromPostalCode?: string | null,
+    destinationCountryCode?: string | null,
+    merchantTaxId?: string | null,
+    productDescription?: string | null
+  } | null,
+  purchaseCardL3?: {
+    serviceCode?: string | null,
+    magneticStripeInd?: boolean | null,
+    level3LineItems?: {
+      itemDescription?: string | null,
+      productCode?: string | null,
+      unitCost?: number | null,
+      quantity?: number | null,
+      discountAmount?: number | null,
+      unitOfMeasure?: string | null,
+      commodityCode?: string | null
+    }[] | null
+  } | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  terminalManagementComponents?: {
+    type?: string | null,
+    itemNumber?: string | null,
+    provider?: string | null,
+    serial?: string | null,
+    version?: string | null,
+    identification?: string | null,
+    standard?: {
+      component?: string | null,
+      identification?: string | null,
+      version?: string | null,
+      issuer?: string | null,
+      type?: string | null,
+      assigner?: string | null,
+      assessmentIdentifier?: string | null
+    } | null
+  }[] | null,
+  emiInfo?: {
+    mobileNumber?: string | null,
+    indicator?: string | null,
+    transactionAmount?: number | null,
+    productAmount?: number | null,
+    discountAmount?: number | null,
+    tenure?: number | null,
+    interestRate?: number | null,
+    interestAmount?: number | null,
+    processingFee?: number | null,
+    totalAmount?: number | null,
+    amountPerMonth?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizations full type">
+
+```text
+{
+  id?: string | null,
+  payment?: {
+    id?: string | null,
+    order?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    tender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    amount?: number | null,
+    tipAmount?: number | null,
+    taxAmount?: number | null,
+    cashbackAmount?: number | null,
+    cashTendered?: number | null,
+    externalPaymentId?: string | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    modifiedTime?: number | null,
+    offline?: boolean | null,
+    result?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    serviceCharge?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    taxRates?: {
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      isDefault?: boolean | null,
+      taxableAmount?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null
+    }[] | null,
+    refunds?: {
+      id?: string | null,
+      orderRef?: {
+        id?: string | null
+      } | null,
+      device?: {
+        id?: string | null
+      } | null,
+      amount?: number | null,
+      taxAmount?: number | null,
+      tipAmount?: number | null,
+      createdTime?: number | null,
+      clientCreatedTime?: number | null,
+      gatewayProcessingTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null,
+      employee?: {
+        id?: string | null
+      } | null,
+      lineItems?: {
+        id?: string | null
+      }[] | null,
+      overrideMerchantTender?: {
+        id?: string | null,
+        editable?: boolean | null,
+        labelKey?: string | null,
+        label?: string | null,
+        opensCashDrawer?: boolean | null,
+        supportsTipping?: boolean | null,
+        enabled?: boolean | null,
+        visible?: boolean | null,
+        instructions?: string | null
+      } | null,
+      taxableAmountRates?: {
+        id?: string | null,
+        name?: string | null,
+        taxableAmount?: number | null,
+        rate?: number | null,
+        isVat?: boolean | null,
+        taxAmount?: number | null,
+        transactionRef?: {
+          id?: string | null
+        } | null
+      }[] | null,
+      serviceChargeAmount?: {
+        id?: string | null,
+        name?: string | null,
+        amount?: number | null
+      } | null,
+      additionalCharges?: {
+        id?: string | null,
+        amount?: number | null,
+        rate?: number | null,
+        type?: string | null
+      }[] | null,
+      attributes?: {
+        default?: string | null
+      } | null,
+      germanInfo?: {
+        cardTrack2?: string | null,
+        cardSequenceNumber?: string | null,
+        transactionCaseGermany?: string | null,
+        transactionTypeGermany?: string | null,
+        terminalID?: string | null,
+        traceNumber?: string | null,
+        oldTraceNumber?: string | null,
+        receiptNumber?: string | null,
+        transactionAID?: string | null,
+        transactionMSApp?: string | null,
+        transactionScriptResults?: string | null,
+        receiptType?: string | null,
+        customerTransactionDOLValues?: string | null,
+        merchantTransactionDOLValues?: string | null,
+        merchantJournalDOL?: string | null,
+        merchantJournalDOLValues?: string | null,
+        configMerchantId?: string | null,
+        configProductLabel?: string | null,
+        hostResponseAidParBMP53?: string | null,
+        hostResponsePrintDataBM60?: string | null,
+        sepaElvReceiptFormat?: string | null,
+        sepaElvExtAppLabel?: string | null,
+        sepaElvPreNotification?: string | null,
+        sepaElvMandate?: string | null,
+        sepaElvCreditorId?: string | null,
+        sepaElvMandateId?: string | null,
+        sepaElvIban?: string | null
+      } | null,
+      appTracking?: {
+        developerAppId?: string | null,
+        applicationName?: string | null,
+        applicationID?: string | null,
+        applicationVersion?: string | null,
+        sourceSDK?: string | null,
+        sourceSDKVersion?: string | null
+      } | null,
+      voided?: boolean | null,
+      voidReason?: string | null,
+      cardTransaction?: {
+        cardType?: string | null,
+        entryType?: string | null,
+        first6?: string | null,
+        last4?: string | null,
+        type?: string | null,
+        authCode?: string | null,
+        referenceId?: string | null,
+        transactionNo?: string | null,
+        state?: string | null,
+        extra?: {
+          default?: string | null
+        } | null,
+        begBalance?: number | null,
+        endBalance?: number | null,
+        avsResult?: string | null,
+        cardholderName?: string | null,
+        token?: string | null,
+        vaultedCard?: {
+          first6?: string | null,
+          last4?: string | null,
+          cardholderName?: string | null,
+          expirationDate?: string | null,
+          token?: string | null
+        } | null,
+        gatewayTxState?: string | null,
+        currency?: string | null,
+        captured?: boolean | null,
+        debitRefund?: {
+          debitTransactionRouteInd?: string | null,
+          isDebitTransactionRefundable?: boolean | null
+        } | null
+      } | null,
+      transactionInfo?: {
+        languageIndicator?: string | null,
+        transactionLocale?: string | null,
+        accountSelection?: string | null,
+        fiscalInvoiceNumber?: string | null,
+        installmentsQuantity?: number | null,
+        installmentsPlanCode?: string | null,
+        installmentsPlanId?: string | null,
+        installmentsPlanDesc?: string | null,
+        cardTypeLabel?: string | null,
+        cardSymbol?: string | null,
+        stan?: number | null,
+        identityDocument?: {
+          id?: string | null,
+          type?: string | null,
+          number?: string | null,
+          createdTime?: number | null,
+          modifiedTime?: number | null,
+          deletedTime?: number | null,
+          payment?: {
+            id?: string | null
+          } | null
+        } | null,
+        batchNumber?: string | null,
+        receiptNumber?: string | null,
+        reversalStanRefNum?: string | null,
+        reversalStan?: number | null,
+        reversalMac?: string | null,
+        reversalMacKsn?: string | null,
+        terminalIdentification?: string | null,
+        externalTerminalId?: string | null,
+        merchantIdentifier?: string | null,
+        merchantNameLocation?: string | null,
+        maskedTrack2?: string | null,
+        receiptExtraData?: string | null,
+        selectedService?: string | null,
+        transactionResult?: string | null,
+        transactionTags?: string | null,
+        txFormat?: string | null,
+        panMask?: string | null,
+        transactionSequenceCounter?: string | null,
+        applicationPanSequenceNumber?: string | null,
+        reversalReason?: string | null,
+        isTokenBasedTx?: boolean | null,
+        origTransactionSequenceCounter?: string | null,
+        transactionSequenceCounterUpdate?: string | null,
+        emergencyFlag?: boolean | null,
+        entryType?: string | null,
+        promotionalMessage?: {
+          message?: string | null,
+          showOnMerchantReceipt?: boolean | null,
+          showOnCustomerReceipt?: boolean | null,
+          showOnDisplay?: boolean | null
+        } | null,
+        sepaElvTransactionInfo?: {
+          receiptFormat?: string | null,
+          extAppLabel?: string | null,
+          preNotification?: string | null,
+          mandate?: string | null,
+          creditorId?: string | null,
+          mandateId?: string | null,
+          iban?: string | null,
+          isMerchantForced?: boolean | null
+        } | null,
+        clientCardType?: string | null,
+        explicitlySelectedApp?: string | null,
+        isSepaElv?: boolean | null,
+        cardEntryType?: string | null,
+        printMessages?: {
+          destination?: string | null,
+          content?: string | null
+        }[] | null
+      } | null,
+      merchant?: {
+        id?: string | null
+      } | null,
+      externalReferenceId?: string | null,
+      authCode?: string | null,
+      status?: string | null,
+      oceanGatewayInfo?: {
+        tranSource?: string | null,
+        tranChannel?: string | null,
+        transactionType?: string | null,
+        merchantId?: string | null,
+        terminalId?: string | null,
+        tenderType?: string | null,
+        entryMethod?: string | null,
+        transactionAmount?: string | null,
+        transactionCurrency?: string | null,
+        fpTransactionId?: string | null,
+        merchantTxnId?: string | null,
+        fpRefundTransactionId?: string | null,
+        transactionStatus?: string | null,
+        transactionStatusDescription?: string | null,
+        rrn?: string | null,
+        batchNo?: string | null,
+        invoiceNo?: string | null,
+        cardScheme?: string | null,
+        qrType?: string | null,
+        transactionDateTime?: string | null,
+        authCode?: string | null,
+        pan?: string | null,
+        customerMobile?: string | null,
+        customerName?: string | null,
+        customerRemarks?: string | null,
+        bankName?: string | null,
+        bankCode?: string | null,
+        emiDetails?: {
+          lenderName?: string | null,
+          tenure?: string | null,
+          interestRate?: string | null,
+          interest?: string | null,
+          emiAmount?: string | null,
+          lenderLoanId?: string | null,
+          fees?: string | null,
+          discountAmount?: string | null,
+          offerCashback?: string | null,
+          tranAmount?: string | null,
+          totalPayable?: string | null
+        } | null
+      } | null,
+      reason?: string | null
+    }[] | null,
+    note?: string | null,
+    lineItemPayments?: {
+      id?: string | null,
+      percentage?: number | null,
+      binName?: string | null,
+      refunded?: boolean | null
+    }[] | null,
+    authorization?: {
+      id?: string | null
+    } | null,
+    voidPaymentRef?: {
+      id?: string | null
+    } | null,
+    voidReason?: string | null,
+    voidReasonDetails?: {
+      txError?: string | null,
+      voidReasonCode?: string | null,
+      description?: string | null,
+      descriptionEnum?: string | null,
+      payFailureMessage?: string | null
+    } | null,
+    dccInfo?: {
+      inquiryRateId?: number | null,
+      dccApplied?: boolean | null,
+      foreignCurrencyCode?: string | null,
+      foreignAmount?: number | null,
+      exchangeRate?: number | null,
+      marginRatePercentage?: string | null,
+      exchangeRateSourceName?: string | null,
+      exchangeRateSourceTimeStamp?: string | null,
+      dccEligible?: boolean | null,
+      exchangeRateId?: string | null,
+      rateRequestId?: string | null,
+      baseAmount?: number | null,
+      baseCurrencyCode?: string | null
+    } | null,
+    transactionSettings?: {
+      cardEntryMethods?: number | null,
+      disableCashBack?: boolean | null,
+      cloverShouldHandleReceipts?: boolean | null,
+      forcePinEntryOnSwipe?: boolean | null,
+      disableRestartTransactionOnFailure?: boolean | null,
+      allowOfflinePayment?: boolean | null,
+      approveOfflinePaymentWithoutPrompt?: boolean | null,
+      forceOfflinePayment?: boolean | null,
+      signatureThreshold?: number | null,
+      signatureEntryLocation?: string | null,
+      tipMode?: string | null,
+      tippableAmount?: number | null,
+      disableReceiptSelection?: boolean | null,
+      disableDuplicateCheck?: boolean | null,
+      autoAcceptPaymentConfirmations?: boolean | null,
+      autoAcceptSignature?: boolean | null,
+      returnResultOnTransactionComplete?: boolean | null,
+      tipSuggestions?: {
+        id?: string | null,
+        name?: string | null,
+        percentage?: number | null,
+        amount?: number | null,
+        isEnabled?: boolean | null,
+        flatTip?: number | null
+      }[] | null,
+      cashbackSuggestions?: {
+        amount?: number | null
+      }[] | null,
+      regionalExtras?: {
+        default?: string | null
+      } | null,
+      disableCreditSurcharge?: boolean | null,
+      receiptOptions?: {
+        default?: string | null
+      } | null,
+      remoteReceipts?: boolean | null
+    } | null,
+    germanInfo?: {
+      cardTrack2?: string | null,
+      cardSequenceNumber?: string | null,
+      transactionCaseGermany?: string | null,
+      transactionTypeGermany?: string | null,
+      terminalID?: string | null,
+      traceNumber?: string | null,
+      oldTraceNumber?: string | null,
+      receiptNumber?: string | null,
+      transactionAID?: string | null,
+      transactionMSApp?: string | null,
+      transactionScriptResults?: string | null,
+      receiptType?: string | null,
+      customerTransactionDOLValues?: string | null,
+      merchantTransactionDOLValues?: string | null,
+      merchantJournalDOL?: string | null,
+      merchantJournalDOLValues?: string | null,
+      configMerchantId?: string | null,
+      configProductLabel?: string | null,
+      hostResponseAidParBMP53?: string | null,
+      hostResponsePrintDataBM60?: string | null,
+      sepaElvReceiptFormat?: string | null,
+      sepaElvExtAppLabel?: string | null,
+      sepaElvPreNotification?: string | null,
+      sepaElvMandate?: string | null,
+      sepaElvCreditorId?: string | null,
+      sepaElvMandateId?: string | null,
+      sepaElvIban?: string | null
+    } | null,
+    appTracking?: {
+      developerAppId?: string | null,
+      applicationName?: string | null,
+      applicationID?: string | null,
+      applicationVersion?: string | null,
+      sourceSDK?: string | null,
+      sourceSDKVersion?: string | null
+    } | null,
+    cashAdvanceExtra?: {
+      cashAdvanceSerialNum?: string | null,
+      cashAdvanceCustomerIdentification?: {
+        idType?: string | null,
+        serialNumber?: string | null,
+        maskedSerialNumber?: string | null,
+        encryptedSerialNumber?: string | null,
+        expirationDate?: string | null,
+        issuingState?: string | null,
+        issuingCountry?: string | null,
+        customerName?: string | null,
+        addressStreet1?: string | null,
+        addressStreet2?: string | null,
+        addressCity?: string | null,
+        addressState?: string | null,
+        addressZipCode?: string | null,
+        addressCountry?: string | null,
+        tellerID?: number | null
+      } | null
+    } | null,
+    transactionInfo?: {
+      languageIndicator?: string | null,
+      transactionLocale?: string | null,
+      accountSelection?: string | null,
+      fiscalInvoiceNumber?: string | null,
+      installmentsQuantity?: number | null,
+      installmentsPlanCode?: string | null,
+      installmentsPlanId?: string | null,
+      installmentsPlanDesc?: string | null,
+      cardTypeLabel?: string | null,
+      cardSymbol?: string | null,
+      stan?: number | null,
+      identityDocument?: {
+        id?: string | null,
+        type?: string | null,
+        number?: string | null,
+        createdTime?: number | null,
+        modifiedTime?: number | null,
+        deletedTime?: number | null,
+        payment?: {
+          id?: string | null
+        } | null
+      } | null,
+      batchNumber?: string | null,
+      receiptNumber?: string | null,
+      reversalStanRefNum?: string | null,
+      reversalStan?: number | null,
+      reversalMac?: string | null,
+      reversalMacKsn?: string | null,
+      terminalIdentification?: string | null,
+      externalTerminalId?: string | null,
+      merchantIdentifier?: string | null,
+      merchantNameLocation?: string | null,
+      maskedTrack2?: string | null,
+      receiptExtraData?: string | null,
+      selectedService?: string | null,
+      transactionResult?: string | null,
+      transactionTags?: string | null,
+      txFormat?: string | null,
+      panMask?: string | null,
+      transactionSequenceCounter?: string | null,
+      applicationPanSequenceNumber?: string | null,
+      reversalReason?: string | null,
+      isTokenBasedTx?: boolean | null,
+      origTransactionSequenceCounter?: string | null,
+      transactionSequenceCounterUpdate?: string | null,
+      emergencyFlag?: boolean | null,
+      entryType?: string | null,
+      promotionalMessage?: {
+        message?: string | null,
+        showOnMerchantReceipt?: boolean | null,
+        showOnCustomerReceipt?: boolean | null,
+        showOnDisplay?: boolean | null
+      } | null,
+      sepaElvTransactionInfo?: {
+        receiptFormat?: string | null,
+        extAppLabel?: string | null,
+        preNotification?: string | null,
+        mandate?: string | null,
+        creditorId?: string | null,
+        mandateId?: string | null,
+        iban?: string | null,
+        isMerchantForced?: boolean | null
+      } | null,
+      clientCardType?: string | null,
+      explicitlySelectedApp?: string | null,
+      isSepaElv?: boolean | null,
+      cardEntryType?: string | null,
+      printMessages?: {
+        destination?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    signatureDisclaimer?: {
+      disclaimerText?: string | null,
+      disclaimerValues?: {
+        default?: string | null
+      } | null
+    } | null,
+    externalReferenceId?: string | null,
+    merchant?: {
+      id?: string | null
+    } | null,
+    increments?: {
+      id?: string | null,
+      amount?: number | null,
+      cardTransaction?: {
+        cardType?: string | null,
+        entryType?: string | null,
+        first6?: string | null,
+        last4?: string | null,
+        type?: string | null,
+        authCode?: string | null,
+        referenceId?: string | null,
+        transactionNo?: string | null,
+        state?: string | null,
+        extra?: {
+          default?: string | null
+        } | null,
+        begBalance?: number | null,
+        endBalance?: number | null,
+        avsResult?: string | null,
+        cardholderName?: string | null,
+        token?: string | null,
+        vaultedCard?: {
+          first6?: string | null,
+          last4?: string | null,
+          cardholderName?: string | null,
+          expirationDate?: string | null,
+          token?: string | null
+        } | null,
+        gatewayTxState?: string | null,
+        currency?: string | null,
+        captured?: boolean | null,
+        debitRefund?: {
+          debitTransactionRouteInd?: string | null,
+          isDebitTransactionRefundable?: boolean | null
+        } | null
+      } | null,
+      result?: string | null,
+      createdTime?: number | null,
+      employee?: {
+        id?: string | null
+      } | null,
+      incrementAmount?: number | null
+    }[] | null,
+    purchaseCardL2?: {
+      taxAmount?: number | null,
+      taxIndicator?: string | null,
+      vatTaxAmount?: number | null,
+      vatTaxRate?: number | null,
+      purchaseIdentifier?: string | null,
+      pcOrderNumber?: string | null,
+      discountAmount?: number | null,
+      freightAmount?: number | null,
+      dutyAmount?: number | null,
+      destinationPostalCode?: string | null,
+      shipFromPostalCode?: string | null,
+      destinationCountryCode?: string | null,
+      merchantTaxId?: string | null,
+      productDescription?: string | null
+    } | null,
+    purchaseCardL3?: {
+      serviceCode?: string | null,
+      magneticStripeInd?: boolean | null,
+      level3LineItems?: {
+        itemDescription?: string | null,
+        productCode?: string | null,
+        unitCost?: number | null,
+        quantity?: number | null,
+        discountAmount?: number | null,
+        unitOfMeasure?: string | null,
+        commodityCode?: string | null
+      }[] | null
+    } | null,
+    oceanGatewayInfo?: {
+      tranSource?: string | null,
+      tranChannel?: string | null,
+      transactionType?: string | null,
+      merchantId?: string | null,
+      terminalId?: string | null,
+      tenderType?: string | null,
+      entryMethod?: string | null,
+      transactionAmount?: string | null,
+      transactionCurrency?: string | null,
+      fpTransactionId?: string | null,
+      merchantTxnId?: string | null,
+      fpRefundTransactionId?: string | null,
+      transactionStatus?: string | null,
+      transactionStatusDescription?: string | null,
+      rrn?: string | null,
+      batchNo?: string | null,
+      invoiceNo?: string | null,
+      cardScheme?: string | null,
+      qrType?: string | null,
+      transactionDateTime?: string | null,
+      authCode?: string | null,
+      pan?: string | null,
+      customerMobile?: string | null,
+      customerName?: string | null,
+      customerRemarks?: string | null,
+      bankName?: string | null,
+      bankCode?: string | null,
+      emiDetails?: {
+        lenderName?: string | null,
+        tenure?: string | null,
+        interestRate?: string | null,
+        interest?: string | null,
+        emiAmount?: string | null,
+        lenderLoanId?: string | null,
+        fees?: string | null,
+        discountAmount?: string | null,
+        offerCashback?: string | null,
+        tranAmount?: string | null,
+        totalPayable?: string | null
+      } | null
+    } | null,
+    terminalManagementComponents?: {
+      type?: string | null,
+      itemNumber?: string | null,
+      provider?: string | null,
+      serial?: string | null,
+      version?: string | null,
+      identification?: string | null,
+      standard?: {
+        component?: string | null,
+        identification?: string | null,
+        version?: string | null,
+        issuer?: string | null,
+        type?: string | null,
+        assigner?: string | null,
+        assessmentIdentifier?: string | null
+      } | null
+    }[] | null,
+    emiInfo?: {
+      mobileNumber?: string | null,
+      indicator?: string | null,
+      transactionAmount?: number | null,
+      productAmount?: number | null,
+      discountAmount?: number | null,
+      tenure?: number | null,
+      interestRate?: number | null,
+      interestAmount?: number | null,
+      processingFee?: number | null,
+      totalAmount?: number | null,
+      amountPerMonth?: number | null
+    } | null
+  } | null,
+  tabName?: string | null,
+  amount?: number | null,
+  cardType?: string | null,
+  last4?: string | null,
+  authcode?: string | null,
+  token?: string | null,
+  type?: string | null,
+  note?: string | null,
+  externalReferenceId?: string | null,
+  closingPayment?: {
+    id?: string | null,
+    order?: {
+      id?: string | null
+    } | null,
+    device?: {
+      id?: string | null
+    } | null,
+    tender?: {
+      id?: string | null,
+      editable?: boolean | null,
+      labelKey?: string | null,
+      label?: string | null,
+      opensCashDrawer?: boolean | null,
+      supportsTipping?: boolean | null,
+      enabled?: boolean | null,
+      visible?: boolean | null,
+      instructions?: string | null
+    } | null,
+    amount?: number | null,
+    tipAmount?: number | null,
+    taxAmount?: number | null,
+    cashbackAmount?: number | null,
+    cashTendered?: number | null,
+    externalPaymentId?: string | null,
+    employee?: {
+      id?: string | null
+    } | null,
+    createdTime?: number | null,
+    clientCreatedTime?: number | null,
+    gatewayProcessingTime?: number | null,
+    modifiedTime?: number | null,
+    offline?: boolean | null,
+    result?: string | null,
+    cardTransaction?: {
+      cardType?: string | null,
+      entryType?: string | null,
+      first6?: string | null,
+      last4?: string | null,
+      type?: string | null,
+      authCode?: string | null,
+      referenceId?: string | null,
+      transactionNo?: string | null,
+      state?: string | null,
+      extra?: {
+        default?: string | null
+      } | null,
+      begBalance?: number | null,
+      endBalance?: number | null,
+      avsResult?: string | null,
+      cardholderName?: string | null,
+      token?: string | null,
+      vaultedCard?: {
+        first6?: string | null,
+        last4?: string | null,
+        cardholderName?: string | null,
+        expirationDate?: string | null,
+        token?: string | null
+      } | null,
+      gatewayTxState?: string | null,
+      currency?: string | null,
+      captured?: boolean | null,
+      debitRefund?: {
+        debitTransactionRouteInd?: string | null,
+        isDebitTransactionRefundable?: boolean | null
+      } | null
+    } | null,
+    serviceCharge?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: number | null
+    } | null,
+    attributes?: {
+      default?: string | null
+    } | null,
+    additionalCharges?: {
+      id?: string | null,
+      amount?: number | null,
+      rate?: number | null,
+      type?: string | null
+    }[] | null,
+    taxRates?: {
+      id?: string | null,
+      name?: string | null,
+      rate?: number | null,
+      isDefault?: boolean | null,
+      taxableAmount?: number | null,
+      isVat?: boolean | null,
+      taxAmount?: number | null
+    }[] | null,
+    refunds?: {
+      id?: string | null,
+      orderRef?: {
+        id?: string | null
+      } | null,
+      device?: {
+        id?: string | null
+      } | null,
+      amount?: number | null,
+      taxAmount?: number | null,
+      tipAmount?: number | null,
+      createdTime?: number | null,
+      clientCreatedTime?: number | null,
+      gatewayProcessingTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null,
+      employee?: {
+        id?: string | null
+      } | null,
+      lineItems?: {
+        id?: string | null
+      }[] | null,
+      overrideMerchantTender?: {
+        id?: string | null,
+        editable?: boolean | null,
+        labelKey?: string | null,
+        label?: string | null,
+        opensCashDrawer?: boolean | null,
+        supportsTipping?: boolean | null,
+        enabled?: boolean | null,
+        visible?: boolean | null,
+        instructions?: string | null
+      } | null,
+      taxableAmountRates?: {
+        id?: string | null,
+        name?: string | null,
+        taxableAmount?: number | null,
+        rate?: number | null,
+        isVat?: boolean | null,
+        taxAmount?: number | null,
+        transactionRef?: {
+          id?: string | null
+        } | null
+      }[] | null,
+      serviceChargeAmount?: {
+        id?: string | null,
+        name?: string | null,
+        amount?: number | null
+      } | null,
+      additionalCharges?: {
+        id?: string | null,
+        amount?: number | null,
+        rate?: number | null,
+        type?: string | null
+      }[] | null,
+      attributes?: {
+        default?: string | null
+      } | null,
+      germanInfo?: {
+        cardTrack2?: string | null,
+        cardSequenceNumber?: string | null,
+        transactionCaseGermany?: string | null,
+        transactionTypeGermany?: string | null,
+        terminalID?: string | null,
+        traceNumber?: string | null,
+        oldTraceNumber?: string | null,
+        receiptNumber?: string | null,
+        transactionAID?: string | null,
+        transactionMSApp?: string | null,
+        transactionScriptResults?: string | null,
+        receiptType?: string | null,
+        customerTransactionDOLValues?: string | null,
+        merchantTransactionDOLValues?: string | null,
+        merchantJournalDOL?: string | null,
+        merchantJournalDOLValues?: string | null,
+        configMerchantId?: string | null,
+        configProductLabel?: string | null,
+        hostResponseAidParBMP53?: string | null,
+        hostResponsePrintDataBM60?: string | null,
+        sepaElvReceiptFormat?: string | null,
+        sepaElvExtAppLabel?: string | null,
+        sepaElvPreNotification?: string | null,
+        sepaElvMandate?: string | null,
+        sepaElvCreditorId?: string | null,
+        sepaElvMandateId?: string | null,
+        sepaElvIban?: string | null
+      } | null,
+      appTracking?: {
+        developerAppId?: string | null,
+        applicationName?: string | null,
+        applicationID?: string | null,
+        applicationVersion?: string | null,
+        sourceSDK?: string | null,
+        sourceSDKVersion?: string | null
+      } | null,
+      voided?: boolean | null,
+      voidReason?: string | null,
+      cardTransaction?: {
+        cardType?: string | null,
+        entryType?: string | null,
+        first6?: string | null,
+        last4?: string | null,
+        type?: string | null,
+        authCode?: string | null,
+        referenceId?: string | null,
+        transactionNo?: string | null,
+        state?: string | null,
+        extra?: {
+          default?: string | null
+        } | null,
+        begBalance?: number | null,
+… 511 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="printGroups full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  fired?: boolean | null,
+  printTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orderFulfillmentEvent full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  orderId?: string | null,
+  lineItemId?: string | null,
+  clientCreatedTime?: number | null,
+  createdTime?: number | null,
+  parentLineItemEvent?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDiscounts
+
+`orders.listDiscounts`
+
+Get all discounts for an order. Clover GET /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orders.listDiscounts({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderId` | `string` | Yes | Order Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `discount` | `object \| null` | No | If this item is based on a standard discount, this will point to the appropriate inventory.Discount |
+| `approver` | `object \| null` | No | The person that authorized a discount |
+| `name` | `string \| null` | No | Name of the discount |
+| `amount` | `number \| null` | No | Discount amount in fraction of currency unit (e.g. cents) based on currency fraction digits supported |
+| `percentage` | `number \| null` | No | Discount amount in percent |
+
+<AccordionGroup>
+<Accordion title="discount full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineItems
+
+`orders.listLineItems`
+
+Get all line items for an order. Clover GET /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/line_items.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orders.listLineItems({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderId` | `string` | Yes | Order Id |
+| `expand` | `string` | No | Expandable fields: [employee, orderType, discounts, modifications, taxRates, payments] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier. |
+| `item` | `object \| null` | No | A reference to the inventory item that was used to create this line item. Note that since this a reference the item can be changed and deleted any time such that it no longer matches this line item. |
+| `colorCode` | `string \| null` | No | Hex code representation of the color assigned to item in the form of #fff, #ffffff, or #ffffffff. Note that item color can be changed and deleted any time such that it no longer matches this line item |
+| `name` | `string \| null` | No | Line item name. |
+| `alternateName` | `string \| null` | No | Alternate name of the line item. |
+| `price` | `number \| null` | No | Price of the item, typically in cents of merchant currency. When unit quantity is not null then this is the price for a single unit and is not the complete price. |
+| `priceWithModifiers` | `number \| null` | No | Price of item after adding all modifications. This is used only for reporting. |
+| `priceWithModifiersAndItemAndOrderDiscounts` | `number \| null` | No | Price of item after adding all modifications and subtracting all line item and order level discounts. This is used only for reporting. |
+| `unitQty` | `number \| null` | No | This is applicable only if the item is priced by quantity of a unit. The item must have a priceType of PER_UNIT. The value is a fixed-point integer with scaling factor of 1000 (e.g. if charging per ounce, the value should be set to 2500 for 2.5 ounces). To compute the complete price perform the following calculation: PRICE * (UNIT QTY / 1000). If the item doesn’t have a priceType of PER_UNIT, then unitQty is ignored. |
+| `unitName` | `string \| null` | No | Unit name (e.g. oz, lb, etc) if priced by unit, otherwise null. |
+| `itemCode` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `printed` | `boolean \| null` | No | True if this line item has been printed out on an order printer at least once already. |
+| `exchangedLineItem` | `object \| null` | No | — |
+| `binName` | `string \| null` | No | — |
+| `userData` | `string \| null` | No | — |
+| `createdTime` | `number \| null` | No | — |
+| `orderClientCreatedTime` | `number \| null` | No | — |
+| `isAgeRestricted` | `boolean \| null` | No | If true, this line item requires age verification. This flag is inherited from the inventory item at the time of sale. |
+| `ageRestrictedType` | `string \| null` | No | The category of the age-restricted item. Only present if isAgeRestricted is true. |
+| `minimumAge` | `number \| null` | No | The minimum legal age required to purchase this line item. Only present if isAgeRestricted is true. |
+| `discounts` | `object[] \| null` | No | List of discounts applied to the line item. Each line item on an order may have zero or more percentage or amount discounts. Line item discounts are separate from order-level discounts (which are applied to the order subtotal). |
+| `orderLevelDiscounts` | `object[] \| null` | No | List of order level discounts attributed to this line item. Amounts are rounded to the nearest penny. This is for reporting purposes only. These rounding approximates are not used when calculating the transaction. |
+| `discountAmount` | `number \| null` | No | Unnamed fixed discount amount in cents. Or, in reporting, this may be the calculated sum of all the line item discounts. |
+| `orderLevelDiscountAmount` | `number \| null` | No | The calculated sum of order level discounts attributed, approximately to the nearest cent, to this the line item. This is only used in reporting. |
+| `exchanged` | `boolean \| null` | No | — |
+| `modifications` | `object[] \| null` | No | List of references to modifications applied to this line item. |
+| `tags` | `object[] \| null` | No | List of tags associated with this line item. |
+| `refunded` | `boolean \| null` | No | True if this line item has been refunded |
+| `refund` | `object \| null` | No | direct item refund |
+| `isRevenue` | `boolean \| null` | No | True if this item should be counted as revenue, for example gift cards and donations would not. |
+| `taxRates` | `object[] \| null` | No | Tax rates that apply to this line item |
+| `payments` | `object[] \| null` | No | Payments that apply to this line item |
+| `revenueAmount` | `number \| null` | No | Revenue collected for this. This field is only used in reporting. |
+| `quantitySold` | `number \| null` | No | Quantity sold for this line item. This field is only used in reporting |
+| `printGroup` | `object \| null` | No | Optional reference to the print group that this line item belongs to. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exchangedLineItem full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | null,
+  discount?: {
+    id?: string | null
+  } | null,
+  approver?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  amount?: number | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orderLevelDiscounts full type">
+
+```text
+{
+  id?: string | null,
+  discount?: {
+    id?: string | null
+  } | null,
+  approver?: {
+    id?: string | null
+  } | null,
+  name?: string | null,
+  amount?: number | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifications full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  amount?: number | null,
+  modifier?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  } | null,
+  quantitySold?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  amount?: number | null,
+  taxAmount?: number | null,
+  tipAmount?: number | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  payment?: {
+    id?: string | null
+  } | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  lineItems?: {
+    id?: string | null
+  }[] | null,
+  overrideMerchantTender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  taxableAmountRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxableAmount?: number | null,
+    rate?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null,
+    transactionRef?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  serviceChargeAmount?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  voided?: boolean | null,
+  voidReason?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  externalReferenceId?: string | null,
+  authCode?: string | null,
+  status?: string | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  percentage?: number | null,
+  binName?: string | null,
+  refunded?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="printGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`orders.listPayments`
+
+Get all payments for an order. Clover GET /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.orders.listPayments({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `orderId` | `string` | Yes | Order identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, device.id, externalReferenceId, result, offline, createdTime, externalPaymentId, voided, id, tender.id, employee.id, order.modifiedTime, amount, cardType, clientCreatedTime] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [tender, germanInfo, lineItemPayments, cardTransaction, dccInfo, employee, refunds, transactionInfo, externalReferenceId, oceanGatewayInfo, taxRates, additionalCharges, appTracking, paymentAttributes, order] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | 13-digits unique identifier of the Merchant. |
+| `order` | `object \| null` | No | Order with which the payment is associated. |
+| `device` | `object \| null` | No | Device that processed the transaction for this payment, a 128-bit Universal unique identifier. Note: its not the 13-digits Clover identifier. |
+| `tender` | `object \| null` | No | Tender type associated with this payment. For example: credit card, cash, and so on. |
+| `amount` | `number \| null` | No | Total amount paid. |
+| `tipAmount` | `number \| null` | No | Tip amount paid. |
+| `taxAmount` | `number \| null` | No | Tax amount paid. |
+| `cashbackAmount` | `number \| null` | No | Cash amount given by the customer to the merchant. |
+| `cashTendered` | `number \| null` | No | Payment amount given by the customer. |
+| `externalPaymentId` | `string \| null` | No | External payment identifier. |
+| `employee` | `object \| null` | No | Employee who processed the payment. |
+| `createdTime` | `number \| null` | No | Time when payment was recorded on the server. |
+| `clientCreatedTime` | `number \| null` | No | Time when payment was recorded on the client server. |
+| `gatewayProcessingTime` | `number \| null` | No | Time when the transaction was processed by the payment gateway. |
+| `modifiedTime` | `number \| null` | No | Last modified time of the payment. |
+| `offline` | `boolean \| null` | No | Indicates if the tender option is offline. |
+| `result` | `string \| null` | No | Indicates the result of the tender. Values: Success, fail, initiated, voided, voiding, void_failed, auth, auth_completed, discount, offline_retrying, and pending. |
+| `cardTransaction` | `object \| null` | No | Card details for credit or debit card payments. |
+| `serviceCharge` | `object \| null` | No | Amount of the service charge. |
+| `attributes` | `object \| null` | No | — |
+| `additionalCharges` | `object[] \| null` | No | — |
+| `taxRates` | `object[] \| null` | No | — |
+| `refunds` | `object[] \| null` | No | Indicates the amount to be refunded. |
+| `note` | `string \| null` | No | Note for the refund. |
+| `lineItemPayments` | `object[] \| null` | No | Payment line items. |
+| `authorization` | `object \| null` | No | Authorization to which the payment is associated, for example, (opening or closing payment) if it exists. |
+| `voidPaymentRef` | `object \| null` | No | If voided, the corresponding successful payment, and vice versa. |
+| `voidReason` | `string \| null` | No | If voided, the reason for the payment void, if available. |
+| `voidReasonDetails` | `object \| null` | No | Detailed explanation on why the transaction is void. |
+| `dccInfo` | `object \| null` | No | Dynamic currency conversion information. |
+| `transactionSettings` | `object \| null` | No | Per transaction settings for the payment. |
+| `germanInfo` | `object \| null` | No | German region-specific information. |
+| `appTracking` | `object \| null` | No | Tracking information for the app that created this payment. |
+| `cashAdvanceExtra` | `object \| null` | No | Information specific to cash advance transactions. |
+| `transactionInfo` | `object \| null` | No | Transaction information |
+| `signatureDisclaimer` | `object \| null` | No | Information displayed to customers for storing electronic signatures. |
+| `externalReferenceId` | `string \| null` | No | External reference identifier (ID) if associated with the payment. |
+| `merchant` | `object \| null` | No | — |
+| `increments` | `object[] \| null` | No | Indicates if there is any increment in the refund amount. |
+| `purchaseCardL2` | `object \| null` | No | Purchase card level-2 data. |
+| `purchaseCardL3` | `object \| null` | No | Purchase card level-3 data. |
+| `oceanGatewayInfo` | `object \| null` | No | India-region specific Ocean Gateway information. |
+| `terminalManagementComponents` | `object[] \| null` | No | Terminal management components as defined by nexo standards that contain general information on the terminal, the installed payment app, and so on. |
+| `emiInfo` | `object \| null` | No | Associated equated monthly installment (EMI) information. |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tender full type">
+
+```text
+{
+  id?: string | null,
+  editable?: boolean | null,
+  labelKey?: string | null,
+  label?: string | null,
+  opensCashDrawer?: boolean | null,
+  supportsTipping?: boolean | null,
+  enabled?: boolean | null,
+  visible?: boolean | null,
+  instructions?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employee full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardTransaction full type">
+
+```text
+{
+  cardType?: string | null,
+  entryType?: string | null,
+  first6?: string | null,
+  last4?: string | null,
+  type?: string | null,
+  authCode?: string | null,
+  referenceId?: string | null,
+  transactionNo?: string | null,
+  state?: string | null,
+  extra?: {
+    default?: string | null
+  } | null,
+  begBalance?: number | null,
+  endBalance?: number | null,
+  avsResult?: string | null,
+  cardholderName?: string | null,
+  token?: string | null,
+  vaultedCard?: {
+    first6?: string | null,
+    last4?: string | null,
+    cardholderName?: string | null,
+    expirationDate?: string | null,
+    token?: string | null
+  } | null,
+  gatewayTxState?: string | null,
+  currency?: string | null,
+  captured?: boolean | null,
+  debitRefund?: {
+    debitTransactionRouteInd?: string | null,
+    isDebitTransactionRefundable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceCharge full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  default?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additionalCharges full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  rate?: number | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  taxableAmount?: number | null,
+  isVat?: boolean | null,
+  taxAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  id?: string | null,
+  orderRef?: {
+    id?: string | null
+  } | null,
+  device?: {
+    id?: string | null
+  } | null,
+  amount?: number | null,
+  taxAmount?: number | null,
+  tipAmount?: number | null,
+  createdTime?: number | null,
+  clientCreatedTime?: number | null,
+  gatewayProcessingTime?: number | null,
+  payment?: {
+    id?: string | null
+  } | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  lineItems?: {
+    id?: string | null
+  }[] | null,
+  overrideMerchantTender?: {
+    id?: string | null,
+    editable?: boolean | null,
+    labelKey?: string | null,
+    label?: string | null,
+    opensCashDrawer?: boolean | null,
+    supportsTipping?: boolean | null,
+    enabled?: boolean | null,
+    visible?: boolean | null,
+    instructions?: string | null
+  } | null,
+  taxableAmountRates?: {
+    id?: string | null,
+    name?: string | null,
+    taxableAmount?: number | null,
+    rate?: number | null,
+    isVat?: boolean | null,
+    taxAmount?: number | null,
+    transactionRef?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  serviceChargeAmount?: {
+    id?: string | null,
+    name?: string | null,
+    amount?: number | null
+  } | null,
+  additionalCharges?: {
+    id?: string | null,
+    amount?: number | null,
+    rate?: number | null,
+    type?: string | null
+  }[] | null,
+  attributes?: {
+    default?: string | null
+  } | null,
+  germanInfo?: {
+    cardTrack2?: string | null,
+    cardSequenceNumber?: string | null,
+    transactionCaseGermany?: string | null,
+    transactionTypeGermany?: string | null,
+    terminalID?: string | null,
+    traceNumber?: string | null,
+    oldTraceNumber?: string | null,
+    receiptNumber?: string | null,
+    transactionAID?: string | null,
+    transactionMSApp?: string | null,
+    transactionScriptResults?: string | null,
+    receiptType?: string | null,
+    customerTransactionDOLValues?: string | null,
+    merchantTransactionDOLValues?: string | null,
+    merchantJournalDOL?: string | null,
+    merchantJournalDOLValues?: string | null,
+    configMerchantId?: string | null,
+    configProductLabel?: string | null,
+    hostResponseAidParBMP53?: string | null,
+    hostResponsePrintDataBM60?: string | null,
+    sepaElvReceiptFormat?: string | null,
+    sepaElvExtAppLabel?: string | null,
+    sepaElvPreNotification?: string | null,
+    sepaElvMandate?: string | null,
+    sepaElvCreditorId?: string | null,
+    sepaElvMandateId?: string | null,
+    sepaElvIban?: string | null
+  } | null,
+  appTracking?: {
+    developerAppId?: string | null,
+    applicationName?: string | null,
+    applicationID?: string | null,
+    applicationVersion?: string | null,
+    sourceSDK?: string | null,
+    sourceSDKVersion?: string | null
+  } | null,
+  voided?: boolean | null,
+  voidReason?: string | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  transactionInfo?: {
+    languageIndicator?: string | null,
+    transactionLocale?: string | null,
+    accountSelection?: string | null,
+    fiscalInvoiceNumber?: string | null,
+    installmentsQuantity?: number | null,
+    installmentsPlanCode?: string | null,
+    installmentsPlanId?: string | null,
+    installmentsPlanDesc?: string | null,
+    cardTypeLabel?: string | null,
+    cardSymbol?: string | null,
+    stan?: number | null,
+    identityDocument?: {
+      id?: string | null,
+      type?: string | null,
+      number?: string | null,
+      createdTime?: number | null,
+      modifiedTime?: number | null,
+      deletedTime?: number | null,
+      payment?: {
+        id?: string | null
+      } | null
+    } | null,
+    batchNumber?: string | null,
+    receiptNumber?: string | null,
+    reversalStanRefNum?: string | null,
+    reversalStan?: number | null,
+    reversalMac?: string | null,
+    reversalMacKsn?: string | null,
+    terminalIdentification?: string | null,
+    externalTerminalId?: string | null,
+    merchantIdentifier?: string | null,
+    merchantNameLocation?: string | null,
+    maskedTrack2?: string | null,
+    receiptExtraData?: string | null,
+    selectedService?: string | null,
+    transactionResult?: string | null,
+    transactionTags?: string | null,
+    txFormat?: string | null,
+    panMask?: string | null,
+    transactionSequenceCounter?: string | null,
+    applicationPanSequenceNumber?: string | null,
+    reversalReason?: string | null,
+    isTokenBasedTx?: boolean | null,
+    origTransactionSequenceCounter?: string | null,
+    transactionSequenceCounterUpdate?: string | null,
+    emergencyFlag?: boolean | null,
+    entryType?: string | null,
+    promotionalMessage?: {
+      message?: string | null,
+      showOnMerchantReceipt?: boolean | null,
+      showOnCustomerReceipt?: boolean | null,
+      showOnDisplay?: boolean | null
+    } | null,
+    sepaElvTransactionInfo?: {
+      receiptFormat?: string | null,
+      extAppLabel?: string | null,
+      preNotification?: string | null,
+      mandate?: string | null,
+      creditorId?: string | null,
+      mandateId?: string | null,
+      iban?: string | null,
+      isMerchantForced?: boolean | null
+    } | null,
+    clientCardType?: string | null,
+    explicitlySelectedApp?: string | null,
+    isSepaElv?: boolean | null,
+    cardEntryType?: string | null,
+    printMessages?: {
+      destination?: string | null,
+      content?: string | null
+    }[] | null
+  } | null,
+  merchant?: {
+    id?: string | null
+  } | null,
+  externalReferenceId?: string | null,
+  authCode?: string | null,
+  status?: string | null,
+  oceanGatewayInfo?: {
+    tranSource?: string | null,
+    tranChannel?: string | null,
+    transactionType?: string | null,
+    merchantId?: string | null,
+    terminalId?: string | null,
+    tenderType?: string | null,
+    entryMethod?: string | null,
+    transactionAmount?: string | null,
+    transactionCurrency?: string | null,
+    fpTransactionId?: string | null,
+    merchantTxnId?: string | null,
+    fpRefundTransactionId?: string | null,
+    transactionStatus?: string | null,
+    transactionStatusDescription?: string | null,
+    rrn?: string | null,
+    batchNo?: string | null,
+    invoiceNo?: string | null,
+    cardScheme?: string | null,
+    qrType?: string | null,
+    transactionDateTime?: string | null,
+    authCode?: string | null,
+    pan?: string | null,
+    customerMobile?: string | null,
+    customerName?: string | null,
+    customerRemarks?: string | null,
+    bankName?: string | null,
+    bankCode?: string | null,
+    emiDetails?: {
+      lenderName?: string | null,
+      tenure?: string | null,
+      interestRate?: string | null,
+      interest?: string | null,
+      emiAmount?: string | null,
+      lenderLoanId?: string | null,
+      fees?: string | null,
+      discountAmount?: string | null,
+      offerCashback?: string | null,
+      tranAmount?: string | null,
+      totalPayable?: string | null
+    } | null
+  } | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineItemPayments full type">
+
+```text
+{
+  id?: string | null,
+  percentage?: number | null,
+  binName?: string | null,
+  refunded?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voidPaymentRef full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voidReasonDetails full type">
+
+```text
+{
+  txError?: string | null,
+  voidReasonCode?: string | null,
+  description?: string | null,
+  descriptionEnum?: string | null,
+  payFailureMessage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dccInfo full type">
+
+```text
+{
+  inquiryRateId?: number | null,
+  dccApplied?: boolean | null,
+  foreignCurrencyCode?: string | null,
+  foreignAmount?: number | null,
+  exchangeRate?: number | null,
+  marginRatePercentage?: string | null,
+  exchangeRateSourceName?: string | null,
+  exchangeRateSourceTimeStamp?: string | null,
+  dccEligible?: boolean | null,
+  exchangeRateId?: string | null,
+  rateRequestId?: string | null,
+  baseAmount?: number | null,
+  baseCurrencyCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionSettings full type">
+
+```text
+{
+  cardEntryMethods?: number | null,
+  disableCashBack?: boolean | null,
+  cloverShouldHandleReceipts?: boolean | null,
+  forcePinEntryOnSwipe?: boolean | null,
+  disableRestartTransactionOnFailure?: boolean | null,
+  allowOfflinePayment?: boolean | null,
+  approveOfflinePaymentWithoutPrompt?: boolean | null,
+  forceOfflinePayment?: boolean | null,
+  signatureThreshold?: number | null,
+  signatureEntryLocation?: string | null,
+  tipMode?: string | null,
+  tippableAmount?: number | null,
+  disableReceiptSelection?: boolean | null,
+  disableDuplicateCheck?: boolean | null,
+  autoAcceptPaymentConfirmations?: boolean | null,
+  autoAcceptSignature?: boolean | null,
+  returnResultOnTransactionComplete?: boolean | null,
+  tipSuggestions?: {
+    id?: string | null,
+    name?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    isEnabled?: boolean | null,
+    flatTip?: number | null
+  }[] | null,
+  cashbackSuggestions?: {
+    amount?: number | null
+  }[] | null,
+  regionalExtras?: {
+    default?: string | null
+  } | null,
+  disableCreditSurcharge?: boolean | null,
+  receiptOptions?: {
+    default?: string | null
+  } | null,
+  remoteReceipts?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="germanInfo full type">
+
+```text
+{
+  cardTrack2?: string | null,
+  cardSequenceNumber?: string | null,
+  transactionCaseGermany?: string | null,
+  transactionTypeGermany?: string | null,
+  terminalID?: string | null,
+  traceNumber?: string | null,
+  oldTraceNumber?: string | null,
+  receiptNumber?: string | null,
+  transactionAID?: string | null,
+  transactionMSApp?: string | null,
+  transactionScriptResults?: string | null,
+  receiptType?: string | null,
+  customerTransactionDOLValues?: string | null,
+  merchantTransactionDOLValues?: string | null,
+  merchantJournalDOL?: string | null,
+  merchantJournalDOLValues?: string | null,
+  configMerchantId?: string | null,
+  configProductLabel?: string | null,
+  hostResponseAidParBMP53?: string | null,
+  hostResponsePrintDataBM60?: string | null,
+  sepaElvReceiptFormat?: string | null,
+  sepaElvExtAppLabel?: string | null,
+  sepaElvPreNotification?: string | null,
+  sepaElvMandate?: string | null,
+  sepaElvCreditorId?: string | null,
+  sepaElvMandateId?: string | null,
+  sepaElvIban?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appTracking full type">
+
+```text
+{
+  developerAppId?: string | null,
+  applicationName?: string | null,
+  applicationID?: string | null,
+  applicationVersion?: string | null,
+  sourceSDK?: string | null,
+  sourceSDKVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cashAdvanceExtra full type">
+
+```text
+{
+  cashAdvanceSerialNum?: string | null,
+  cashAdvanceCustomerIdentification?: {
+    idType?: string | null,
+    serialNumber?: string | null,
+    maskedSerialNumber?: string | null,
+    encryptedSerialNumber?: string | null,
+    expirationDate?: string | null,
+    issuingState?: string | null,
+    issuingCountry?: string | null,
+    customerName?: string | null,
+    addressStreet1?: string | null,
+    addressStreet2?: string | null,
+    addressCity?: string | null,
+    addressState?: string | null,
+    addressZipCode?: string | null,
+    addressCountry?: string | null,
+    tellerID?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transactionInfo full type">
+
+```text
+{
+  languageIndicator?: string | null,
+  transactionLocale?: string | null,
+  accountSelection?: string | null,
+  fiscalInvoiceNumber?: string | null,
+  installmentsQuantity?: number | null,
+  installmentsPlanCode?: string | null,
+  installmentsPlanId?: string | null,
+  installmentsPlanDesc?: string | null,
+  cardTypeLabel?: string | null,
+  cardSymbol?: string | null,
+  stan?: number | null,
+  identityDocument?: {
+    id?: string | null,
+    type?: string | null,
+    number?: string | null,
+    createdTime?: number | null,
+    modifiedTime?: number | null,
+    deletedTime?: number | null,
+    payment?: {
+      id?: string | null
+    } | null
+  } | null,
+  batchNumber?: string | null,
+  receiptNumber?: string | null,
+  reversalStanRefNum?: string | null,
+  reversalStan?: number | null,
+  reversalMac?: string | null,
+  reversalMacKsn?: string | null,
+  terminalIdentification?: string | null,
+  externalTerminalId?: string | null,
+  merchantIdentifier?: string | null,
+  merchantNameLocation?: string | null,
+  maskedTrack2?: string | null,
+  receiptExtraData?: string | null,
+  selectedService?: string | null,
+  transactionResult?: string | null,
+  transactionTags?: string | null,
+  txFormat?: string | null,
+  panMask?: string | null,
+  transactionSequenceCounter?: string | null,
+  applicationPanSequenceNumber?: string | null,
+  reversalReason?: string | null,
+  isTokenBasedTx?: boolean | null,
+  origTransactionSequenceCounter?: string | null,
+  transactionSequenceCounterUpdate?: string | null,
+  emergencyFlag?: boolean | null,
+  entryType?: string | null,
+  promotionalMessage?: {
+    message?: string | null,
+    showOnMerchantReceipt?: boolean | null,
+    showOnCustomerReceipt?: boolean | null,
+    showOnDisplay?: boolean | null
+  } | null,
+  sepaElvTransactionInfo?: {
+    receiptFormat?: string | null,
+    extAppLabel?: string | null,
+    preNotification?: string | null,
+    mandate?: string | null,
+    creditorId?: string | null,
+    mandateId?: string | null,
+    iban?: string | null,
+    isMerchantForced?: boolean | null
+  } | null,
+  clientCardType?: string | null,
+  explicitlySelectedApp?: string | null,
+  isSepaElv?: boolean | null,
+  cardEntryType?: string | null,
+  printMessages?: {
+    destination?: string | null,
+    content?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signatureDisclaimer full type">
+
+```text
+{
+  disclaimerText?: string | null,
+  disclaimerValues?: {
+    default?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchant full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="increments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  cardTransaction?: {
+    cardType?: string | null,
+    entryType?: string | null,
+    first6?: string | null,
+    last4?: string | null,
+    type?: string | null,
+    authCode?: string | null,
+    referenceId?: string | null,
+    transactionNo?: string | null,
+    state?: string | null,
+    extra?: {
+      default?: string | null
+    } | null,
+    begBalance?: number | null,
+    endBalance?: number | null,
+    avsResult?: string | null,
+    cardholderName?: string | null,
+    token?: string | null,
+    vaultedCard?: {
+      first6?: string | null,
+      last4?: string | null,
+      cardholderName?: string | null,
+      expirationDate?: string | null,
+      token?: string | null
+    } | null,
+    gatewayTxState?: string | null,
+    currency?: string | null,
+    captured?: boolean | null,
+    debitRefund?: {
+      debitTransactionRouteInd?: string | null,
+      isDebitTransactionRefundable?: boolean | null
+    } | null
+  } | null,
+  result?: string | null,
+  createdTime?: number | null,
+  employee?: {
+    id?: string | null
+  } | null,
+  incrementAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="purchaseCardL2 full type">
+
+```text
+{
+  taxAmount?: number | null,
+  taxIndicator?: string | null,
+  vatTaxAmount?: number | null,
+  vatTaxRate?: number | null,
+  purchaseIdentifier?: string | null,
+  pcOrderNumber?: string | null,
+  discountAmount?: number | null,
+  freightAmount?: number | null,
+  dutyAmount?: number | null,
+  destinationPostalCode?: string | null,
+  shipFromPostalCode?: string | null,
+  destinationCountryCode?: string | null,
+  merchantTaxId?: string | null,
+  productDescription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchaseCardL3 full type">
+
+```text
+{
+  serviceCode?: string | null,
+  magneticStripeInd?: boolean | null,
+  level3LineItems?: {
+    itemDescription?: string | null,
+    productCode?: string | null,
+    unitCost?: number | null,
+    quantity?: number | null,
+    discountAmount?: number | null,
+    unitOfMeasure?: string | null,
+    commodityCode?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oceanGatewayInfo full type">
+
+```text
+{
+  tranSource?: string | null,
+  tranChannel?: string | null,
+  transactionType?: string | null,
+  merchantId?: string | null,
+  terminalId?: string | null,
+  tenderType?: string | null,
+  entryMethod?: string | null,
+  transactionAmount?: string | null,
+  transactionCurrency?: string | null,
+  fpTransactionId?: string | null,
+  merchantTxnId?: string | null,
+  fpRefundTransactionId?: string | null,
+  transactionStatus?: string | null,
+  transactionStatusDescription?: string | null,
+  rrn?: string | null,
+  batchNo?: string | null,
+  invoiceNo?: string | null,
+  cardScheme?: string | null,
+  qrType?: string | null,
+  transactionDateTime?: string | null,
+  authCode?: string | null,
+  pan?: string | null,
+  customerMobile?: string | null,
+  customerName?: string | null,
+  customerRemarks?: string | null,
+  bankName?: string | null,
+  bankCode?: string | null,
+  emiDetails?: {
+    lenderName?: string | null,
+    tenure?: string | null,
+    interestRate?: string | null,
+    interest?: string | null,
+    emiAmount?: string | null,
+    lenderLoanId?: string | null,
+    fees?: string | null,
+    discountAmount?: string | null,
+    offerCashback?: string | null,
+    tranAmount?: string | null,
+    totalPayable?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminalManagementComponents full type">
+
+```text
+{
+  type?: string | null,
+  itemNumber?: string | null,
+  provider?: string | null,
+  serial?: string | null,
+  version?: string | null,
+  identification?: string | null,
+  standard?: {
+    component?: string | null,
+    identification?: string | null,
+    version?: string | null,
+    issuer?: string | null,
+    type?: string | null,
+    assigner?: string | null,
+    assessmentIdentifier?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="emiInfo full type">
+
+```text
+{
+  mobileNumber?: string | null,
+  indicator?: string | null,
+  transactionAmount?: number | null,
+  productAmount?: number | null,
+  discountAmount?: number | null,
+  tenure?: number | null,
+  interestRate?: number | null,
+  interestAmount?: number | null,
+  processingFee?: number | null,
+  totalAmount?: number | null,
+  amountPerMonth?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOrderDiscount
+
+`orders.removeOrderDiscount`
+
+Delete an order discount. Clover DELETE /v3/merchants/&#123;mId&#125;/orders/&#123;orderId&#125;/discounts/&#123;discountId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.orders.removeOrderDiscount({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', orderId: 'f4d0e5ce-3fa8-5f68-82d0-fefe4cfe9db3', discountId: 'd4749ec3-fca5-5919-9455-eca2924dcf3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `orderId` | `string` | Yes | Order Id |
+| `discountId` | `string` | Yes | Discount Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

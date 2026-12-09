@@ -1,0 +1,411 @@
+---
+title: "PingOne API: Key Rotation Policies"
+sidebarTitle: "Key Rotation Policies"
+description: "PingOne API reference for Key Rotation Policies: 6 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keyRotationPolicies.create`
+
+Creates a new key rotation policy in the specified environment. Needs the PingOne permission `certmgt:create:krp`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Test Key Rotation Policy',
+	dn: 'CN=Test Key Rotation Policy, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US',
+	algorithm: 'RSA',
+	keyLength: 2048,
+	validityPeriod: 365,
+	signatureAlgorithm: 'SHA256withRSA',
+	usageType: 'SIGNING',
+	rotationPeriod: 120,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `algorithm` | `RSA` | Yes | The algorithm this KRP applies to generated `KrpKeys`. `RSA` is currently the only supported value. |
+| `dn` | `string` | Yes | The DN this KRP will apply to generated `KrpKeys`. Is applied as both `issuerDN` and `subjectDN` because generated `KrpKeys` are self-signed. |
+| `environment` | `object` | No | — |
+| `keyLength` | `number` | Yes | The number of bytes of a cryptographic key this KRP will apply to generated `KrpKeys`. |
+| `name` | `string` | Yes | Human-readable name displayed in the admin console. |
+| `rotationPeriod` | `number` | No | The number of days to elapse before this KRP rotates `KrpKeys`. The default value is `90` days. The minimum value is `30` days. The maximum value is 1 day less than the `validityPeriod` value. |
+| `signatureAlgorithm` | `SHA256withRSA` | Yes | The signature algorithm this KRP will apply to generated `KrpKeys`. `SHA256withRSA` is currently the only supported value. |
+| `usageType` | `SIGNING` | Yes | How the KRP will be used, pertaining to what operations the KRP supports. The only valid value for initial release is `SIGNING`. |
+| `validityPeriod` | `number` | No | Controls the `startsAt` and `expiresAt` fields this KRP will apply to generated `KrpKeys`. The default value is `365` days. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | The algorithm this KRP applies to generated `KrpKeys`. `RSA` is currently the only supported value. |
+| `currentKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `CURRENT`. |
+| `dn` | `string \| null` | No | The DN this KRP will apply to generated `KrpKeys`. Is applied as both `issuerDN` and `subjectDN` because generated `KrpKeys` are self-signed. |
+| `id` | `string \| null` | No | The resource’s unique identifier. |
+| `environment` | `object \| null` | No | — |
+| `keyLength` | `number \| null` | No | The number of bytes of a cryptographic key this KRP will apply to generated `KrpKeys`. |
+| `name` | `string \| null` | No | Human-readable name displayed in the admin console. |
+| `nextKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `NEXT`. |
+| `rotatedAt` | `string \| null` | No | The last time this KRP was rotated. |
+| `rotationPeriod` | `number \| null` | No | The number of days to elapse before this KRP rotates `KrpKeys`. The default value is `90` days. The minimum value is `30` days. The maximum value is 1 day less than the `validityPeriod` value. |
+| `signatureAlgorithm` | `string \| null` | No | The signature algorithm this KRP will apply to generated `KrpKeys`. `SHA256withRSA` is currently the only supported value. |
+| `usageType` | `string \| null` | No | How the KRP will be used, pertaining to what operations the KRP supports. The only valid value for initial release is `SIGNING`. |
+| `validityPeriod` | `number \| null` | No | Controls the `startsAt` and `expiresAt` fields this KRP will apply to generated `KrpKeys`. The default value is `365` days. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keyRotationPolicies.delete`
+
+Deletes the specified key rotation policy in the environment. You cannot delete the default KRP for an environment. A DELETE operation won't succeed if the environment has only one KRP. Note: The key rotation policy must not be associated with any applications. If the key rotation policy is used by an application, it cannot be deleted. When successful, the `DELETE` request returns a `202 Accepted` message with the key rotation policy ID in the response body. Needs the PingOne permission `certmgt:delete:krp`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyRotationPolicyID: '4c5d1cd2-bbf1-50b7-9006-b160bfae43c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyRotationPolicyID` | `string` | Yes | The ID of the key rotation policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`keyRotationPolicies.get`
+
+Retrieves one PingOne key rotation policy (KRP) by its ID: its name, the `dn`, `algorithm`, `keyLength` and `signatureAlgorithm` applied to the keys it generates, the `rotationPeriod` and `validityPeriod` in days, the `kid` of its CURRENT and NEXT keys, and when it last rotated. A KRP rotates the signing keys of OIDC applications on a schedule; keyRotationPolicies.getJwks returns the public keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyRotationPolicyID: '4c5d1cd2-bbf1-50b7-9006-b160bfae43c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyRotationPolicyID` | `string` | Yes | The ID of the key rotation policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | The algorithm this KRP applies to generated `KrpKeys`. `RSA` is currently the only supported value. |
+| `currentKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `CURRENT`. |
+| `dn` | `string \| null` | No | The DN this KRP will apply to generated `KrpKeys`. Is applied as both `issuerDN` and `subjectDN` because generated `KrpKeys` are self-signed. |
+| `id` | `string \| null` | No | The resource’s unique identifier. |
+| `environment` | `object \| null` | No | — |
+| `keyLength` | `number \| null` | No | The number of bytes of a cryptographic key this KRP will apply to generated `KrpKeys`. |
+| `name` | `string \| null` | No | Human-readable name displayed in the admin console. |
+| `nextKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `NEXT`. |
+| `rotatedAt` | `string \| null` | No | The last time this KRP was rotated. |
+| `rotationPeriod` | `number \| null` | No | The number of days to elapse before this KRP rotates `KrpKeys`. The default value is `90` days. The minimum value is `30` days. The maximum value is 1 day less than the `validityPeriod` value. |
+| `signatureAlgorithm` | `string \| null` | No | The signature algorithm this KRP will apply to generated `KrpKeys`. `SHA256withRSA` is currently the only supported value. |
+| `usageType` | `string \| null` | No | How the KRP will be used, pertaining to what operations the KRP supports. The only valid value for initial release is `SIGNING`. |
+| `validityPeriod` | `number \| null` | No | Controls the `startsAt` and `expiresAt` fields this KRP will apply to generated `KrpKeys`. The default value is `365` days. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJwks
+
+`keyRotationPolicies.getJwks`
+
+Fetches the public keys of all KRP keys attached to a KRP in JWKS format. For more information, refer to RFC 7517. The following parameters are shown for each key: `kty` The is the key type, which identifies the cryptographic algorithm family used with the key. Options are `RSA`. The `kty` parameter of enclosing `JWK` values will be consistent with the `algorithm` parameter of the `KrpKey`.; `e` This is the RSA public exponent parameter, which is used in the RSA Key blinding operation.; `kid` This is the key ID parameter, which is used to match a corresponding `kid` key value in the JWT token to validate the requestor and grant access to the specified API endpoint. The `kid` parameter of enclosing `JWK` values will refer to the UUID assigned to `KrpKeys` at creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.getJwks({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', keyRotationPolicyID: '4c5d1cd2-bbf1-50b7-9006-b160bfae43c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyRotationPolicyID` | `string` | Yes | The ID of the key rotation policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  kty?: string | null,
+  e?: string | null,
+  use?: string | null,
+  kid?: string | null,
+  x5c?: string[] | null,
+  alg?: string | null,
+  n?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keyRotationPolicies.list`
+
+Returns all KRPs for the specified environment. This endpoint supports the `filter` pagination query parameter. Needs the PingOne permission `certmgt:read:krp`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  keyRotationPolicies?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    algorithm?: string | null,
+    currentKeyId?: string | null,
+    dn?: string | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    keyLength?: number | null,
+    name?: string | null,
+    nextKeyId?: string | null,
+    rotatedAt?: string | null,
+    rotationPeriod?: number | null,
+    signatureAlgorithm?: string | null,
+    usageType?: string | null,
+    validityPeriod?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keyRotationPolicies.update`
+
+Updates the specified KRP for an environment. Needs the PingOne permission `certmgt:update:krp`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.keyRotationPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	keyRotationPolicyID: '4c5d1cd2-bbf1-50b7-9006-b160bfae43c8',
+	name: 'Test Key Rotation Policy update',
+	dn: 'CN=Test Key Rotation Policy, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US',
+	algorithm: 'RSA',
+	keyLength: 2048,
+	validityPeriod: 365,
+	signatureAlgorithm: 'SHA256withRSA',
+	usageType: 'SIGNING',
+	rotationPeriod: 120,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `keyRotationPolicyID` | `string` | Yes | The ID of the key rotation policy. |
+| `algorithm` | `RSA` | Yes | The algorithm this KRP applies to generated `KrpKeys`. `RSA` is currently the only supported value. |
+| `dn` | `string` | Yes | The DN this KRP will apply to generated `KrpKeys`. Is applied as both `issuerDN` and `subjectDN` because generated `KrpKeys` are self-signed. |
+| `environment` | `object` | No | — |
+| `keyLength` | `number` | Yes | The number of bytes of a cryptographic key this KRP will apply to generated `KrpKeys`. |
+| `name` | `string` | Yes | Human-readable name displayed in the admin console. |
+| `rotationPeriod` | `number` | No | The number of days to elapse before this KRP rotates `KrpKeys`. The default value is `90` days. The minimum value is `30` days. The maximum value is 1 day less than the `validityPeriod` value. |
+| `signatureAlgorithm` | `SHA256withRSA` | Yes | The signature algorithm this KRP will apply to generated `KrpKeys`. `SHA256withRSA` is currently the only supported value. |
+| `usageType` | `SIGNING` | Yes | How the KRP will be used, pertaining to what operations the KRP supports. The only valid value for initial release is `SIGNING`. |
+| `validityPeriod` | `number` | No | Controls the `startsAt` and `expiresAt` fields this KRP will apply to generated `KrpKeys`. The default value is `365` days. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `algorithm` | `string \| null` | No | The algorithm this KRP applies to generated `KrpKeys`. `RSA` is currently the only supported value. |
+| `currentKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `CURRENT`. |
+| `dn` | `string \| null` | No | The DN this KRP will apply to generated `KrpKeys`. Is applied as both `issuerDN` and `subjectDN` because generated `KrpKeys` are self-signed. |
+| `id` | `string \| null` | No | The resource’s unique identifier. |
+| `environment` | `object \| null` | No | — |
+| `keyLength` | `number \| null` | No | The number of bytes of a cryptographic key this KRP will apply to generated `KrpKeys`. |
+| `name` | `string \| null` | No | Human-readable name displayed in the admin console. |
+| `nextKeyId` | `string \| null` | No | The `kid` (key identifier) of the `KrpKey` designated as `NEXT`. |
+| `rotatedAt` | `string \| null` | No | The last time this KRP was rotated. |
+| `rotationPeriod` | `number \| null` | No | The number of days to elapse before this KRP rotates `KrpKeys`. The default value is `90` days. The minimum value is `30` days. The maximum value is 1 day less than the `validityPeriod` value. |
+| `signatureAlgorithm` | `string \| null` | No | The signature algorithm this KRP will apply to generated `KrpKeys`. `SHA256withRSA` is currently the only supported value. |
+| `usageType` | `string \| null` | No | How the KRP will be used, pertaining to what operations the KRP supports. The only valid value for initial release is `SIGNING`. |
+| `validityPeriod` | `number \| null` | No | Controls the `startsAt` and `expiresAt` fields this KRP will apply to generated `KrpKeys`. The default value is `365` days. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

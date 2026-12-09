@@ -1,0 +1,416 @@
+---
+title: "MongoDB Atlas API: Metric Integrations"
+sidebarTitle: "Metric Integrations"
+description: "MongoDB Atlas API reference for Metric Integrations: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createGroupMetricIntegration
+
+`metricIntegrations.createGroupMetricIntegration`
+
+Create One Metric Integration: creates a new metric integration configuration identified by a unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.metricIntegrations.createGroupMetricIntegration({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	aggregationTemporality: 'DELTA',
+	authType: 'HEADER',
+	endpoint: 'example',
+	integrationType: 'OTEL',
+	metricSelection: ['ATLAS_STREAM_PROCESSING'],
+	providerType: 'CUSTOM',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `aggregationTemporality` | `DELTA \| CUMULATIVE` | Yes | The temporality to send to the metric integration. |
+| `authType` | `HEADER \| OAUTH2` | Yes | Authentication method the integration uses when exporting metrics to the endpoint. `HEADER` authenticates with the static HTTP headers provided in the `headers` field, which must be set when this value is used. `OAUTH2` acquires a bearer token from an OAuth 2.0 token endpoint using the `oauth` field. |
+| `endpoint` | `string` | Yes | OpenTelemetry collector endpoint URL. Must use HTTPS. |
+| `headers` | `object[]` | No | HTTP headers for authentication and configuration. Total size limit 2KB. Required when `authType` is `HEADER`. |
+| `integrationType` | `OTEL` | Yes | Type of metric integration. Identifies which protocol will be used for the integration. This value cannot be modified after the integration is created. |
+| `metricSelection` | `(ATLAS_STREAM_PROCESSING \| MONGODB_METRICS \| HARDWARE_METRICS \| DB_STATS \| QUERY_SHAPE_INSIGHTS \| SEARCH_METRICS \| SHARDING_METRICS)[]` | Yes | Array of metric categories to export. Determines which types of metrics are sent to the integration. |
+| `oauth` | `object` | No | OAuth 2.0 client credentials configuration. Required when `authType` is `OAUTH2`. Secrets are never returned. |
+| `providerType` | `CUSTOM \| DATADOG \| DYNATRACE \| NEW_RELIC` | Yes | The provider type for the metric integration. Identifies the third-party service provider. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientAuthMethod: CLIENT_SECRET | PRIVATE_KEY_JWT,
+  clientId: string,
+  clientSecret?: string,
+  scopes?: string[],
+  tokenEndpoint: string,
+  tokenRequestParams?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationTemporality` | `string \| null` | No | The temporality to send to the metric integration. |
+| `authType` | `string \| null` | No | Authentication method the integration uses when exporting metrics to the endpoint. |
+| `endpoint` | `string \| null` | No | OpenTelemetry collector endpoint URL. |
+| `headersRedacted` | `object[] \| null` | No | HTTP headers for authentication and configuration. Values are redacted and never returned in plaintext. |
+| `integrationType` | `string \| null` | No | Type of metric integration. Identifies which protocol will be used for the integration. |
+| `metricIntegrationId` | `string \| null` | No | Unique identifier of the metric integration configuration. |
+| `metricSelection` | `string[] \| null` | No | Array of metric categories to export. Determines which types of metrics are sent to the integration. |
+| `oauth` | `object \| null` | No | OAuth 2.0 configuration returned for a metric integration. Secrets are never returned. |
+| `providerType` | `string \| null` | No | The provider type for the metric integration. Identifies the third-party service provider. |
+
+<AccordionGroup>
+<Accordion title="headersRedacted full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientAuthMethod?: string | null,
+  clientId?: string | null,
+  scopes?: string[] | null,
+  signingKeyInfo?: {
+    algorithm?: string | null,
+    createdAt?: string | null,
+    jwksUri?: string | null,
+    kid?: string | null
+  } | null,
+  tokenEndpoint?: string | null,
+  tokenRequestParams?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroupMetricIntegration
+
+`metricIntegrations.deleteGroupMetricIntegration`
+
+Remove One Metric Integration: removes the configuration for one metric integration identified by its unique ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.metricIntegrations.deleteGroupMetricIntegration({ groupId: '5f43e7f0a1b2c3d4e5f60718', metricIntegrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `metricIntegrationId` | `string` | Yes | Unique identifier of the metric integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getGroupMetricIntegration
+
+`metricIntegrations.getGroupMetricIntegration`
+
+Return One Metric Integration: returns the configuration for one metric integration identified by its unique ID
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.metricIntegrations.getGroupMetricIntegration({ groupId: '5f43e7f0a1b2c3d4e5f60718', metricIntegrationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `metricIntegrationId` | `string` | Yes | Unique identifier of the metric integration configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationTemporality` | `string \| null` | No | The temporality to send to the metric integration. |
+| `authType` | `string \| null` | No | Authentication method the integration uses when exporting metrics to the endpoint. |
+| `endpoint` | `string \| null` | No | OpenTelemetry collector endpoint URL. |
+| `headersRedacted` | `object[] \| null` | No | HTTP headers for authentication and configuration. Values are redacted and never returned in plaintext. |
+| `integrationType` | `string \| null` | No | Type of metric integration. Identifies which protocol will be used for the integration. |
+| `metricIntegrationId` | `string \| null` | No | Unique identifier of the metric integration configuration. |
+| `metricSelection` | `string[] \| null` | No | Array of metric categories to export. Determines which types of metrics are sent to the integration. |
+| `oauth` | `object \| null` | No | OAuth 2.0 configuration returned for a metric integration. Secrets are never returned. |
+| `providerType` | `string \| null` | No | The provider type for the metric integration. Identifies the third-party service provider. |
+
+<AccordionGroup>
+<Accordion title="headersRedacted full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientAuthMethod?: string | null,
+  clientId?: string | null,
+  scopes?: string[] | null,
+  signingKeyInfo?: {
+    algorithm?: string | null,
+    createdAt?: string | null,
+    jwksUri?: string | null,
+    kid?: string | null
+  } | null,
+  tokenEndpoint?: string | null,
+  tokenRequestParams?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupMetricIntegrations
+
+`metricIntegrations.listGroupMetricIntegrations`
+
+Return All Active Metric Integrations: returns all metric integration configurations for the project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.metricIntegrations.listGroupMetricIntegrations({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `integrationType` | `string` | No | Optional filter by integration type (e.g., `OTEL`). |
+| `providerType` | `string` | No | Optional filter by provider type (e.g., `CUSTOM`). When specified, `integrationType` must also be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  aggregationTemporality?: string | null,
+  authType?: string | null,
+  endpoint?: string | null,
+  headersRedacted?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  integrationType?: string | null,
+  metricIntegrationId?: string | null,
+  metricSelection?: string[] | null,
+  oauth?: {
+    clientAuthMethod?: string | null,
+    clientId?: string | null,
+    scopes?: string[] | null,
+    signingKeyInfo?: {
+      algorithm?: string | null,
+      createdAt?: string | null,
+      jwksUri?: string | null,
+      kid?: string | null
+    } | null,
+    tokenEndpoint?: string | null,
+    tokenRequestParams?: Record<string, string> | null
+  } | null,
+  providerType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroupMetricIntegration
+
+`metricIntegrations.updateGroupMetricIntegration`
+
+Update One Metric Integration: updates the configuration for one metric integration identified by its unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.metricIntegrations.updateGroupMetricIntegration({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	metricIntegrationId: 'example',
+	aggregationTemporality: 'DELTA',
+	authType: 'HEADER',
+	endpoint: 'example',
+	integrationType: 'OTEL',
+	metricSelection: ['ATLAS_STREAM_PROCESSING'],
+	providerType: 'CUSTOM',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `metricIntegrationId` | `string` | Yes | Unique identifier of the metric integration configuration. |
+| `aggregationTemporality` | `DELTA \| CUMULATIVE` | Yes | The temporality to send to the metric integration. |
+| `authType` | `HEADER \| OAUTH2` | Yes | Authentication method the integration uses when exporting metrics to the endpoint. `HEADER` authenticates with the static HTTP headers provided in the `headers` field, which must be set when this value is used. `OAUTH2` acquires a bearer token from an OAuth 2.0 token endpoint using the `oauth` field. |
+| `endpoint` | `string` | Yes | OpenTelemetry collector endpoint URL. Must use HTTPS. |
+| `headers` | `object[]` | No | HTTP headers for authentication and configuration. Total size limit 2KB. Required when `authType` is `HEADER`. |
+| `integrationType` | `OTEL` | Yes | Type of metric integration. Identifies which protocol will be used for the integration. This value cannot be modified after the integration is created. |
+| `metricSelection` | `(ATLAS_STREAM_PROCESSING \| MONGODB_METRICS \| HARDWARE_METRICS \| DB_STATS \| QUERY_SHAPE_INSIGHTS \| SEARCH_METRICS \| SHARDING_METRICS)[]` | Yes | Array of metric categories to export. Determines which types of metrics are sent to the integration. |
+| `oauth` | `object` | No | OAuth 2.0 client credentials configuration. Required when `authType` is `OAUTH2`. Secrets are never returned. |
+| `providerType` | `CUSTOM \| DATADOG \| DYNATRACE \| NEW_RELIC` | Yes | The provider type for the metric integration. Identifies the third-party service provider. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientAuthMethod: CLIENT_SECRET | PRIVATE_KEY_JWT,
+  clientId: string,
+  clientSecret?: string,
+  scopes?: string[],
+  tokenEndpoint: string,
+  tokenRequestParams?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationTemporality` | `string \| null` | No | The temporality to send to the metric integration. |
+| `authType` | `string \| null` | No | Authentication method the integration uses when exporting metrics to the endpoint. |
+| `endpoint` | `string \| null` | No | OpenTelemetry collector endpoint URL. |
+| `headersRedacted` | `object[] \| null` | No | HTTP headers for authentication and configuration. Values are redacted and never returned in plaintext. |
+| `integrationType` | `string \| null` | No | Type of metric integration. Identifies which protocol will be used for the integration. |
+| `metricIntegrationId` | `string \| null` | No | Unique identifier of the metric integration configuration. |
+| `metricSelection` | `string[] \| null` | No | Array of metric categories to export. Determines which types of metrics are sent to the integration. |
+| `oauth` | `object \| null` | No | OAuth 2.0 configuration returned for a metric integration. Secrets are never returned. |
+| `providerType` | `string \| null` | No | The provider type for the metric integration. Identifies the third-party service provider. |
+
+<AccordionGroup>
+<Accordion title="headersRedacted full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  clientAuthMethod?: string | null,
+  clientId?: string | null,
+  scopes?: string[] | null,
+  signingKeyInfo?: {
+    algorithm?: string | null,
+    createdAt?: string | null,
+    jwksUri?: string | null,
+    kid?: string | null
+  } | null,
+  tokenEndpoint?: string | null,
+  tokenRequestParams?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,408 @@
+---
+title: "Bland AI API: Tools"
+sidebarTitle: "Tools"
+description: "Bland AI API reference for Tools: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Create a new tool. Tools connect to built-in integrations (e.g. Slack, OpenAPI) and are invoked automatically by your agent during calls and SMS conversations. Marked destructive (X50): `public` makes the tool visible to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tools.create({
+	name: 'SendSlackMessage',
+	description: 'Sends a message to a Slack channel',
+	integration: 'slack',
+	action: 'send_message',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name the AI will see when deciding to use this tool. Must be at least 1 character. Avoid names that conflict with reserved internal tools: `input`, `speak`, `transfer`, `switch`, `wait`, `finish`, `press`, `button`, `say`, `pause`, `record`, `play`, `dial`, `hang`. |
+| `description` | `string` | Yes | Description of what the tool does. Shown to the AI to help it decide when to use this tool. |
+| `integration` | `string` | Yes | The integration key to use. Must be one of: `bland-sms`, `custom-code`, `slack`, `salesforce`, `rest_api`, `hubspot`, `calendly`, `cal-com-v2`, `notion`. |
+| `action` | `string` | Yes | The action key to invoke within the integration. To discover available action keys, call `GET /v1/integrations/{integration}/actions`. Returns `400 ACTION_NOT_FOUND` with the list of valid actions if the key is invalid. |
+| `input_schema` | `Record<string, any>` | No | Must be a valid OpenAI function calling parameter schema. Defines the parameters the AI will fill in when invoking this tool. |
+| `body` | `string \| Record<string, any>` | No | Request body template sent to the integration. Supports prompt variables from `input_schema` (e.g. `"{{input.channel}}"`). |
+| `speech` | `string` | No | Text the AI says aloud while executing this tool (e.g. `"One moment while I send that message."`). |
+| `timeout` | `number` | No | Maximum time in milliseconds to wait for the integration to respond. Minimum `1000`, maximum `60000`. |
+| `cache` | `boolean` | No | Whether to cache the tool's response. Accepts `true`, `false`, `"true"`, or `"false"`. |
+| `response_data` | `object[]` | No | Defines which fields to extract from the integration response and make available as prompt variables. |
+| `max_retries` | `number` | No | Number of times to retry the tool on failure. Minimum `0`, maximum `4`. |
+| `cooldown` | `number` | No | Seconds to wait between retries. Minimum `1`, maximum `30`. |
+| `resource_id` | `string` | No | UUID of a connected resource (e.g. a Slack workspace or Salesforce org) to scope this tool to. The resource must be active and belong to your account. Returns `404` if the ID is invalid or inactive. To list available resource IDs for an integration, call `GET /v1/integrations/{integration}/resources`. |
+| `public` | `boolean` | No | Whether this tool is publicly visible. Defaults to `false`. |
+| `label` | `string` | No | Optional human-readable label for this tool. |
+
+<AccordionGroup>
+<Accordion title="response_data full type">
+
+```text
+{
+  name: string,
+  data: string,
+  context?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `"success"` on success, `"error"` on failure. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `integration` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `input_schema` | `object \| null` | No | — |
+| `speech` | `string \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input_schema full type">
+
+```text
+{
+  type?: string | null,
+  properties?: {
+    channel?: {
+      type?: string | null
+    } | null,
+    message?: {
+      type?: string | null
+    } | null
+  } | null,
+  required?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogStats
+
+`tools.getLogStats`
+
+Retrieve aggregated execution statistics for your tools, grouped and filtered by integration, status, date, and more. Maximum date range is 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tools.getLogStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `string` | No | Comma-separated list of fields to group results by. Supported values: `integration`, `action`, `status`, `tool_id`, `resource_id`, `error_type`, `date`. Example: `group_by=integration,status` |
+| `metrics` | `string` | No | Comma-separated list of metrics to compute. Use `"count"` for total execution count, or `"field:avg"` for averages. Supported aggregate fields: `execution_time_ms`, `input_size_kb`, `output_size_kb`. Defaults to `"count"`. Example: `metrics=count,execution_time_ms:avg` |
+| `period` | `string` | No | Preset time period. Allowed values: `"today"`, `"week"`, `"month"`. Overridden by `start_date`/`end_date` if both are provided. |
+| `start_date` | `string` | No | Start of the date range (ISO 8601). Maximum range is 90 days from `end_date`. |
+| `end_date` | `string` | No | End of the date range (ISO 8601). Maximum range is 90 days from `start_date`. |
+| `tool_id` | `string` | No | Filter stats to a specific tool ID. |
+| `resource_id` | `string` | No | Filter stats to a specific resource ID. |
+| `integration` | `string` | No | Filter by integration key. |
+| `action` | `string` | No | Filter by action name. |
+| `status` | `string` | No | Filter by execution status. Allowed values: `"success"`, `"error"`. |
+| `error_type` | `string` | No | Filter by error type. |
+| `call_id` | `string` | No | Filter to a specific call ID. |
+| `limit` | `number` | No | Maximum number of groups to return. Minimum `1`, maximum `1000`. Defaults to `50`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array of aggregated result objects. Each entry contains the grouped dimensions and the requested metric values. |
+| `meta` | `object \| null` | No | Metadata about the query that was executed. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  integration?: string | null,
+  action?: string | null,
+  status?: string | null,
+  tool_id?: string | null,
+  date?: string | null,
+  count?: number | null,
+  execution_time_ms_avg?: number | null,
+  input_size_kb_avg?: number | null,
+  output_size_kb_avg?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  group_by?: string[] | null,
+  metrics?: string[] | null,
+  period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+Retrieve a paginated list of your tools. Returns tools that are not tied to a specific resource connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Minimum `1`. Defaults to `1`. |
+| `limit` | `number` | No | Number of results per page. Minimum `1`, maximum `1000`. Defaults to `50`. |
+| `search` | `string` | No | Filter results by searching the tool's `name` and `description` fields. |
+| `orderBy` | `string` | No | Field to sort results by. Currently only `"created_at"` is supported. |
+| `orderDirection` | `string` | No | Sort direction. Allowed values: `"asc"`, `"desc"`. Defaults to `"desc"`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tools?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    integration?: string | null,
+    action?: string | null,
+    input_schema?: {
+      type?: string | null,
+      properties?: {
+        channel?: {
+          type?: string | null
+        } | null,
+        message?: {
+          type?: string | null
+        } | null
+      } | null,
+      required?: string[] | null
+    } | null,
+    speech?: string | null,
+    timeout?: number | null,
+    cache?: boolean | null,
+    max_retries?: number | null,
+    cooldown?: number | null | null,
+    label?: string | null | null,
+    is_active?: boolean | null,
+    is_draft?: boolean | null,
+    public?: boolean | null,
+    created_at?: string | null
+  }[] | null,
+  pagination?: {
+    page?: number | null,
+    limit?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`tools.listLogs`
+
+Retrieve per-execution logs for your tools with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tools.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Defaults to `1`. |
+| `pageSize` | `number` | No | Results per page. Maximum `100`. Defaults to `50`. |
+| `tool_id` | `string` | No | Filter logs by a specific tool ID. |
+| `resource_id` | `string` | No | Filter logs by a specific resource ID. |
+| `integration` | `string` | No | Filter logs by integration key (e.g. `"slack"`). |
+| `action` | `string` | No | Filter logs by action name. |
+| `status` | `string` | No | Filter by execution status. Allowed values: `"success"`, `"error"`. |
+| `call_id` | `string` | No | Filter logs by the call ID that triggered the tool execution. |
+| `error_type` | `string` | No | Filter logs by error type (only applies to failed executions). |
+| `created_after` | `string` | No | ISO 8601 date string. Only return logs created after this timestamp. |
+| `created_before` | `string` | No | ISO 8601 date string. Only return logs created before this timestamp. |
+| `execution_time_ms_gt` | `number` | No | Only return logs where execution time is greater than this value (in ms). |
+| `execution_time_ms_lt` | `number` | No | Only return logs where execution time is less than this value (in ms). |
+| `input_size_kb_gt` | `number` | No | Only return logs where input payload size is greater than this value (in KB). |
+| `input_size_kb_lt` | `number` | No | Only return logs where input payload size is less than this value (in KB). |
+| `output_size_kb_gt` | `number` | No | Only return logs where output payload size is greater than this value (in KB). |
+| `output_size_kb_lt` | `number` | No | Only return logs where output payload size is less than this value (in KB). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Array of tool execution log entries. |
+| `totalLogs` | `number \| null` | No | Total number of logs matching the filters. |
+| `totalPages` | `number \| null` | No | Total number of pages. |
+| `currentPage` | `number \| null` | No | The current page number. |
+| `pageSize` | `number \| null` | No | Number of results per page. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  id?: string | null,
+  tool_id?: string | null,
+  resource_id?: string | null | null,
+  integration?: string | null,
+  action?: string | null,
+  status?: string | null,
+  call_id?: string | null,
+  execution_time_ms?: number | null,
+  input_size_kb?: number | null,
+  output_size_kb?: number | null,
+  error_type?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tools.update`
+
+Update an existing tool. All fields are optional. Only the fields you provide will be updated. Marked destructive (X50): `public` makes the tool visible to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tools.update({ tool_id: 'TL-abc123def456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool_id` | `string` | Yes | The unique identifier of the tool to update. |
+| `name` | `string` | No | The name the AI will see when deciding to use this tool. |
+| `description` | `string` | No | Description of what the tool does. |
+| `integration` | `string` | No | The integration key to update. Must be one of: `bland-sms`, `custom-code`, `slack`, `salesforce`, `rest_api`, `hubspot`, `calendly`, `cal-com-v2`, `notion`. |
+| `action` | `string` | No | The action key to invoke within the integration. To discover available action keys, call `GET /v1/integrations/{integration}/actions`. Returns `400 ACTION_NOT_FOUND` with the list of valid actions if the key is invalid. |
+| `input_schema` | `Record<string, any>` | No | Must be a valid OpenAI function calling parameter schema. Defines the parameters the AI will fill in when invoking this tool. |
+| `body` | `string \| Record<string, any>` | No | Request body template sent to the integration. |
+| `speech` | `string` | No | Text the AI says aloud while executing this tool. |
+| `timeout` | `number` | No | Maximum time in milliseconds to wait for the integration. Minimum `1000`, maximum `60000`. |
+| `cache` | `boolean` | No | Whether to cache the tool's response. |
+| `response_data` | `object[]` | No | Defines which fields to extract from the integration response. |
+| `max_retries` | `number` | No | Number of times to retry the tool on failure. Minimum `0`, maximum `4`. |
+| `cooldown` | `number` | No | Seconds to wait between retries. Minimum `1`, maximum `30`. |
+| `resource_id` | `string` | No | UUID of a connected resource (e.g. a Slack workspace or Salesforce org) to scope this tool to. The resource must be active and belong to your account. Returns `404` if the ID is invalid or inactive. To list available resource IDs for an integration, call `GET /v1/integrations/{integration}/resources`. |
+| `public` | `boolean` | No | Whether this tool is publicly visible. |
+| `label` | `string` | No | Human-readable label for this tool. |
+
+<AccordionGroup>
+<Accordion title="response_data full type">
+
+```text
+{
+  name: string,
+  data: string,
+  context?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | `"success"` on success, `"error"` on failure. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

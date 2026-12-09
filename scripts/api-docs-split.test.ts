@@ -1,0 +1,245 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { ApiDocSection, DocsJson } from './api-docs-split.ts';
+import {
+	capTypeBlock,
+	fitsOnePage,
+	groupSlug,
+	headingAnchor,
+	pageAnchors,
+	planApiPages,
+	shortSummary,
+	syncPluginApiTab,
+	textSize,
+} from './api-docs-split.ts';
+import { navInsertIndex } from './docs-nav-order.ts';
+
+const section = (
+	group: string,
+	method: string,
+	lines: number,
+): ApiDocSection => ({
+	group,
+	method,
+	text: Array.from({ length: lines }, (_, i) => `${method} ${i}`).join('\n'),
+});
+
+test('textSize counts lines and UTF-8 bytes', () => {
+	assert.deepEqual(textSize('a\nb\nc'), { lines: 3, bytes: 5 });
+	assert.deepEqual(textSize('é'), { lines: 1, bytes: 2 });
+});
+
+test('fitsOnePage checks both limits', () => {
+	const text = 'x\n'.repeat(9);
+	assert.equal(fitsOnePage(text, { maxLines: 10, maxBytes: 100 }), true);
+	assert.equal(fitsOnePage(text, { maxLines: 9, maxBytes: 100 }), false);
+	assert.equal(fitsOnePage(text, { maxLines: 10, maxBytes: 17 }), false);
+});
+
+test('one page per resource, in input order', () => {
+	const pages = planApiPages(
+		[
+			section('accounts', 'create', 5),
+			section('accounts', 'list', 5),
+			section('paymentIntents', 'create', 5),
+		],
+		{ maxLines: 100, maxBytes: 1e6 },
+	);
+	assert.deepEqual(
+		pages.map((p) => [p.slug, p.group, p.part, p.parts, p.sections.length]),
+		[
+			['accounts', 'accounts', 1, 1, 2],
+			['payment-intents', 'paymentIntents', 1, 1, 1],
+		],
+	);
+});
+
+test('a resource over the limit is cut into parts at operation boundaries', () => {
+	const pages = planApiPages(
+		[
+			section('ec2', 'a', 40),
+			section('ec2', 'b', 40),
+			section('ec2', 'c', 40),
+			section('rds', 'd', 10),
+		],
+		{ maxLines: 90, maxBytes: 1e6 },
+	);
+	assert.deepEqual(
+		pages.map((p) => [
+			p.slug,
+			p.part,
+			p.parts,
+			p.sections.map((s) => s.method),
+		]),
+		[
+			['ec2-part-1', 1, 2, ['a', 'b']],
+			['ec2-part-2', 2, 2, ['c']],
+			['rds', 1, 1, ['d']],
+		],
+	);
+});
+
+test('an operation over the limit by itself gets its own part', () => {
+	const pages = planApiPages(
+		[
+			section('files', 'small', 5),
+			section('files', 'huge', 500),
+			section('files', 'tail', 5),
+		],
+		{ maxLines: 50, maxBytes: 1e6 },
+	);
+	assert.deepEqual(
+		pages.map((p) => p.sections.map((s) => s.method)),
+		[['small'], ['huge'], ['tail']],
+	);
+});
+
+test('the byte limit cuts parts too', () => {
+	const pages = planApiPages([section('a', 'x', 1), section('a', 'y', 1)], {
+		maxLines: 1000,
+		maxBytes: 4,
+	});
+	assert.equal(pages.length, 2);
+});
+
+test('slugs stay unique and never take the index name', () => {
+	const pages = planApiPages(
+		[
+			section('fooBar', 'a', 1),
+			section('foo_bar', 'b', 1),
+			section('index', 'c', 1),
+		],
+		{ maxLines: 100, maxBytes: 1e6 },
+	);
+	assert.deepEqual(
+		pages.map((p) => p.slug),
+		['foo-bar', 'foo-bar-2', 'index-operations'],
+	);
+});
+
+test('groupSlug turns resource keys into URL segments', () => {
+	assert.equal(groupSlug('paymentIntents'), 'payment-intents');
+	assert.equal(groupSlug('test_helpers'), 'test-helpers');
+	assert.equal(groupSlug('ec2'), 'ec2');
+	assert.equal(groupSlug('SQLDatabases'), 'sql-databases');
+	assert.equal(groupSlug('__'), 'operations');
+});
+
+test('headingAnchor matches Mintlify heading ids', () => {
+	// Live ids on docs.corsair.dev, 12-09.
+	assert.equal(
+		headingAnchor('redemptions.acceptMany'),
+		'redemptions-acceptmany',
+	);
+	assert.equal(headingAnchor('publish_media'), 'publish_media');
+	assert.equal(headingAnchor('create'), 'create');
+});
+
+test('pageAnchors numbers repeated ids the way Mintlify does', () => {
+	assert.deepEqual(pageAnchors(['list', 'get', 'list', 'List']), [
+		'list',
+		'get',
+		'list-2',
+		'list-3',
+	]);
+});
+
+test('shortSummary keeps the first sentence and cuts long ones at a word', () => {
+	assert.equal(shortSummary(undefined), '');
+	assert.equal(shortSummary('Lists charges. Newest first.'), 'Lists charges.');
+	assert.equal(
+		shortSummary('Version 1.2 of the API'),
+		'Version 1.2 of the API',
+	);
+	assert.equal(shortSummary('one two three four five', 12), 'one two…');
+	assert.equal(
+		shortSummary('Line one\n  continues here.'),
+		'Line one continues here.',
+	);
+});
+
+test('capTypeBlock leaves short types alone and cuts long ones at a line', () => {
+	assert.equal(capTypeBlock('{\n  a: string\n}', 100), '{\n  a: string\n}');
+	const long = Array.from({ length: 10 }, (_, i) => `line ${i}`).join('\n');
+	assert.equal(
+		capTypeBlock(long, 20),
+		"line 0\nline 1\n… 8 more lines. The plugin package's TypeScript types have the full type.",
+	);
+	// One line over the limit is cut inside the line.
+	assert.equal(
+		capTypeBlock(`${'x'.repeat(30)}\nnext`, 10),
+		"xxxxxxxxxx …\n… 1 more line. The plugin package's TypeScript types have the full type.",
+	);
+});
+
+const navDoc = (): DocsJson => ({
+	navigation: {
+		tabs: [
+			{ tab: 'Docs', groups: [{ group: 'Start', pages: ['introduction'] }] },
+			{
+				tab: 'Plugins',
+				groups: [{ group: 'Plugins', pages: ['plugins/aws/api'] }],
+			},
+		],
+	},
+});
+
+test('syncPluginApiTab adds a hidden searchable tab after the other tabs', () => {
+	const doc = navDoc();
+	syncPluginApiTab(
+		doc,
+		'stripe',
+		'Stripe',
+		['charges', 'invoices'],
+		navInsertIndex,
+	);
+	syncPluginApiTab(doc, 'aws', 'AWS', ['ec2-part-1'], navInsertIndex);
+	assert.deepEqual(
+		doc.navigation.tabs.map((t) => t.tab),
+		['Docs', 'Plugins', 'AWS API', 'Stripe API'],
+	);
+	assert.deepEqual(doc.navigation.tabs[3], {
+		tab: 'Stripe API',
+		hidden: true,
+		searchable: true,
+		groups: [
+			{
+				group: 'Resources',
+				pages: ['plugins/stripe/api/charges', 'plugins/stripe/api/invoices'],
+			},
+		],
+	});
+});
+
+test('syncPluginApiTab replaces a plugin tab in place and removes it when unsplit', () => {
+	const doc = navDoc();
+	syncPluginApiTab(doc, 'aws', 'AWS', ['ec2'], navInsertIndex);
+	syncPluginApiTab(doc, 'stripe', 'Stripe', ['charges'], navInsertIndex);
+	syncPluginApiTab(
+		doc,
+		'aws',
+		'Amazon Web Services',
+		['ec2', 's3'],
+		navInsertIndex,
+	);
+	assert.deepEqual(
+		doc.navigation.tabs.map((t) => t.tab),
+		['Docs', 'Plugins', 'Amazon Web Services API', 'Stripe API'],
+	);
+	syncPluginApiTab(doc, 'aws', 'AWS', [], navInsertIndex);
+	assert.deepEqual(
+		doc.navigation.tabs.map((t) => t.tab),
+		['Docs', 'Plugins', 'Stripe API'],
+	);
+});
+
+test('syncPluginApiTab leaves a hidden tab with other pages alone', () => {
+	const doc = navDoc();
+	doc.navigation.tabs.push({
+		tab: 'Internal',
+		hidden: true,
+		groups: [{ group: 'x', pages: ['plugins/aws/api/old', 'hub/setup'] }],
+	});
+	syncPluginApiTab(doc, 'aws', 'AWS', [], navInsertIndex);
+	assert.equal(doc.navigation.tabs.length, 3);
+});

@@ -1,0 +1,6448 @@
+---
+title: "Infisical API: Syncs, part 1 of 2"
+sidebarTitle: "Syncs (1/2)"
+description: "Infisical API reference for Syncs, part 1 of 2: 6 `infisical.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `syncs.create` to `syncs.list`. Part of the [Infisical API reference](/plugins/infisical/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`syncs.create`
+
+Create a secret sync for an existing app connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.syncs.create({
+	destination: 'aws-parameter-store',
+	name: 'billing',
+	projectId: '00000000-0000-4000-8000-000000000001',
+	connectionId: '00000000-0000-4000-8000-000000000001',
+	environment: 'dev',
+	secretPath: '/billing',
+	syncOptions: { initialSyncBehavior: 'import-prioritize-source', disableSecretDeletion: true },
+	destinationConfig: { region: 'us-east-1', path: '/billing' },
+	isAutoSyncEnabled: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `connectionId` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `secretPath` | `string` | Yes | — |
+| `includeAllSubFolders` | `boolean` | No | — |
+| `isAutoSyncEnabled` | `boolean` | No | — |
+| `syncOptions` | `Record<string, any>` | Yes | — |
+| `destinationConfig` | `Record<string, any>` | Yes | — |
+| `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
+
+`syncOptions` and `destinationConfig` depend on the selected `destination`. Use the matching member of `InfisicalEndpointInputs['syncs.create']` for its TypeScript request type. For example, a GitHub repository sync requires `scope: "repository"`, `owner`, and `repo` in `destinationConfig`, and `initialSyncBehavior: "overwrite-destination"` in `syncOptions`.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+… 1,960 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`syncs.delete`
+
+Delete a sync. Set removeSecrets to clean up destination secrets when listOptions reports canRemoveSecretsOnDeletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.syncs.delete({ destination: 'aws-parameter-store', removeSecrets: false, syncId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `removeSecrets` | `boolean` | No | — |
+| `syncId` | `string` | Yes | — |
+| `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+… 1,960 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`syncs.get`
+
+Get a sync by destination and ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.syncs.get({ destination: 'aws-parameter-store', syncId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `syncId` | `string` | Yes | — |
+| `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+… 1,960 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByName
+
+`syncs.getByName`
+
+Find a named sync for a destination in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.syncs.getByName({ destination: 'aws-parameter-store', projectId: '00000000-0000-4000-8000-000000000001', syncName: 'billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `syncName` | `string` | Yes | — |
+| `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+… 1,960 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importSecrets
+
+`syncs.importSecrets`
+
+Import secrets from a destination that reports canImportSecrets in syncs.listOptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.infisical.api.syncs.importSecrets({ destination: 'aws-parameter-store', importBehavior: 'prioritize-source', syncId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importBehavior` | `prioritize-source \| prioritize-destination` | Yes | — |
+| `syncId` | `string` | Yes | — |
+| `destination` | `aws-parameter-store \| aws-secrets-manager \| github \| gcp-secret-manager \| azure-key-vault \| azure-app-configuration \| azure-devops \| databricks \| humanitec \| terraform-cloud \| camunda \| vercel \| windmill \| hashicorp-vault \| teamcity \| oci-vault \| 1password \| heroku \| render \| flyio \| trigger-dev \| gitlab \| cloudflare-pages \| cloudflare-workers \| cloudflare-secrets-store \| convex \| supabase \| rundeck \| portainer \| zabbix \| railway \| checkly \| digital-ocean-app-platform \| netlify \| northflank \| bitbucket \| laravel-forge \| chef \| octopus-deploy \| circleci \| azure-entra-id-scim \| external-infisical \| ovh \| devin \| ona \| travis-ci \| snowflake \| hasura-cloud \| qovery \| cloud-66 \| spacelift \| daytona \| keeper-password-manager \| jenkins \| coolify \| buildkite` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  }
+} | {
+  secretSync: {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+… 1,960 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`syncs.list`
+
+List secret syncs across destinations in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.infisical.api.syncs.list({ projectId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secretSyncs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="secretSyncs full type">
+
+```text
+(
+  {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-parameter-store,
+    destinationConfig: {
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1,
+      path: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      keyId?: string,
+      tags?: {
+        key: string,
+        value: string
+      }[],
+      syncSecretMetadataAsTags?: boolean,
+      preserveFolderStructure?: boolean
+    },
+    connection: {
+      app: aws,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: aws-secrets-manager,
+    destinationConfig: {
+      mappingBehavior: one-to-one,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    } | {
+      mappingBehavior: many-to-one,
+      secretName: string,
+      region: us-east-1 | us-east-2 | us-west-1 | us-west-2 | us-gov-east-1 | us-gov-west-1 | af-south-1 | ap-east-1 | ap-south-1 | ap-south-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | eu-south-2 | eu-north-1 | me-south-1 | me-central-1 | sa-east-1
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: github,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: github,
+    destinationConfig: {
+      scope: organization,
+      secretType?: actions | dependabot | codespaces,
+      org: string,
+      visibility: all | private | selected,
+      selectedRepositoryIds?: number[]
+    } | {
+      scope: repository,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string
+    } | {
+      scope: repository-environment,
+      secretType?: actions | dependabot | codespaces,
+      owner: string,
+      repo: string,
+      env: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: gcp,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: gcp-secret-manager,
+    destinationConfig: {
+      scope: global,
+      projectId: string,
+      locationId?: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1,
+      userReplicaLocationIds?: (asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1)[]
+    } | {
+      scope: region,
+      projectId: string,
+      locationId: asia-southeast3 | asia-south2 | asia-east2 | asia-southeast2 | australia-southeast2 | asia-south1 | asia-northeast2 | asia-northeast3 | asia-southeast1 | australia-southeast1 | asia-east1 | asia-northeast1 | europe-west1 | europe-west10 | europe-north1 | europe-north2 | europe-west3 | europe-west2 | europe-southwest1 | europe-west8 | europe-west4 | europe-west12 | europe-west9 | europe-central2 | europe-west6 | us-central1 | us-west4 | us-west2 | northamerica-south1 | northamerica-northeast1 | us-east4 | us-central2 | us-west1 | us-west3 | us-east1 | northamerica-northeast2 | us-east5 | us-south1 | us-west8 | southamerica-east1 | southamerica-west1 | me-central2 | me-central1 | me-west1 | africa-south1
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      disableCertificateImport?: boolean
+    },
+    connection: {
+      app: azure-key-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-key-vault,
+    destinationConfig: {
+      vaultBaseUrl: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-app-configuration,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-app-configuration,
+    destinationConfig: {
+      configurationUrl: string,
+      label?: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: azure-devops,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: azure-devops,
+    destinationConfig: {
+      devopsProjectId: string,
+      devopsProjectName?: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: databricks,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: databricks,
+    destinationConfig: {
+      scope: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: humanitec,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: humanitec,
+    destinationConfig: {
+      scope: application,
+      org: string,
+      app: string
+    } | {
+      scope: environment,
+      org: string,
+      app: string,
+      env: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: terraform-cloud,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: terraform-cloud,
+    destinationConfig: {
+      scope: variable-set,
+      org: string,
+      variableSetName: string,
+      variableSetId: string,
+      category: env | terraform
+    } | {
+      scope: workspace,
+      org: string,
+      workspaceName: string,
+      workspaceId: string,
+      category: env | terraform
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: camunda,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: camunda,
+    destinationConfig: {
+      scope: string,
+      clusterUUID: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: vercel,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: vercel,
+    destinationConfig: {
+      scope: project,
+      app: string,
+      appName: string,
+      env: development | preview | production | string,
+      branch?: string,
+      teamId: string,
+      sensitive?: boolean
+    } | {
+      scope: team,
+      teamId: string,
+      teamName?: string,
+      targetEnvironments?: (development | preview | production)[],
+      applyToAllCustomEnvironments?: boolean,
+      targetProjects?: string[],
+      sensitive?: boolean
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: windmill,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: windmill,
+    destinationConfig: {
+      workspace: string,
+      path: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: hashicorp-vault,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: hashicorp-vault,
+    destinationConfig: {
+      mount: string,
+      path: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: teamcity,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: teamcity,
+    destinationConfig: {
+      project: string,
+      buildConfig?: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: oci,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: oci-vault,
+    destinationConfig: {
+      compartmentOcid: string,
+      vaultOcid: string,
+      keyOcid: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: 1password,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: 1password,
+    destinationConfig: {
+      vaultId: string,
+      valueLabel?: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean
+    },
+    connection: {
+      app: heroku,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: heroku,
+    destinationConfig: {
+      app: string,
+      appName: string
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+    syncStatus?: string | null,
+    lastSyncJobId?: string | null,
+    lastSyncMessage?: string | null,
+    lastSyncedAt?: string | null,
+    importStatus?: string | null,
+    lastImportJobId?: string | null,
+    lastImportMessage?: string | null,
+    lastImportedAt?: string | null,
+    removeStatus?: string | null,
+    lastRemoveJobId?: string | null,
+    lastRemoveMessage?: string | null,
+    lastRemovedAt?: string | null,
+    lastSyncResult?: string | null,
+    includeAllSubFolders?: boolean,
+    syncOptions: {
+      initialSyncBehavior: overwrite-destination | import-prioritize-source | import-prioritize-destination,
+      keySchema?: string,
+      disableSecretDeletion?: boolean,
+      autoRedeployServices?: boolean
+    },
+    connection: {
+      app: render,
+      name: string,
+      id: string
+    },
+    environment: {
+      slug: string,
+      name: string,
+      id: string
+    } | null,
+    folder: {
+      id: string,
+      path: string
+    } | null,
+    destination: render,
+    destinationConfig: {
+      scope: service,
+      serviceId: string,
+      type: env | file
+    } | {
+      scope: environment-group,
+      environmentGroupId: string,
+      type: env | file
+    }
+  } | {
+    id: string,
+    name: string,
+    description?: string | null,
+    isAutoSyncEnabled?: boolean,
+    version?: number,
+    projectId: string,
+    folderId?: string | null,
+    connectionId: string,
+    createdAt: string,
+    updatedAt: string,
+… 1,872 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,535 @@
+---
+title: "GitHub API: Orgs, part 2 of 2"
+sidebarTitle: "Orgs (2/2)"
+description: "GitHub API reference for Orgs, part 2 of 2: 8 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `orgs.update` to `orgs.updateWebhookConfigForOrg`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`orgs.update`
+
+Update an organization. &gt; [!WARNING] &gt; **Closing down notice:** GitHub will replace and discontinue `members_allowed_repository_creation_type` in favor of more granular permissions. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `billing_email` | `string` | No | Billing email address. This address is not publicized. |
+| `company` | `string` | No | The company name. |
+| `email` | `string` | No | The publicly visible email address. |
+| `twitter_username` | `string` | No | The Twitter username of the company. |
+| `location` | `string` | No | The location. |
+| `name` | `string` | No | The shorthand name of the company. |
+| `description` | `string` | No | The description of the company. The maximum size is 160 characters. |
+| `has_organization_projects` | `boolean` | No | Whether an organization can use organization projects. |
+| `has_repository_projects` | `boolean` | No | Whether repositories that belong to the organization can use repository projects. |
+| `default_repository_permission` | `read \| write \| admin \| none` | No | Default permission level members have for organization repositories. |
+| `members_can_create_repositories` | `boolean` | No | Whether of non-admin organization members can create repositories. **Note:** A parameter can override this parameter. See `members_allowed_repository_creation_type` in this table for details. |
+| `members_can_create_internal_repositories` | `boolean` | No | Whether organization members can create internal repositories, which are visible to all enterprise members. You can only allow members to create internal repositories if your organization is associated with an enterprise account using GitHub Enterprise Cloud or GitHub Enterprise Server 2.20+. For more information, see "[Restricting repository creation in your organization](https://docs.github.com/github/setting-up-and-managing-organizations-and-teams/restricting-repository-creation-in-your-organization)" in the GitHub Help documentation. |
+| `members_can_create_private_repositories` | `boolean` | No | Whether organization members can create private repositories, which are visible to organization members with permission. For more information, see "[Restricting repository creation in your organization](https://docs.github.com/github/setting-up-and-managing-organizations-and-teams/restricting-repository-creation-in-your-organization)" in the GitHub Help documentation. |
+| `members_can_create_public_repositories` | `boolean` | No | Whether organization members can create public repositories, which are visible to anyone. For more information, see "[Restricting repository creation in your organization](https://docs.github.com/github/setting-up-and-managing-organizations-and-teams/restricting-repository-creation-in-your-organization)" in the GitHub Help documentation. |
+| `members_allowed_repository_creation_type` | `all \| private \| none` | No | Specifies which types of repositories non-admin organization members can create. `private` is only available to repositories that are part of an organization on GitHub Enterprise Cloud. **Note:** This parameter is closing down and will be removed in the future. Its return value ignores internal repositories. Using this parameter overrides values set in `members_can_create_repositories`. See the parameter deprecation notice in the operation description for details. |
+| `members_can_create_pages` | `boolean` | No | Whether organization members can create GitHub Pages sites. Existing published sites will not be impacted. |
+| `members_can_create_public_pages` | `boolean` | No | Whether organization members can create public GitHub Pages sites. Existing published sites will not be impacted. |
+| `members_can_create_private_pages` | `boolean` | No | Whether organization members can create private GitHub Pages sites. Existing published sites will not be impacted. |
+| `members_can_fork_private_repositories` | `boolean` | No | Whether organization members can fork private organization repositories. |
+| `web_commit_signoff_required` | `boolean` | No | Whether contributors to organization repositories are required to sign off on commits they make through GitHub's web interface. |
+| `blog` | `string` | No | — |
+| `advanced_security_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether GitHub Advanced Security is automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `dependabot_alerts_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether Dependabot alerts are automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `dependabot_security_updates_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether Dependabot security updates are automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `dependency_graph_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether dependency graph is automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `secret_scanning_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether secret scanning is automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `secret_scanning_push_protection_enabled_for_new_repositories` | `boolean` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether secret scanning push protection is automatically enabled for new repositories and repositories transferred to this organization. To use this parameter, you must have admin permissions for the repository or be an owner or security manager for the organization that owns the repository. For more information, see "[Managing security managers in your... |
+| `secret_scanning_push_protection_custom_link_enabled` | `boolean` | No | Whether a custom link is shown to contributors who are blocked from pushing a secret by push protection. |
+| `secret_scanning_push_protection_custom_link` | `string` | No | If `secret_scanning_push_protection_custom_link_enabled` is true, the URL that will be displayed to contributors who are blocked from pushing a secret. |
+| `deploy_keys_enabled_for_repositories` | `boolean` | No | Controls whether or not deploy keys may be added and used for repositories in the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `login` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `repos_url` | `string \| null` | No | — |
+| `events_url` | `string \| null` | No | — |
+| `hooks_url` | `string \| null` | No | — |
+| `issues_url` | `string \| null` | No | — |
+| `members_url` | `string \| null` | No | — |
+| `public_members_url` | `string \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `company` | `string \| null \| null` | No | — |
+| `blog` | `string \| null \| null` | No | — |
+| `location` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `twitter_username` | `string \| null \| null` | No | — |
+| `is_verified` | `boolean \| null` | No | — |
+| `has_organization_projects` | `boolean \| null` | No | — |
+| `has_repository_projects` | `boolean \| null` | No | — |
+| `public_repos` | `number \| null` | No | — |
+| `public_gists` | `number \| null` | No | — |
+| `followers` | `number \| null` | No | — |
+| `following` | `number \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `total_private_repos` | `number \| null` | No | — |
+| `owned_private_repos` | `number \| null` | No | — |
+| `private_gists` | `number \| null \| null` | No | — |
+| `disk_usage` | `number \| null \| null` | No | — |
+| `collaborators` | `number \| null \| null` | No | The number of collaborators on private repositories. This field may be null if the number of private repositories is over 50,000. |
+| `billing_email` | `string \| null \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `default_repository_permission` | `string \| null \| null` | No | — |
+| `default_repository_branch` | `string \| null \| null` | No | The default branch for repositories created in this organization. |
+| `members_can_create_repositories` | `boolean \| null \| null` | No | — |
+| `two_factor_requirement_enabled` | `boolean \| null \| null` | No | — |
+| `members_allowed_repository_creation_type` | `string \| null` | No | — |
+| `members_can_create_public_repositories` | `boolean \| null` | No | — |
+| `members_can_create_private_repositories` | `boolean \| null` | No | — |
+| `members_can_create_internal_repositories` | `boolean \| null` | No | — |
+| `members_can_create_pages` | `boolean \| null` | No | — |
+| `members_can_create_public_pages` | `boolean \| null` | No | — |
+| `members_can_create_private_pages` | `boolean \| null` | No | — |
+| `members_can_delete_repositories` | `boolean \| null` | No | — |
+| `members_can_change_repo_visibility` | `boolean \| null` | No | — |
+| `members_can_invite_outside_collaborators` | `boolean \| null` | No | — |
+| `members_can_delete_issues` | `boolean \| null` | No | — |
+| `display_commenter_full_name_setting_enabled` | `boolean \| null` | No | — |
+| `readers_can_create_discussions` | `boolean \| null` | No | — |
+| `members_can_create_teams` | `boolean \| null` | No | — |
+| `members_can_view_dependency_insights` | `boolean \| null` | No | — |
+| `members_can_fork_private_repositories` | `boolean \| null \| null` | No | — |
+| `web_commit_signoff_required` | `boolean \| null` | No | — |
+| `advanced_security_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether GitHub Advanced Security is enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `dependabot_alerts_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether Dependabot alerts are automatically enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `dependabot_security_updates_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether Dependabot security updates are automatically enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `dependency_graph_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether dependency graph is automatically enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `secret_scanning_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether secret scanning is automatically enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `secret_scanning_push_protection_enabled_for_new_repositories` | `boolean \| null` | No | **Endpoint closing down notice.** Please use [code security configurations](https://docs.github.com/rest/code-security/configurations) instead. Whether secret scanning push protection is automatically enabled for new repositories and repositories transferred to this organization. This field is only visible to organization owners or members of a team with the security manager role. |
+| `secret_scanning_push_protection_custom_link_enabled` | `boolean \| null` | No | Whether a custom link is shown to contributors who are blocked from pushing a secret by push protection. |
+| `secret_scanning_push_protection_custom_link` | `string \| null \| null` | No | An optional URL string to display to contributors who are blocked from pushing a secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `archived_at` | `string \| null \| null` | No | — |
+| `deploy_keys_enabled_for_repositories` | `boolean \| null` | No | Controls whether or not deploy keys may be added and used for repositories in the organization. |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  name?: string | null,
+  space?: number | null,
+  private_repos?: number | null,
+  filled_seats?: number | null,
+  seats?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssueField
+
+`orgs.updateIssueField`
+
+Update issue field for an organization. Updates an issue field for an organization. GitHub App permission: issue_fields (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updateIssueField({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `issue_field_id` | `number \| string` | Yes | The unique identifier of the issue field. |
+| `name` | `string` | No | Name of the issue field. |
+| `description` | `string \| null` | No | Description of the issue field. |
+| `visibility` | `organization_members_only \| all \| restricted` | No | The visibility of the issue field. Can be `restricted` (visible to organization members and to collaborators on the repository the field is read through) or `all` (visible to all users who can see issues). `organization_members_only` is deprecated. Use `restricted` instead. Removal will be announced for a future REST API version; existing REST API versions will continue to support this value. Only used when the visibility settings feature is enabled. |
+| `options` | `object[]` | No | Options for select fields. Only applicable when updating single_select or multi_select fields. When provided, this array **replaces** the entire existing set of options rather than adding to or updating individual options. To retain or update an existing option, include it in the array with its `id`. Options sent without an `id` are treated as new options and may cause existing options to be deleted and recreated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  description?: string | null,
+  color: gray | blue | green | yellow | orange | red | pink | purple,
+  priority: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue field. |
+| `node_id` | `string \| null` | No | The node identifier of the issue field. |
+| `name` | `string \| null` | No | The name of the issue field. |
+| `description` | `string \| null \| null` | No | The description of the issue field. |
+| `data_type` | `text \| date \| single_select \| multi_select \| number \| string \| null` | No | The data type of the issue field. |
+| `visibility` | `organization_members_only \| all \| restricted \| string \| null` | No | The visibility of the issue field. Organization-owned fields return `organization_members_only` for restricted visibility (visible to organization members and to collaborators on the repository the field is read through), or `all` (visible to all users who can see issues). For create and update requests, use `restricted` instead of the deprecated `organization_members_only` input. Existing REST API versions continue to return `organization_members_only` for restricted organization-owned fields, even when a request uses `restricted`. Any change to this response spelling will be introduced... |
+| `options` | `object[] \| null` | No | Available options for single select and multi select fields. |
+| `created_at` | `string \| null` | No | The time the issue field was created. |
+| `updated_at` | `string \| null` | No | The time the issue field was last updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    priority?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssueType
+
+`orgs.updateIssueType`
+
+Update issue type for an organization. Updates an issue type for an organization. GitHub App permission: issue_types (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updateIssueType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `issue_type_id` | `number \| string` | Yes | The unique identifier of the issue type. |
+| `name` | `string` | Yes | Name of the issue type. |
+| `is_enabled` | `boolean` | Yes | Whether or not the issue type is enabled. |
+| `description` | `string \| null` | No | Description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| null` | No | Color for the issue type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the issue type. |
+| `node_id` | `string \| null` | No | The node identifier of the issue type. |
+| `name` | `string \| null` | No | The name of the issue type. |
+| `description` | `string \| null \| null` | No | The description of the issue type. |
+| `color` | `gray \| blue \| green \| yellow \| orange \| red \| pink \| purple \| string \| null \| null` | No | The color of the issue type. |
+| `created_at` | `string \| null` | No | The time the issue type created. |
+| `updated_at` | `string \| null` | No | The time the issue type last updated. |
+| `is_enabled` | `boolean \| null` | No | The enabled state of the issue type. |
+
+
+
+---
+
+## updateMembershipForAuthenticatedUser
+
+`orgs.updateMembershipForAuthenticatedUser`
+
+Update an organization membership for the authenticated user. Converts the authenticated user to an active member of the organization, if that user has a pending invitation from the organization. GitHub App permission: members (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updateMembershipForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `state` | `active` | Yes | The state that the membership should be in. Only `"active"` will be accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `state` | `active \| pending \| string \| null` | No | The state of the member in the organization. The `pending` state indicates the user has not yet accepted an invitation. |
+| `role` | `admin \| member \| billing_manager \| string \| null` | No | The user's membership type in the organization. |
+| `direct_membership` | `boolean \| null` | No | Whether the user has direct membership in the organization. |
+| `enterprise_teams_providing_indirect_membership` | `(string \| null)[] \| null` | No | The slugs of the enterprise teams providing the user with indirect membership in the organization. A limit of 100 enterprise team slugs is returned. |
+| `organization_url` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | A GitHub organization. |
+| `user` | `object \| null` | No | A GitHub user. |
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  hooks_url?: string | null,
+  issues_url?: string | null,
+  members_url?: string | null,
+  public_members_url?: string | null,
+  avatar_url?: string | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_create_repository?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePatAccess
+
+`orgs.updatePatAccess`
+
+Update the access a fine-grained personal access token has to organization resources. Updates the access an organization member has to organization resources via a fine-grained personal access token. Limited to revoking the token's existing access. Limited to revoking a token's existing access. GitHub App permission: organization_personal_access_tokens (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updatePatAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `pat_id` | `number \| string` | Yes | The unique identifier of the fine-grained personal access token. |
+| `action` | `revoke` | Yes | Action to apply to the fine-grained personal access token. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updatePatAccesses
+
+`orgs.updatePatAccesses`
+
+Update the access to organization resources via fine-grained personal access tokens. Updates the access organization members have to organization resources via fine-grained personal access tokens. Limited to revoking a token's existing access. GitHub App permission: organization_personal_access_tokens (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updatePatAccesses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `action` | `revoke` | Yes | Action to apply to the fine-grained personal access token. |
+| `pat_ids` | `number[]` | Yes | The IDs of the fine-grained personal access tokens. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateWebhook
+
+`orgs.updateWebhook`
+
+Update an organization webhook. Updates a webhook configured in an organization. When you update a webhook, the `secret` will be overwritten. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. GitHub App permission: organization_hooks (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updateWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `hook_id` | `number \| string` | Yes | The unique identifier of the hook. You can find this value in the `X-GitHub-Hook-ID` header of a webhook delivery. |
+| `config` | `object` | No | Key/value pairs to provide settings for this webhook. |
+| `events` | `string[]` | No | Determines what [events](https://docs.github.com/webhooks/event-payloads) the hook is triggered for. |
+| `active` | `boolean` | No | Determines if notifications are sent when the webhook is triggered. Set to `true` to send notifications. |
+| `name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  url: string,
+  content_type?: string,
+  secret?: string,
+  insecure_ssl?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `ping_url` | `string \| null` | No | — |
+| `deliveries_url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `events` | `(string \| null)[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  url?: string | null,
+  insecure_ssl?: string | null,
+  content_type?: string | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhookConfigForOrg
+
+`orgs.updateWebhookConfigForOrg`
+
+Update a webhook configuration for an organization. Updates the webhook configuration for an organization. To update more information about the webhook, including the `active` state and `events`, use "[Update an organization webhook ](https://docs.github.com/rest/orgs/webhooks#update-an-organization-webhook)." GitHub App permission: organization_hooks (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.orgs.updateWebhookConfigForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `hook_id` | `number \| string` | Yes | The unique identifier of the hook. You can find this value in the `X-GitHub-Hook-ID` header of a webhook delivery. |
+| `url` | `string` | No | The URL to which the payloads will be delivered. |
+| `content_type` | `string` | No | The media type used to serialize the payloads. Supported values include `json` and `form`. The default is `form`. |
+| `secret` | `string` | No | If provided, the `secret` will be used as the `key` to generate the HMAC hex digest value for [delivery signature headers](https://docs.github.com/webhooks/event-payloads/#delivery-headers). |
+| `insecure_ssl` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The URL to which the payloads will be delivered. |
+| `content_type` | `string \| null` | No | The media type used to serialize the payloads. Supported values include `json` and `form`. The default is `form`. |
+| `secret` | `string \| null` | No | If provided, the `secret` will be used as the `key` to generate the HMAC hex digest value for [delivery signature headers](https://docs.github.com/webhooks/event-payloads/#delivery-headers). |
+| `insecure_ssl` | `string \| number \| null` | No | — |
+
+
+
+---
+

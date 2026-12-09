@@ -1,0 +1,1117 @@
+---
+title: "Auth0 API: Clients, part 2 of 2"
+sidebarTitle: "Clients (2/2)"
+description: "Auth0 API reference for Clients, part 2 of 2: 1 `auth0.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `clients.update` to `clients.update`. Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`clients.update`
+
+Update a client (PATCH /clients/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.clients.update({ id: 'm8DAxghyfE0KdpzogfXgMSxrkCSdKVEF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the client to update. |
+| `name` | `string` | No | The name of the client. Must contain at least one character. Does not allow '&lt;' or '&gt;'. |
+| `description` | `string` | No | Free text description of the purpose of the Client. (Max character length: &lt;code&gt;140&lt;/code&gt;) |
+| `client_secret` | `string` | No | The secret used to sign tokens for the client |
+| `logo_uri` | `string` | No | The URL of the client logo (recommended size: 150x150) |
+| `callbacks` | `string[]` | No | A set of URLs that are valid to call back from Auth0 when authenticating users |
+| `oidc_logout` | `object` | No | Configuration for OIDC backchannel logout |
+| `oidc_backchannel_logout` | `object` | No | Configuration for OIDC backchannel logout |
+| `session_transfer` | `object \| null` | No | Native to Web SSO Configuration |
+| `allowed_origins` | `string[]` | No | A set of URLs that represents valid origins for CORS |
+| `web_origins` | `string[]` | No | A set of URLs that represents valid web origins for use with web message response mode |
+| `grant_types` | `string[]` | No | A set of grant types that the client is authorized to use. Can include `authorization_code`, `implicit`, `refresh_token`, `client_credentials`, `password`, `http://auth0.com/oauth/grant-type/password-realm`, `http://auth0.com/oauth/grant-type/mfa-oob`, `http://auth0.com/oauth/grant-type/mfa-otp`, `http://auth0.com/oauth/grant-type/mfa-recovery-code`, `urn:openid:params:grant-type:ciba`, `urn:ietf:params:oauth:grant-type:device_code`, and `urn:auth0:params:oauth:grant-type:token-exchange:federated-connection-access-token`. |
+| `client_aliases` | `string[]` | No | List of audiences for SAML protocol |
+| `allowed_clients` | `string[]` | No | Ids of clients that will be allowed to perform delegation requests. Clients that will be allowed to make delegation request. By default, all your clients will be allowed. This field allows you to specify specific clients |
+| `allowed_logout_urls` | `string[]` | No | URLs that are valid to redirect to after logout from Auth0 |
+| `jwt_configuration` | `object` | No | Configuration related to JWTs for the client. |
+| `encryption_key` | `object \| null` | No | Encryption used for WsFed responses with this client. |
+| `sso` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; to use Auth0 instead of the IdP to do Single Sign On, &lt;code&gt;false&lt;/code&gt; otherwise (default: &lt;code&gt;false&lt;/code&gt;) |
+| `cross_origin_authentication` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; if this client can be used to make cross-origin authentication requests, &lt;code&gt;false&lt;/code&gt; otherwise if cross origin is disabled |
+| `cross_origin_loc` | `string \| null` | No | URL for the location in your site where the cross origin verification takes place for the cross-origin auth flow when performing Auth in your own domain instead of Auth0 hosted login page. |
+| `sso_disabled` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; to disable Single Sign On, &lt;code&gt;false&lt;/code&gt; otherwise (default: &lt;code&gt;false&lt;/code&gt;) |
+| `custom_login_page_on` | `boolean` | No | &lt;code&gt;true&lt;/code&gt; if the custom login page is to be used, &lt;code&gt;false&lt;/code&gt; otherwise. |
+| `token_endpoint_auth_method` | `none \| client_secret_post \| client_secret_basic \| null` | No | Defines the requested authentication method for the token endpoint. Can be `none` (public client without a client secret), `client_secret_post` (client uses HTTP POST parameters), or `client_secret_basic` (client uses HTTP Basic). |
+| `is_token_endpoint_ip_header_trusted` | `boolean` | No | If true, trust that the IP specified in the `auth0-forwarded-for` header is the end-user's IP for brute-force-protection on token endpoint. |
+| `app_type` | `native \| spa \| regular_web \| non_interactive \| resource_server \| express_configuration \| rms \| box \| cloudbees \| concur \| dropbox \| mscrm \| echosign \| egnyte \| newrelic \| office365 \| salesforce \| sentry \| sharepoint \| slack \| springcm \| zendesk \| zoom \| sso_integration \| oag` | No | The type of application this client represents |
+| `is_first_party` | `boolean` | No | Whether this client a first party client or not |
+| `oidc_conformant` | `boolean` | No | Whether this client will conform to strict OIDC specifications |
+| `custom_login_page` | `string` | No | The content (HTML, CSS, JS) of the custom login page |
+| `custom_login_page_preview` | `string` | No | — |
+| `token_quota` | `object \| null` | No | — |
+| `identity_assertion_authorization_grant` | `object \| null` | No | Configuration on the use of ID-JAGs for Cross App Access. |
+| `anonymous_sessions` | `object \| null` | No | Anonymous sessions configuration for this client. |
+| `enforce_anon_session_transfer_network_binding` | `ip \| asn \| none` | No | Indicates whether network binding should be enforced when consuming an anonymous session transfer token. If set to 'ip', consumption must happen from the same IP as the issuer. If set to 'asn', consumption must happen from the same ASN as the issuer. If set to 'none', binding is not enforced. Default value is `ip`. |
+| `form_template` | `string` | No | Form template for WS-Federation protocol |
+| `addons` | `object` | No | Addons enabled for this client and their associated configurations. |
+| `client_metadata` | `object` | No | Metadata associated with the client, in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. Field names (max 255 chars) are alphanumeric and may only include the following special characters: :,-+=_*?"/\\()&lt;&gt;@ [Tab] [Space] |
+| `mobile` | `object` | No | Additional configuration for native mobile apps. |
+| `initiate_login_uri` | `string` | No | Initiate login uri, must be https |
+| `native_social_login` | `object \| null` | No | Configure native social settings |
+| `fedcm_login` | `object \| null` | No | Configure FedCM login settings for New Universal Login |
+| `refresh_token` | `object \| null` | No | Refresh token configuration |
+| `default_organization` | `object \| null` | No | Defines the default Organization ID and flows |
+| `organization_usage` | `deny \| allow \| require \| null` | No | Defines how to proceed during an authentication transaction with regards an organization. Can be `deny` (default), `allow` or `require`. |
+| `organization_require_behavior` | `no_prompt \| pre_login_prompt \| post_login_prompt \| null` | No | Defines how to proceed during an authentication transaction when `client.organization_usage: 'require'`. Can be `no_prompt` (default), `pre_login_prompt` or `post_login_prompt`. `post_login_prompt` requires `oidc_conformant: true`. |
+| `organization_discovery_methods` | `(email \| organization_name)[] \| null` | No | Defines the available methods for organization discovery during the `pre_login_prompt`. Users can discover their organization either by `email`, `organization_name` or both. |
+| `client_authentication_methods` | `object \| null` | No | Defines client authentication methods. |
+| `require_pushed_authorization_requests` | `boolean` | No | Makes the use of Pushed Authorization Requests mandatory for this client |
+| `require_proof_of_possession` | `boolean` | No | Makes the use of Proof-of-Possession mandatory for this client |
+| `allow_personal_agent_browser_join` | `boolean \| null` | No | Whether the client can be used as the target application of a Personal Agent Protocol browser join. |
+| `signed_request_object` | `object` | No | JWT-secured Authorization Requests (JAR) settings. |
+| `token_vault_privileged_access` | `object` | No | Settings for Token Vault Privileged Access. |
+| `compliance_level` | `none \| fapi1_adv_pkj_par \| fapi1_adv_mtls_par \| fapi2_sp_pkj_mtls \| fapi2_sp_mtls_mtls \| null` | No | Defines the compliance level for this client, which may restrict it's capabilities |
+| `skip_non_verifiable_callback_uri_confirmation_prompt` | `boolean \| null` | No | Controls whether a confirmation prompt is shown during login flows when the redirect URI uses non-verifiable callback URIs (for example, a custom URI schema such as `myapp://`, or `localhost`). If set to true, a confirmation prompt will not be shown. We recommend that this is set to false for improved protection from malicious apps. See https://auth0.com/docs/secure/security-guidance/measures-against-app-impersonation for more information. |
+| `token_exchange` | `object \| null` | No | Configuration for token exchange. |
+| `par_request_expiry` | `number \| null` | No | Specifies how long, in seconds, a Pushed Authorization Request URI remains valid |
+| `express_configuration` | `object \| null` | No | Application specific configuration for use with the OIN Express Configuration feature. |
+| `b2b_integration_configuration` | `object` | No | Configuration for B2B Integration clients. |
+| `my_organization_configuration` | `object \| null` | No | Configuration related to the My Organization Configuration for the client. |
+| `google_account_linking` | `object \| null` | No | Configuration for Google account linking. |
+| `async_approval_notification_channels` | `(guardian-push \| email \| my-account)[] \| null` | No | Array of notification channels for contacting the user when their approval is required. Valid values are `guardian-push`, `email`, `my-account`. |
+| `third_party_security_mode` | `strict \| permissive` | No | Security mode for third-party clients. `strict` enforces &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/security-controls"&gt;enhanced security controls&lt;/a&gt;: OAuth 2.1 alignment, explicit API authorization, and a curated set of supported features. `permissive` preserves &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/permissive-mode"&gt;pre-existing behavior&lt;/a&gt; and is only available to tenants with prior third-party client usage. Set on creation and cannot be modified. |
+| `redirection_policy` | `allow_always \| open_redirect_protection` | No | Controls whether Auth0 redirects users to the application's callback URL on authentication errors or in email verification flows. `open_redirect_protection` shows an error page instead of redirecting, and hides the callback domain from email templates. `allow_always` enables standard redirect behavior. Defaults to `open_redirect_protection` for third-party clients. Only applies when `is_first_party` is `false` and `third_party_security_mode` is `strict`. To learn more, read &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/security-controls#redirect-protection"&gt;Redirect protection&lt;/a&gt;. |
+| `agent_id` | `string \| null` | No | ID of the agent to associate with this client, or null to remove the association. |
+| `oidc_support` | `object \| null` | No | Controls whether the client can receive ID tokens and use the UserInfo endpoint, and which user profile information it can request through OIDC scopes. |
+
+<AccordionGroup>
+<Accordion title="oidc_logout full type">
+
+```text
+{
+  backchannel_logout_urls?: string[],
+  backchannel_logout_initiators?: {
+    mode?: custom | all,
+    selected_initiators?: (rp-logout | idp-logout | password-changed | session-expired | session-revoked | account-deleted | email-identifier-changed | mfa-phone-unenrolled | account-deactivated | profile-changed)[]
+  },
+  backchannel_logout_session_metadata?: {
+    include?: boolean
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="oidc_backchannel_logout full type">
+
+```text
+{
+  backchannel_logout_urls?: string[],
+  backchannel_logout_initiators?: {
+    mode?: custom | all,
+    selected_initiators?: (rp-logout | idp-logout | password-changed | session-expired | session-revoked | account-deleted | email-identifier-changed | mfa-phone-unenrolled | account-deactivated | profile-changed)[]
+  },
+  backchannel_logout_session_metadata?: {
+    include?: boolean
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="session_transfer full type">
+
+```text
+{
+  can_create_session_transfer_token?: boolean,
+  enforce_cascade_revocation?: boolean,
+  allowed_authentication_methods?: (cookie | query)[] | null,
+  enforce_device_binding?: ip | asn | none,
+  allow_refresh_token?: boolean,
+  enforce_online_refresh_tokens?: boolean,
+  delegation?: {
+    allow_delegated_access?: boolean,
+    enforce_device_binding?: ip
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jwt_configuration full type">
+
+```text
+{
+  lifetime_in_seconds?: number,
+  secret_encoded?: boolean,
+  scopes?: {
+  },
+  alg?: HS256 | RS256 | RS512 | PS256
+}
+```
+</Accordion>
+
+<Accordion title="encryption_key full type">
+
+```text
+{
+  pub?: string,
+  cert?: string,
+  subject?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials: {
+    enforce?: boolean,
+    per_day?: number,
+    per_hour?: number
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_assertion_authorization_grant full type">
+
+```text
+{
+  active: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="anonymous_sessions full type">
+
+```text
+{
+  active: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  aws?: {
+    principal?: string,
+    role?: string,
+    lifetime_in_seconds?: number
+  },
+  azure_blob?: {
+    accountName?: string,
+    storageAccessKey?: string,
+    containerName?: string,
+    blobName?: string,
+    expiration?: number,
+    signedIdentifier?: string,
+    blob_read?: boolean,
+    blob_write?: boolean,
+    blob_delete?: boolean,
+    container_read?: boolean,
+    container_write?: boolean,
+    container_delete?: boolean,
+    container_list?: boolean
+  },
+  azure_sb?: {
+    namespace?: string,
+    sasKeyName?: string,
+    sasKey?: string,
+    entityPath?: string,
+    expiration?: number
+  },
+  rms?: {
+    url: string
+  },
+  mscrm?: {
+    url: string
+  },
+  slack?: {
+    team: string
+  },
+  sentry?: {
+    org_slug?: string,
+    base_url?: string
+  },
+  box?: {
+  },
+  cloudbees?: {
+  },
+  concur?: {
+  },
+  dropbox?: {
+  },
+  echosign?: {
+    domain?: string
+  },
+  egnyte?: {
+    domain?: string
+  },
+  firebase?: {
+    secret?: string,
+    private_key_id?: string,
+    private_key?: string,
+    client_email?: string,
+    lifetime_in_seconds?: number
+  },
+  newrelic?: {
+    account?: string
+  },
+  office365?: {
+    domain?: string,
+    connection?: string
+  },
+  salesforce?: {
+    entity_id?: string
+  },
+  salesforce_api?: {
+    clientid?: string,
+    principal?: string,
+    communityName?: string,
+    community_url_section?: string
+  },
+  salesforce_sandbox_api?: {
+    clientid?: string,
+    principal?: string,
+    communityName?: string,
+    community_url_section?: string
+  },
+  samlp?: {
+    mappings?: {
+    },
+    audience?: string,
+    recipient?: string,
+    createUpnClaim?: boolean,
+    mapUnknownClaimsAsIs?: boolean,
+    passthroughClaimsWithNoMapping?: boolean,
+    mapIdentities?: boolean,
+    signatureAlgorithm?: string,
+    digestAlgorithm?: string,
+    issuer?: string,
+    destination?: string,
+    lifetimeInSeconds?: number,
+    signResponse?: boolean,
+    nameIdentifierFormat?: string,
+    nameIdentifierProbes?: string[],
+    authnContextClassRef?: string
+  },
+  layer?: {
+    providerId: string,
+    keyId: string,
+    privateKey: string,
+    principal?: string,
+    expiration?: number
+  },
+  sap_api?: {
+    clientid?: string,
+    usernameAttribute?: string,
+    tokenEndpointUrl?: string,
+    scope?: string,
+    servicePassword?: string,
+    nameIdentifierFormat?: string
+  },
+  sharepoint?: {
+    url?: string,
+    external_url?: string[] | string
+  },
+  springcm?: {
+    acsurl?: string
+  },
+  wams?: {
+    masterkey?: string
+  },
+  wsfed?: {
+  },
+  zendesk?: {
+    accountName?: string
+  },
+  zoom?: {
+    account?: string
+  },
+  sso_integration?: {
+    name?: string,
+    version?: string
+  },
+  oag?: {
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="client_metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  android?: {
+    app_package_name?: string,
+    sha256_cert_fingerprints?: string[]
+  },
+  ios?: {
+    team_id?: string,
+    app_bundle_identifier?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="native_social_login full type">
+
+```text
+{
+  apple?: {
+    enabled?: boolean
+  } | null,
+  facebook?: {
+    enabled?: boolean
+  } | null,
+  google?: {
+    enabled?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fedcm_login full type">
+
+```text
+{
+  google?: {
+    is_enabled?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refresh_token full type">
+
+```text
+{
+  rotation_type: rotating | non-rotating,
+  expiration_type: expiring | non-expiring,
+  leeway?: number,
+  token_lifetime?: number,
+  infinite_token_lifetime?: boolean,
+  idle_token_lifetime?: number,
+  infinite_idle_token_lifetime?: boolean,
+  policies?: {
+    audience: string,
+    scope: string[]
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_organization full type">
+
+```text
+{
+  organization_id: string,
+  flows: client_credentials[]
+} | null
+```
+</Accordion>
+
+<Accordion title="client_authentication_methods full type">
+
+```text
+{
+  private_key_jwt?: {
+    credentials: {
+      id: string
+    }[]
+  },
+  tls_client_auth?: {
+    credentials: {
+      id: string
+    }[]
+  },
+  self_signed_tls_client_auth?: {
+    credentials: {
+      id: string
+    }[]
+  },
+  workload_federation?: {
+    issuer_id?: string,
+    rules?: {
+      claim: string,
+      pattern: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="signed_request_object full type">
+
+```text
+{
+  required?: boolean,
+  credentials?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="token_vault_privileged_access full type">
+
+```text
+{
+  credentials: {
+    id: string
+  }[],
+  ip_allowlist?: (string | string | string | string)[],
+  grants?: {
+    connection: string,
+    scopes: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="token_exchange full type">
+
+```text
+{
+  allow_any_profile_of_type?: (custom_authentication | on_behalf_of_token_exchange)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="express_configuration full type">
+
+```text
+{
+  initiate_login_uri_template: string,
+  user_attribute_profile_id: string,
+  connection_profile_id: string,
+  enable_client: boolean,
+  enable_organization: boolean,
+  linked_clients?: {
+    client_id: string
+  }[],
+  okta_oin_client_id: string,
+  admin_login_domain: string,
+  oin_submission_id?: string,
+  okta_oin_listing_url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="b2b_integration_configuration full type">
+
+```text
+{
+  sso_profiles?: string[],
+  integration_type?: custom_auth_server | third_party | application
+}
+```
+</Accordion>
+
+<Accordion title="my_organization_configuration full type">
+
+```text
+{
+  connection_profile_id?: string,
+  user_attribute_profile_id?: string,
+  allowed_strategies: (pingfederate | adfs | waad | google-apps | okta | oidc | samlp)[],
+  third_party_client_access?: {
+    default_value: block,
+    allowed_values: (allow | block)[]
+  },
+  connection_deletion_behavior: allow | allow_if_empty,
+  invitation_landing_client_id?: string,
+  enforce_permission_ceiling?: boolean,
+  enforce_self_assignment_restriction?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="google_account_linking full type">
+
+```text
+{
+  allow_streamlined_linking?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="oidc_support full type">
+
+```text
+{
+  is_allowed: boolean,
+  allow_all_scopes?: boolean,
+  allowed_scopes?: (profile | email | address | phone)[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| null` | No | ID of this client. |
+| `created_at` | `string \| null` | No | The ISO 8601 timestamp of when this client was created. |
+| `updated_at` | `string \| null` | No | The ISO 8601 timestamp of when this client was last updated. |
+| `tenant` | `string \| null` | No | Name of the tenant this client belongs to. |
+| `name` | `string \| null` | No | Name of this client (min length: 1 character, does not allow `<` or `>`). |
+| `description` | `string \| null` | No | Free text description of this client (max length: 140 characters). |
+| `global` | `boolean \| null` | No | Whether this is your global 'All Applications' client representing legacy tenant settings (true) or a regular client (false). |
+| `client_secret` | `string \| null` | No | Client secret (which you must not make public). |
+| `app_type` | `string \| null` | No | The type of application this client represents |
+| `logo_uri` | `string \| null` | No | URL of the logo to display for this client. Recommended size is 150x150 pixels. |
+| `is_first_party` | `boolean \| null` | No | Whether this client a first party client (true) or not (false). |
+| `oidc_conformant` | `boolean \| null` | No | Whether this client conforms to &lt;a href='https://auth0.com/docs/api-auth/tutorials/adoption'&gt;strict OIDC specifications&lt;/a&gt; (true) or uses legacy features (false). |
+| `callbacks` | `string[] \| null` | No | Comma-separated list of URLs whitelisted for Auth0 to use as a callback to the client after authentication. |
+| `allowed_origins` | `string[] \| null` | No | Comma-separated list of URLs allowed to make requests from JavaScript to Auth0 API (typically used with CORS). By default, all your callback URLs will be allowed. This field allows you to enter other origins if necessary. You can also use wildcards at the subdomain level (e.g., https://*.contoso.com). Query strings and hash information are not taken into account when validating these URLs. |
+| `web_origins` | `string[] \| null` | No | Comma-separated list of allowed origins for use with &lt;a href='https://auth0.com/docs/cross-origin-authentication'&gt;Cross-Origin Authentication&lt;/a&gt;, &lt;a href='https://auth0.com/docs/flows/concepts/device-auth'&gt;Device Flow&lt;/a&gt;, and &lt;a href='https://auth0.com/docs/protocols/oauth2#how-response-mode-works'&gt;web message response mode&lt;/a&gt;. |
+| `client_aliases` | `string[] \| null` | No | List of audiences/realms for SAML protocol. Used by the wsfed addon. |
+| `allowed_clients` | `string[] \| null` | No | List of allow clients and API ids that are allowed to make delegation requests. Empty means all all your clients are allowed. |
+| `allowed_logout_urls` | `string[] \| null` | No | Comma-separated list of URLs that are valid to redirect to after logout from Auth0. Wildcards are allowed for subdomains. |
+| `session_transfer` | `object \| null` | No | Native to Web SSO Configuration |
+| `oidc_logout` | `object \| null` | No | Configuration for OIDC backchannel logout |
+| `grant_types` | `string[] \| null` | No | List of grant types supported for this application. Can include `authorization_code`, `implicit`, `refresh_token`, `client_credentials`, `password`, `http://auth0.com/oauth/grant-type/password-realm`, `http://auth0.com/oauth/grant-type/mfa-oob`, `http://auth0.com/oauth/grant-type/mfa-otp`, `http://auth0.com/oauth/grant-type/mfa-recovery-code`, `urn:openid:params:grant-type:ciba`, `urn:ietf:params:oauth:grant-type:device_code`, and `urn:auth0:params:oauth:grant-type:token-exchange:federated-connection-access-token`. |
+| `jwt_configuration` | `object \| null` | No | Configuration related to JWTs for the client. |
+| `signing_keys` | `object[] \| null` | No | Signing certificates associated with this client. |
+| `encryption_key` | `object \| null` | No | Encryption used for WsFed responses with this client. |
+| `sso` | `boolean \| null` | No | Applies only to SSO clients and determines whether Auth0 will handle Single Sign On (true) or whether the Identity Provider will (false). |
+| `sso_disabled` | `boolean \| null` | No | Whether Single Sign On is disabled (true) or enabled (true). Defaults to true. |
+| `cross_origin_authentication` | `boolean \| null` | No | Whether this client can be used to make cross-origin authentication requests (true) or it is not allowed to make such requests (false). |
+| `cross_origin_loc` | `string \| null` | No | URL of the location in your site where the cross origin verification takes place for the cross-origin auth flow when performing Auth in your own domain instead of Auth0 hosted login page. |
+| `custom_login_page_on` | `boolean \| null` | No | Whether a custom login page is to be used (true) or the default provided login page (false). |
+| `custom_login_page` | `string \| null` | No | The content (HTML, CSS, JS) of the custom login page. |
+| `custom_login_page_preview` | `string \| null` | No | The content (HTML, CSS, JS) of the custom login page. (Used on Previews) |
+| `form_template` | `string \| null` | No | HTML form template to be used for WS-Federation. |
+| `addons` | `object \| null` | No | Addons enabled for this client and their associated configurations. |
+| `token_endpoint_auth_method` | `string \| null` | No | Defines the requested authentication method for the token endpoint. Can be `none` (public client without a client secret), `client_secret_post` (client uses HTTP POST parameters), or `client_secret_basic` (client uses HTTP Basic). |
+| `is_token_endpoint_ip_header_trusted` | `boolean \| null` | No | If true, trust that the IP specified in the `auth0-forwarded-for` header is the end-user's IP for brute-force-protection on token endpoint. |
+| `client_metadata` | `object \| null` | No | Metadata associated with the client, in the form of an object with string values (max 255 chars). Maximum of 10 metadata properties allowed. Field names (max 255 chars) are alphanumeric and may only include the following special characters: :,-+=_*?"/\\()&lt;&gt;@ [Tab] [Space] |
+| `mobile` | `object \| null` | No | Additional configuration for native mobile apps. |
+| `initiate_login_uri` | `string \| null` | No | Initiate login uri, must be https |
+| `native_social_login` | `object \| null` | No | Configure native social settings |
+| `fedcm_login` | `object \| null` | No | Configure FedCM login settings for New Universal Login |
+| `refresh_token` | `object \| null` | No | Refresh token configuration |
+| `default_organization` | `object \| null` | No | Defines the default Organization ID and flows |
+| `organization_usage` | `string \| null` | No | Defines how to proceed during an authentication transaction with regards an organization. Can be `deny` (default), `allow` or `require`. |
+| `organization_require_behavior` | `string \| null` | No | Defines how to proceed during an authentication transaction when `client.organization_usage: 'require'`. Can be `no_prompt` (default), `pre_login_prompt` or `post_login_prompt`. `post_login_prompt` requires `oidc_conformant: true`. |
+| `organization_discovery_methods` | `string[] \| null` | No | Defines the available methods for organization discovery during the `pre_login_prompt`. Users can discover their organization either by `email`, `organization_name` or both. |
+| `client_authentication_methods` | `object \| null` | No | Defines client authentication methods. |
+| `require_pushed_authorization_requests` | `boolean \| null` | No | Makes the use of Pushed Authorization Requests mandatory for this client |
+| `require_proof_of_possession` | `boolean \| null` | No | Makes the use of Proof-of-Possession mandatory for this client |
+| `allow_personal_agent_browser_join` | `boolean \| null` | No | Whether the client can be used as the target application of a Personal Agent Protocol browser join. |
+| `signed_request_object` | `object \| null` | No | JWT-secured Authorization Requests (JAR) settings. |
+| `token_vault_privileged_access` | `object \| null` | No | Settings for Token Vault Privileged Access. |
+| `compliance_level` | `string \| null \| null` | No | Defines the compliance level for this client, which may restrict it's capabilities |
+| `skip_non_verifiable_callback_uri_confirmation_prompt` | `boolean \| null` | No | Controls whether a confirmation prompt is shown during login flows when the redirect URI uses non-verifiable callback URIs (for example, a custom URI schema such as `myapp://`, or `localhost`). If set to true, a confirmation prompt will not be shown. We recommend that this is set to false for improved protection from malicious apps. See https://auth0.com/docs/secure/security-guidance/measures-against-app-impersonation for more information. |
+| `token_exchange` | `object \| null` | No | Configuration for token exchange. |
+| `par_request_expiry` | `number \| null \| null` | No | Specifies how long, in seconds, a Pushed Authorization Request URI remains valid |
+| `token_quota` | `object \| null` | No | — |
+| `express_configuration` | `object \| null` | No | Application specific configuration for use with the OIN Express Configuration feature. |
+| `b2b_integration_configuration` | `object \| null` | No | Configuration for B2B Integration clients. |
+| `my_organization_configuration` | `object \| null` | No | Configuration related to the My Organization Configuration for the client. |
+| `google_account_linking` | `object \| null` | No | Configuration for Google account linking. |
+| `identity_assertion_authorization_grant` | `object \| null` | No | Configuration on the use of ID-JAGs for Cross App Access. |
+| `anonymous_sessions` | `object \| null` | No | Anonymous sessions configuration for this client. |
+| `enforce_anon_session_transfer_network_binding` | `string \| null` | No | Indicates whether network binding should be enforced when consuming an anonymous session transfer token. If set to 'ip', consumption must happen from the same IP as the issuer. If set to 'asn', consumption must happen from the same ASN as the issuer. If set to 'none', binding is not enforced. Default value is `ip`. |
+| `third_party_security_mode` | `string \| null` | No | Security mode for third-party clients. `strict` enforces &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/security-controls"&gt;enhanced security controls&lt;/a&gt;: OAuth 2.1 alignment, explicit API authorization, and a curated set of supported features. `permissive` preserves &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/permissive-mode"&gt;pre-existing behavior&lt;/a&gt; and is only available to tenants with prior third-party client usage. Set on creation and cannot be modified. |
+| `oidc_support` | `object \| null` | No | Controls whether the client can receive ID tokens and use the UserInfo endpoint, and which user profile information it can request through OIDC scopes. |
+| `redirection_policy` | `string \| null` | No | Controls whether Auth0 redirects users to the application's callback URL on authentication errors or in email verification flows. `open_redirect_protection` shows an error page instead of redirecting, and hides the callback domain from email templates. `allow_always` enables standard redirect behavior. Defaults to `open_redirect_protection` for third-party clients. Only applies when `is_first_party` is `false` and `third_party_security_mode` is `strict`. To learn more, read &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/security-controls#redirect-protection"&gt;Redirect protection&lt;/a&gt;. |
+| `resource_server_identifier` | `string \| null` | No | The identifier of the resource server that this client is linked to. |
+| `async_approval_notification_channels` | `string[] \| null` | No | Array of notification channels for contacting the user when their approval is required. Valid values are `guardian-push`, `email`, `my-account`. |
+| `external_metadata_type` | `string \| null` | No | Indicates the type of external metadata used to register the client. This field is omitted for regular clients. The value &lt;code&gt;cimd&lt;/code&gt; identifies clients registered via a Client ID Metadata Document. The value &lt;code&gt;dcr&lt;/code&gt; identifies clients registered via Dynamic Client Registration. |
+| `external_metadata_created_by` | `string \| null` | No | Indicates who created the external metadata client. The value &lt;code&gt;admin&lt;/code&gt; indicates the client was registered via the Management API. The value &lt;code&gt;client&lt;/code&gt; indicates the client was registered dynamically. This field is only present when external_metadata_type is set. |
+| `external_metadata_status` | `string \| null` | No | Indicates whether the Client ID Metadata Document at &lt;code&gt;external_client_id&lt;/code&gt; is currently reachable. For clients with &lt;code&gt;external_metadata_created_by&lt;/code&gt; set to &lt;code&gt;client&lt;/code&gt; the status is calculated from the document; for &lt;code&gt;admin&lt;/code&gt; it is always &lt;code&gt;available&lt;/code&gt;. When absent, the status is assumed to be &lt;code&gt;available&lt;/code&gt;. |
+| `agent_id` | `string \| null` | No | ID of the agent associated with this client. |
+| `external_client_id` | `string \| null` | No | An alternate client identifier to be used during authorization flows. Only supports CIMD-based client identifiers. |
+| `jwks_uri` | `string \| null` | No | URL for the JSON Web Key Set (JWKS) containing the public keys used for private_key_jwt authentication. Only present for CIMD clients using private_key_jwt authentication. |
+
+<AccordionGroup>
+<Accordion title="session_transfer full type">
+
+```text
+{
+  can_create_session_transfer_token?: boolean | null,
+  enforce_cascade_revocation?: boolean | null,
+  allowed_authentication_methods?: string[] | null | null,
+  enforce_device_binding?: string | null,
+  allow_refresh_token?: boolean | null,
+  enforce_online_refresh_tokens?: boolean | null,
+  delegation?: {
+    allow_delegated_access?: boolean | null,
+    enforce_device_binding?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="oidc_logout full type">
+
+```text
+{
+  backchannel_logout_urls?: string[] | null,
+  backchannel_logout_initiators?: {
+    mode?: string | null,
+    selected_initiators?: string[] | null
+  } | null,
+  backchannel_logout_session_metadata?: {
+    include?: boolean | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jwt_configuration full type">
+
+```text
+{
+  lifetime_in_seconds?: number | null,
+  secret_encoded?: boolean | null,
+  scopes?: {
+  } | null,
+  alg?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signing_keys full type">
+
+```text
+{
+  pkcs7?: string | null,
+  cert?: string | null,
+  subject?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="encryption_key full type">
+
+```text
+{
+  pub?: string | null,
+  cert?: string | null,
+  subject?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  aws?: {
+    principal?: string | null,
+    role?: string | null,
+    lifetime_in_seconds?: number | null
+  } | null,
+  azure_blob?: {
+    accountName?: string | null,
+    storageAccessKey?: string | null,
+    containerName?: string | null,
+    blobName?: string | null,
+    expiration?: number | null,
+    signedIdentifier?: string | null,
+    blob_read?: boolean | null,
+    blob_write?: boolean | null,
+    blob_delete?: boolean | null,
+    container_read?: boolean | null,
+    container_write?: boolean | null,
+    container_delete?: boolean | null,
+    container_list?: boolean | null
+  } | null,
+  azure_sb?: {
+    namespace?: string | null,
+    sasKeyName?: string | null,
+    sasKey?: string | null,
+    entityPath?: string | null,
+    expiration?: number | null
+  } | null,
+  rms?: {
+    url?: string | null
+  } | null,
+  mscrm?: {
+    url?: string | null
+  } | null,
+  slack?: {
+    team?: string | null
+  } | null,
+  sentry?: {
+    org_slug?: string | null,
+    base_url?: string | null
+  } | null,
+  box?: {
+  } | null,
+  cloudbees?: {
+  } | null,
+  concur?: {
+  } | null,
+  dropbox?: {
+  } | null,
+  echosign?: {
+    domain?: string | null
+  } | null,
+  egnyte?: {
+    domain?: string | null
+  } | null,
+  firebase?: {
+    secret?: string | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    lifetime_in_seconds?: number | null
+  } | null,
+  newrelic?: {
+    account?: string | null
+  } | null,
+  office365?: {
+    domain?: string | null,
+    connection?: string | null
+  } | null,
+  salesforce?: {
+    entity_id?: string | null
+  } | null,
+  salesforce_api?: {
+    clientid?: string | null,
+    principal?: string | null,
+    communityName?: string | null,
+    community_url_section?: string | null
+  } | null,
+  salesforce_sandbox_api?: {
+    clientid?: string | null,
+    principal?: string | null,
+    communityName?: string | null,
+    community_url_section?: string | null
+  } | null,
+  samlp?: {
+    mappings?: {
+    } | null,
+    audience?: string | null,
+    recipient?: string | null,
+    createUpnClaim?: boolean | null,
+    mapUnknownClaimsAsIs?: boolean | null,
+    passthroughClaimsWithNoMapping?: boolean | null,
+    mapIdentities?: boolean | null,
+    signatureAlgorithm?: string | null,
+    digestAlgorithm?: string | null,
+    issuer?: string | null,
+    destination?: string | null,
+    lifetimeInSeconds?: number | null,
+    signResponse?: boolean | null,
+    nameIdentifierFormat?: string | null,
+    nameIdentifierProbes?: string[] | null,
+    authnContextClassRef?: string | null
+  } | null,
+  layer?: {
+    providerId?: string | null,
+    keyId?: string | null,
+    privateKey?: string | null,
+    principal?: string | null,
+    expiration?: number | null
+  } | null,
+  sap_api?: {
+    clientid?: string | null,
+    usernameAttribute?: string | null,
+    tokenEndpointUrl?: string | null,
+    scope?: string | null,
+    servicePassword?: string | null,
+    nameIdentifierFormat?: string | null
+  } | null,
+  sharepoint?: {
+    url?: string | null,
+    external_url?: string[] | string | null
+  } | null,
+  springcm?: {
+    acsurl?: string | null
+  } | null,
+  wams?: {
+    masterkey?: string | null
+  } | null,
+  wsfed?: {
+  } | null,
+  zendesk?: {
+    accountName?: string | null
+  } | null,
+  zoom?: {
+    account?: string | null
+  } | null,
+  sso_integration?: {
+    name?: string | null,
+    version?: string | null
+  } | null,
+  oag?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  android?: {
+    app_package_name?: string | null,
+    sha256_cert_fingerprints?: string[] | null
+  } | null,
+  ios?: {
+    team_id?: string | null,
+    app_bundle_identifier?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="native_social_login full type">
+
+```text
+{
+  apple?: {
+    enabled?: boolean | null
+  } | null,
+  facebook?: {
+    enabled?: boolean | null
+  } | null,
+  google?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fedcm_login full type">
+
+```text
+{
+  google?: {
+    is_enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refresh_token full type">
+
+```text
+{
+  rotation_type?: string | null,
+  expiration_type?: string | null,
+  leeway?: number | null,
+  token_lifetime?: number | null,
+  infinite_token_lifetime?: boolean | null,
+  idle_token_lifetime?: number | null,
+  infinite_idle_token_lifetime?: boolean | null,
+  policies?: {
+    audience?: string | null,
+    scope?: string[] | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_organization full type">
+
+```text
+{
+  organization_id?: string | null,
+  flows?: string[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="client_authentication_methods full type">
+
+```text
+{
+  private_key_jwt?: {
+    credentials?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  tls_client_auth?: {
+    credentials?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  self_signed_tls_client_auth?: {
+    credentials?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  workload_federation?: {
+    issuer_id?: string | null,
+    rules?: {
+      claim?: string | null,
+      pattern?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signed_request_object full type">
+
+```text
+{
+  required?: boolean | null,
+  credentials?: {
+    id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_vault_privileged_access full type">
+
+```text
+{
+  credentials?: {
+    id?: string | null
+  }[] | null,
+  ip_allowlist?: (string | string | string | string)[] | null,
+  grants?: {
+    connection?: string | null,
+    scopes?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_exchange full type">
+
+```text
+{
+  allow_any_profile_of_type?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="token_quota full type">
+
+```text
+{
+  client_credentials?: {
+    enforce?: boolean | null,
+    per_day?: number | null,
+    per_hour?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="express_configuration full type">
+
+```text
+{
+  initiate_login_uri_template?: string | null,
+  user_attribute_profile_id?: string | null,
+  connection_profile_id?: string | null,
+  enable_client?: boolean | null,
+  enable_organization?: boolean | null,
+  linked_clients?: {
+    client_id?: string | null
+  }[] | null,
+  okta_oin_client_id?: string | null,
+  admin_login_domain?: string | null,
+  oin_submission_id?: string | null,
+  okta_oin_listing_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="b2b_integration_configuration full type">
+
+```text
+{
+  sso_profiles?: string[] | null,
+  integration_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="my_organization_configuration full type">
+
+```text
+{
+  connection_profile_id?: string | null,
+  user_attribute_profile_id?: string | null,
+  allowed_strategies?: string[] | null,
+  third_party_client_access?: {
+    default_value?: string | null,
+    allowed_values?: string[] | null
+  } | null,
+  connection_deletion_behavior?: string | null,
+  invitation_landing_client_id?: string | null,
+  enforce_permission_ceiling?: boolean | null,
+  enforce_self_assignment_restriction?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="google_account_linking full type">
+
+```text
+{
+  allow_streamlined_linking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identity_assertion_authorization_grant full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="anonymous_sessions full type">
+
+```text
+{
+  active?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oidc_support full type">
+
+```text
+{
+  is_allowed?: boolean | null,
+  allow_all_scopes?: boolean | null,
+  allowed_scopes?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

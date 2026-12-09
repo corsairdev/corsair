@@ -1,0 +1,1222 @@
+---
+title: "Chargebee API: Customers, part 4 of 4"
+sidebarTitle: "Customers (4/4)"
+description: "Chargebee API reference for Customers, part 4 of 4: 5 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `customers.updateBillingInfo` to `customers.updatePaymentMethod`. Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateBillingInfo
+
+`customers.updateBillingInfo`
+
+Update billing info for a customer. Updates a customer's billing information, including billing address and tax-related details such as VAT number. Note See Related APIs for other customer attributes that can be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.customers.updateBillingInfo({ customerId: 'cust_8gsnbYfsMLds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customerId` | `string` | Yes | — |
+| `vat_number` | `string` | No | The VAT/tax registration number for the customer. For customers with [`billing_address`](/docs/api/customers/customer-object#billing_address) as `XI` (United Kingdom - Northern Ireland), the first two characters of the [full VAT number](https://en.wikipedia.org/wiki/VAT_identification_number) can be overridden by setting [`vat_number_prefix`](/docs/api/customers/customer-object#vat_number_prefix). **Warning** * If you don't pass this parameter, the value will be **deleted** from the customer object. * If you pass this parameter and also pass `business_customer_without_vat_number` = `true`, the request will fail. |
+| `vat_number_prefix` | `string` | No | An overridden value for the first two characters of the [full VAT number](https://en.wikipedia.org/wiki/VAT_identification_number). Only applicable specifically for customers with [`billing_address`](/docs/api/customers/customer-object#billing_address) as `XI` (United Kingdom - Northern Ireland). **Warning** If you don't pass this parameter, the value will be **deleted** from the customer object. |
+| `entity_identifier_scheme` | `string` | No | The Peppol BIS scheme associated with the [vat_number](/docs/api/customers/customer-object#vat_number) of the customer. This helps identify the specific type of customer entity. For example, `DE:VAT` is used for a German business entity while `DE:LWID45` is used for a German government entity. The value must be from the list of possible values and must correspond to the country provided under `billing_address.country`. See [list of possible values](https://www.chargebee.com/docs/e-invoicing.html#supported-countries) . **Tip:** If there are additional entity identifiers for the customer not associated with the `vat_number`, they can be provided as the `entity_identifiers[]` array. |
+| `entity_identifier_standard` | `string` | No | The standard used for specifying the `entity_identifier_scheme`. Currently only `iso6523-actorid-upis` is supported and is used by default when not provided. **Tip:** If there are additional entity identifiers for the customer not associated with the `vat_number`, they can be provided as the `entity_identifiers[]` array. |
+| `registered_for_gst` | `boolean` | No | Confirms that a customer is registered under GST. If set to `true` then the [Reverse Charge Mechanism](https://www.chargebee.com/docs/australian-gst.html#reverse-charge-mechanism) is applicable. This field is applicable only when Australian GST is configured for your site. **Warning** * If you don't pass this parameter, the value will be **deleted** from the customer object. * If you pass this parameter as `true` and Australian GST is not configured for your site, the request will fail. |
+| `business_customer_without_vat_number` | `boolean` | No | Confirms that a customer is a valid business without an EU/UK VAT number. **Warning** * If you don't pass this parameter, the value will be **deleted** from the customer object. * If you pass this parameter as `true` and also pass `vat_number`, the request will fail. |
+| `is_einvoice_enabled` | `boolean` | No | Determines whether the customer is e-invoiced. When set to `true` or not set to any value, the customer is e-invoiced so long as e-invoicing is enabled for their country (`billing_address.country` ). When set to `false` , the customer is not e-invoiced even if e-invoicing is enabled for their country. **Tip:** It is possible to set a value for this flag even when E-Invoicing is disabled. However, it comes into effect only when E-Invoicing is enabled. |
+| `einvoicing_method` | `automatic \| manual \| site_default` | No | Determines whether to send einvoice manually or automatic. * automatic - Use this value to send e-invoice every time an invoice or credit note is created. * manual - When manual is selected the automatic e-invoice sending is disabled. Use this value to send e-invoice manually through UI or API. * site_default - The default value of the site which can be overridden at the customer level. |
+| `billing_address` | `object` | No | Parameters for billing_address. |
+| `entity_identifiers` | `object` | No | Parameters for entity_identifiers. |
+| `tax_providers_fields` | `object` | No | Parameters for tax_providers_fields. **Note** This parameter is supported only when selling to [India-SEZ](https://www.chargebee.com/docs/billing/2.0/taxes/indian-gst#configuring-taxes-for-special-economic-zones-sezs) customers or when you're an [Indian business that sells to customers outside India](https://www.chargebee.com/docs/billing/2.0/taxes/indian-gst#configuring-taxes-for-exports). |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="entity_identifiers full type">
+
+```text
+{
+  id?: string[],
+  scheme?: string[],
+  value?: string[],
+  operation?: (create | update | delete)[],
+  standard?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="tax_providers_fields full type">
+
+```text
+{
+  provider_name?: string[],
+  field_id?: string[],
+  field_value?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `card` | `object \| null` | No | #### Deprecated The [Payment Sources API](/docs/api/payment_sources) , with its additional options and improvements, obsoletes the Cards APIs. [Learn more](/docs/api/getting-started) . The following table lists the Payment Sources API operations alongside the equivalent Card API operations: \| API at Card resource \| Use instead \| \|------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| [Retrieve card for a customer](/docs/api/cards/retrieve-card-for-a-customer) \| [Retrieve a payment source](/docs/api/payment_sources/retrieve-a-payment-source) \| \| [Update card for a customer](/docs/api/cards/update-card-for-a-customer) \| * [Create using temporary token](/docs/api/payment_sources/create-using-gateway-temporary-token) * [Create using permanent token](/docs/api/payment_sources/create-using-permanent-token) * [Create a card payment source](/docs/api/payment_sources/create-a-card-payment-source) \| \| [Switch gateway](/docs/api/cards/switch-gateway) \| [Switch gateway account](/docs/api/payment_sources/switch-gateway-account) \| \| [Copy card](/docs/api/cards/copy-card) \| [Export payment source](/docs/api/payment_sources/export-payment-source) \| \| [Delete card for a customer](/docs/api/cards/delete-card-for-a-customer) \| [Delete a payment source](/docs/api/payment_sources/delete-a-payment-source) \| |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  payment_source_id?: string | null,
+  status?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  ref_tx_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  iin?: string | null,
+  last4?: string | null,
+  card_type?: string | null,
+  funding_type?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  issuing_country?: string | null,
+  billing_addr1?: string | null,
+  billing_addr2?: string | null,
+  billing_city?: string | null,
+  billing_state_code?: string | null,
+  billing_state?: string | null,
+  billing_country?: string | null,
+  billing_zip?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  ip_address?: string | null,
+  powered_by?: string | null,
+  customer_id?: string | null,
+  masked_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCard
+
+`customers.updateCard`
+
+Update card for a customer. #### Deprecated The Payment Sources API , with its additional options and improvements, obsoletes the Cards APIs . This operation is obsoleted by the following: * Create using temporary token * Create using permanent token * Create a card payment source Adds or replaces card details of a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.customers.updateCard({
+	customerId: 'cust_8gsnbYfsMLds',
+	expiry_month: 1,
+	expiry_year: 1,
+	number: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customerId` | `string` | Yes | — |
+| `gateway_account_id` | `string` | No | The gateway account in which this payment source is stored. |
+| `tmp_token` | `string` | No | The single-use card token returned by vaults like Stripe/Braintree which act as a substitute for your card details. Before calling this API, you should have submitted your card details to the gateway and gotten this token in return. **Note:** Supported only for Stripe, Braintree and Authorize.Net. If this value is specified, there is no need to specify other card details (like number, cvv, etc). |
+| `first_name` | `string` | No | Cardholder's first name. |
+| `last_name` | `string` | No | Cardholder's last name. |
+| `number` | `string` | Yes | The credit card number without any format. If you are using [Braintree.js](https://developer.paypal.com/braintree/docs/guides/client-sdk/setup/javascript/v2#getting-braintree.js) , you can specify the Braintree encrypted card number here. |
+| `expiry_month` | `number` | Yes | Card expiry month. |
+| `expiry_year` | `number` | Yes | Card expiry year. |
+| `cvv` | `string` | No | The card verification value (CVV). If you are using [Braintree.js](https://developer.paypal.com/braintree/docs/guides/client-sdk/setup/javascript/v2#getting-braintree.js) , you can specify the Braintree encrypted CVV here. |
+| `preferred_scheme` | `cartes_bancaires \| mastercard \| visa \| dankort` | No | The customer's preferred card scheme for co-branded cards. **Note**: Currently, this parameter is supported only for Stripe, Adyen, and Chargebee Payments. * dankort - A Dankort card scheme. Supported only for Adyen and Chargebee Payments. * mastercard - A MasterCard scheme. * cartes_bancaires - A Cartes Bancaires card scheme. * visa - A Visa card scheme. |
+| `billing_addr1` | `string` | No | Address line 1, as available in card billing address. |
+| `billing_addr2` | `string` | No | Address line 2, as available in card billing address. |
+| `billing_city` | `string` | No | City, as available in card billing address. |
+| `billing_state_code` | `string` | No | The [ISO 3166-2 state/province code](https://www.iso.org/obp/ui/#search/code) without the country prefix. Currently supported for USA, Canada, India and UAE. For instance, for Arizona (USA), set `billing_state_code` as `AZ` (not `US-AZ` ). For Tamil Nadu (India), set as `TN` (not `IN-TN` ). For British Columbia (Canada), set as `BC` (not `CA-BC` ). For Dubai (UAE), set as `DU` (not `AE-DU` ). |
+| `billing_state` | `string` | No | The state/province name. Is set by Chargebee automatically for US, Canada, India and UAE, if `billing_state_code` is provided. |
+| `billing_zip` | `string` | No | Postal or Zip code, as available in card billing address. |
+| `billing_country` | `string` | No | The billing address country of the customer. Must be one of [ISO 3166 alpha-2 country code](https://www.iso.org/iso-3166-country-codes.html) . **Note**: If you enter an invalid country code, the system will return an error. **Brexit** If you have enabled [EU VAT](https://www.chargebee.com/docs/eu-vat.html) in 2021 or later, or have [manually enable](https://www.chargebee.com/docs/brexit.html#what-needs-to-be-done-in-chargebee) the Brexit configuration, then `XI` (the code for **United Kingdom - Northern Ireland**) is available as an option. . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `card` | `object \| null` | No | #### Deprecated The [Payment Sources API](/docs/api/payment_sources) , with its additional options and improvements, obsoletes the Cards APIs. [Learn more](/docs/api/getting-started) . The following table lists the Payment Sources API operations alongside the equivalent Card API operations: \| API at Card resource \| Use instead \| \|------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| [Retrieve card for a customer](/docs/api/cards/retrieve-card-for-a-customer) \| [Retrieve a payment source](/docs/api/payment_sources/retrieve-a-payment-source) \| \| [Update card for a customer](/docs/api/cards/update-card-for-a-customer) \| * [Create using temporary token](/docs/api/payment_sources/create-using-gateway-temporary-token) * [Create using permanent token](/docs/api/payment_sources/create-using-permanent-token) * [Create a card payment source](/docs/api/payment_sources/create-a-card-payment-source) \| \| [Switch gateway](/docs/api/cards/switch-gateway) \| [Switch gateway account](/docs/api/payment_sources/switch-gateway-account) \| \| [Copy card](/docs/api/cards/copy-card) \| [Export payment source](/docs/api/payment_sources/export-payment-source) \| \| [Delete card for a customer](/docs/api/cards/delete-card-for-a-customer) \| [Delete a payment source](/docs/api/payment_sources/delete-a-payment-source) \| |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  payment_source_id?: string | null,
+  status?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  ref_tx_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  iin?: string | null,
+  last4?: string | null,
+  card_type?: string | null,
+  funding_type?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  issuing_country?: string | null,
+  billing_addr1?: string | null,
+  billing_addr2?: string | null,
+  billing_city?: string | null,
+  billing_state_code?: string | null,
+  billing_state?: string | null,
+  billing_country?: string | null,
+  billing_zip?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  ip_address?: string | null,
+  powered_by?: string | null,
+  customer_id?: string | null,
+  masked_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContact
+
+`customers.updateContact`
+
+Update contacts for a customer. Updates the details of a contact for a customer. You can give the field data to be updated as input parameters along with the Contact ID to update it.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.customers.updateContact({ customerId: 'cust_8gsnbYfsMLds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customerId` | `string` | Yes | — |
+| `contact` | `object` | No | Parameters for contact |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: string,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  phone?: string,
+  label?: string,
+  enabled?: boolean,
+  send_billing_email?: boolean,
+  send_account_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `card` | `object \| null` | No | #### Deprecated The [Payment Sources API](/docs/api/payment_sources) , with its additional options and improvements, obsoletes the Cards APIs. [Learn more](/docs/api/getting-started) . The following table lists the Payment Sources API operations alongside the equivalent Card API operations: \| API at Card resource \| Use instead \| \|------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| [Retrieve card for a customer](/docs/api/cards/retrieve-card-for-a-customer) \| [Retrieve a payment source](/docs/api/payment_sources/retrieve-a-payment-source) \| \| [Update card for a customer](/docs/api/cards/update-card-for-a-customer) \| * [Create using temporary token](/docs/api/payment_sources/create-using-gateway-temporary-token) * [Create using permanent token](/docs/api/payment_sources/create-using-permanent-token) * [Create a card payment source](/docs/api/payment_sources/create-a-card-payment-source) \| \| [Switch gateway](/docs/api/cards/switch-gateway) \| [Switch gateway account](/docs/api/payment_sources/switch-gateway-account) \| \| [Copy card](/docs/api/cards/copy-card) \| [Export payment source](/docs/api/payment_sources/export-payment-source) \| \| [Delete card for a customer](/docs/api/cards/delete-card-for-a-customer) \| [Delete a payment source](/docs/api/payment_sources/delete-a-payment-source) \| |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  payment_source_id?: string | null,
+  status?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  ref_tx_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  iin?: string | null,
+  last4?: string | null,
+  card_type?: string | null,
+  funding_type?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  issuing_country?: string | null,
+  billing_addr1?: string | null,
+  billing_addr2?: string | null,
+  billing_city?: string | null,
+  billing_state_code?: string | null,
+  billing_state?: string | null,
+  billing_country?: string | null,
+  billing_zip?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  ip_address?: string | null,
+  powered_by?: string | null,
+  customer_id?: string | null,
+  masked_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateHierarchySettings
+
+`customers.updateHierarchySettings`
+
+Update account hierarchy access settings for a customer. When the customer is part of an account hierarchy, this operation updates the access privileges that both the customer and its parent have to the customer's data. Terminology The term "parent" usually refers to the customer with the ID payment_owner_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.customers.updateHierarchySettings({ customerId: 'cust_8gsnbYfsMLds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customerId` | `string` | Yes | — |
+| `use_default_hierarchy_settings` | `boolean` | No | Decides if Chargebee should apply settings from the [Chargebee Billing UI](https://www.chargebee.com/docs/2.0/account-hierarchy.html#advanced-mode) or from this API request. * If set to `true`: Chargebee removes existing settings stored in the `parent_account_access` and `child_account_access` attributes of the customer. The settings configured in the Chargebee Billing UI apply for the customer. * If set to `false`: Chargebee replaces existing settings stored in the `parent_account_access` and `child_account_access` parameters with those passed in this API call. If any of those parameters are not passed, they remain unchanged for the customer. |
+| `parent_account_access` | `object` | No | Parameters for parent_account_access |
+| `child_account_access` | `object` | No | When the customer is part of an [account hierarchy](https://www.chargebee.com/docs/account-hierarchy.html) , this attribute defines the level of access that the customer has to its own information. |
+
+<AccordionGroup>
+<Accordion title="parent_account_access full type">
+
+```text
+{
+  portal_edit_child_subscriptions?: yes | view_only | no,
+  portal_download_child_invoices?: yes | view_only | no,
+  send_subscription_emails?: boolean,
+  send_payment_emails?: boolean,
+  send_invoice_emails?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="child_account_access full type">
+
+```text
+{
+  portal_edit_subscriptions?: yes | view_only,
+  portal_download_invoices?: yes | view_only | no,
+  send_subscription_emails?: boolean,
+  send_payment_emails?: boolean,
+  send_invoice_emails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePaymentMethod
+
+`customers.updatePaymentMethod`
+
+Update payment method for a customer. Payment Sources comes with additional options and improvements to the Card APIs . For this operation, use the Create using temporary token API or Create using permanent token API under Payment Sources to update payment method for the customer. Updates payment method details for a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.customers.updatePaymentMethod({ customerId: 'cust_8gsnbYfsMLds' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `customerId` | `string` | Yes | — |
+| `payment_method` | `object` | No | Parameters for payment_method |
+
+<AccordionGroup>
+<Accordion title="payment_method full type">
+
+```text
+{
+  type: card | paypal_express_checkout | amazon_payments | direct_debit | generic | alipay | unionpay | wechat_pay | ideal | google_pay | sofort | bancontact | giropay | dotpay | upi | netbanking_emandates | venmo | pay_to | faster_payments | sepa_instant_transfer | automated_bank_transfer | klarna_pay_now | online_banking_poland | payconiq_by_bancontact | electronic_payment_standard | kbc_payment_button | pay_by_bank | trustly | stablecoin | kakao_pay | naver_pay | revolut_pay | cash_app_pay | twint | go_pay | grab_pay | pay_co | after_pay | swish | payme | pix | klarna | alipay_hk | paypay | gcash | south_korean_cards | paynow | bizum | promptpay | dana | touch_n_go | tamara | qpay | ovo | momo | mercado_pago | nequi | nupay | picpay | thai_qr | blik | fpx | wero | p24 | affirm_pay | rakuten_pay,
+  gateway_account_id?: string,
+  reference_id?: string,
+  tmp_token?: string,
+  issuing_country?: string,
+  additional_information?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `object \| null` | No | Represents a customer, which can be an individual or organization that subscribes to your products or services. The customer resource associates with [subscriptions](/docs/api/subscriptions/subscription-object), [card information](/docs/api/cards/card-object), and billing addresses. The customer details include their ID, name, contact information, and any [custom attributes](/docs/api/advanced-features) you'd like to associate with them. **Breaking Change**: * [**Sites**](https://www.chargebee.com/docs/2.0/sites-intro.html) **created before March 1, 2014** : [updating the card](/docs/api/cards/update-card-for-a-customer) deletes the customer's `billing_address` and `vat_number` and replaces them with values from the request. * **Sites created on or after March 1, 2014** : updating the card doesn't change the `billing_address` and `vat_number`. |
+| `card` | `object \| null` | No | #### Deprecated The [Payment Sources API](/docs/api/payment_sources) , with its additional options and improvements, obsoletes the Cards APIs. [Learn more](/docs/api/getting-started) . The following table lists the Payment Sources API operations alongside the equivalent Card API operations: \| API at Card resource \| Use instead \| \|------------------------------------------------------------------------------\|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| [Retrieve card for a customer](/docs/api/cards/retrieve-card-for-a-customer) \| [Retrieve a payment source](/docs/api/payment_sources/retrieve-a-payment-source) \| \| [Update card for a customer](/docs/api/cards/update-card-for-a-customer) \| * [Create using temporary token](/docs/api/payment_sources/create-using-gateway-temporary-token) * [Create using permanent token](/docs/api/payment_sources/create-using-permanent-token) * [Create a card payment source](/docs/api/payment_sources/create-a-card-payment-source) \| \| [Switch gateway](/docs/api/cards/switch-gateway) \| [Switch gateway account](/docs/api/payment_sources/switch-gateway-account) \| \| [Copy card](/docs/api/cards/copy-card) \| [Export payment source](/docs/api/payment_sources/export-payment-source) \| \| [Delete card for a customer](/docs/api/cards/delete-card-for-a-customer) \| [Delete a payment source](/docs/api/payment_sources/delete-a-payment-source) \| |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  vat_number?: string | null,
+  auto_collection?: string | null,
+  offline_payment_method?: string | null,
+  net_term_days?: number | null,
+  vat_number_validated_time?: number | null,
+  vat_number_status?: string | null,
+  allow_direct_debit?: boolean | null,
+  is_location_valid?: boolean | null,
+  created_at?: number | null,
+  created_from_ip?: string | null,
+  exemption_details?: any[] | null,
+  taxability?: string | null,
+  entity_code?: string | null,
+  exempt_number?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  locale?: string | null,
+  billing_date?: number | null,
+  billing_month?: number | null,
+  billing_date_mode?: string | null,
+  billing_day_of_week?: string | null,
+  billing_day_of_week_mode?: string | null,
+  pii_cleared?: string | null,
+  auto_close_invoices?: boolean | null,
+  channel?: string | null,
+  active_id?: string | null,
+  fraud_flag?: string | null,
+  primary_payment_source_id?: string | null,
+  backup_payment_source_id?: string | null,
+  invoice_notes?: string | null,
+  business_entity_id?: string | null,
+  preferred_currency_code?: string | null,
+  promotional_credits?: number | null,
+  unbilled_charges?: number | null,
+  refundable_credits?: number | null,
+  excess_payments?: number | null,
+  is_einvoice_enabled?: boolean | null,
+  einvoicing_method?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  registered_for_gst?: boolean | null,
+  consolidated_invoicing?: boolean | null,
+  customer_type?: string | null,
+  business_customer_without_vat_number?: boolean | null,
+  client_profile_id?: string | null,
+  use_default_hierarchy_settings?: boolean | null,
+  vat_number_prefix?: string | null,
+  entity_identifier_scheme?: string | null,
+  entity_identifier_standard?: string | null,
+  brand_id?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_urls?: {
+    external_customer_id?: string | null,
+    referral_sharing_url?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    referral_campaign_id?: string | null,
+    referral_account_id?: string | null,
+    referral_external_campaign_id?: string | null,
+    referral_system?: string | null
+  }[] | null,
+  contacts?: {
+    id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    label?: string | null,
+    enabled?: boolean | null,
+    send_account_email?: boolean | null,
+    send_billing_email?: boolean | null
+  }[] | null,
+  payment_method?: {
+    type?: string | null,
+    gateway?: string | null,
+    gateway_account_id?: string | null,
+    status?: string | null,
+    reference_id?: string | null
+  } | null,
+  balances?: {
+    promotional_credits?: number | null,
+    excess_payments?: number | null,
+    refundable_credits?: number | null,
+    unbilled_charges?: number | null,
+    currency_code?: string | null,
+    business_entity_id?: string | null
+  }[] | null,
+  entity_identifiers?: {
+    id?: string | null,
+    value?: string | null,
+    scheme?: string | null,
+    standard?: string | null
+  }[] | null,
+  tax_providers_fields?: {
+    provider_name?: string | null,
+    field_id?: string | null,
+    field_value?: string | null
+  }[] | null,
+  relationship?: {
+    parent_id?: string | null,
+    payment_owner_id?: string | null,
+    invoice_owner_id?: string | null
+  } | null,
+  parent_account_access?: {
+    portal_edit_child_subscriptions?: string | null,
+    portal_download_child_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null,
+  child_account_access?: {
+    portal_edit_subscriptions?: string | null,
+    portal_download_invoices?: string | null,
+    send_subscription_emails?: boolean | null,
+    send_invoice_emails?: boolean | null,
+    send_payment_emails?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+{
+  payment_source_id?: string | null,
+  status?: string | null,
+  gateway?: string | null,
+  gateway_account_id?: string | null,
+  ref_tx_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  iin?: string | null,
+  last4?: string | null,
+  card_type?: string | null,
+  funding_type?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  issuing_country?: string | null,
+  billing_addr1?: string | null,
+  billing_addr2?: string | null,
+  billing_city?: string | null,
+  billing_state_code?: string | null,
+  billing_state?: string | null,
+  billing_country?: string | null,
+  billing_zip?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  ip_address?: string | null,
+  powered_by?: string | null,
+  customer_id?: string | null,
+  masked_number?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

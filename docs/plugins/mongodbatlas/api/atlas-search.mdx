@@ -1,0 +1,1284 @@
+---
+title: "MongoDB Atlas API: Atlas Search"
+sidebarTitle: "Atlas Search"
+description: "MongoDB Atlas API reference for Atlas Search: 13 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createClusterSearchDeployment
+
+`atlasSearch.createClusterSearchDeployment`
+
+Create Search Nodes: creates Search Nodes for the specified cluster
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.createClusterSearchDeployment({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	specs: [{ instanceSize: 'S10_HIGHCPU' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Label that identifies the cluster to create Search Nodes for. |
+| `autoScaling` | `object` | No | Settings that let Atlas change the Search Node tier on its own. Bounds apply to the whole deployment, and Atlas scales each region and shard independently within them. Omit to keep autoscaling off. |
+| `defaultNodeCount` | `number \| null` | No | Default number of Search Nodes per region. Applied to a region without an explicit override. |
+| `specs` | `object[]` | Yes | List of settings that configure the Search Nodes for your cluster. Provide one element per region when configuring asymmetric deployments; a single element applies to all regions. |
+
+<AccordionGroup>
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean,
+    maxInstanceTier?: S10 | S20 | S30 | S40 | S50 | S60 | S70 | S80 | S90 | S100 | S110 | S120 | S130 | S135 | S140,
+    minInstanceTier?: S10 | S20 | S30 | S40 | S50 | S60 | S70 | S80 | S90 | S100 | S110 | S120 | S130 | S135 | S140,
+    scaleDownEnabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP | null,
+  instanceSize: S10_HIGHCPU | S20_HIGHCPU_NVME | S30_HIGHCPU_NVME | S40_HIGHCPU_NVME | S50_HIGHCPU_NVME | S60_HIGHCPU_NVME | S70_HIGHCPU_NVME | S80_HIGHCPU_NVME | S30_LOWCPU_NVME | S40_LOWCPU_NVME | S50_LOWCPU_NVME | S60_LOWCPU_NVME | S70_LOWCPU_NVME | S80_LOWCPU_NVME | S90_LOWCPU_NVME | S100_LOWCPU_NVME | S110_LOWCPU_NVME | S120_LOWCPU_NVME | S130_LOWCPU_NVME | S135_LOWCPU_NVME | S140_LOWCPU_NVME | S40_STORAGE_NVME | S50_STORAGE_NVME | S60_STORAGE_NVME | S70_STORAGE_NVME | S80_STORAGE_NVME | S90_STORAGE_NVME,
+  nodeCount?: number | null,
+  regionName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoScaling` | `object \| null` | No | Autoscaling settings configured for this Search deployment. |
+| `baselineSpecs` | `object[] \| null` | No | List of starting settings for the Search Nodes in each cluster region. |
+| `effectiveSpecs` | `object[] \| null` | No | List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region. |
+| `encryptionAtRestProvider` | `string \| null \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of Encryption At Rest for the cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the search deployment. |
+| `specs` | `object[] \| null` | No | Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates the current operating condition of this search deployment. |
+
+<AccordionGroup>
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean | null,
+    maxInstanceTier?: string | null,
+    minInstanceTier?: string | null,
+    scaleDownEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baselineSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effectiveSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  instanceSize?: string | null,
+  nodeCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createClusterSearchIndex
+
+`atlasSearch.createClusterSearchIndex`
+
+Create One Atlas Search Index: creates one Atlas Search index on the specified collection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.createClusterSearchIndex({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collectionName: 'movies',
+	database: 'example',
+	name: 'Cluster0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection on which to create an Atlas Search index. |
+| `collectionName` | `string` | Yes | Label that identifies the collection to create an Atlas Search index in. |
+| `database` | `string` | Yes | Label that identifies the database that contains the collection to create an Atlas Search index in. |
+| `name` | `string` | Yes | Label that identifies this index. Within each namespace, names of all indexes in the namespace must be unique. |
+| `type` | `search \| vectorSearch` | No | Type of the index. The default type is search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Label that identifies the collection that contains one or more Atlas Search indexes. |
+| `database` | `string \| null` | No | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexID` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this Atlas Search index. |
+| `latestDefinition` | `object \| null` | No | The search index definition set by the user. |
+| `latestDefinitionVersion` | `object \| null` | No | Object which includes the version number of the index definition and the time that the index definition was created. |
+| `name` | `string \| null` | No | Label that identifies this index. Within each namespace, the names of all indexes must be unique. |
+| `queryable` | `boolean \| null` | No | Flag that indicates whether the index is queryable on the nodes currently receiving query traffic. |
+| `status` | `string \| null` | No | Condition of the search index when you made this request. - `DELETING`: The index is being deleted. - `FAILED` The index build failed. Indexes can enter the FAILED state due to an invalid index definition. - `STALE`: The index is queryable but has stopped replicating data from the indexed collection. Searches on the index may return out-of-date data. - `PENDING`: Atlas has not yet started building the index. - `BUILDING`: Atlas is building or re-building the index after an edit. - `READY`: The i |
+| `statusDetail` | `object[] \| null` | No | List of documents detailing index status on each host. |
+| `type` | `string \| null` | No | Type of the index. The default type is search. |
+
+<AccordionGroup>
+<Accordion title="latestDefinition full type">
+
+```text
+{
+  numPartitions?: number | null,
+  storedSource?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDefinitionVersion full type">
+
+```text
+{
+  createdAt?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetail full type">
+
+```text
+{
+  hostname?: string | null,
+  mainIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  queryable?: boolean | null,
+  stagedIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteClusterSearchDeployment
+
+`atlasSearch.deleteClusterSearchDeployment`
+
+Delete Search Nodes: deletes the Search Nodes for the specified cluster
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.deleteClusterSearchDeployment({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Label that identifies the cluster to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteClusterSearchIndex
+
+`atlasSearch.deleteClusterSearchIndex`
+
+Remove One Atlas Search Index by ID: removes one Atlas Search index that you identified with its unique ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.deleteClusterSearchIndex({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', indexId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the database and collection with one or more Application Search indexes. |
+| `indexId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the Atlas Search index. Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteIndexByName
+
+`atlasSearch.deleteIndexByName`
+
+Remove One Atlas Search Index by Name: removes one Atlas Search index that you identified with its database, collection, and name
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.deleteIndexByName({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collectionName: 'movies',
+	databaseName: 'sample_mflix',
+	indexName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the database and collection with one or more Application Search indexes. |
+| `collectionName` | `string` | Yes | Name of the collection that contains one or more Atlas Search indexes. |
+| `databaseName` | `string` | Yes | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexName` | `string` | Yes | Name of the Atlas Search index to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getClusterSearchDeployment
+
+`atlasSearch.getClusterSearchDeployment`
+
+Return All Search Nodes: returns the Search Nodes for the specified cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.getClusterSearchDeployment({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Label that identifies the cluster to return the Search Nodes for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoScaling` | `object \| null` | No | Autoscaling settings configured for this Search deployment. |
+| `baselineSpecs` | `object[] \| null` | No | List of starting settings for the Search Nodes in each cluster region. |
+| `effectiveSpecs` | `object[] \| null` | No | List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region. |
+| `encryptionAtRestProvider` | `string \| null \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of Encryption At Rest for the cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the search deployment. |
+| `specs` | `object[] \| null` | No | Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates the current operating condition of this search deployment. |
+
+<AccordionGroup>
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean | null,
+    maxInstanceTier?: string | null,
+    minInstanceTier?: string | null,
+    scaleDownEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baselineSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effectiveSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  instanceSize?: string | null,
+  nodeCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterSearchIndex
+
+`atlasSearch.getClusterSearchIndex`
+
+Return One Atlas Search Index by ID: returns one Atlas Search index in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.getClusterSearchIndex({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', indexId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection with one or more Atlas Search indexes. |
+| `indexId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the Application Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Application Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Application Search indexes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Label that identifies the collection that contains one or more Atlas Search indexes. |
+| `database` | `string \| null` | No | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexID` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this Atlas Search index. |
+| `latestDefinition` | `object \| null` | No | The search index definition set by the user. |
+| `latestDefinitionVersion` | `object \| null` | No | Object which includes the version number of the index definition and the time that the index definition was created. |
+| `name` | `string \| null` | No | Label that identifies this index. Within each namespace, the names of all indexes must be unique. |
+| `queryable` | `boolean \| null` | No | Flag that indicates whether the index is queryable on the nodes currently receiving query traffic. |
+| `status` | `string \| null` | No | Condition of the search index when you made this request. - `DELETING`: The index is being deleted. - `FAILED` The index build failed. Indexes can enter the FAILED state due to an invalid index definition. - `STALE`: The index is queryable but has stopped replicating data from the indexed collection. Searches on the index may return out-of-date data. - `PENDING`: Atlas has not yet started building the index. - `BUILDING`: Atlas is building or re-building the index after an edit. - `READY`: The i |
+| `statusDetail` | `object[] \| null` | No | List of documents detailing index status on each host. |
+| `type` | `string \| null` | No | Type of the index. The default type is search. |
+
+<AccordionGroup>
+<Accordion title="latestDefinition full type">
+
+```text
+{
+  numPartitions?: number | null,
+  storedSource?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDefinitionVersion full type">
+
+```text
+{
+  createdAt?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetail full type">
+
+```text
+{
+  hostname?: string | null,
+  mainIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  queryable?: boolean | null,
+  stagedIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIndexByName
+
+`atlasSearch.getIndexByName`
+
+Return One Atlas Search Index by Name: returns one Atlas Search index in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.getIndexByName({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collectionName: 'movies',
+	databaseName: 'sample_mflix',
+	indexName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection with one or more Atlas Search indexes. |
+| `collectionName` | `string` | Yes | Name of the collection that contains one or more Atlas Search indexes. |
+| `databaseName` | `string` | Yes | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexName` | `string` | Yes | Name of the Atlas Search index to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Label that identifies the collection that contains one or more Atlas Search indexes. |
+| `database` | `string \| null` | No | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexID` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this Atlas Search index. |
+| `latestDefinition` | `object \| null` | No | The search index definition set by the user. |
+| `latestDefinitionVersion` | `object \| null` | No | Object which includes the version number of the index definition and the time that the index definition was created. |
+| `name` | `string \| null` | No | Label that identifies this index. Within each namespace, the names of all indexes must be unique. |
+| `queryable` | `boolean \| null` | No | Flag that indicates whether the index is queryable on the nodes currently receiving query traffic. |
+| `status` | `string \| null` | No | Condition of the search index when you made this request. - `DELETING`: The index is being deleted. - `FAILED` The index build failed. Indexes can enter the FAILED state due to an invalid index definition. - `STALE`: The index is queryable but has stopped replicating data from the indexed collection. Searches on the index may return out-of-date data. - `PENDING`: Atlas has not yet started building the index. - `BUILDING`: Atlas is building or re-building the index after an edit. - `READY`: The i |
+| `statusDetail` | `object[] \| null` | No | List of documents detailing index status on each host. |
+| `type` | `string \| null` | No | Type of the index. The default type is search. |
+
+<AccordionGroup>
+<Accordion title="latestDefinition full type">
+
+```text
+{
+  numPartitions?: number | null,
+  storedSource?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDefinitionVersion full type">
+
+```text
+{
+  createdAt?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetail full type">
+
+```text
+{
+  hostname?: string | null,
+  mainIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  queryable?: boolean | null,
+  stagedIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusterSearchIndexes
+
+`atlasSearch.listClusterSearchIndexes`
+
+Return All Atlas Search Indexes for One Cluster: returns all Atlas Search indexes on the specified cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.listClusterSearchIndexes({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection with one or more Atlas Search indexes. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collectionName?: string | null,
+  database?: string | null,
+  indexID?: string | null,
+  latestDefinition?: {
+    numPartitions?: number | null,
+    storedSource?: {
+    } | null
+  } | null,
+  latestDefinitionVersion?: {
+    createdAt?: string | null,
+    version?: number | null
+  } | null,
+  name?: string | null,
+  queryable?: boolean | null,
+  status?: string | null,
+  statusDetail?: {
+    hostname?: string | null,
+    mainIndex?: {
+      definition?: {
+        numPartitions?: number | null,
+        storedSource?: {
+        } | null
+      } | null,
+      definitionVersion?: {
+        createdAt?: string | null,
+        version?: number | null
+      } | null,
+      message?: string | null,
+      queryable?: boolean | null,
+      status?: string | null
+    } | null,
+    queryable?: boolean | null,
+    stagedIndex?: {
+      definition?: {
+        numPartitions?: number | null,
+        storedSource?: {
+        } | null
+      } | null,
+      definitionVersion?: {
+        createdAt?: string | null,
+        version?: number | null
+      } | null,
+      message?: string | null,
+      queryable?: boolean | null,
+      status?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSearchIndex
+
+`atlasSearch.listSearchIndex`
+
+Return All Atlas Search Indexes for One Collection: returns all Atlas Search indexes on the specified collection
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.listSearchIndex({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collectionName: 'movies',
+	databaseName: 'sample_mflix',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection with one or more Atlas Search indexes. |
+| `collectionName` | `string` | Yes | Name of the collection that contains one or more Atlas Search indexes. |
+| `databaseName` | `string` | Yes | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collectionName?: string | null,
+  database?: string | null,
+  indexID?: string | null,
+  latestDefinition?: {
+    numPartitions?: number | null,
+    storedSource?: {
+    } | null
+  } | null,
+  latestDefinitionVersion?: {
+    createdAt?: string | null,
+    version?: number | null
+  } | null,
+  name?: string | null,
+  queryable?: boolean | null,
+  status?: string | null,
+  statusDetail?: {
+    hostname?: string | null,
+    mainIndex?: {
+      definition?: {
+        numPartitions?: number | null,
+        storedSource?: {
+        } | null
+      } | null,
+      definitionVersion?: {
+        createdAt?: string | null,
+        version?: number | null
+      } | null,
+      message?: string | null,
+      queryable?: boolean | null,
+      status?: string | null
+    } | null,
+    queryable?: boolean | null,
+    stagedIndex?: {
+      definition?: {
+        numPartitions?: number | null,
+        storedSource?: {
+        } | null
+      } | null,
+      definitionVersion?: {
+        createdAt?: string | null,
+        version?: number | null
+      } | null,
+      message?: string | null,
+      queryable?: boolean | null,
+      status?: string | null
+    } | null,
+    status?: string | null
+  }[] | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateClusterSearchDeployment
+
+`atlasSearch.updateClusterSearchDeployment`
+
+Update Search Nodes: updates the Search Nodes for the specified cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.updateClusterSearchDeployment({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	specs: [{ instanceSize: 'S10_HIGHCPU' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Label that identifies the cluster to update the Search Nodes for. |
+| `autoScaling` | `object` | No | Settings that let Atlas change the Search Node tier on its own. Bounds apply to the whole deployment, and Atlas scales each region and shard independently within them. Omit to keep autoscaling off. |
+| `defaultNodeCount` | `number \| null` | No | Default number of Search Nodes per region. Applied to a region without an explicit override. |
+| `specs` | `object[]` | Yes | List of settings that configure the Search Nodes for your cluster. Provide one element per region when configuring asymmetric deployments; a single element applies to all regions. |
+
+<AccordionGroup>
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean,
+    maxInstanceTier?: S10 | S20 | S30 | S40 | S50 | S60 | S70 | S80 | S90 | S100 | S110 | S120 | S130 | S135 | S140,
+    minInstanceTier?: S10 | S20 | S30 | S40 | S50 | S60 | S70 | S80 | S90 | S100 | S110 | S120 | S130 | S135 | S140,
+    scaleDownEnabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP | null,
+  instanceSize: S10_HIGHCPU | S20_HIGHCPU_NVME | S30_HIGHCPU_NVME | S40_HIGHCPU_NVME | S50_HIGHCPU_NVME | S60_HIGHCPU_NVME | S70_HIGHCPU_NVME | S80_HIGHCPU_NVME | S30_LOWCPU_NVME | S40_LOWCPU_NVME | S50_LOWCPU_NVME | S60_LOWCPU_NVME | S70_LOWCPU_NVME | S80_LOWCPU_NVME | S90_LOWCPU_NVME | S100_LOWCPU_NVME | S110_LOWCPU_NVME | S120_LOWCPU_NVME | S130_LOWCPU_NVME | S135_LOWCPU_NVME | S140_LOWCPU_NVME | S40_STORAGE_NVME | S50_STORAGE_NVME | S60_STORAGE_NVME | S70_STORAGE_NVME | S80_STORAGE_NVME | S90_STORAGE_NVME,
+  nodeCount?: number | null,
+  regionName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoScaling` | `object \| null` | No | Autoscaling settings configured for this Search deployment. |
+| `baselineSpecs` | `object[] \| null` | No | List of starting settings for the Search Nodes in each cluster region. |
+| `effectiveSpecs` | `object[] \| null` | No | List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region. |
+| `encryptionAtRestProvider` | `string \| null \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of Encryption At Rest for the cluster. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the search deployment. |
+| `specs` | `object[] \| null` | No | Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates the current operating condition of this search deployment. |
+
+<AccordionGroup>
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean | null,
+    maxInstanceTier?: string | null,
+    minInstanceTier?: string | null,
+    scaleDownEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="baselineSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="effectiveSpecs full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  instanceSize?: string | null,
+  nodeCount?: number | null,
+  regionName?: string | null,
+  shardId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specs full type">
+
+```text
+{
+  instanceSize?: string | null,
+  nodeCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClusterSearchIndex
+
+`atlasSearch.updateClusterSearchIndex`
+
+Update One Atlas Search Index by ID: updates one Atlas Search index that you identified with its unique ID
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.updateClusterSearchIndex({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	indexId: '5f43e7f0a1b2c3d4e5f60718',
+	definition: {
+		mappings: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection whose Atlas Search index you want to update. |
+| `indexId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the Atlas Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes. |
+| `definition` | `object` | Yes | The index definition to update the search index to. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  analyzer?: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+  analyzers?: {
+    charFilters?: Record<string, {
+    }>[],
+    name: string,
+    tokenFilters?: Record<string, {
+    }>[],
+    tokenizer: Record<string, {
+    }>
+  }[],
+  mappings: {
+    dynamic?: {
+    },
+    fields?: Record<string, {
+    }>
+  },
+  numPartitions?: number,
+  searchAnalyzer?: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+  sort?: {
+  },
+  storedSource?: {
+  },
+  synonyms?: {
+    analyzer: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+    name: string,
+    source: {
+      collection: string
+    }
+  }[],
+  typeSets?: {
+    name: string,
+    types: Record<string, {
+    }>[]
+  }[]
+} | {
+  fields: Record<string, {
+  }>[],
+  nestedRoot?: string,
+  numPartitions?: number,
+  storedSource?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Label that identifies the collection that contains one or more Atlas Search indexes. |
+| `database` | `string \| null` | No | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexID` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this Atlas Search index. |
+| `latestDefinition` | `object \| null` | No | The search index definition set by the user. |
+| `latestDefinitionVersion` | `object \| null` | No | Object which includes the version number of the index definition and the time that the index definition was created. |
+| `name` | `string \| null` | No | Label that identifies this index. Within each namespace, the names of all indexes must be unique. |
+| `queryable` | `boolean \| null` | No | Flag that indicates whether the index is queryable on the nodes currently receiving query traffic. |
+| `status` | `string \| null` | No | Condition of the search index when you made this request. - `DELETING`: The index is being deleted. - `FAILED` The index build failed. Indexes can enter the FAILED state due to an invalid index definition. - `STALE`: The index is queryable but has stopped replicating data from the indexed collection. Searches on the index may return out-of-date data. - `PENDING`: Atlas has not yet started building the index. - `BUILDING`: Atlas is building or re-building the index after an edit. - `READY`: The i |
+| `statusDetail` | `object[] \| null` | No | List of documents detailing index status on each host. |
+| `type` | `string \| null` | No | Type of the index. The default type is search. |
+
+<AccordionGroup>
+<Accordion title="latestDefinition full type">
+
+```text
+{
+  numPartitions?: number | null,
+  storedSource?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDefinitionVersion full type">
+
+```text
+{
+  createdAt?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetail full type">
+
+```text
+{
+  hostname?: string | null,
+  mainIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  queryable?: boolean | null,
+  stagedIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIndexByName
+
+`atlasSearch.updateIndexByName`
+
+Update One Atlas Search Index by Name: updates one Atlas Search index that you identified with its database, collection name, and index name
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.atlasSearch.updateIndexByName({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collectionName: 'movies',
+	databaseName: 'sample_mflix',
+	indexName: 'example',
+	definition: {
+		mappings: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Name of the cluster that contains the collection whose Atlas Search index you want to update. |
+| `collectionName` | `string` | Yes | Name of the collection that contains one or more Atlas Search indexes. |
+| `databaseName` | `string` | Yes | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexName` | `string` | Yes | Name of the Atlas Search index to update. |
+| `definition` | `object` | Yes | The index definition to update the search index to. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  analyzer?: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+  analyzers?: {
+    charFilters?: Record<string, {
+    }>[],
+    name: string,
+    tokenFilters?: Record<string, {
+    }>[],
+    tokenizer: Record<string, {
+    }>
+  }[],
+  mappings: {
+    dynamic?: {
+    },
+    fields?: Record<string, {
+    }>
+  },
+  numPartitions?: number,
+  searchAnalyzer?: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+  sort?: {
+  },
+  storedSource?: {
+  },
+  synonyms?: {
+    analyzer: lucene.standard | lucene.simple | lucene.whitespace | lucene.keyword | lucene.arabic | lucene.armenian | lucene.basque | lucene.bengali | lucene.brazilian | lucene.bulgarian | lucene.catalan | lucene.chinese | lucene.cjk | lucene.czech | lucene.danish | lucene.dutch | lucene.english | lucene.finnish | lucene.french | lucene.galician | lucene.german | lucene.greek | lucene.hindi | lucene.hungarian | lucene.indonesian | lucene.irish | lucene.italian | lucene.japanese | lucene.korean | lucene.kuromoji | lucene.latvian | lucene.lithuanian | lucene.morfologik | lucene.nori | lucene.norwegian | lucene.persian | lucene.portuguese | lucene.romanian | lucene.russian | lucene.smartcn | lucene.sorani | lucene.spanish | lucene.swedish | lucene.thai | lucene.turkish | lucene.ukrainian,
+    name: string,
+    source: {
+      collection: string
+    }
+  }[],
+  typeSets?: {
+    name: string,
+    types: Record<string, {
+    }>[]
+  }[]
+} | {
+  fields: Record<string, {
+  }>[],
+  nestedRoot?: string,
+  numPartitions?: number,
+  storedSource?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| null` | No | Label that identifies the collection that contains one or more Atlas Search indexes. |
+| `database` | `string \| null` | No | Label that identifies the database that contains the collection with one or more Atlas Search indexes. |
+| `indexID` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this Atlas Search index. |
+| `latestDefinition` | `object \| null` | No | The search index definition set by the user. |
+| `latestDefinitionVersion` | `object \| null` | No | Object which includes the version number of the index definition and the time that the index definition was created. |
+| `name` | `string \| null` | No | Label that identifies this index. Within each namespace, the names of all indexes must be unique. |
+| `queryable` | `boolean \| null` | No | Flag that indicates whether the index is queryable on the nodes currently receiving query traffic. |
+| `status` | `string \| null` | No | Condition of the search index when you made this request. - `DELETING`: The index is being deleted. - `FAILED` The index build failed. Indexes can enter the FAILED state due to an invalid index definition. - `STALE`: The index is queryable but has stopped replicating data from the indexed collection. Searches on the index may return out-of-date data. - `PENDING`: Atlas has not yet started building the index. - `BUILDING`: Atlas is building or re-building the index after an edit. - `READY`: The i |
+| `statusDetail` | `object[] \| null` | No | List of documents detailing index status on each host. |
+| `type` | `string \| null` | No | Type of the index. The default type is search. |
+
+<AccordionGroup>
+<Accordion title="latestDefinition full type">
+
+```text
+{
+  numPartitions?: number | null,
+  storedSource?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestDefinitionVersion full type">
+
+```text
+{
+  createdAt?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusDetail full type">
+
+```text
+{
+  hostname?: string | null,
+  mainIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  queryable?: boolean | null,
+  stagedIndex?: {
+    definition?: {
+      numPartitions?: number | null,
+      storedSource?: {
+      } | null
+    } | null,
+    definitionVersion?: {
+      createdAt?: string | null,
+      version?: number | null
+    } | null,
+    message?: string | null,
+    queryable?: boolean | null,
+    status?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,98 @@
+---
+title: "Railway API: Clearance Tokens"
+sidebarTitle: "Clearance Tokens"
+description: "Railway API reference for Clearance Tokens: 2 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clearanceTokens.create`
+
+Creates a Railway Authentication token for a project's protected services and returns it once. Requires a workspace admin and the workspace's Railway Authentication entitlement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.clearanceTokens.create({
+	input: { name: 'api', projectId: '00000002-5c1e-4d8a-9f43-2b6e1c0a9d17' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  environmentId?: string,
+  expiresInDays?: number,
+  name: string,
+  projectId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clearanceToken` | `object \| null` | No | A Railway Authentication machine token: gets non-human callers past the sign-in on a project's protected services. The token itself is only returned when it's created. |
+| `token` | `string \| null` | No | The token. Shown this once; it isn't stored. |
+
+<AccordionGroup>
+<Accordion title="clearanceToken full type">
+
+```text
+{
+  createdAt?: string | null,
+  environmentId?: string | null,
+  environmentName?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`clearanceTokens.revoke`
+
+Revokes a Railway Authentication token. Requires a workspace admin; works without the entitlement. Revoking a revoked token succeeds
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.clearanceTokens.revoke({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+

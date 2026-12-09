@@ -1,0 +1,1246 @@
+---
+title: "GitHub API: Repositories, part 5 of 5"
+sidebarTitle: "Repositories (5/5)"
+description: "GitHub API reference for Repositories, part 5 of 5: 7 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `repositories.updatePullRequestReviewProtection` to `repositories.uploadReleaseAsset`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updatePullRequestReviewProtection
+
+`repositories.updatePullRequestReviewProtection`
+
+Update pull request review protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updatePullRequestReviewProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `branch` | `string` | Yes | The name of the branch. Cannot contain wildcard characters. To use wildcard characters in branch names, use [the GraphQL API](https://docs.github.com/graphql). |
+| `dismissal_restrictions` | `object` | No | Specify which users, teams, and apps can dismiss pull request reviews. Pass an empty `dismissal_restrictions` object to disable. User and team `dismissal_restrictions` are only available for organization-owned repositories. Omit this parameter for personal repositories. |
+| `dismiss_stale_reviews` | `boolean` | No | Set to `true` if you want to automatically dismiss approving reviews when someone pushes a new commit. |
+| `require_code_owner_reviews` | `boolean` | No | Blocks merging pull requests until [code owners](https://docs.github.com/articles/about-code-owners/) have reviewed. |
+| `required_approving_review_count` | `number` | No | Specifies the number of reviewers required to approve pull requests. Use a number between 1 and 6 or 0 to not require reviewers. |
+| `require_last_push_approval` | `boolean` | No | Whether the most recent push must be approved by someone other than the person who pushed it. Default: `false` |
+| `bypass_pull_request_allowances` | `object` | No | Allow specific users, teams, or apps to bypass pull request requirements. |
+
+<AccordionGroup>
+<Accordion title="dismissal_restrictions full type">
+
+```text
+{
+  users?: string[],
+  teams?: string[],
+  apps?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="bypass_pull_request_allowances full type">
+
+```text
+{
+  users?: string[],
+  teams?: string[],
+  apps?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `dismissal_restrictions` | `object \| null` | No | — |
+| `bypass_pull_request_allowances` | `object \| null` | No | Allow specific users, teams, or apps to bypass pull request requirements. |
+| `dismiss_stale_reviews` | `boolean \| null` | No | — |
+| `require_code_owner_reviews` | `boolean \| null` | No | — |
+| `required_approving_review_count` | `number \| null` | No | — |
+| `require_last_push_approval` | `boolean \| null` | No | Whether the most recent push must be approved by someone other than the person who pushed it. |
+
+<AccordionGroup>
+<Accordion title="dismissal_restrictions full type">
+
+```text
+{
+  users?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  apps?: (
+    {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null
+  )[] | null,
+  url?: string | null,
+  users_url?: string | null,
+  teams_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bypass_pull_request_allowances full type">
+
+```text
+{
+  users?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  apps?: (
+    {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReleaseAsset
+
+`repositories.updateReleaseAsset`
+
+Update a release asset. Users with push access to the repository can edit a release asset. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updateReleaseAsset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `asset_id` | `number \| string` | Yes | The unique identifier of the asset. |
+| `name` | `string` | No | The file name of the asset. |
+| `label` | `string` | No | An alternate short description of the asset. Used in place of the filename. |
+| `state` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `browser_download_url` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The file name of the asset. |
+| `label` | `string \| null \| null` | No | — |
+| `state` | `uploaded \| open \| string \| null` | No | State of the release asset. |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `digest` | `string \| null \| null` | No | — |
+| `download_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `uploader` | `object \| null` | No | A GitHub user. |
+
+<AccordionGroup>
+<Accordion title="uploader full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRepoRuleset
+
+`repositories.updateRepoRuleset`
+
+Update a repository ruleset. Update a ruleset for a repository. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updateRepoRuleset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `ruleset_id` | `number \| string` | Yes | The ID of the ruleset. |
+| `name` | `string` | No | The name of the ruleset. |
+| `target` | `branch \| tag \| push` | No | The target of the ruleset |
+| `enforcement` | `disabled \| active \| evaluate` | No | The enforcement level of the ruleset. `evaluate` allows admins to test rules before enforcing them. Admins can view insights on the Rule Insights page (`evaluate` is only available with GitHub Enterprise). |
+| `bypass_actors` | `object[]` | No | The actors that can bypass the rules in this ruleset |
+| `conditions` | `object` | No | Parameters for a repository ruleset ref name condition |
+| `rules` | `object[]` | No | An array of rules within the ruleset. |
+
+<AccordionGroup>
+<Accordion title="bypass_actors full type">
+
+```text
+{
+  actor_id?: number | null,
+  actor_type: Integration | OrganizationAdmin | RepositoryRole | Team | DeployKey | User,
+  bypass_mode?: always | pull_request | exempt
+}[]
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  ref_name?: {
+    include?: string[],
+    exclude?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    type: creation
+  } | {
+    type: update,
+    parameters?: {
+      update_allows_fetch_and_merge: boolean
+    }
+  } | {
+    type: deletion
+  } | {
+    type: required_linear_history
+  } | {
+    type: merge_queue,
+    parameters?: {
+      check_response_timeout_minutes: number,
+      grouping_strategy: ALLGREEN | HEADGREEN,
+      max_entries_to_build: number,
+      max_entries_to_merge: number,
+      merge_method: MERGE | SQUASH | REBASE,
+      min_entries_to_merge: number,
+      min_entries_to_merge_wait_minutes: number
+    }
+  } | {
+    type: required_deployments,
+    parameters?: {
+      required_deployment_environments: string[]
+    }
+  } | {
+    type: required_signatures
+  } | {
+    type: pull_request,
+    parameters?: {
+      allowed_merge_methods?: (merge | squash | rebase)[],
+      dismiss_stale_reviews_on_push: boolean,
+      dismissal_restriction?: {
+        allowed_actors?: {
+          id: number,
+          type: User | Team | IntegrationInstallation | RepositoryRole
+        }[],
+        enabled: boolean
+      },
+      require_code_owner_review: boolean,
+      require_extra_approval_for_unattributed_changes?: boolean,
+      require_last_push_approval: boolean,
+      required_approving_review_count: number,
+      required_review_thread_resolution: boolean,
+      required_reviewers?: {
+        file_patterns: string[],
+        minimum_approvals: number,
+        reviewer: {
+          id: number,
+          type: Team
+        }
+      }[]
+    }
+  } | {
+    type: required_status_checks,
+    parameters?: {
+      do_not_enforce_on_create?: boolean,
+      required_status_checks: {
+        context: string,
+        integration_id?: number
+      }[],
+      strict_required_status_checks_policy: boolean
+    }
+  } | {
+    type: non_fast_forward
+  } | {
+    type: commit_message_pattern,
+    parameters?: {
+      name?: string,
+      negate?: boolean,
+      operator: starts_with | ends_with | contains | regex,
+      pattern: string
+    }
+  } | {
+    type: commit_author_email_pattern,
+    parameters?: {
+      name?: string,
+      negate?: boolean,
+      operator: starts_with | ends_with | contains | regex,
+      pattern: string
+    }
+  } | {
+    type: committer_email_pattern,
+    parameters?: {
+      name?: string,
+      negate?: boolean,
+      operator: starts_with | ends_with | contains | regex,
+      pattern: string
+    }
+  } | {
+    type: branch_name_pattern,
+    parameters?: {
+      name?: string,
+      negate?: boolean,
+      operator: starts_with | ends_with | contains | regex,
+      pattern: string
+    }
+  } | {
+    type: tag_name_pattern,
+    parameters?: {
+      name?: string,
+      negate?: boolean,
+      operator: starts_with | ends_with | contains | regex,
+      pattern: string
+    }
+  } | {
+    type: workflows,
+    parameters?: {
+      do_not_enforce_on_create?: boolean,
+      workflows: {
+        path: string,
+        ref?: string,
+        repository_id: number,
+        sha?: string
+      }[]
+    }
+  } | {
+    type: code_scanning,
+    parameters?: {
+      code_scanning_tools: {
+        alerts_threshold: none | errors | errors_and_warnings | all,
+        security_alerts_threshold: none | critical | high_or_higher | medium_or_higher | all,
+        tool: string
+      }[]
+    }
+  } | {
+    type: code_quality,
+    parameters?: {
+      severity: errors | warnings | notes | all
+    }
+  } | {
+    type: code_coverage,
+    parameters?: {
+      max_coverage_drop?: number,
+      minimum_coverage?: number
+    }
+  } | {
+    type: copilot_code_review,
+    parameters?: {
+      review_draft_pull_requests?: boolean,
+      review_on_push?: boolean
+    }
+  } | {
+    type: license_compliance_scanning
+  } | {
+    type: file_path_restriction,
+    parameters?: {
+      ignored_file_paths?: string[],
+      restricted_file_paths: string[]
+    }
+  } | {
+    type: max_file_path_length,
+    parameters?: {
+      max_file_path_length: number
+    }
+  } | {
+    type: file_extension_restriction,
+    parameters?: {
+      restricted_file_extensions: string[]
+    }
+  } | {
+    type: max_file_size,
+    parameters?: {
+      ignored_file_paths?: string[],
+      max_file_size: number
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the ruleset |
+| `name` | `string \| null` | No | The name of the ruleset |
+| `target` | `branch \| tag \| push \| repository \| string \| null` | No | The target of the ruleset |
+| `source_type` | `Repository \| Organization \| Enterprise \| string \| null` | No | The type of the source of the ruleset |
+| `source` | `string \| null` | No | The name of the source |
+| `enforcement` | `disabled \| active \| evaluate \| string \| null` | No | The enforcement level of the ruleset. `evaluate` allows admins to test rules before enforcing them. Admins can view insights on the Rule Insights page (`evaluate` is only available with GitHub Enterprise). |
+| `bypass_actors` | `object[] \| null` | No | The actors that can bypass the rules in this ruleset |
+| `current_user_can_bypass` | `always \| pull_requests_only \| never \| exempt \| string \| null` | No | The bypass type of the user making the API request for this ruleset. This field is only returned when querying the repository-level endpoint. |
+| `node_id` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `conditions` | `object \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bypass_actors full type">
+
+```text
+(
+  {
+    actor_id?: number | null | null,
+    actor_type?: Integration | OrganizationAdmin | RepositoryRole | Team | DeployKey | User | string | null,
+    bypass_mode?: always | pull_request | exempt | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  html?: {
+    href?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  ref_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  ref_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null,
+  repository_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null,
+    protected?: boolean | null
+  } | null
+} | {
+  ref_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null,
+  repository_id?: {
+    repository_ids?: (number | null)[] | null
+  } | null
+} | {
+  ref_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null,
+  repository_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    type?: creation | string | null
+  } | {
+    type?: update | string | null,
+    parameters?: {
+      update_allows_fetch_and_merge?: boolean | null
+    } | null
+  } | {
+    type?: deletion | string | null
+  } | {
+    type?: required_linear_history | string | null
+  } | {
+    type?: merge_queue | string | null,
+    parameters?: {
+      check_response_timeout_minutes?: number | null,
+      grouping_strategy?: ALLGREEN | HEADGREEN | string | null,
+      max_entries_to_build?: number | null,
+      max_entries_to_merge?: number | null,
+      merge_method?: MERGE | SQUASH | REBASE | string | null,
+      min_entries_to_merge?: number | null,
+      min_entries_to_merge_wait_minutes?: number | null
+    } | null
+  } | {
+    type?: required_deployments | string | null,
+    parameters?: {
+      required_deployment_environments?: (string | null)[] | null
+    } | null
+  } | {
+    type?: required_signatures | string | null
+  } | {
+    type?: pull_request | string | null,
+    parameters?: {
+      allowed_merge_methods?: (merge | squash | rebase | string | null)[] | null,
+      dismiss_stale_reviews_on_push?: boolean | null,
+      dismissal_restriction?: {
+        allowed_actors?: (
+          {
+            id?: number | null,
+            type?: User | Team | IntegrationInstallation | RepositoryRole | string | null
+          } | null
+        )[] | null,
+        enabled?: boolean | null
+      } | null,
+      require_code_owner_review?: boolean | null,
+      require_extra_approval_for_unattributed_changes?: boolean | null,
+      require_last_push_approval?: boolean | null,
+      required_approving_review_count?: number | null,
+      required_review_thread_resolution?: boolean | null,
+      required_reviewers?: (
+        {
+          file_patterns?: (string | null)[] | null,
+          minimum_approvals?: number | null,
+          reviewer?: {
+            id?: number | null,
+            type?: Team | string | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    type?: required_status_checks | string | null,
+    parameters?: {
+      do_not_enforce_on_create?: boolean | null,
+      required_status_checks?: (
+        {
+          context?: string | null,
+          integration_id?: number | null
+        } | null
+      )[] | null,
+      strict_required_status_checks_policy?: boolean | null
+    } | null
+  } | {
+    type?: non_fast_forward | string | null
+  } | {
+    type?: commit_message_pattern | string | null,
+    parameters?: {
+      name?: string | null,
+      negate?: boolean | null,
+      operator?: starts_with | ends_with | contains | regex | string | null,
+      pattern?: string | null
+    } | null
+  } | {
+    type?: commit_author_email_pattern | string | null,
+    parameters?: {
+      name?: string | null,
+      negate?: boolean | null,
+      operator?: starts_with | ends_with | contains | regex | string | null,
+      pattern?: string | null
+    } | null
+  } | {
+    type?: committer_email_pattern | string | null,
+    parameters?: {
+      name?: string | null,
+      negate?: boolean | null,
+      operator?: starts_with | ends_with | contains | regex | string | null,
+      pattern?: string | null
+    } | null
+  } | {
+    type?: branch_name_pattern | string | null,
+    parameters?: {
+      name?: string | null,
+      negate?: boolean | null,
+      operator?: starts_with | ends_with | contains | regex | string | null,
+      pattern?: string | null
+    } | null
+  } | {
+    type?: tag_name_pattern | string | null,
+    parameters?: {
+      name?: string | null,
+      negate?: boolean | null,
+      operator?: starts_with | ends_with | contains | regex | string | null,
+      pattern?: string | null
+    } | null
+  } | {
+    type?: workflows | string | null,
+    parameters?: {
+      do_not_enforce_on_create?: boolean | null,
+      workflows?: (
+        {
+          path?: string | null,
+          ref?: string | null,
+          repository_id?: number | null,
+          sha?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    type?: code_scanning | string | null,
+    parameters?: {
+      code_scanning_tools?: (
+        {
+          alerts_threshold?: none | errors | errors_and_warnings | all | string | null,
+          security_alerts_threshold?: none | critical | high_or_higher | medium_or_higher | all | string | null,
+          tool?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    type?: code_quality | string | null,
+    parameters?: {
+      severity?: errors | warnings | notes | all | string | null
+    } | null
+  } | {
+    type?: code_coverage | string | null,
+    parameters?: {
+      max_coverage_drop?: number | null,
+      minimum_coverage?: number | null
+    } | null
+  } | {
+    type?: copilot_code_review | string | null,
+    parameters?: {
+      review_draft_pull_requests?: boolean | null,
+      review_on_push?: boolean | null
+    } | null
+  } | {
+    type?: license_compliance_scanning | string | null
+  } | {
+    type?: file_path_restriction | string | null,
+    parameters?: {
+      ignored_file_paths?: (string | null)[] | null,
+      restricted_file_paths?: (string | null)[] | null
+    } | null
+  } | {
+    type?: max_file_path_length | string | null,
+    parameters?: {
+      max_file_path_length?: number | null
+    } | null
+  } | {
+    type?: file_extension_restriction | string | null,
+    parameters?: {
+      restricted_file_extensions?: (string | null)[] | null
+    } | null
+  } | {
+    type?: max_file_size | string | null,
+    parameters?: {
+      ignored_file_paths?: (string | null)[] | null,
+      max_file_size?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatusCheckProtection
+
+`repositories.updateStatusCheckProtection`
+
+Update status check protection. Protected branches are available in public repositories with GitHub Free and GitHub Free for organizations, and in public and private repositories with GitHub Pro, GitHub Team, GitHub Enterprise Cloud, and GitHub Enterprise Server. For more information, see [GitHub's products](https://docs.github.com/github/getting-started-with-github/githubs-products) in the GitHub Help documentation. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updateStatusCheckProtection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `branch` | `string` | Yes | The name of the branch. Cannot contain wildcard characters. To use wildcard characters in branch names, use [the GraphQL API](https://docs.github.com/graphql). |
+| `strict` | `boolean` | No | Require branches to be up to date before merging. |
+| `contexts` | `string[]` | No | **Closing down notice**: The list of status checks to require in order to merge into this branch. If any of these checks have recently been set by a particular GitHub App, they will be required to come from that app in future for the branch to merge. Use `checks` instead of `contexts` for more fine-grained control. |
+| `checks` | `object[]` | No | The list of status checks to require in order to merge into this branch. |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+{
+  context: string,
+  app_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `strict` | `boolean \| null` | No | — |
+| `contexts` | `(string \| null)[] \| null` | No | — |
+| `checks` | `object[] \| null` | No | — |
+| `contexts_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checks full type">
+
+```text
+(
+  {
+    context?: string | null,
+    app_id?: number | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhook
+
+`repositories.updateWebhook`
+
+Update a repository webhook. Updates a webhook configured in a repository. If you previously had a `secret` set, you must provide the same `secret` or set a new `secret` or the secret will be removed. GitHub App permission: repository_hooks (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updateWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `hook_id` | `number \| string` | Yes | The unique identifier of the hook. You can find this value in the `X-GitHub-Hook-ID` header of a webhook delivery. |
+| `config` | `object` | No | Configuration object of the webhook |
+| `events` | `string[]` | No | Determines what [events](https://docs.github.com/webhooks/event-payloads) the hook is triggered for. This replaces the entire array of events. |
+| `add_events` | `string[]` | No | Determines a list of events to be added to the list of events that the Hook triggers for. |
+| `remove_events` | `string[]` | No | Determines a list of events to be removed from the list of events that the Hook triggers for. |
+| `active` | `boolean` | No | Determines if notifications are sent when the webhook is triggered. Set to `true` to send notifications. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  url?: string,
+  content_type?: string,
+  secret?: string,
+  insecure_ssl?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `id` | `number \| null` | No | Unique identifier of the webhook. |
+| `name` | `string \| null` | No | The name of a valid service, use 'web' for a webhook. |
+| `active` | `boolean \| null` | No | Determines whether the hook is actually triggered on pushes. |
+| `events` | `(string \| null)[] \| null` | No | Determines what events the hook is triggered for. Default: ['push']. |
+| `config` | `object \| null` | No | Configuration object of the webhook |
+| `updated_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `test_url` | `string \| null` | No | — |
+| `ping_url` | `string \| null` | No | — |
+| `deliveries_url` | `string \| null` | No | — |
+| `last_response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  url?: string | null,
+  content_type?: string | null,
+  secret?: string | null,
+  insecure_ssl?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_response full type">
+
+```text
+{
+  code?: number | null | null,
+  status?: string | null | null,
+  message?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWebhookConfigForRepo
+
+`repositories.updateWebhookConfigForRepo`
+
+Update a webhook configuration for a repository. Updates the webhook configuration for a repository. To update more information about the webhook, including the `active` state and `events`, use "[Update a repository webhook](https://docs.github.com/rest/webhooks/repos#update-a-repository-webhook)." GitHub App permission: repository_hooks (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.updateWebhookConfigForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `hook_id` | `number \| string` | Yes | The unique identifier of the hook. You can find this value in the `X-GitHub-Hook-ID` header of a webhook delivery. |
+| `url` | `string` | No | The URL to which the payloads will be delivered. |
+| `content_type` | `string` | No | The media type used to serialize the payloads. Supported values include `json` and `form`. The default is `form`. |
+| `secret` | `string` | No | If provided, the `secret` will be used as the `key` to generate the HMAC hex digest value for [delivery signature headers](https://docs.github.com/webhooks/event-payloads/#delivery-headers). |
+| `insecure_ssl` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The URL to which the payloads will be delivered. |
+| `content_type` | `string \| null` | No | The media type used to serialize the payloads. Supported values include `json` and `form`. The default is `form`. |
+| `secret` | `string \| null` | No | If provided, the `secret` will be used as the `key` to generate the HMAC hex digest value for [delivery signature headers](https://docs.github.com/webhooks/event-payloads/#delivery-headers). |
+| `insecure_ssl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## uploadReleaseAsset
+
+`repositories.uploadReleaseAsset`
+
+Upload a release asset. This endpoint makes use of a [Hypermedia relation](https://docs.github.com/rest/using-the-rest-api/getting-started-with-the-rest-api#hypermedia) to determine which URL to access. The endpoint you call to upload release assets is specific to your release. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.repositories.uploadReleaseAsset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `release_id` | `number \| string` | Yes | The unique identifier of the release. |
+| `name` | `string` | Yes | — |
+| `label` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | The file to upload: a URL, a base64 string with a filename, or a path the host can read. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `browser_download_url` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | The file name of the asset. |
+| `label` | `string \| null \| null` | No | — |
+| `state` | `uploaded \| open \| string \| null` | No | State of the release asset. |
+| `content_type` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `digest` | `string \| null \| null` | No | — |
+| `download_count` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `uploader` | `object \| null` | No | A GitHub user. |
+
+<AccordionGroup>
+<Accordion title="uploader full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

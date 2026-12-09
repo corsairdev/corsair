@@ -1,0 +1,372 @@
+---
+title: "Pinterest API: Catalogs"
+sidebarTitle: "Catalogs"
+description: "Pinterest API reference for Catalogs: 7 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`catalogs.create`
+
+Create a new catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.catalogs.create({ name: 'Summer collection', catalog_type: 'RETAIL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_type` | `RETAIL \| HOTEL \| CREATIVE_ASSETS` | Yes | Type of the catalog entity. |
+| `name` | `string` | Yes | A human-friendly name associated to a catalog entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_type` | `string \| null` | No | Type of the catalog entity. |
+| `country` | `string \| null` | No | Catalog-level default country (ISO 3166-1 alpha-2) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `locale` to enable INTL supplemental feeds. |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID of the catalog entity. |
+| `locale` | `string \| null` | No | Catalog-level default locale (normalized BCP-47 tag) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `country` to enable INTL supplemental feeds. |
+| `name` | `string \| null` | No | A human-friendly name associated to a catalog entity. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteCountryLocaleMapping
+
+`catalogs.deleteCountryLocaleMapping`
+
+Delete (soft-clear) the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". The mapping is cleared in place; the underlying catalog and items are preserved. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.catalogs.deleteCountryLocaleMapping({ catalog_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCountryLocaleMapping
+
+`catalogs.getCountryLocaleMapping`
+
+Get the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.catalogs.getCountryLocaleMapping({ catalog_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string \| null` | No | Identifier of the catalog this mapping belongs to. |
+| `country_to_locales` | `object[] \| null` | No | Country -&gt; locales entries supported by the catalog. |
+| `created_at` | `number \| null` | No | Unix timestamp (seconds) when the mapping was first created. |
+| `id` | `string \| null` | No | Pinterest-generated unique identifier for this country/locale mapping. |
+| `merchant_id` | `string \| null` | No | Identifier of the merchant that owns the underlying catalog. |
+| `updated_at` | `number \| null` | No | Unix timestamp (seconds) when the mapping was last updated. |
+
+<AccordionGroup>
+<Accordion title="country_to_locales full type">
+
+```text
+{
+  country?: string | null,
+  locales?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`catalogs.list`
+
+Fetch catalogs owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an ad_account_id (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: Owner, Admin, Catalogs Manager. Learn more.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.catalogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  catalog_type?: string | null,
+  country?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  locale?: string | null,
+  name?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterValues
+
+`catalogs.listFilterValues`
+
+Get the available filter attributes and values associated with a given feed or catalog owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - `country`, `language`, and `feed_id` are only used in retail catalogs. - Note: It is not guaranteed that all available filter values will be returned. Instead this endpoint will return values from a sample of up to 1000 items.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.catalogs.listFilterValues({ catalog_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Filter entities for a given catalog_id. |
+| `feed_id` | `string` | No | Filter entities for a given feed_id. If not given, all feeds are considered. |
+| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | No | Country ID from ISO 3166-1 alpha-2. |
+| `language` | `af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW` | No | — |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  catalog_type?: string | null,
+  filter_values?: {
+    ad_image_tags?: string[] | null,
+    ad_video_tags?: string[] | null,
+    availability?: string[] | null,
+    brand?: string[] | null,
+    condition?: string[] | null,
+    custom_label_0?: string[] | null,
+    custom_label_1?: string[] | null,
+    custom_label_2?: string[] | null,
+    custom_label_3?: string[] | null,
+    custom_label_4?: string[] | null,
+    gender?: string[] | null,
+    google_product_category_0?: string[] | null,
+    google_product_category_1?: string[] | null,
+    google_product_category_2?: string[] | null,
+    google_product_category_3?: string[] | null,
+    google_product_category_4?: string[] | null,
+    google_product_category_5?: string[] | null,
+    google_product_category_6?: string[] | null,
+    media_type?: string[] | null,
+    product_type_0?: string[] | null,
+    product_type_1?: string[] | null,
+    product_type_2?: string[] | null,
+    product_type_3?: string[] | null,
+    product_type_4?: string[] | null
+  } | null
+} | {
+  catalog_type?: string | null,
+  filter_values?: {
+    brand?: string[] | null,
+    custom_label_0?: string[] | null,
+    custom_label_1?: string[] | null,
+    custom_label_2?: string[] | null,
+    custom_label_3?: string[] | null,
+    custom_label_4?: string[] | null
+  } | null
+} | {
+  catalog_type?: string | null,
+  filter_values?: {
+    custom_label_0?: string[] | null,
+    custom_label_1?: string[] | null,
+    custom_label_2?: string[] | null,
+    custom_label_3?: string[] | null,
+    custom_label_4?: string[] | null,
+    google_product_category_0?: string[] | null,
+    google_product_category_1?: string[] | null,
+    google_product_category_2?: string[] | null,
+    google_product_category_3?: string[] | null,
+    google_product_category_4?: string[] | null,
+    google_product_category_5?: string[] | null,
+    google_product_category_6?: string[] | null,
+    media_type?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceCountryLocaleMapping
+
+`catalogs.replaceCountryLocaleMapping`
+
+Replace the country/locale mapping for a Pinterest international product catalog owned by the "operation user_account". The supplied `country_to_locales` payload replaces any existing mapping in full (PUT semantics). - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.catalogs.replaceCountryLocaleMapping({ catalog_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Unique identifier of a catalog. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `country_to_locales` | `object[]` | No | Country -&gt; locales entries supported by the catalog. |
+
+<AccordionGroup>
+<Accordion title="country_to_locales full type">
+
+```text
+{
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+  locales: (af-ZA | ar-SA | bg-BG | bn-IN | cs-CZ | da-DK | de | el-GR | en-AU | en-CA | en-GB | en-IN | en-US | es-419 | es-AR | es-ES | es-MX | fi-FI | fr | fr-CA | he-IL | hi-IN | hr-HR | hu-HU | id-ID | it | ja | ko-KR | ms-MY | nb-NO | nl | pl-PL | pt-BR | pt-PT | ro-RO | ru-RU | sk-SK | sv-SE | te-IN | th-TH | tl-PH | tr | uk-UA | vi-VN | zh-CN | zh-TW)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string \| null` | No | Identifier of the catalog this mapping belongs to. |
+| `country_to_locales` | `object[] \| null` | No | Country -&gt; locales entries supported by the catalog. |
+| `created_at` | `number \| null` | No | Unix timestamp (seconds) when the mapping was first created. |
+| `id` | `string \| null` | No | Pinterest-generated unique identifier for this country/locale mapping. |
+| `merchant_id` | `string \| null` | No | Identifier of the merchant that owns the underlying catalog. |
+| `updated_at` | `number \| null` | No | Unix timestamp (seconds) when the mapping was last updated. |
+
+<AccordionGroup>
+<Accordion title="country_to_locales full type">
+
+```text
+{
+  country?: string | null,
+  locales?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`catalogs.update`
+
+Update default country and locale on an existing RETAIL catalog owned by the "operation user_account" for international (INTL) supplemental feeds (M2.1). Both `country` and `locale` must be sent together; partial updates with only one field are not supported. `catalog_type` must match the existing catalog (currently only `RETAIL` is supported for INTL localization). - By default, the "operation user_account" is the token user_account.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.catalogs.update({ catalog_id: '4836859046874' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | ID of the catalog entity. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `catalog_type` | `RETAIL \| HOTEL \| CREATIVE_ASSETS` | No | Type of the catalog entity. |
+| `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CU \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IR \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RU \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SY \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW` | No | Catalog-level default country (ISO 3166-1 alpha-2) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `locale` to enable INTL supplemental feeds. |
+| `locale` | `af-ZA \| ar-SA \| bg-BG \| bn-IN \| cs-CZ \| da-DK \| de \| el-GR \| en-AU \| en-CA \| en-GB \| en-IN \| en-US \| es-419 \| es-AR \| es-ES \| es-MX \| fi-FI \| fr \| fr-CA \| he-IL \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it \| ja \| ko-KR \| ms-MY \| nb-NO \| nl \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sk-SK \| sv-SE \| te-IN \| th-TH \| tl-PH \| tr \| uk-UA \| vi-VN \| zh-CN \| zh-TW` | No | Catalog-level default locale (normalized BCP-47 tag) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `country` to enable INTL supplemental feeds. |
+| `name` | `string` | No | A human-friendly name associated to a catalog entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_type` | `string \| null` | No | Type of the catalog entity. |
+| `country` | `string \| null` | No | Catalog-level default country (ISO 3166-1 alpha-2) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `locale` to enable INTL supplemental feeds. |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID of the catalog entity. |
+| `locale` | `string \| null` | No | Catalog-level default locale (normalized BCP-47 tag) for RETAIL international (INTL) catalogs. Only set for `RETAIL` catalogs that opt into INTL behavior; required together with `country` to enable INTL supplemental feeds. |
+| `name` | `string \| null` | No | A human-friendly name associated to a catalog entity. |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

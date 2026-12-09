@@ -1,0 +1,5924 @@
+---
+title: "GitHub API: Actions, part 2 of 3"
+sidebarTitle: "Actions (2/3)"
+description: "GitHub API reference for Actions, part 2 of 3: 74 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `actions.getRepoActionsPolicy` to `actions.setCustomOidcSubClaimForRepo`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRepoActionsPolicy
+
+`actions.getRepoActionsPolicy`
+
+Get a repository Actions policy. Get a specific Actions policy for a repository. GitHub App permission: administration (write).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRepoActionsPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `policy_id` | `number \| string` | Yes | The ID of the policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the policy |
+| `name` | `string \| null` | No | The name of the policy |
+| `target` | `actions \| string \| null` | No | The target of the policy |
+| `source_type` | `Repository \| Organization \| Enterprise \| string \| null` | No | The type of the source of the policy |
+| `source` | `string \| null` | No | The name of the source |
+| `enforcement` | `disabled \| active \| evaluate \| string \| null` | No | The enforcement level of the ruleset. `evaluate` allows admins to test rules before enforcing them. Admins can view insights on the Rule Insights page (`evaluate` is only available with GitHub Enterprise). |
+| `conditions` | `object \| null` | No | When workflow path targeting is available, detailed responses represent an omitted stored workflow condition as `workflow_path` with `include` set to `["~ALL"]` and `exclude` set to `[]`. When workflow path targeting is unavailable, an omitted stored condition remains omitted. |
+| `rules` | `object[] \| null` | No | An array of rules within the policy |
+| `node_id` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+} | {
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  repository_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null,
+    protected?: boolean | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  repository_id?: {
+    repository_ids?: (number | null)[] | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  repository_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null,
+  repository_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null,
+    protected?: boolean | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null,
+  repository_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_id?: {
+    organization_ids?: (number | null)[] | null
+  } | null,
+  repository_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null,
+    protected?: boolean | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_id?: {
+    organization_ids?: (number | null)[] | null
+  } | null,
+  repository_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null,
+  repository_name?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null,
+    protected?: boolean | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | {
+  organization_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null
+      } | null
+    )[] | null
+  } | null,
+  repository_property?: {
+    include?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null,
+    exclude?: (
+      {
+        name?: string | null,
+        property_values?: (string | null)[] | null,
+        source?: custom | system | string | null
+      } | null
+    )[] | null
+  } | null,
+  workflow_path?: {
+    include?: (string | null)[] | null,
+    exclude?: (string | null)[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+(
+  {
+    type?: restrict_actions_actors | string | null,
+    parameters?: {
+      allowed_actors?: (
+        {
+          id?: number | null,
+          type?: User | Bot | Team | BusinessTeam | EnterpriseTeam | IntegrationInstallation | App | RepositoryRole | string | null
+        } | null
+      )[] | null
+    } | null
+  } | {
+    type?: restrict_action_events | string | null,
+    parameters?: {
+      allowed_events?: (branch_protection_rule | check_run | check_suite | create | delete | deployment | deployment_status | discussion | discussion_comment | fork | gollum | image_version | issue_comment | issues | label | merge_group | milestone | page_build | project | project_card | project_column | public | pull_request | pull_request_review | pull_request_review_comment | pull_request_target | push | registry_package | release | repository_dispatch | schedule | status | watch | workflow_call | workflow_dispatch | workflow_run | string | null)[] | null
+    } | null
+  } | {
+    type?: require_lockfile | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  html?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRepoPublicKey
+
+`actions.getRepoPublicKey`
+
+Get a repository public key. Gets your public key, which you need to encrypt secrets. You need to encrypt a secret before you can create or update secrets. GitHub App permission: secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRepoPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string \| null` | No | The identifier for the key. |
+| `key` | `string \| null` | No | The Base64 encoded public key. |
+| `id` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoSecret
+
+`actions.getRepoSecret`
+
+Get a repository secret. Gets a single repository secret without revealing its encrypted value. GitHub App permission: secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRepoSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the secret. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getRepoVariable
+
+`actions.getRepoVariable`
+
+Get a repository variable. Gets a specific variable in a repository. GitHub App permission: actions_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRepoVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the variable. |
+| `value` | `string \| null` | No | The value of the variable. |
+| `created_at` | `string \| null` | No | The date and time at which the variable was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the variable was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+
+
+
+---
+
+## getReviewsForRun
+
+`actions.getReviewsForRun`
+
+Get the review history for a workflow run. Anyone with read access to the repository can use this endpoint. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getReviewsForRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    environments?: (
+      {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        url?: string | null,
+        html_url?: string | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      } | null
+    )[] | null,
+    state?: approved | rejected | pending | string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    comment?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRunnerVersionDeprecationForOrg
+
+`actions.getRunnerVersionDeprecationForOrg`
+
+Get runner version end-of-life schedule for an organization. Gets the end-of-life schedule for a specific runner version in an organization. Returns the runner version and the dates when registration and runtime support will end. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRunnerVersionDeprecationForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `version` | `string` | Yes | The runner version to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_version` | `string \| null` | No | The runner version string. |
+| `registration_deprecates_at` | `string \| null \| null` | No | The date after which this runner version can no longer register. Only set for runner versions below the minimum version required to register (currently 2.329.0); `null` for versions with no registration end date. |
+| `runtime_deprecates_at` | `string \| null \| null` | No | The date after which jobs will no longer be dispatched to runners on this version. `null` when no newer runner release exists yet. |
+
+
+
+---
+
+## getRunnerVersionDeprecationForRepo
+
+`actions.getRunnerVersionDeprecationForRepo`
+
+Get runner version end-of-life schedule for a repository. Gets the end-of-life schedule for a specific runner version in a repository. Returns the runner version and the dates when registration and runtime support will end. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getRunnerVersionDeprecationForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `version` | `string` | Yes | The runner version to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runner_version` | `string \| null` | No | The runner version string. |
+| `registration_deprecates_at` | `string \| null \| null` | No | The date after which this runner version can no longer register. Only set for runner versions below the minimum version required to register (currently 2.329.0); `null` for versions with no registration end date. |
+| `runtime_deprecates_at` | `string \| null \| null` | No | The date after which jobs will no longer be dispatched to runners on this version. `null` when no newer runner release exists yet. |
+
+
+
+---
+
+## getSelfHostedRunnerForOrg
+
+`actions.getSelfHostedRunnerForOrg`
+
+Get a self-hosted runner for an organization. Gets a specific self-hosted runner configured in an organization. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getSelfHostedRunnerForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the runner. |
+| `runner_group_id` | `number \| null` | No | The ID of the runner group. |
+| `name` | `string \| null` | No | The name of the runner. |
+| `os` | `string \| null` | No | The Operating System of the runner. |
+| `status` | `string \| null` | No | The status of the runner. |
+| `busy` | `boolean \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `ephemeral` | `boolean \| null` | No | — |
+| `version` | `string \| null \| null` | No | The version of the GitHub Actions Runner software. This is only set if the runner has connected to the service at least once. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSelfHostedRunnerForRepo
+
+`actions.getSelfHostedRunnerForRepo`
+
+Get a self-hosted runner for a repository. Gets a specific self-hosted runner configured in a repository. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getSelfHostedRunnerForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the runner. |
+| `runner_group_id` | `number \| null` | No | The ID of the runner group. |
+| `name` | `string \| null` | No | The name of the runner. |
+| `os` | `string \| null` | No | The Operating System of the runner. |
+| `status` | `string \| null` | No | The status of the runner. |
+| `busy` | `boolean \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `ephemeral` | `boolean \| null` | No | — |
+| `version` | `string \| null \| null` | No | The version of the GitHub Actions Runner software. This is only set if the runner has connected to the service at least once. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSelfHostedRunnerGroupForOrg
+
+`actions.getSelfHostedRunnerGroupForOrg`
+
+Get a self-hosted runner group for an organization. Gets a specific self-hosted runner group for an organization. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getSelfHostedRunnerGroupForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `selected_repositories_url` | `string \| null` | No | Link to the selected repositories resource for this runner group. Not present unless visibility was set to `selected` |
+| `runners_url` | `string \| null` | No | — |
+| `hosted_runners_url` | `string \| null` | No | — |
+| `network_configuration_id` | `string \| null` | No | The identifier of a hosted compute network configuration. |
+| `inherited` | `boolean \| null` | No | — |
+| `inherited_allows_public_repositories` | `boolean \| null` | No | — |
+| `allows_public_repositories` | `boolean \| null` | No | — |
+| `workflow_restrictions_read_only` | `boolean \| null` | No | If `true`, the `restricted_to_workflows` and `selected_workflows` fields cannot be modified. |
+| `restricted_to_workflows` | `boolean \| null` | No | If `true`, the runner group will be restricted to running only the workflows specified in the `selected_workflows` array. |
+| `selected_workflows` | `(string \| null)[] \| null` | No | List of workflows the runner group should be allowed to run. This setting will be ignored unless `restricted_to_workflows` is set to `true`. |
+
+
+
+---
+
+## getSelfHostedRunnersPermissionsOrganization
+
+`actions.getSelfHostedRunnersPermissionsOrganization`
+
+Get self-hosted runners settings for an organization. Gets the settings for self-hosted runners for an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getSelfHostedRunnersPermissionsOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled_repositories` | `all \| selected \| none \| string \| null` | No | The policy that controls whether self-hosted runners can be used by repositories in the organization |
+| `selected_repositories_url` | `string \| null` | No | The URL to the endpoint for managing selected repositories for self-hosted runners in the organization |
+
+
+
+---
+
+## getWorkflowAccessToRepository
+
+`actions.getWorkflowAccessToRepository`
+
+Get the level of access for workflows outside of the repository. Gets the level of access that workflows outside of the repository have to actions and reusable workflows in the repository. This endpoint only applies to private repositories. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getWorkflowAccessToRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_level` | `none \| user \| organization \| string \| null` | No | Defines the level of access that workflows outside of the repository have to actions and reusable workflows within the repository. `none` means the access is only possible from workflows in this repository. `user` level access allows sharing across user owned private repositories only. `organization` level access allows sharing across the organization. |
+
+
+
+---
+
+## getWorkflowRun
+
+`actions.getWorkflowRun`
+
+Get a workflow run. Gets a specific workflow run. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getWorkflowRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `exclude_pull_requests` | `boolean` | No | If `true` pull requests are omitted from the response (empty array). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the workflow run. |
+| `name` | `string \| null \| null` | No | The name of the workflow run. |
+| `node_id` | `string \| null` | No | — |
+| `check_suite_id` | `number \| null` | No | The ID of the associated check suite. |
+| `check_suite_node_id` | `string \| null` | No | The node ID of the associated check suite. |
+| `head_branch` | `string \| null \| null` | No | — |
+| `head_sha` | `string \| null` | No | The SHA of the head commit that points to the version of the workflow being run. |
+| `path` | `string \| null` | No | The full path of the workflow |
+| `run_number` | `number \| null` | No | The auto incrementing run number for the workflow run. |
+| `run_attempt` | `number \| null` | No | Attempt number of the run, 1 for first attempt and higher if the workflow was re-run. |
+| `referenced_workflows` | `object[] \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `conclusion` | `string \| null \| null` | No | — |
+| `workflow_id` | `number \| null` | No | The ID of the parent workflow. |
+| `url` | `string \| null` | No | The URL to the workflow run. |
+| `html_url` | `string \| null` | No | — |
+| `pull_requests` | `object[] \| null` | No | Pull requests that are open with a `head_sha` or `head_branch` that matches the workflow run. The returned pull requests do not necessarily indicate pull requests that triggered the run. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `actor` | `object \| null` | No | A GitHub user. |
+| `triggering_actor` | `object \| null` | No | A GitHub user. |
+| `run_started_at` | `string \| null` | No | The start time of the latest run. Resets on re-run. |
+| `jobs_url` | `string \| null` | No | The URL to the jobs for the workflow run. |
+| `logs_url` | `string \| null` | No | The URL to download the logs for the workflow run. |
+| `check_suite_url` | `string \| null` | No | The URL to the associated check suite. |
+| `artifacts_url` | `string \| null` | No | The URL to the artifacts for the workflow run. |
+| `cancel_url` | `string \| null` | No | The URL to cancel the workflow run. |
+| `rerun_url` | `string \| null` | No | The URL to rerun the workflow run. |
+| `previous_attempt_url` | `string \| null \| null` | No | The URL to the previous attempted run of this workflow, if one exists. |
+| `workflow_url` | `string \| null` | No | The URL to the workflow. |
+| `head_commit` | `object \| null` | No | A commit. |
+| `repository` | `object \| null` | No | Minimal Repository |
+| `head_repository` | `object \| null` | No | Minimal Repository |
+| `head_repository_id` | `number \| null` | No | — |
+| `display_title` | `string \| null` | No | The event-specific title associated with the run or the run-name if set, or the value of `run-name` if it is set in the workflow. |
+
+<AccordionGroup>
+<Accordion title="referenced_workflows full type">
+
+```text
+(
+  {
+    path?: string | null,
+    sha?: string | null,
+    ref?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="pull_requests full type">
+
+```text
+(
+  {
+    id?: number | null,
+    number?: number | null,
+    url?: string | null,
+    head?: {
+      ref?: string | null,
+      sha?: string | null,
+      repo?: {
+        id?: number | null,
+        url?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    base?: {
+      ref?: string | null,
+      sha?: string | null,
+      repo?: {
+        id?: number | null,
+        url?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggering_actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_commit full type">
+
+```text
+{
+  id?: string | null,
+  tree_id?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  author?: {
+    name?: string | null,
+    email?: string | null
+  } | null | null,
+  committer?: {
+    name?: string | null,
+    email?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  permissions?: {
+    admin?: boolean | null,
+    maintain?: boolean | null,
+    push?: boolean | null,
+    triage?: boolean | null,
+    pull?: boolean | null
+  } | null,
+  role_name?: string | null,
+  temp_clone_token?: string | null,
+  delete_branch_on_merge?: boolean | null,
+  subscribers_count?: number | null,
+  network_count?: number | null,
+  code_of_conduct?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null,
+    body?: string | null,
+    html_url?: string | null | null
+  } | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    spdx_id?: string | null,
+    url?: string | null | null,
+    node_id?: string | null
+  } | null | null,
+  forks?: number | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  security_and_analysis?: {
+    advanced_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    code_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    dependabot_security_updates?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_push_protection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_non_provider_patterns?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_ai_detection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_alert_dismissal?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null
+        } | null
+      )[] | null
+    } | null
+  } | null | null,
+  custom_properties?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  permissions?: {
+    admin?: boolean | null,
+    maintain?: boolean | null,
+    push?: boolean | null,
+    triage?: boolean | null,
+    pull?: boolean | null
+  } | null,
+  role_name?: string | null,
+  temp_clone_token?: string | null,
+  delete_branch_on_merge?: boolean | null,
+  subscribers_count?: number | null,
+  network_count?: number | null,
+  code_of_conduct?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null,
+    body?: string | null,
+    html_url?: string | null | null
+  } | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    spdx_id?: string | null,
+    url?: string | null | null,
+    node_id?: string | null
+  } | null | null,
+  forks?: number | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  security_and_analysis?: {
+    advanced_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    code_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    dependabot_security_updates?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_push_protection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_non_provider_patterns?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_ai_detection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_alert_dismissal?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null
+        } | null
+      )[] | null
+    } | null
+  } | null | null,
+  custom_properties?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkflowRunAttempt
+
+`actions.getWorkflowRunAttempt`
+
+Get a workflow run attempt. Gets a specific workflow run attempt. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getWorkflowRunAttempt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `attempt_number` | `number \| string` | Yes | The attempt number of the workflow run. |
+| `exclude_pull_requests` | `boolean` | No | If `true` pull requests are omitted from the response (empty array). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the workflow run. |
+| `name` | `string \| null \| null` | No | The name of the workflow run. |
+| `node_id` | `string \| null` | No | — |
+| `check_suite_id` | `number \| null` | No | The ID of the associated check suite. |
+| `check_suite_node_id` | `string \| null` | No | The node ID of the associated check suite. |
+| `head_branch` | `string \| null \| null` | No | — |
+| `head_sha` | `string \| null` | No | The SHA of the head commit that points to the version of the workflow being run. |
+| `path` | `string \| null` | No | The full path of the workflow |
+| `run_number` | `number \| null` | No | The auto incrementing run number for the workflow run. |
+| `run_attempt` | `number \| null` | No | Attempt number of the run, 1 for first attempt and higher if the workflow was re-run. |
+| `referenced_workflows` | `object[] \| null` | No | — |
+| `event` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `conclusion` | `string \| null \| null` | No | — |
+| `workflow_id` | `number \| null` | No | The ID of the parent workflow. |
+| `url` | `string \| null` | No | The URL to the workflow run. |
+| `html_url` | `string \| null` | No | — |
+| `pull_requests` | `object[] \| null` | No | Pull requests that are open with a `head_sha` or `head_branch` that matches the workflow run. The returned pull requests do not necessarily indicate pull requests that triggered the run. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `actor` | `object \| null` | No | A GitHub user. |
+| `triggering_actor` | `object \| null` | No | A GitHub user. |
+| `run_started_at` | `string \| null` | No | The start time of the latest run. Resets on re-run. |
+| `jobs_url` | `string \| null` | No | The URL to the jobs for the workflow run. |
+| `logs_url` | `string \| null` | No | The URL to download the logs for the workflow run. |
+| `check_suite_url` | `string \| null` | No | The URL to the associated check suite. |
+| `artifacts_url` | `string \| null` | No | The URL to the artifacts for the workflow run. |
+| `cancel_url` | `string \| null` | No | The URL to cancel the workflow run. |
+| `rerun_url` | `string \| null` | No | The URL to rerun the workflow run. |
+| `previous_attempt_url` | `string \| null \| null` | No | The URL to the previous attempted run of this workflow, if one exists. |
+| `workflow_url` | `string \| null` | No | The URL to the workflow. |
+| `head_commit` | `object \| null` | No | A commit. |
+| `repository` | `object \| null` | No | Minimal Repository |
+| `head_repository` | `object \| null` | No | Minimal Repository |
+| `head_repository_id` | `number \| null` | No | — |
+| `display_title` | `string \| null` | No | The event-specific title associated with the run or the run-name if set, or the value of `run-name` if it is set in the workflow. |
+
+<AccordionGroup>
+<Accordion title="referenced_workflows full type">
+
+```text
+(
+  {
+    path?: string | null,
+    sha?: string | null,
+    ref?: string | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="pull_requests full type">
+
+```text
+(
+  {
+    id?: number | null,
+    number?: number | null,
+    url?: string | null,
+    head?: {
+      ref?: string | null,
+      sha?: string | null,
+      repo?: {
+        id?: number | null,
+        url?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    base?: {
+      ref?: string | null,
+      sha?: string | null,
+      repo?: {
+        id?: number | null,
+        url?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggering_actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_commit full type">
+
+```text
+{
+  id?: string | null,
+  tree_id?: string | null,
+  message?: string | null,
+  timestamp?: string | null,
+  author?: {
+    name?: string | null,
+    email?: string | null
+  } | null | null,
+  committer?: {
+    name?: string | null,
+    email?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  permissions?: {
+    admin?: boolean | null,
+    maintain?: boolean | null,
+    push?: boolean | null,
+    triage?: boolean | null,
+    pull?: boolean | null
+  } | null,
+  role_name?: string | null,
+  temp_clone_token?: string | null,
+  delete_branch_on_merge?: boolean | null,
+  subscribers_count?: number | null,
+  network_count?: number | null,
+  code_of_conduct?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null,
+    body?: string | null,
+    html_url?: string | null | null
+  } | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    spdx_id?: string | null,
+    url?: string | null | null,
+    node_id?: string | null
+  } | null | null,
+  forks?: number | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  security_and_analysis?: {
+    advanced_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    code_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    dependabot_security_updates?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_push_protection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_non_provider_patterns?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_ai_detection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_alert_dismissal?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null
+        } | null
+      )[] | null
+    } | null
+  } | null | null,
+  custom_properties?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="head_repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  permissions?: {
+    admin?: boolean | null,
+    maintain?: boolean | null,
+    push?: boolean | null,
+    triage?: boolean | null,
+    pull?: boolean | null
+  } | null,
+  role_name?: string | null,
+  temp_clone_token?: string | null,
+  delete_branch_on_merge?: boolean | null,
+  subscribers_count?: number | null,
+  network_count?: number | null,
+  code_of_conduct?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null,
+    body?: string | null,
+    html_url?: string | null | null
+  } | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    spdx_id?: string | null,
+    url?: string | null | null,
+    node_id?: string | null
+  } | null | null,
+  forks?: number | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  security_and_analysis?: {
+    advanced_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    code_security?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    dependabot_security_updates?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_push_protection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_non_provider_patterns?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_ai_detection?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_alert_dismissal?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass?: {
+      status?: enabled | disabled | string | null
+    } | null,
+    secret_scanning_delegated_bypass_options?: {
+      reviewers?: (
+        {
+          reviewer_id?: number | null,
+          reviewer_type?: TEAM | ROLE | string | null,
+          mode?: ALWAYS | EXEMPT | string | null
+        } | null
+      )[] | null
+    } | null
+  } | null | null,
+  custom_properties?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkflowRunUsage
+
+`actions.getWorkflowRunUsage`
+
+Get workflow run usage. &gt; [!WARNING] &gt; This endpoint is in the process of closing down. Refer to "[Actions Get workflow usage and Get workflow run usage endpoints closing down](https://github.blog/changelog/2025-02-02-actions-get-workflow-usage-and-get-workflow-run-usage-endpoints-closing-down/)" for more information. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getWorkflowRunUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billable` | `object \| null` | No | — |
+| `run_duration_ms` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billable full type">
+
+```text
+{
+  UBUNTU?: {
+    total_ms?: number | null,
+    jobs?: number | null,
+    job_runs?: (
+      {
+        job_id?: number | null,
+        duration_ms?: number | null
+      } | null
+    )[] | null
+  } | null,
+  MACOS?: {
+    total_ms?: number | null,
+    jobs?: number | null,
+    job_runs?: (
+      {
+        job_id?: number | null,
+        duration_ms?: number | null
+      } | null
+    )[] | null
+  } | null,
+  WINDOWS?: {
+    total_ms?: number | null,
+    jobs?: number | null,
+    job_runs?: (
+      {
+        job_id?: number | null,
+        duration_ms?: number | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkflowUsage
+
+`actions.getWorkflowUsage`
+
+Get workflow usage. &gt; [!WARNING] &gt; This endpoint is in the process of closing down. Refer to "[Actions Get workflow usage and Get workflow run usage endpoints closing down](https://github.blog/changelog/2025-02-02-actions-get-workflow-usage-and-get-workflow-run-usage-endpoints-closing-down/)" for more information. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.getWorkflowUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `workflow_id` | `number \| string` | Yes | The ID of the workflow. You can also pass the workflow file name as a string. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billable` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billable full type">
+
+```text
+{
+  UBUNTU?: {
+    total_ms?: number | null
+  } | null,
+  MACOS?: {
+    total_ms?: number | null
+  } | null,
+  WINDOWS?: {
+    total_ms?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArtifactsForRepo
+
+`actions.listArtifactsForRepo`
+
+List artifacts for a repository. Lists all artifacts for a repository. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listArtifactsForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `name` | `string` | No | The name field of an artifact. When specified, only artifacts with this name will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `artifacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    size_in_bytes?: number | null,
+    url?: string | null,
+    archive_download_url?: string | null,
+    expired?: boolean | null,
+    created_at?: string | null | null,
+    expires_at?: string | null | null,
+    updated_at?: string | null | null,
+    digest?: string | null | null,
+    workflow_run?: {
+      id?: number | null,
+      repository_id?: number | null,
+      head_repository_id?: number | null,
+      head_branch?: string | null,
+      head_sha?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConcurrencyGroupsForRepository
+
+`actions.listConcurrencyGroupsForRepository`
+
+List concurrency groups for a repository. Lists the active concurrency groups for a repository. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listConcurrencyGroupsForRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `concurrency_groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="concurrency_groups full type">
+
+```text
+(
+  {
+    group_name?: string | null,
+    group_url?: string | null,
+    last_acquired_at?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConcurrencyGroupsForWorkflowRun
+
+`actions.listConcurrencyGroupsForWorkflowRun`
+
+List concurrency groups for a workflow run. Lists all concurrency groups associated with a workflow run or its jobs. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listConcurrencyGroupsForWorkflowRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | The total number of concurrency groups this workflow run participates in, derived from the run's configuration. This count is not filtered by whether the run currently holds or is waiting in each group, so it can include groups whose `group_members` array is empty (for example, when the run has already released its lease in that group). |
+| `concurrency_groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="concurrency_groups full type">
+
+```text
+(
+  {
+    group_name?: string | null,
+    group_url?: string | null,
+    group_members?: (
+      {
+        run_id?: number | null,
+        run_name?: string | null,
+        run_url?: string | null | null,
+        run_html_url?: string | null | null,
+        position?: number | null,
+        position_url?: string | null,
+        job_id?: number | null | null,
+        job_name?: string | null | null,
+        job_url?: string | null | null,
+        job_html_url?: string | null | null,
+        status?: in_progress | pending | string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomImagesForOrg
+
+`actions.listCustomImagesForOrg`
+
+List custom images for an organization. GitHub App permission: organization_runner_custom_images (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listCustomImagesForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+(
+  {
+    id?: number | null,
+    platform?: string | null,
+    total_versions_size?: number | null,
+    name?: string | null,
+    source?: string | null,
+    versions_count?: number | null,
+    latest_version?: string | null,
+    state?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomImageVersionsForOrg
+
+`actions.listCustomImageVersionsForOrg`
+
+List image versions of a custom image for an organization. GitHub App permission: organization_runner_custom_images (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listCustomImageVersionsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_definition_id` | `number \| string` | Yes | Image definition ID of custom image |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `image_versions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="image_versions full type">
+
+```text
+(
+  {
+    version?: string | null,
+    state?: string | null,
+    size_gb?: number | null,
+    created_on?: string | null,
+    state_details?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnvironmentSecrets
+
+`actions.listEnvironmentSecrets`
+
+List environment secrets. Lists all secrets available in an environment without revealing their encrypted values. GitHub App permission: environments (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listEnvironmentSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `environment_name` | `string` | Yes | The name of the environment, as it is (`staging/eu`): the plugin encodes it. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnvironmentVariables
+
+`actions.listEnvironmentVariables`
+
+List environment variables. Lists all environment variables. GitHub App permission: environments (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listEnvironmentVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `environment_name` | `string` | Yes | The name of the environment, as it is (`staging/eu`): the plugin encodes it. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGithubHostedRunnersInGroupForOrg
+
+`actions.listGithubHostedRunnersInGroupForOrg`
+
+List GitHub-hosted runners in a group for an organization. Lists the GitHub-hosted runners in an organization group. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listGithubHostedRunnersInGroupForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runners` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    runner_group_id?: number | null,
+    image_details?: {
+      id?: string | null,
+      size_gb?: number | null,
+      display_name?: string | null,
+      source?: github | partner | custom | string | null,
+      version?: string | null
+    } | null | null,
+    machine_size_details?: {
+      id?: string | null,
+      cpu_cores?: number | null,
+      memory_gb?: number | null,
+      storage_gb?: number | null
+    } | null,
+    status?: Ready | Provisioning | Shutdown | Deleting | Stuck | string | null,
+    platform?: string | null,
+    maximum_runners?: number | null,
+    public_ip_enabled?: boolean | null,
+    public_ips?: (
+      {
+        enabled?: boolean | null,
+        prefix?: string | null,
+        length?: number | null
+      } | null
+    )[] | null,
+    last_active_on?: string | null | null,
+    image_gen?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHostedRunnersForOrg
+
+`actions.listHostedRunnersForOrg`
+
+List GitHub-hosted runners for an organization. Lists all GitHub-hosted runners configured in an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listHostedRunnersForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runners` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    runner_group_id?: number | null,
+    image_details?: {
+      id?: string | null,
+      size_gb?: number | null,
+      display_name?: string | null,
+      source?: github | partner | custom | string | null,
+      version?: string | null
+    } | null | null,
+    machine_size_details?: {
+      id?: string | null,
+      cpu_cores?: number | null,
+      memory_gb?: number | null,
+      storage_gb?: number | null
+    } | null,
+    status?: Ready | Provisioning | Shutdown | Deleting | Stuck | string | null,
+    platform?: string | null,
+    maximum_runners?: number | null,
+    public_ip_enabled?: boolean | null,
+    public_ips?: (
+      {
+        enabled?: boolean | null,
+        prefix?: string | null,
+        length?: number | null
+      } | null
+    )[] | null,
+    last_active_on?: string | null | null,
+    image_gen?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobsForWorkflowRun
+
+`actions.listJobsForWorkflowRun`
+
+List jobs for a workflow run. Lists jobs for a workflow run. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters). GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listJobsForWorkflowRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `filter` | `latest \| all` | No | Filters jobs by their `completed_at` timestamp. `latest` returns jobs from the most recent execution of the workflow run. `all` returns all jobs for a workflow run, including from old executions of the workflow run. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+(
+  {
+    id?: number | null,
+    run_id?: number | null,
+    run_url?: string | null,
+    run_attempt?: number | null,
+    node_id?: string | null,
+    head_sha?: string | null,
+    url?: string | null,
+    html_url?: string | null | null,
+    status?: queued | in_progress | completed | waiting | requested | pending | string | null,
+    conclusion?: success | failure | neutral | cancelled | skipped | timed_out | action_required | string | null | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null | null,
+    name?: string | null,
+    steps?: (
+      {
+        status?: queued | in_progress | completed | string | null,
+        conclusion?: string | null | null,
+        name?: string | null,
+        number?: number | null,
+        started_at?: string | null | null,
+        completed_at?: string | null | null
+      } | null
+    )[] | null,
+    check_run_url?: string | null,
+    labels?: (string | null)[] | null,
+    runner_id?: number | null | null,
+    runner_name?: string | null | null,
+    runner_group_id?: number | null | null,
+    runner_group_name?: string | null | null,
+    workflow_name?: string | null | null,
+    head_branch?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobsForWorkflowRunAttempt
+
+`actions.listJobsForWorkflowRunAttempt`
+
+List jobs for a workflow run attempt. Lists jobs for a specific workflow run attempt. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters). GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listJobsForWorkflowRunAttempt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `attempt_number` | `number \| string` | Yes | The attempt number of the workflow run. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `jobs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+(
+  {
+    id?: number | null,
+    run_id?: number | null,
+    run_url?: string | null,
+    run_attempt?: number | null,
+    node_id?: string | null,
+    head_sha?: string | null,
+    url?: string | null,
+    html_url?: string | null | null,
+    status?: queued | in_progress | completed | waiting | requested | pending | string | null,
+    conclusion?: success | failure | neutral | cancelled | skipped | timed_out | action_required | string | null | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null | null,
+    name?: string | null,
+    steps?: (
+      {
+        status?: queued | in_progress | completed | string | null,
+        conclusion?: string | null | null,
+        name?: string | null,
+        number?: number | null,
+        started_at?: string | null | null,
+        completed_at?: string | null | null
+      } | null
+    )[] | null,
+    check_run_url?: string | null,
+    labels?: (string | null)[] | null,
+    runner_id?: number | null | null,
+    runner_name?: string | null | null,
+    runner_group_id?: number | null | null,
+    runner_group_name?: string | null | null,
+    workflow_name?: string | null | null,
+    head_branch?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabelsForSelfHostedRunnerForOrg
+
+`actions.listLabelsForSelfHostedRunnerForOrg`
+
+List labels for a self-hosted runner for an organization. Lists all labels for a self-hosted runner configured in an organization. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listLabelsForSelfHostedRunnerForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabelsForSelfHostedRunnerForRepo
+
+`actions.listLabelsForSelfHostedRunnerForRepo`
+
+List labels for a self-hosted runner for a repository. Lists all labels for a self-hosted runner configured in a repository. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listLabelsForSelfHostedRunnerForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgSecrets
+
+`actions.listOrgSecrets`
+
+List organization secrets. Lists all secrets available in an organization without revealing their encrypted values. GitHub App permission: organization_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listOrgSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    visibility?: all | private | selected | string | null,
+    selected_repositories_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgVariables
+
+`actions.listOrgVariables`
+
+List organization variables. Lists all organization variables. GitHub App permission: organization_actions_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listOrgVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    visibility?: all | private | selected | string | null,
+    selected_repositories_url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoAccessToSelfHostedRunnerGroupInOrg
+
+`actions.listRepoAccessToSelfHostedRunnerGroupInOrg`
+
+List repository access to a self-hosted runner group in an organization. Lists the repositories with access to a self-hosted runner group configured in an organization. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRepoAccessToSelfHostedRunnerGroupInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoOrganizationSecrets
+
+`actions.listRepoOrganizationSecrets`
+
+List repository organization secrets. Lists all organization secrets shared with a repository without revealing their encrypted values. GitHub App permission: secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRepoOrganizationSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoOrganizationVariables
+
+`actions.listRepoOrganizationVariables`
+
+List repository organization variables. Lists all organization variables shared with a repository. GitHub App permission: actions_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRepoOrganizationVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoSecrets
+
+`actions.listRepoSecrets`
+
+List repository secrets. Lists all secrets available in a repository without revealing their encrypted values. GitHub App permission: secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRepoSecrets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepoVariables
+
+`actions.listRepoVariables`
+
+List repository variables. Lists all repository variables. GitHub App permission: actions_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRepoVariables({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 30). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `variables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+(
+  {
+    name?: string | null,
+    value?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunnerApplicationsForOrg
+
+`actions.listRunnerApplicationsForOrg`
+
+List runner applications for an organization. Lists binaries for the runner application that you can download and run. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRunnerApplicationsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    os?: string | null,
+    architecture?: string | null,
+    download_url?: string | null,
+    filename?: string | null,
+    temp_download_token?: string | null,
+    sha256_checksum?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRunnerApplicationsForRepo
+
+`actions.listRunnerApplicationsForRepo`
+
+List runner applications for a repository. Lists binaries for the runner application that you can download and run. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listRunnerApplicationsForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    os?: string | null,
+    architecture?: string | null,
+    download_url?: string | null,
+    filename?: string | null,
+    temp_download_token?: string | null,
+    sha256_checksum?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSelectedReposForOrgSecret
+
+`actions.listSelectedReposForOrgSecret`
+
+List selected repositories for an organization secret. Lists all repositories that have been selected when the `visibility` for repository access to a secret is set to `selected`. GitHub App permission: organization_secrets (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelectedReposForOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedReposForOrgVariable
+
+`actions.listSelectedReposForOrgVariable`
+
+List selected repositories for an organization variable. Lists all repositories that can access an organization variable that is available to selected repositories. GitHub App permission: organization_actions_variables (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelectedReposForOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    permissions?: {
+      admin?: boolean | null,
+      maintain?: boolean | null,
+      push?: boolean | null,
+      triage?: boolean | null,
+      pull?: boolean | null
+    } | null,
+    role_name?: string | null,
+    temp_clone_token?: string | null,
+    delete_branch_on_merge?: boolean | null,
+    subscribers_count?: number | null,
+    network_count?: number | null,
+    code_of_conduct?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null,
+      body?: string | null,
+      html_url?: string | null | null
+    } | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      spdx_id?: string | null,
+      url?: string | null | null,
+      node_id?: string | null
+    } | null | null,
+    forks?: number | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    security_and_analysis?: {
+      advanced_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      code_security?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      dependabot_security_updates?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_push_protection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_non_provider_patterns?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_ai_detection?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_alert_dismissal?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass?: {
+        status?: enabled | disabled | string | null
+      } | null,
+      secret_scanning_delegated_bypass_options?: {
+        reviewers?: (
+          {
+            reviewer_id?: number | null,
+            reviewer_type?: TEAM | ROLE | string | null,
+            mode?: ALWAYS | EXEMPT | string | null
+          } | null
+        )[] | null
+      } | null
+    } | null | null,
+    custom_properties?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedRepositoriesEnabledGithubActionsOrganization
+
+`actions.listSelectedRepositoriesEnabledGithubActionsOrganization`
+
+List selected repositories enabled for GitHub Actions in an organization. Lists the selected repositories that are enabled for GitHub Actions in an organization. To use this endpoint, the organization permission policy for `enabled_repositories` must be configured to `selected`. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelectedRepositoriesEnabledGithubActionsOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelectedRepositoriesSelfHostedRunnersOrganization
+
+`actions.listSelectedRepositoriesSelfHostedRunnersOrganization`
+
+List repositories allowed to use self-hosted runners in an organization. Lists repositories that are allowed to use self-hosted runners in an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelectedRepositoriesSelfHostedRunnersOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `repositories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repositories full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelfHostedRunnerGroupsForOrg
+
+`actions.listSelfHostedRunnerGroupsForOrg`
+
+List self-hosted runner groups for an organization. Lists all self-hosted runner groups configured in an organization and inherited from an enterprise. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelfHostedRunnerGroupsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `visible_to_repository` | `string` | No | Only return runner groups that are allowed to be used by this repository. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runner_groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runner_groups full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    visibility?: string | null,
+    default?: boolean | null,
+    selected_repositories_url?: string | null,
+    runners_url?: string | null,
+    hosted_runners_url?: string | null,
+    network_configuration_id?: string | null,
+    inherited?: boolean | null,
+    inherited_allows_public_repositories?: boolean | null,
+    allows_public_repositories?: boolean | null,
+    workflow_restrictions_read_only?: boolean | null,
+    restricted_to_workflows?: boolean | null,
+    selected_workflows?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelfHostedRunnersForOrg
+
+`actions.listSelfHostedRunnersForOrg`
+
+List self-hosted runners for an organization. Lists all self-hosted runners configured in an organization. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelfHostedRunnersForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of a self-hosted runner. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runners` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+(
+  {
+    id?: number | null,
+    runner_group_id?: number | null,
+    name?: string | null,
+    os?: string | null,
+    status?: string | null,
+    busy?: boolean | null,
+    labels?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        type?: read-only | custom | string | null
+      } | null
+    )[] | null,
+    ephemeral?: boolean | null,
+    version?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelfHostedRunnersForRepo
+
+`actions.listSelfHostedRunnersForRepo`
+
+List self-hosted runners for a repository. Lists all self-hosted runners configured in a repository. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelfHostedRunnersForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of a self-hosted runner. |
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runners` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+(
+  {
+    id?: number | null,
+    runner_group_id?: number | null,
+    name?: string | null,
+    os?: string | null,
+    status?: string | null,
+    busy?: boolean | null,
+    labels?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        type?: read-only | custom | string | null
+      } | null
+    )[] | null,
+    ephemeral?: boolean | null,
+    version?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSelfHostedRunnersInGroupForOrg
+
+`actions.listSelfHostedRunnersInGroupForOrg`
+
+List self-hosted runners in a group for an organization. Lists self-hosted runners that are in a specific organization group. GitHub App permission: organization_self_hosted_runners (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listSelfHostedRunnersInGroupForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `runners` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runners full type">
+
+```text
+(
+  {
+    id?: number | null,
+    runner_group_id?: number | null,
+    name?: string | null,
+    os?: string | null,
+    status?: string | null,
+    busy?: boolean | null,
+    labels?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        type?: read-only | custom | string | null
+      } | null
+    )[] | null,
+    ephemeral?: boolean | null,
+    version?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowRunArtifacts
+
+`actions.listWorkflowRunArtifacts`
+
+List workflow run artifacts. Lists artifacts for a workflow run. GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listWorkflowRunArtifacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `name` | `string` | No | The name field of an artifact. When specified, only artifacts with this name will be returned. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `artifacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="artifacts full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    size_in_bytes?: number | null,
+    url?: string | null,
+    archive_download_url?: string | null,
+    expired?: boolean | null,
+    created_at?: string | null | null,
+    expires_at?: string | null | null,
+    updated_at?: string | null | null,
+    digest?: string | null | null,
+    workflow_run?: {
+      id?: number | null,
+      repository_id?: number | null,
+      head_repository_id?: number | null,
+      head_branch?: string | null,
+      head_sha?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowRuns
+
+`actions.listWorkflowRuns`
+
+List workflow runs for a workflow. List all workflow runs for a workflow. You can replace `workflow_id` with the workflow file name. For example, you could use `main.yaml`. You can use parameters to narrow the list of results. For more information about using parameters, see [Parameters](https://docs.github.com/rest/guides/getting-started-with-the-rest-api#parameters). GitHub App permission: actions (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.actions.listWorkflowRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `workflow_id` | `number \| string` | Yes | The ID of the workflow. You can also pass the workflow file name as a string. |
+| `actor` | `string` | No | Returns someone's workflow runs. Use the login for the user who created the `push` associated with the check suite or workflow run. |
+| `branch` | `string` | No | Returns workflow runs associated with a branch. Use the name of the branch of the `push`. |
+| `event` | `string` | No | Returns workflow run triggered by the event you specify. For example, `push`, `pull_request` or `issue`. For more information, see "[Events that trigger workflows](https://docs.github.com/actions/automating-your-workflow-with-github-actions/events-that-trigger-workflows)." |
+| `status` | `completed \| action_required \| cancelled \| failure \| neutral \| skipped \| stale \| success \| timed_out \| in_progress \| queued \| requested \| waiting \| pending` | No | Returns workflow runs with the check run `status` or `conclusion` that you specify. For example, a conclusion can be `success` or a status can be `in_progress`. Only GitHub Actions can set a status of `waiting`, `pending`, or `requested`. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `created` | `string` | No | Returns workflow runs created within the given date-time range. For more information on the syntax, see "[Understanding the search syntax](https://docs.github.com/search-github/getting-started-with-searching-on-github/understanding-the-search-syntax#query-for-dates)." |
+| `exclude_pull_requests` | `boolean` | No | If `true` pull requests are omitted from the response (empty array). |
+| `check_suite_id` | `number` | No | Returns workflow runs with the `check_suite_id` that you specify. |
+| `head_sha` | `string` | No | Only returns workflow runs that are associated with the specified `head_sha`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `workflow_runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workflow_runs full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null | null,
+    node_id?: string | null,
+    check_suite_id?: number | null,
+    check_suite_node_id?: string | null,
+    head_branch?: string | null | null,
+    head_sha?: string | null,
+    path?: string | null,
+    run_number?: number | null,
+    run_attempt?: number | null,
+    referenced_workflows?: (
+      {
+        path?: string | null,
+        sha?: string | null,
+        ref?: string | null
+      } | null
+    )[] | null | null,
+    event?: string | null,
+    status?: string | null | null,
+    conclusion?: string | null | null,
+    workflow_id?: number | null,
+    url?: string | null,
+    html_url?: string | null,
+    pull_requests?: (
+      {
+        id?: number | null,
+        number?: number | null,
+        url?: string | null,
+        head?: {
+          ref?: string | null,
+          sha?: string | null,
+          repo?: {
+            id?: number | null,
+            url?: string | null,
+            name?: string | null
+          } | null
+        } | null,
+        base?: {
+          ref?: string | null,
+          sha?: string | null,
+          repo?: {
+            id?: number | null,
+            url?: string | null,
+            name?: string | null
+          } | null
+        } | null
+      } | null
+    )[] | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    actor?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    triggering_actor?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    run_started_at?: string | null,
+    jobs_url?: string | null,
+    logs_url?: string | null,
+    check_suite_url?: string | null,
+    artifacts_url?: string | null,
+    cancel_url?: string | null,
+    rerun_url?: string | null,
+    previous_attempt_url?: string | null | null,
+    workflow_url?: string | null,
+    head_commit?: {
+      id?: string | null,
+      tree_id?: string | null,
+      message?: string | null,
+      timestamp?: string | null,
+      author?: {
+        name?: string | null,
+        email?: string | null
+      } | null | null,
+      committer?: {
+        name?: string | null,
+        email?: string | null
+      } | null | null
+    } | null | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      clone_url?: string | null,
+      mirror_url?: string | null | null,
+      hooks_url?: string | null,
+      svn_url?: string | null,
+      homepage?: string | null | null,
+      language?: string | null | null,
+      forks_count?: number | null,
+      stargazers_count?: number | null,
+      watchers_count?: number | null,
+      size?: number | null,
+      default_branch?: string | null,
+      open_issues_count?: number | null,
+      is_template?: boolean | null,
+      topics?: (string | null)[] | null,
+      has_issues?: boolean | null,
+      has_projects?: boolean | null,
+      has_wiki?: boolean | null,
+      has_pages?: boolean | null,
+      has_downloads?: boolean | null,
+      has_discussions?: boolean | null,
+      has_pull_requests?: boolean | null,
+      pull_request_creation_policy?: all | collaborators_only | string | null,
+      archived?: boolean | null,
+      disabled?: boolean | null,
+      visibility?: string | null,
+      pushed_at?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      permissions?: {
+        admin?: boolean | null,
+        maintain?: boolean | null,
+        push?: boolean | null,
+        triage?: boolean | null,
+        pull?: boolean | null
+      } | null,
+      role_name?: string | null,
+      temp_clone_token?: string | null,
+      delete_branch_on_merge?: boolean | null,
+      subscribers_count?: number | null,
+      network_count?: number | null,
+      code_of_conduct?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null,
+        body?: string | null,
+        html_url?: string | null | null
+      } | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        spdx_id?: string | null,
+        url?: string | null | null,
+        node_id?: string | null
+      } | null | null,
+      forks?: number | null,
+      open_issues?: number | null,
+      watchers?: number | null,
+      allow_forking?: boolean | null,
+      web_commit_signoff_required?: boolean | null,
+      security_and_analysis?: {
+        advanced_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        code_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        dependabot_security_updates?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_push_protection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_non_provider_patterns?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_ai_detection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_alert_dismissal?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass_options?: {
+          reviewers?: (
+            {
+              reviewer_id?: number | null,
+              reviewer_type?: TEAM | ROLE | string | null,
+              mode?: ALWAYS | EXEMPT | string | null
+            } | null
+          )[] | null
+        } | null
+      } | null | null,
+      custom_properties?: {
+      } | null
+    } | null,
+    head_repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      clone_url?: string | null,
+      mirror_url?: string | null | null,
+      hooks_url?: string | null,
+      svn_url?: string | null,
+      homepage?: string | null | null,
+      language?: string | null | null,
+      forks_count?: number | null,
+      stargazers_count?: number | null,
+      watchers_count?: number | null,
+      size?: number | null,
+      default_branch?: string | null,
+      open_issues_count?: number | null,
+      is_template?: boolean | null,
+      topics?: (string | null)[] | null,
+      has_issues?: boolean | null,
+      has_projects?: boolean | null,
+      has_wiki?: boolean | null,
+      has_pages?: boolean | null,
+      has_downloads?: boolean | null,
+      has_discussions?: boolean | null,
+      has_pull_requests?: boolean | null,
+      pull_request_creation_policy?: all | collaborators_only | string | null,
+      archived?: boolean | null,
+      disabled?: boolean | null,
+      visibility?: string | null,
+      pushed_at?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      permissions?: {
+        admin?: boolean | null,
+        maintain?: boolean | null,
+        push?: boolean | null,
+        triage?: boolean | null,
+        pull?: boolean | null
+      } | null,
+      role_name?: string | null,
+      temp_clone_token?: string | null,
+      delete_branch_on_merge?: boolean | null,
+      subscribers_count?: number | null,
+      network_count?: number | null,
+      code_of_conduct?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null,
+        body?: string | null,
+        html_url?: string | null | null
+      } | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        spdx_id?: string | null,
+        url?: string | null | null,
+        node_id?: string | null
+      } | null | null,
+      forks?: number | null,
+      open_issues?: number | null,
+      watchers?: number | null,
+      allow_forking?: boolean | null,
+      web_commit_signoff_required?: boolean | null,
+      security_and_analysis?: {
+        advanced_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        code_security?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        dependabot_security_updates?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_push_protection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_non_provider_patterns?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_ai_detection?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_alert_dismissal?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass?: {
+          status?: enabled | disabled | string | null
+        } | null,
+        secret_scanning_delegated_bypass_options?: {
+          reviewers?: (
+            {
+              reviewer_id?: number | null,
+              reviewer_type?: TEAM | ROLE | string | null,
+              mode?: ALWAYS | EXEMPT | string | null
+            } | null
+          )[] | null
+        } | null
+      } | null | null,
+      custom_properties?: {
+      } | null
+    } | null,
+    head_repository_id?: number | null,
+    display_title?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAllCustomLabelsFromSelfHostedRunnerForOrg
+
+`actions.removeAllCustomLabelsFromSelfHostedRunnerForOrg`
+
+Remove all custom labels from a self-hosted runner for an organization. Remove all custom labels from a self-hosted runner configured in an organization. Returns the remaining read-only labels from the runner. GitHub App permission: organization_self_hosted_runners (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeAllCustomLabelsFromSelfHostedRunnerForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAllCustomLabelsFromSelfHostedRunnerForRepo
+
+`actions.removeAllCustomLabelsFromSelfHostedRunnerForRepo`
+
+Remove all custom labels from a self-hosted runner for a repository. Remove all custom labels from a self-hosted runner configured in a repository. Returns the remaining read-only labels from the runner. GitHub App permission: administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeAllCustomLabelsFromSelfHostedRunnerForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCustomLabelFromSelfHostedRunnerForOrg
+
+`actions.removeCustomLabelFromSelfHostedRunnerForOrg`
+
+Remove a custom label from a self-hosted runner for an organization. Remove a custom label from a self-hosted runner configured in an organization. Returns the remaining labels from the runner. GitHub App permission: organization_self_hosted_runners (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeCustomLabelFromSelfHostedRunnerForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+| `name` | `string` | Yes | The name of a self-hosted runner's custom label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCustomLabelFromSelfHostedRunnerForRepo
+
+`actions.removeCustomLabelFromSelfHostedRunnerForRepo`
+
+Remove a custom label from a self-hosted runner for a repository. Remove a custom label from a self-hosted runner configured in a repository. Returns the remaining labels from the runner. GitHub App permission: administration (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeCustomLabelFromSelfHostedRunnerForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+| `name` | `string` | Yes | The name of a self-hosted runner's custom label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRepoAccessToSelfHostedRunnerGroupInOrg
+
+`actions.removeRepoAccessToSelfHostedRunnerGroupInOrg`
+
+Remove repository access to a self-hosted runner group in an organization. Removes a repository from the list of selected repositories that can access a self-hosted runner group. The runner group must have `visibility` set to `selected`. GitHub App permission: organization_self_hosted_runners (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeRepoAccessToSelfHostedRunnerGroupInOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+| `repository_id` | `number \| string` | Yes | The unique identifier of the repository. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## removeSelectedRepoFromOrgSecret
+
+`actions.removeSelectedRepoFromOrgSecret`
+
+Remove selected repository from an organization secret. Removes a repository from an organization secret when the `visibility` for repository access is set to `selected`. The visibility is set when you [Create or update an organization secret](https://docs.github.com/rest/actions/secrets#create-or-update-an-organization-secret). GitHub App permission: organization_secrets (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeSelectedRepoFromOrgSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `secret_name` | `string` | Yes | The name of the secret. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## removeSelectedRepoFromOrgVariable
+
+`actions.removeSelectedRepoFromOrgVariable`
+
+Remove selected repository from an organization variable. Removes a repository from an organization variable that is available to selected repositories. Organization variables that are available to selected repositories have their `visibility` field set to `selected`. GitHub App permission: organization_actions_variables (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeSelectedRepoFromOrgVariable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `name` | `string` | Yes | The name of the variable. |
+| `repository_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## removeSelfHostedRunnerFromGroupForOrg
+
+`actions.removeSelfHostedRunnerFromGroupForOrg`
+
+Remove a self-hosted runner from a group for an organization. Removes a self-hosted runner from a group configured in an organization. The runner is then returned to the default group. GitHub App permission: organization_self_hosted_runners (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.actions.removeSelfHostedRunnerFromGroupForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_group_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner group. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## reRunJobForWorkflowRun
+
+`actions.reRunJobForWorkflowRun`
+
+Re-run a job from a workflow run. Re-run a job and its dependent jobs in a workflow run. GitHub App permission: actions (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.reRunJobForWorkflowRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `job_id` | `number \| string` | Yes | The unique identifier of the job. |
+| `enable_debug_logging` | `boolean` | No | Whether to enable debug logging for the re-run. |
+| `enable_debugger` | `boolean` | No | Whether to enable the debugger for the re-run of this job. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## reRunWorkflow
+
+`actions.reRunWorkflow`
+
+Re-run a workflow. Re-runs your workflow run using its `id`. GitHub App permission: actions (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.reRunWorkflow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `enable_debug_logging` | `boolean` | No | Whether to enable debug logging for the re-run. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## reRunWorkflowFailedJobs
+
+`actions.reRunWorkflowFailedJobs`
+
+Re-run failed jobs from a workflow run. Re-run all of the failed jobs and their dependent jobs in a workflow run using the `id` of the workflow run. GitHub App permission: actions (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.reRunWorkflowFailedJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `enable_debug_logging` | `boolean` | No | Whether to enable debug logging for the re-run. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## reviewCustomGatesForRun
+
+`actions.reviewCustomGatesForRun`
+
+Review custom deployment protection rules for a workflow run. Approve or reject custom deployment protection rules provided by a GitHub App for a workflow run. For more information, see "[Using environments for deployment](https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment)." GitHub App permission: deployments (write). Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.reviewCustomGatesForRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `environment_name` | `string` | Yes | The name of the environment to approve or reject. |
+| `comment` | `string \| string` | No | — |
+| `state` | `approved \| rejected` | No | Whether to approve or reject deployment to the specified environments. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## reviewPendingDeploymentsForRun
+
+`actions.reviewPendingDeploymentsForRun`
+
+Review pending deployments for a workflow run. Approve or reject pending deployments that are waiting on approval by a required reviewer. GitHub App permission: deployments (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.reviewPendingDeploymentsForRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `run_id` | `number \| string` | Yes | The unique identifier of the workflow run. |
+| `environment_ids` | `number[]` | Yes | The list of environment ids to approve or reject |
+| `state` | `approved \| rejected` | Yes | Whether to approve or reject deployment to the specified environments. |
+| `comment` | `string` | Yes | A comment to accompany the deployment review |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    sha?: string | null,
+    ref?: string | null,
+    task?: string | null,
+    payload?: {
+    } | string | null,
+    original_environment?: string | null,
+    environment?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    statuses_url?: string | null,
+    repository_url?: string | null,
+    transient_environment?: boolean | null,
+    production_environment?: boolean | null,
+    performed_via_github_app?: {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setActionsCacheRetentionLimitForEnterprise
+
+`actions.setActionsCacheRetentionLimitForEnterprise`
+
+Set GitHub Actions cache retention limit for an enterprise. Sets GitHub Actions cache retention limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache retention limit. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheRetentionLimitForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `max_cache_retention_days` | `number` | No | For repositories & organizations in an enterprise, the maximum duration, in days, for which caches in a repository may be retained. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setActionsCacheRetentionLimitForOrganization
+
+`actions.setActionsCacheRetentionLimitForOrganization`
+
+Set GitHub Actions cache retention limit for an organization. Sets GitHub Actions cache retention limit for an organization. All repositories under this organization may not set a higher cache retention limit. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheRetentionLimitForOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `max_cache_retention_days` | `number` | No | For repositories in this organization, the maximum duration, in days, for which caches in a repository may be retained. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setActionsCacheRetentionLimitForRepository
+
+`actions.setActionsCacheRetentionLimitForRepository`
+
+Set GitHub Actions cache retention limit for a repository. Sets GitHub Actions cache retention limit for a repository. This determines how long caches will be retained for, if not manually removed or evicted due to size constraints. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheRetentionLimitForRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `max_cache_retention_days` | `number` | No | The maximum number of days to keep caches in this repository. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setActionsCacheStorageLimitForEnterprise
+
+`actions.setActionsCacheStorageLimitForEnterprise`
+
+Set GitHub Actions cache storage limit for an enterprise. Sets GitHub Actions cache storage limit for an enterprise. All organizations and repositories under this enterprise may not set a higher cache storage limit. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheStorageLimitForEnterprise({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enterprise` | `string` | Yes | The slug version of the enterprise name. |
+| `max_cache_size_gb` | `number` | No | For repositories & organizations in an enterprise, the maximum size limit for the sum of all caches in a repository, in gigabytes. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setActionsCacheStorageLimitForOrganization
+
+`actions.setActionsCacheStorageLimitForOrganization`
+
+Set GitHub Actions cache storage limit for an organization. Sets GitHub Actions cache storage limit for an organization. All organizations and repositories under this organization may not set a higher cache storage limit. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheStorageLimitForOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `max_cache_size_gb` | `number` | No | For repositories in the organization, the maximum size limit for the sum of all caches in a repository, in gigabytes. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setActionsCacheStorageLimitForRepository
+
+`actions.setActionsCacheStorageLimitForRepository`
+
+Set GitHub Actions cache storage limit for a repository. Sets GitHub Actions cache storage limit for a repository. This determines the maximum size of caches that can be stored before eviction occurs. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setActionsCacheStorageLimitForRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `max_cache_size_gb` | `number` | No | The maximum total cache size for this repository, in gigabytes. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setAllowedActionsOrganization
+
+`actions.setAllowedActionsOrganization`
+
+Set allowed actions and reusable workflows for an organization. Sets the actions and reusable workflows that are allowed in an organization. To use this endpoint, the organization permission policy for `allowed_actions` must be configured to `selected`. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setAllowedActionsOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `github_owned_allowed` | `boolean` | No | Whether GitHub-owned actions are allowed. For example, this includes the actions in the `actions` organization. |
+| `verified_allowed` | `boolean` | No | Whether actions from GitHub Marketplace verified creators are allowed. Set to `true` to allow all actions by GitHub Marketplace verified creators. |
+| `patterns_allowed` | `string[]` | No | Specifies a list of string-matching patterns to allow specific action(s) and reusable workflow(s). Wildcards, tags, and SHAs are allowed. For example, `monalisa/octocat@*`, `monalisa/octocat@v2`, `monalisa/*`. &gt; [!NOTE] &gt; The `patterns_allowed` setting only applies to public repositories. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setAllowedActionsRepository
+
+`actions.setAllowedActionsRepository`
+
+Set allowed actions and reusable workflows for a repository. Sets the actions and reusable workflows that are allowed in a repository. To use this endpoint, the repository permission policy for `allowed_actions` must be configured to `selected`. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setAllowedActionsRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `github_owned_allowed` | `boolean` | No | Whether GitHub-owned actions are allowed. For example, this includes the actions in the `actions` organization. |
+| `verified_allowed` | `boolean` | No | Whether actions from GitHub Marketplace verified creators are allowed. Set to `true` to allow all actions by GitHub Marketplace verified creators. |
+| `patterns_allowed` | `string[]` | No | Specifies a list of string-matching patterns to allow specific action(s) and reusable workflow(s). Wildcards, tags, and SHAs are allowed. For example, `monalisa/octocat@*`, `monalisa/octocat@v2`, `monalisa/*`. &gt; [!NOTE] &gt; The `patterns_allowed` setting only applies to public repositories. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setArtifactAndLogRetentionSettingsOrganization
+
+`actions.setArtifactAndLogRetentionSettingsOrganization`
+
+Set artifact and log retention settings for an organization. Sets retention settings for checks, workflow runs, commit statuses, artifacts, and logs for an organization. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setArtifactAndLogRetentionSettingsOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `days` | `number` | Yes | The number of days to retain checks, workflow runs, commit statuses, artifacts, and logs |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setArtifactAndLogRetentionSettingsRepository
+
+`actions.setArtifactAndLogRetentionSettingsRepository`
+
+Set artifact and log retention settings for a repository. Sets retention settings for checks, workflow runs, commit statuses, artifacts, and logs for a repository. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setArtifactAndLogRetentionSettingsRepository({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `days` | `number` | Yes | The number of days to retain checks, workflow runs, commit statuses, artifacts, and logs |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## setCustomLabelsForSelfHostedRunnerForOrg
+
+`actions.setCustomLabelsForSelfHostedRunnerForOrg`
+
+Set custom labels for a self-hosted runner for an organization. Remove all previous custom labels and set the new custom labels for a specific self-hosted runner configured in an organization. GitHub App permission: organization_self_hosted_runners (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setCustomLabelsForSelfHostedRunnerForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+| `labels` | `string[]` | Yes | The names of the custom labels to set for the runner. You can pass an empty array to remove all custom labels. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCustomLabelsForSelfHostedRunnerForRepo
+
+`actions.setCustomLabelsForSelfHostedRunnerForRepo`
+
+Set custom labels for a self-hosted runner for a repository. Remove all previous custom labels and set the new custom labels for a specific self-hosted runner configured in a repository. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setCustomLabelsForSelfHostedRunnerForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `runner_id` | `number \| string` | Yes | Unique identifier of the self-hosted runner. |
+| `labels` | `string[]` | Yes | The names of the custom labels to set for the runner. You can pass an empty array to remove all custom labels. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    type?: read-only | custom | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCustomOidcSubClaimForRepo
+
+`actions.setCustomOidcSubClaimForRepo`
+
+Set the customization template for an OIDC subject claim for a repository. Sets the customization template and `opt-in` or `opt-out` flag for an OpenID Connect (OIDC) subject claim for a repository. GitHub App permission: actions (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.actions.setCustomOidcSubClaimForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `use_default` | `boolean` | Yes | Whether to use the default template or not. If `true`, the `include_claim_keys` field is ignored. |
+| `include_claim_keys` | `string[]` | No | Array of unique strings. Each claim key can only contain alphanumeric characters and underscores. |
+| `use_immutable_subject` | `boolean` | No | Whether to opt in to the immutable OIDC subject claim format for this repository. When `true`, OIDC tokens will use a stable, repository-ID-based `sub` claim. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

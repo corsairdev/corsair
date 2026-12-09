@@ -1,0 +1,1374 @@
+---
+title: "Google Cloud API: Scheduler"
+sidebarTitle: "Scheduler"
+description: "Google Cloud API reference for Scheduler: 16 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## locations.get
+
+`scheduler.locations.get`
+
+Gets information about a location
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.get({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Resource name for the location. Format: `projects/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The friendly name for this location, typically a nearby city name. For example, "Tokyo". |
+| `labels` | `Record<string, string> \| null` | No | Cross-service attributes for the location. For example &#123;"cloud.googleapis.com/region": "us-east1"&#125; |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata. For example the available capacity at the given location. |
+| `name` | `string \| null` | No | Resource name for the location, which may vary between implementations. For example: `"projects/example-project/locations/us-east1"` |
+| `locationId` | `string \| null` | No | The canonical id for this location. For example: `"us-east1"`. |
+
+
+
+---
+
+## locations.getCmekConfig
+
+`scheduler.locations.getCmekConfig`
+
+Gets the Scheduler config in the project/region
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.getCmekConfig({ name: 'projects/demo-project/locations/us-central1/cmekConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The config name. For example: projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig Format: `projects/<id>/locations/<id>/cmekConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The config resource name which includes the project and location and must end in 'cmekConfig', in the format projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` |
+| `kmsKeyName` | `string \| null` | No | Optional. Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`, that will be used to encrypt Jobs in the region. Setting this as blank will turn off CMEK encryption. |
+
+
+
+---
+
+## locations.jobs.create
+
+`scheduler.locations.jobs.create`
+
+Creates a job
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	name: 'projects/demo-project/locations/us-central1/jobs/nightly-report',
+	schedule: '0 3 * * *',
+	timeZone: 'Etc/UTC',
+	httpTarget: { uri: 'https://example.com/report', httpMethod: 'POST' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The location name. For example: `projects/PROJECT_ID/locations/LOCATION_ID`. Format: `projects/<id>/locations/<id>`. |
+| `name` | `string` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `httpTarget` | `object` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `schedule` | `string` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `appEngineHttpTarget` | `object` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string,
+  data?: string,
+  attributes?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string,
+    serviceAccountEmail?: string
+  },
+  uri?: string,
+  oidcToken?: {
+    audience?: string,
+    serviceAccountEmail?: string
+  },
+  body?: string,
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string,
+  maxDoublings?: number,
+  maxRetryDuration?: string,
+  retryCount?: number,
+  minBackoffDuration?: string
+}
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string>,
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  body?: string,
+  appEngineRouting?: {
+    service?: string,
+    instance?: string,
+    host?: string,
+    version?: string
+  },
+  relativeUri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.delete
+
+`scheduler.locations.jobs.delete`
+
+Deletes a job
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.delete({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.jobs.get
+
+`scheduler.locations.jobs.get`
+
+Gets a job
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.get({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.list
+
+`scheduler.locations.jobs.list`
+
+Lists jobs (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The location name. For example: `projects/PROJECT_ID/locations/LOCATION_ID`. Format: `projects/<id>/locations/<id>`. |
+| `pageToken` | `string` | No | A token identifying a page of results the server will return. To request the first page results, page_token must be empty. To request the next page of results, page_token must be the value of next_page_token returned from the previous call to ListJobs. |
+| `pageSize` | `number` | No | Requested page size. The maximum page size is 500. If unspecified, the page size will be the maximum. Fewer jobs than requested might be returned, even if more jobs exist; use next_page_token to determine if more jobs exist. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token to retrieve next page of results. Pass this value in the page_token field in the subsequent call to ListJobs to retrieve the next page of results. If this is empty it indicates that there are no more results through which to paginate. The page token is valid for only 2 hours. |
+| `jobs` | `object[] \| null` | No | The list of jobs. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  state?: string | null,
+  name?: string | null,
+  pubsubTarget?: {
+    topicName?: string | null,
+    data?: string | null,
+    attributes?: Record<string, string> | null
+  } | null,
+  satisfiesPzs?: boolean | null,
+  scheduleTime?: string | null,
+  lastAttemptTime?: string | null,
+  httpTarget?: {
+    oauthToken?: {
+      scope?: string | null,
+      serviceAccountEmail?: string | null
+    } | null,
+    uri?: string | null,
+    oidcToken?: {
+      audience?: string | null,
+      serviceAccountEmail?: string | null
+    } | null,
+    body?: string | null,
+    httpMethod?: string | null,
+    headers?: Record<string, string> | null
+  } | null,
+  userUpdateTime?: string | null,
+  schedule?: string | null,
+  attemptDeadline?: string | null,
+  retryConfig?: {
+    maxBackoffDuration?: string | null,
+    maxDoublings?: number | null,
+    maxRetryDuration?: string | null,
+    retryCount?: number | null,
+    minBackoffDuration?: string | null
+  } | null,
+  status?: {
+    message?: string | null,
+    code?: number | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  appEngineHttpTarget?: {
+    headers?: Record<string, string> | null,
+    httpMethod?: string | null,
+    body?: string | null,
+    appEngineRouting?: {
+      service?: string | null,
+      instance?: string | null,
+      host?: string | null,
+      version?: string | null
+    } | null,
+    relativeUri?: string | null
+  } | null,
+  timeZone?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.patch
+
+`scheduler.locations.jobs.patch`
+
+Updates a job. If successful, the updated Job is returned
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.patch({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report', updateMask: 'schedule', schedule: '0 4 * * *' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `updateMask` | `string` | No | A mask used to specify which fields of the job are being updated. |
+| `body_name` | `string` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `httpTarget` | `object` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `schedule` | `string` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `appEngineHttpTarget` | `object` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string,
+  data?: string,
+  attributes?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string,
+    serviceAccountEmail?: string
+  },
+  uri?: string,
+  oidcToken?: {
+    audience?: string,
+    serviceAccountEmail?: string
+  },
+  body?: string,
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string,
+  maxDoublings?: number,
+  maxRetryDuration?: string,
+  retryCount?: number,
+  minBackoffDuration?: string
+}
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string>,
+  httpMethod?: HTTP_METHOD_UNSPECIFIED | POST | GET | HEAD | PUT | DELETE | PATCH | OPTIONS,
+  body?: string,
+  appEngineRouting?: {
+    service?: string,
+    instance?: string,
+    host?: string,
+    version?: string
+  },
+  relativeUri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.pause
+
+`scheduler.locations.jobs.pause`
+
+Pauses a job. If a job is paused then the system will stop executing the job until it is re-enabled via ResumeJob
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.pause({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `body` | `object` | No | Request message for PauseJob. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.resume
+
+`scheduler.locations.jobs.resume`
+
+Resume a job. This method reenables a job after it has been Job.State.PAUSED
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.resume({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `body` | `object` | No | Request message for ResumeJob. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.run
+
+`scheduler.locations.jobs.run`
+
+Forces a job to run now. When this method is called, Cloud Scheduler will dispatch the job, even if the job is already running
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.jobs.run({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `body` | `object` | No | Request message for forcing a job to run now using RunJob. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | Output only. State of the job. |
+| `name` | `string \| null` | No | Optionally caller-specified in CreateJob, after which it becomes output only. The job name. For example: `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`. * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]), hyphens (-), colons (:), or periods (.). For more information, see Identifying projects * `LOCATION_ID` is the canonical ID for the job's location. The list of available locations can be obtained by calling locations.list. For more information, see Cloud Scheduler locations. * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]), hyphens (-), or underscores (_). |
+| `pubsubTarget` | `object \| null` | No | Pub/Sub target. The job will be delivered by publishing a message to the given Pub/Sub topic. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Whether or not this Job satisfies the requirements of physical zone separation |
+| `scheduleTime` | `string \| null` | No | Output only. The next time the job is scheduled. Note that this may be a retry of a previously failed attempt or the next execution time according to the schedule. |
+| `lastAttemptTime` | `string \| null` | No | Output only. The time the last job attempt started. |
+| `httpTarget` | `object \| null` | No | Http target. The job will be pushed to the job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. A failure to receive a response constitutes a failed execution. For a redirected request, the response returned by the redirected request is considered. |
+| `userUpdateTime` | `string \| null` | No | Output only. The creation time of the job. |
+| `schedule` | `string \| null` | No | Required, except when used with UpdateJob. Describes the schedule on which the job will be executed. The schedule can be either of the following types: * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview) * English-like schedule As a general rule, execution `n + 1` of a job will not begin until execution `n` has finished. Cloud Scheduler will never allow two simultaneously outstanding executions. For example, this implies that if the `n+1`th execution is scheduled to run at 16:00 but the `n`th execution takes until 16:15, the `n+1`th execution will not start until `16:15`. |
+| `attemptDeadline` | `string \| null` | No | The deadline for job attempts. If the request handler does not respond by this deadline then the request is cancelled and the attempt is marked as a `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in execution logs. Cloud Scheduler will retry the job according to the RetryConfig. The default and the allowed values depend on the type of target: * For HTTP targets, the default is 3 minutes. |
+| `retryConfig` | `object \| null` | No | Settings that determine the retry behavior. For more information, see Retry jobs. By default, if a job does not complete successfully (meaning that an acknowledgement is not received from the handler, then it will be retried with exponential backoff according to the settings in RetryConfig. |
+| `status` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `appEngineHttpTarget` | `object \| null` | No | App Engine target. The job will be pushed to a job handler by means of an HTTP request via an http_method such as HTTP POST, HTTP GET, etc. The job is acknowledged by means of an HTTP response code in the range [200 - 299]. Error 503 is considered an App Engine system error instead of an application error. Requests returning error 503 will be retried regardless of retry configuration and not counted against retry counts. Any other response code, or a failure to receive a response before the deadline, constitutes a failed attempt. |
+| `timeZone` | `string \| null` | No | Specifies the time zone to be used in interpreting schedule. The value of this field must be a time zone name from the [tz database](http://en.wikipedia.org/wiki/Tz_database). Note that some time zones include a provision for daylight savings time. The rules for daylight saving time are determined by the chosen tz. For UTC use the string "utc". If a time zone is not specified, the default will be in UTC (also known as GMT). |
+| `description` | `string \| null` | No | Optionally caller-specified in CreateJob or UpdateJob. A human-readable description for the job. This string must not contain more than 500 characters. |
+
+<AccordionGroup>
+<Accordion title="pubsubTarget full type">
+
+```text
+{
+  topicName?: string | null,
+  data?: string | null,
+  attributes?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="httpTarget full type">
+
+```text
+{
+  oauthToken?: {
+    scope?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  uri?: string | null,
+  oidcToken?: {
+    audience?: string | null,
+    serviceAccountEmail?: string | null
+  } | null,
+  body?: string | null,
+  httpMethod?: string | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retryConfig full type">
+
+```text
+{
+  maxBackoffDuration?: string | null,
+  maxDoublings?: number | null,
+  maxRetryDuration?: string | null,
+  retryCount?: number | null,
+  minBackoffDuration?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appEngineHttpTarget full type">
+
+```text
+{
+  headers?: Record<string, string> | null,
+  httpMethod?: string | null,
+  body?: string | null,
+  appEngineRouting?: {
+    service?: string | null,
+    instance?: string | null,
+    host?: string | null,
+    version?: string | null
+  } | null,
+  relativeUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.list
+
+`scheduler.locations.list`
+
+Lists information about the supported locations for this service. This method lists locations based on the resource scope provided in the ListLocationsRequest.name field: * **Global locations**: If `name` is empty, the method lists the public locations available to all projects. * **Project-specific locations**: If `name` follows the format `projects/{project}`, the method lists locations... (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.list({ name: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The resource that owns the locations collection, if applicable. Format: `projects/<id>`. |
+| `pageSize` | `number` | No | The maximum number of results to return. If not set, the service selects a default. |
+| `pageToken` | `string` | No | A page token received from the `next_page_token` field in the response. Send that page token to receive the subsequent page. |
+| `filter` | `string` | No | A filter to narrow down results to a preferred subset. The filtering language accepts strings like `"displayName=tokyo"`, and is documented in more detail in [AIP-160](https://google.aip.dev/160). |
+| `extraLocationTypes` | `string[]` | No | Optional. Do not use this field unless explicitly documented otherwise. This is primarily for internal usage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | A list of locations that matches the specified filter in the request. |
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  displayName?: string | null,
+  labels?: Record<string, string> | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  locationId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.cancel
+
+`scheduler.locations.operations.cancel`
+
+Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.operations.cancel({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be cancelled. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+| `body` | `object` | No | The request message for Operations.CancelOperation. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.operations.delete
+
+`scheduler.locations.operations.delete`
+
+Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.operations.delete({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be deleted. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## locations.operations.get
+
+`scheduler.locations.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.list
+
+`scheduler.locations.operations.list`
+
+Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.operations.list({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation's parent resource. Format: `projects/<id>/locations/<id>`. |
+| `pageToken` | `string` | No | The standard list page token. |
+| `filter` | `string` | No | The standard list filter. |
+| `pageSize` | `number` | No | The standard list page size. |
+| `returnPartialSuccess` | `boolean` | No | When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `"projects/example/locations/-"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+| `operations` | `object[] \| null` | No | A list of operations that matches the specified filter in the request. |
+| `unreachable` | `string[] \| null` | No | Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  done?: boolean | null,
+  name?: string | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  metadata?: Record<string, any> | null,
+  response?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.updateCmekConfig
+
+`scheduler.locations.updateCmekConfig`
+
+Initializes or Updates the a scheduler config
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.scheduler.locations.updateCmekConfig({ name: 'projects/demo-project/locations/us-central1/cmekConfig', updateMask: 'kmsKeyName', kmsKeyName: 'projects/demo-project/locations/us-central1/keyRings/app/cryptoKeys/data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Identifier. The config resource name which includes the project and location and must end in 'cmekConfig', in the format projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` Format: `projects/&lt;id&gt;/locations/&lt;id&gt;/cmekConfig`. |
+| `updateMask` | `string` | No | Optional. List of fields to be updated in this request. |
+| `body_name` | `string` | No | Identifier. The config resource name which includes the project and location and must end in 'cmekConfig', in the format projects/PROJECT_ID/locations/LOCATION_ID/cmekConfig` |
+| `kmsKeyName` | `string` | No | Optional. Resource name of the Cloud KMS key, of the form `projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_ID/cryptoKeys/KEY_ID`, that will be used to encrypt Jobs in the region. Setting this as blank will turn off CMEK encryption. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

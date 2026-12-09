@@ -1,0 +1,2407 @@
+---
+title: "AWS API: S3, part 2 of 2"
+sidebarTitle: "S3 (2/2)"
+description: "AWS API reference for S3, part 2 of 2: 38 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `s3.listParts` to `s3.writeGetObjectResponse`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listParts
+
+`s3.listParts`
+
+Lists the parts that have been uploaded for a specific multipart upload. To use this operation, you must provide the upload ID in the request. You obtain this uploadID by sending the initiate multipart upload request through CreateMultipartUpload.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.s3.listParts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket to which the parts are being uploaded. Directory buckets - When you use this operation with a directory bucket, you must use vi… |
+| `Key` | `string` | Yes | Object key for which the multipart upload was initiated. |
+| `MaxParts` | `number` | No | Sets the maximum number of parts to return. |
+| `PartNumberMarker` | `string` | No | Specifies the part after which listing should begin. Only parts with higher part numbers will be listed. |
+| `UploadId` | `string` | Yes | Upload ID identifying the multipart upload whose parts are being listed. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `SSECustomerAlgorithm` | `string` | No | The server-side encryption (SSE) algorithm used to encrypt the object. |
+| `SSECustomerKey` | `string` | No | The server-side encryption (SSE) customer managed key. This parameter is needed only when the object was created using a checksum algorithm. |
+| `SSECustomerKeyMD5` | `string` | No | The MD5 server-side encryption (SSE) customer managed key. This parameter is needed only when the object was created using a checksum algorithm. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AbortDate` | `string \| null` | No | If the bucket has a lifecycle rule configured with an action to abort incomplete multipart uploads and the prefix in the lifecycle rule matches the ob… ISO 8601 date-time. |
+| `AbortRuleId` | `string \| null` | No | This header is returned along with the x-amz-abort-date header. |
+| `Bucket` | `string \| null` | No | The name of the bucket to which the multipart upload was initiated. Does not return the access point ARN or access point alias if used. |
+| `Key` | `string \| null` | No | Object key for which the multipart upload was initiated. |
+| `UploadId` | `string \| null` | No | Upload ID identifying the multipart upload whose parts are being listed. |
+| `PartNumberMarker` | `string \| null` | No | Specifies the part after which listing should begin. Only parts with higher part numbers will be listed. |
+| `NextPartNumberMarker` | `string \| null` | No | When a list is truncated, this element specifies the last part in the list, as well as the value to use for the part-number-marker request parameter i… |
+| `MaxParts` | `number \| null` | No | Maximum number of parts that were allowed in the response. |
+| `IsTruncated` | `boolean \| null` | No | Indicates whether the returned list of parts is truncated. A true value indicates that the list was truncated. |
+| `Parts` | `object[] \| null` | No | Container for elements related to a particular part. A response can contain zero or more Part elements. |
+| `Initiator` | `object \| null` | No | Container element that identifies who initiated the multipart upload. |
+| `Owner` | `object \| null` | No | Container element that identifies the object owner, after the object is created. |
+| `StorageClass` | `string \| null` | No | The class of storage used to store the uploaded object. Directory buckets - Directory buckets only support EXPRESS_ONEZONE (the S3 Express One Zone st… One of: STANDARD, REDUCED_REDUNDANCY, STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER, DEEP_ARCHIVE, OUTPOSTS, GLACIER_IR, SNOW, EXPRESS_ONEZONE, FSX_OPENZFS, FSX_ONTAP, AWS_BACKUP_WARM, AWS_BACKUP_LOW_COST_WARM. |
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+| `ChecksumAlgorithm` | `string \| null` | No | The algorithm that was used to create a checksum of the object. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ChecksumType` | `string \| null` | No | The checksum type, which determines how part-level checksums are combined to create an object-level checksum for multipart objects. One of: COMPOSITE, FULL_OBJECT. |
+| `VersionId` | `string \| null` | No | Version ID of the object. Returns the Version ID of the object for the listed parts, if bucket versioning is enabled. |
+
+<AccordionGroup>
+<Accordion title="Parts full type">
+
+```text
+(
+  {
+    PartNumber?: number | null,
+    LastModified?: string | null,
+    ETag?: string | null,
+    Size?: number | null,
+    ChecksumCRC32?: string | null,
+    ChecksumCRC32C?: string | null,
+    ChecksumCRC64NVME?: string | null,
+    ChecksumSHA1?: string | null,
+    ChecksumSHA256?: string | null,
+    ChecksumSHA512?: string | null,
+    ChecksumMD5?: string | null,
+    ChecksumXXHASH64?: string | null,
+    ChecksumXXHASH3?: string | null,
+    ChecksumXXHASH128?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Initiator full type">
+
+```text
+{
+  ID?: string | null,
+  DisplayName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Owner full type">
+
+```text
+{
+  DisplayName?: string | null,
+  ID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putBucketAbac
+
+`s3.putBucketAbac`
+
+Sets the attribute-based access control (ABAC) property of the general purpose bucket. You must have s3:PutBucketABAC permission to perform this action. When you enable ABAC, you can use tags for access control on your buckets.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketAbac({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the general purpose bucket. |
+| `ContentMD5` | `string` | No | The MD5 hash of the PutBucketAbac request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SD… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm that you want Amazon S3 to use to create the checksum. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The Amazon Web Services account ID of the general purpose bucket's owner. |
+| `AbacStatus` | `object` | Yes | The ABAC status of the general purpose bucket. When ABAC is enabled for the general purpose bucket, you can use tags to manage access to the general p… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AbacStatus full type">
+
+```text
+{
+  Status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketAccelerateConfiguration
+
+`s3.putBucketAccelerateConfiguration`
+
+This operation is not supported for directory buckets. Sets the accelerate configuration of an existing bucket. Amazon S3 Transfer Acceleration is a bucket-level feature that enables you to perform faster data transfers to Amazon S3.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketAccelerateConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket for which the accelerate configuration is set. |
+| `AccelerateConfiguration` | `object` | Yes | Container for setting the transfer acceleration state. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AccelerateConfiguration full type">
+
+```text
+{
+  Status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketAcl
+
+`s3.putBucketAcl`
+
+End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025, the request will receive an HTTP 405 (Method Not Allowed) error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.s3.putBucketAcl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ACL` | `string` | No | The canned ACL to apply to the bucket. One of: private, public-read, public-read-write, authenticated-read. |
+| `AccessControlPolicy` | `object` | No | Contains the elements that set the ACL permissions for an object per grantee. |
+| `Bucket` | `string` | Yes | The bucket to which to apply the ACL. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. This header must be used as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `GrantFullControl` | `string` | No | Allows grantee the read, write, read ACP, and write ACP permissions on the bucket. |
+| `GrantRead` | `string` | No | Allows grantee to list the objects in the bucket. |
+| `GrantReadACP` | `string` | No | Allows grantee to read the bucket ACL. |
+| `GrantWrite` | `string` | No | Allows grantee to create new objects in the bucket. For the bucket and object owners of existing objects, also allows deletions and overwrites of thos… |
+| `GrantWriteACP` | `string` | No | Allows grantee to write the ACL for the applicable bucket. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AccessControlPolicy full type">
+
+```text
+{
+  Grants?: {
+    Grantee?: {
+      DisplayName?: string,
+      EmailAddress?: string,
+      ID?: string,
+      URI?: string,
+      Type: string
+    },
+    Permission?: string
+  }[],
+  Owner?: {
+    DisplayName?: string,
+    ID?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketAnalyticsConfiguration
+
+`s3.putBucketAnalyticsConfiguration`
+
+This operation is not supported for directory buckets. Sets an analytics configuration for the bucket (specified by the analytics configuration ID). You can have up to 1,000 analytics configurations per bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketAnalyticsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket to which an analytics configuration is stored. |
+| `Id` | `string` | Yes | The ID that identifies the analytics configuration. |
+| `AnalyticsConfiguration` | `object` | Yes | The configuration and any analyses for the analytics filter. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AnalyticsConfiguration full type">
+
+```text
+{
+  Id: string,
+  Filter?: {
+    Prefix?: string,
+    Tag?: {
+      Key: string,
+      Value: string
+    },
+    And?: {
+      Prefix?: string,
+      Tags?: {
+        Key: string,
+        Value: string
+      }[]
+    }
+  },
+  StorageClassAnalysis: {
+    DataExport?: {
+      OutputSchemaVersion: string,
+      Destination: {
+        S3BucketDestination: {
+          Format: string,
+          BucketAccountId?: string,
+          Bucket: string,
+          Prefix?: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketCors
+
+`s3.putBucketCors`
+
+This operation is not supported for directory buckets. Sets the cors configuration for your bucket. If the configuration exists, Amazon S3 replaces it. To use this operation, you must be allowed to perform the s3:PutBucketCORS action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketCors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | Specifies the bucket impacted by the corsconfiguration. |
+| `CORSConfiguration` | `object` | Yes | Describes the cross-origin access configuration for objects in an Amazon S3 bucket. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. This header must be used as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CORSConfiguration full type">
+
+```text
+{
+  CORSRules: {
+    ID?: string,
+    AllowedHeaders?: string[],
+    AllowedMethods: string[],
+    AllowedOrigins: string[],
+    ExposeHeaders?: string[],
+    MaxAgeSeconds?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketDefaultStorageClass
+
+`s3.putBucketDefaultStorageClass`
+
+This operation is not supported for directory buckets. Sets the default storage class of the general purpose bucket. Amazon S3 uses the default storage class for new objects that you write to the bucket without the x-amz-storage-class request header.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketDefaultStorageClass({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the general purpose bucket. |
+| `ContentMD5` | `string` | No | The MD5 hash of the PutBucketDefaultStorageClass request body. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm that you want Amazon S3 to use to create the checksum. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The Amazon Web Services account ID of the general purpose bucket's owner. |
+| `DefaultStorageClassConfiguration` | `object` | Yes | The configuration that specifies the default storage class of the general purpose bucket. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DefaultStorageClassConfiguration full type">
+
+```text
+{
+  DefaultStorageClass: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketEncryption
+
+`s3.putBucketEncryption`
+
+This operation configures default encryption and Amazon S3 Bucket Keys for an existing bucket. You can also block encryption types using this operation. Directory buckets - For directory buckets, you must make requests for this API operation to the Regional endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketEncryption({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | Specifies default encryption for a bucket using server-side encryption with different key options. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the server-side encryption configuration. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ServerSideEncryptionConfiguration` | `object` | Yes | — |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ServerSideEncryptionConfiguration full type">
+
+```text
+{
+  Rules: {
+    ApplyServerSideEncryptionByDefault?: {
+      SSEAlgorithm: string,
+      KMSMasterKeyID?: string
+    },
+    BucketKeyEnabled?: boolean,
+    BlockedEncryptionTypes?: {
+      EncryptionType?: string[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketIntelligentTieringConfiguration
+
+`s3.putBucketIntelligentTieringConfiguration`
+
+This operation is not supported for directory buckets. Puts a S3 Intelligent-Tiering configuration to the specified bucket. You can have up to 1,000 S3 Intelligent-Tiering configurations per bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketIntelligentTieringConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket whose configuration you want to modify or retrieve. |
+| `Id` | `string` | Yes | The ID used to identify the S3 Intelligent-Tiering configuration. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `IntelligentTieringConfiguration` | `object` | Yes | Container for S3 Intelligent-Tiering configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IntelligentTieringConfiguration full type">
+
+```text
+{
+  Id: string,
+  Filter?: {
+    Prefix?: string,
+    Tag?: {
+      Key: string,
+      Value: string
+    },
+    And?: {
+      Prefix?: string,
+      Tags?: {
+        Key: string,
+        Value: string
+      }[]
+    }
+  },
+  Status: string,
+  Tierings: {
+    Days: number,
+    AccessTier: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketInventoryConfiguration
+
+`s3.putBucketInventoryConfiguration`
+
+This implementation of the PUT action adds an S3 Inventory configuration (identified by the inventory ID) to the bucket. You can have up to 1,000 inventory configurations per bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketInventoryConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket where the inventory configuration will be stored. |
+| `Id` | `string` | Yes | The ID used to identify the inventory configuration. |
+| `InventoryConfiguration` | `object` | Yes | Specifies the inventory configuration. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InventoryConfiguration full type">
+
+```text
+{
+  Destination: {
+    S3BucketDestination: {
+      AccountId?: string,
+      Bucket: string,
+      Format: string,
+      Prefix?: string,
+      Encryption?: {
+        SSES3?: {
+        },
+        SSEKMS?: {
+          KeyId: string
+        }
+      }
+    }
+  },
+  IsEnabled: boolean,
+  Filter?: {
+    Prefix: string
+  },
+  Id: string,
+  IncludedObjectVersions: string,
+  OptionalFields?: string[],
+  Schedule: {
+    Frequency: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketLifecycleConfiguration
+
+`s3.putBucketLifecycleConfiguration`
+
+Creates a new lifecycle configuration for the bucket or replaces an existing lifecycle configuration. Keep in mind that this will overwrite an existing lifecycle configuration, so if you want to retain any configuration details, they must be included in the new lifecycle configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.s3.putBucketLifecycleConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket for which to set the configuration. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `LifecycleConfiguration` | `object` | No | Container for lifecycle rules. You can add as many as 1,000 rules. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `TransitionDefaultMinimumObjectSize` | `string` | No | Indicates which default minimum object size behavior is applied to the lifecycle configuration. One of: varies_by_storage_class, all_storage_classes_128K. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LifecycleConfiguration full type">
+
+```text
+{
+  Rules: {
+    Expiration?: {
+      Date?: string | number | Date,
+      Days?: number,
+      ExpiredObjectDeleteMarker?: boolean
+    },
+    ID?: string,
+    Prefix?: string,
+    Filter?: {
+      Prefix?: string,
+      Tag?: {
+        Key: string,
+        Value: string
+      },
+      ObjectSizeGreaterThan?: number,
+      ObjectSizeLessThan?: number,
+      And?: {
+        Prefix?: string,
+        Tags?: {
+          Key: string,
+          Value: string
+        }[],
+        ObjectSizeGreaterThan?: number,
+        ObjectSizeLessThan?: number
+      }
+    },
+    Status: string,
+    Transitions?: {
+      Date?: string | number | Date,
+      Days?: number,
+      StorageClass?: string
+    }[],
+    NoncurrentVersionTransitions?: {
+      NoncurrentDays?: number,
+      StorageClass?: string,
+      NewerNoncurrentVersions?: number
+    }[],
+    NoncurrentVersionExpiration?: {
+      NoncurrentDays?: number,
+      NewerNoncurrentVersions?: number
+    },
+    AbortIncompleteMultipartUpload?: {
+      DaysAfterInitiation?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitionDefaultMinimumObjectSize` | `string \| null` | No | Indicates which default minimum object size behavior is applied to the lifecycle configuration. One of: varies_by_storage_class, all_storage_classes_128K. |
+
+
+
+---
+
+## putBucketLogging
+
+`s3.putBucketLogging`
+
+End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025, the request will receive an HTTP 405 (Method Not Allowed) error.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketLogging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket for which to set the logging parameters. |
+| `BucketLoggingStatus` | `object` | Yes | Container for logging status information. |
+| `ContentMD5` | `string` | No | The MD5 hash of the PutBucketLogging request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="BucketLoggingStatus full type">
+
+```text
+{
+  LoggingEnabled?: {
+    TargetBucket: string,
+    TargetGrants?: {
+      Grantee?: {
+        DisplayName?: string,
+        EmailAddress?: string,
+        ID?: string,
+        URI?: string,
+        Type: string
+      },
+      Permission?: string
+    }[],
+    TargetPrefix: string,
+    TargetObjectKeyFormat?: {
+      SimplePrefix?: {
+      },
+      PartitionedPrefix?: {
+        PartitionDateSource?: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketMetricsConfiguration
+
+`s3.putBucketMetricsConfiguration`
+
+Sets a metrics configuration (specified by the metrics configuration ID) for the bucket. You can have up to 1,000 metrics configurations per bucket. If you're updating an existing metrics configuration, note that this is a full replacement of the existing metrics configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketMetricsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket for which the metrics configuration is set. |
+| `Id` | `string` | Yes | The ID used to identify the metrics configuration. The ID has a 64 character limit and can only contain letters, numbers, periods, dashes, and undersc… |
+| `MetricsConfiguration` | `object` | Yes | Specifies the metrics configuration. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MetricsConfiguration full type">
+
+```text
+{
+  Id: string,
+  Filter?: {
+    Prefix?: string,
+    Tag?: {
+      Key: string,
+      Value: string
+    },
+    AccessPointArn?: string,
+    And?: {
+      Prefix?: string,
+      Tags?: {
+        Key: string,
+        Value: string
+      }[],
+      AccessPointArn?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketNotificationConfiguration
+
+`s3.putBucketNotificationConfiguration`
+
+This operation is not supported for directory buckets. Enables notifications of specified events for a bucket. For more information about event notifications, see Configuring Event Notifications. Using this API, you can replace an existing notification configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketNotificationConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket. |
+| `NotificationConfiguration` | `object` | Yes | — |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `SkipDestinationValidation` | `boolean` | No | Skips validation of Amazon SQS, Amazon SNS, and Lambda destinations. True or false value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="NotificationConfiguration full type">
+
+```text
+{
+  TopicConfigurations?: {
+    Id?: string,
+    TopicArn: string,
+    Events: string[],
+    Filter?: {
+      Key?: {
+        FilterRules?: {
+          Name?: string,
+          Value?: string
+        }[]
+      }
+    }
+  }[],
+  QueueConfigurations?: {
+    Id?: string,
+    QueueArn: string,
+    Events: string[],
+    Filter?: {
+      Key?: {
+        FilterRules?: {
+          Name?: string,
+          Value?: string
+        }[]
+      }
+    }
+  }[],
+  LambdaFunctionConfigurations?: {
+    Id?: string,
+    LambdaFunctionArn: string,
+    Events: string[],
+    Filter?: {
+      Key?: {
+        FilterRules?: {
+          Name?: string,
+          Value?: string
+        }[]
+      }
+    }
+  }[],
+  EventBridgeConfiguration?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketOwnershipControls
+
+`s3.putBucketOwnershipControls`
+
+This operation is not supported for directory buckets. Creates or modifies OwnershipControls for an Amazon S3 bucket. To use this operation, you must have the s3:PutBucketOwnershipControls permission. For more information about Amazon S3 permissions, see Specifying permissions in a policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketOwnershipControls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket whose OwnershipControls you want to set. |
+| `ContentMD5` | `string` | No | The MD5 hash of the OwnershipControls request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Service… |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `OwnershipControls` | `object` | Yes | The OwnershipControls (BucketOwnerEnforced, BucketOwnerPreferred, or ObjectWriter) that you want to apply to this Amazon S3 bucket. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OwnershipControls full type">
+
+```text
+{
+  Rules: {
+    ObjectOwnership: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketPolicy
+
+`s3.putBucketPolicy`
+
+Applies an Amazon S3 bucket policy to an Amazon S3 bucket. Directory buckets - For directory buckets, you must make requests for this API operation to the Regional endpoint. These endpoints support path-style requests in the format https://s3express-control.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.s3.putBucketPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket. Directory buckets - When you use this operation with a directory bucket, you must use path-style requests in the format https:… |
+| `ContentMD5` | `string` | No | The MD5 hash of the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this field… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ConfirmRemoveSelfBucketAccess` | `boolean` | No | Set this parameter to true to confirm that you want to remove your permissions to change this bucket policy in the future. |
+| `Policy` | `string` | Yes | The bucket policy as a JSON document. For directory buckets, the only IAM action supported in the bucket policy is s3express:CreateSession. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketReplication
+
+`s3.putBucketReplication`
+
+This operation is not supported for directory buckets. Creates a replication configuration or replaces an existing one. For more information, see Replication in the Amazon S3 User Guide . Specify the replication configuration in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketReplication({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. You must use this header as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ReplicationConfiguration` | `object` | Yes | — |
+| `Token` | `string` | No | A token to allow Object Lock to be enabled for an existing bucket. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ReplicationConfiguration full type">
+
+```text
+{
+  Role: string,
+  Rules: {
+    ID?: string,
+    Priority?: number,
+    Prefix?: string,
+    Filter?: {
+      Prefix?: string,
+      Tag?: {
+        Key: string,
+        Value: string
+      },
+      And?: {
+        Prefix?: string,
+        Tags?: {
+          Key: string,
+          Value: string
+        }[],
+        Not?: {
+          Prefix?: string,
+          Tag?: {
+            Key: string,
+            Value: string
+          },
+          Or?: {
+            Prefixes?: string[],
+            Tags?: {
+              Key: string,
+              Value: string
+            }[]
+          }
+        }
+      },
+      Not?: {
+        Prefix?: string,
+        Tag?: {
+          Key: string,
+          Value: string
+        },
+        Or?: {
+          Prefixes?: string[],
+          Tags?: {
+            Key: string,
+            Value: string
+          }[]
+        }
+      }
+    },
+    Status: string,
+    SourceSelectionCriteria?: {
+      SseKmsEncryptedObjects?: {
+        Status: string
+      },
+      ReplicaModifications?: {
+        Status: string
+      }
+    },
+    ExistingObjectReplication?: {
+      Status: string
+    },
+    Destination: {
+      Bucket: string,
+      Account?: string,
+      StorageClass?: string,
+      AccessControlTranslation?: {
+        Owner: string
+      },
+      EncryptionConfiguration?: {
+        ReplicaKmsKeyID?: string,
+        UseSourceMultiRegionKey?: {
+          Status: string
+        }
+      },
+      ReplicationTime?: {
+        Status: string,
+        Time: {
+          Minutes?: number
+        }
+      },
+      Metrics?: {
+        Status: string,
+        EventThreshold?: {
+          Minutes?: number
+        }
+      }
+    },
+    DeleteMarkerReplication?: {
+      Status?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketRequestPayment
+
+`s3.putBucketRequestPayment`
+
+This operation is not supported for directory buckets. Sets the request payment configuration for a bucket. By default, the bucket owner pays for downloads from the bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketRequestPayment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. You must use this header as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `RequestPaymentConfiguration` | `object` | Yes | Container for Payer. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="RequestPaymentConfiguration full type">
+
+```text
+{
+  Payer: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketTagging
+
+`s3.putBucketTagging`
+
+This operation is not supported for directory buckets. Sets the tags for a general purpose bucket if attribute based access control (ABAC) is not enabled for the bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketTagging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. You must use this header as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `Tagging` | `object` | Yes | Container for the TagSet and Tag elements. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tagging full type">
+
+```text
+{
+  TagSet: {
+    Key: string,
+    Value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketVersioning
+
+`s3.putBucketVersioning`
+
+This operation is not supported for directory buckets. When you enable versioning on a bucket for the first time, it might take a short amount of time for the change to be fully propagated.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketVersioning({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name. |
+| `ContentMD5` | `string` | No | &gt;The Base64 encoded 128-bit MD5 digest of the data. You must use this header as a message integrity check to verify that the request body was not corr… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `MFA` | `string` | No | The concatenation of the authentication device's serial number, a space, and the value that is displayed on your authentication device. |
+| `VersioningConfiguration` | `object` | Yes | Container for setting the versioning state. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VersioningConfiguration full type">
+
+```text
+{
+  MFADelete?: string,
+  Status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putBucketWebsite
+
+`s3.putBucketWebsite`
+
+This operation is not supported for directory buckets. Sets the configuration of the website that is specified in the website subresource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putBucketWebsite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. You must use this header as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the request when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `WebsiteConfiguration` | `object` | Yes | Container for the request. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="WebsiteConfiguration full type">
+
+```text
+{
+  ErrorDocument?: {
+    Key: string
+  },
+  IndexDocument?: {
+    Suffix: string
+  },
+  RedirectAllRequestsTo?: {
+    HostName: string,
+    Protocol?: string
+  },
+  RoutingRules?: {
+    Condition?: {
+      HttpErrorCodeReturnedEquals?: string,
+      KeyPrefixEquals?: string
+    },
+    Redirect: {
+      HostName?: string,
+      HttpRedirectCode?: string,
+      Protocol?: string,
+      ReplaceKeyPrefixWith?: string,
+      ReplaceKeyWith?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putObject
+
+`s3.putObject`
+
+End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025, the request will receive an HTTP 405 (Method Not Allowed) error.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObject({
+	Bucket: 'my-bucket',
+	Key: 'notes/hello.txt',
+	Body: { text: 'hello', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ACL` | `string` | No | The canned ACL to apply to the object. For more information, see Canned ACL in the Amazon S3 User Guide . One of: private, public-read, public-read-write, authenticated-read, aws-exec-read, bucket-owner-read, bucket-owner-full-control. |
+| `Body` | `string \| object \| custom` | No | Object data. The content: a string (sent as UTF-8 text), &#123;text&#125;, &#123;base64&#125; for binary, or &#123;url&#125; to send a public file. |
+| `Bucket` | `string` | Yes | The bucket name to which the PUT action was initiated. Directory buckets - When you use this operation with a directory bucket, you must use virtual-h… |
+| `CacheControl` | `string` | No | Can be used to specify caching behavior along the request/reply chain. |
+| `ContentDisposition` | `string` | No | Specifies presentational information for the object. For more information, see https://www.rfc-editor.org/rfc/rfc6266#section-4. |
+| `ContentEncoding` | `string` | No | Specifies what content encodings have been applied to the object and thus what decoding mechanisms must be applied to obtain the media-type referenced… |
+| `ContentLanguage` | `string` | No | The language the content is in. |
+| `ContentLength` | `number` | No | Size of the body in bytes. This parameter is useful when the size of the body cannot be determined automatically. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the message (without the headers) according to RFC 1864. |
+| `ContentType` | `string` | No | A standard MIME type describing the format of the contents. For more information, see https://www.rfc-editor.org/rfc/rfc9110.html#name-content-type. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ChecksumCRC32` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC32C` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC64NVME` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA1` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA256` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA512` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumMD5` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH64` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH3` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH128` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `Expires` | `string` | No | The date and time at which the object is no longer cacheable. For more information, see https://www.rfc-editor.org/rfc/rfc7234#section-5.3. |
+| `IfMatch` | `string` | No | Uploads the object only if the ETag (entity tag) value provided during the WRITE operation matches the ETag of the object in S3. |
+| `IfNoneMatch` | `string` | No | Uploads the object only if the object key name does not already exist in the bucket specified. |
+| `GrantFullControl` | `string` | No | Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the object. This functionality is not supported for directory buckets. |
+| `GrantRead` | `string` | No | Allows grantee to read the object data and its metadata. This functionality is not supported for directory buckets. |
+| `GrantReadACP` | `string` | No | Allows grantee to read the object ACL. This functionality is not supported for directory buckets. |
+| `GrantWriteACP` | `string` | No | Allows grantee to write the ACL for the applicable object. This functionality is not supported for directory buckets. |
+| `Key` | `string` | Yes | Object key for which the PUT action was initiated. |
+| `WriteOffsetBytes` | `number` | No | Specifies the offset for appending data to existing objects in bytes. The offset must be equal to the size of the existing object being appended to. |
+| `Metadata` | `Record<string, string>` | No | A map of metadata to store with the object in S3. |
+| `ServerSideEncryption` | `string` | No | The server-side encryption algorithm that was used when you store this object in Amazon S3 or Amazon FSx. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `StorageClass` | `string` | No | If you don't specify a storage class, Amazon S3 uses the bucket's default storage class, which is STANDARD unless you set a different default. One of: STANDARD, REDUCED_REDUNDANCY, STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER, DEEP_ARCHIVE, OUTPOSTS, GLACIER_IR, SNOW, EXPRESS_ONEZONE, FSX_OPENZFS, FSX_ONTAP, AWS_BACKUP_WARM, AWS_BACKUP_LOW_COST_WARM. |
+| `WebsiteRedirectLocation` | `string` | No | If the bucket is configured as a website, redirects requests for this object to another object in the same bucket or to an external URL. |
+| `SSECustomerAlgorithm` | `string` | No | Specifies the algorithm to use when encrypting the object (for example, AES256). This functionality is not supported for directory buckets. |
+| `SSECustomerKey` | `string` | No | Specifies the customer-provided encryption key for Amazon S3 to use in encrypting data. |
+| `SSECustomerKeyMD5` | `string` | No | Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321. |
+| `SSEKMSKeyId` | `string` | No | Specifies the KMS key ID (Key ID, Key ARN, or Key Alias) to use for object encryption. |
+| `SSEKMSEncryptionContext` | `string` | No | Specifies the Amazon Web Services KMS Encryption Context as an additional encryption context to use for object encryption. |
+| `BucketKeyEnabled` | `boolean` | No | Specifies whether Amazon S3 should use an S3 Bucket Key for object encryption with server-side encryption using Key Management Service (KMS) keys (SSE… |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `Tagging` | `string` | No | The tag-set for the object. The tag-set must be encoded as URL Query parameters. |
+| `ObjectLockMode` | `string` | No | The Object Lock mode that you want to apply to this object. This functionality is not supported for directory buckets. One of: GOVERNANCE, COMPLIANCE. |
+| `ObjectLockRetainUntilDate` | `string \| number \| Date` | No | The date and time when you want this object's Object Lock to expire. Must be formatted as a timestamp parameter. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ObjectLockLegalHoldStatus` | `string` | No | Specifies whether a legal hold will be applied to this object. One of: ON, OFF. |
+| `ObjectLockEventHold` | `string` | No | Specifies the event hold status to apply to this object. Set to ON to enable or OFF to disable. One of: ON, OFF. |
+| `ObjectLockEventHoldDurationDays` | `number` | No | Specifies the event hold duration in days to apply to this object. You cannot specify a duration in both days and years. |
+| `ObjectLockEventHoldDurationYears` | `number` | No | Specifies the event hold duration in years to apply to this object. You cannot specify a duration in both days and years. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+string | {
+  text: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Expiration` | `string \| null` | No | If the expiration is configured for the object (see PutBucketLifecycleConfiguration) in the Amazon S3 User Guide , the response includes this header. |
+| `ETag` | `string \| null` | No | Entity tag for the uploaded object. General purpose buckets - To ensure that data is not corrupted traversing the network, for objects where the ETag… |
+| `ChecksumCRC32` | `string \| null` | No | The Base64 encoded, 32-bit CRC32 checksum of the object. This checksum is only present if the checksum was uploaded with the object. |
+| `ChecksumCRC32C` | `string \| null` | No | The Base64 encoded, 32-bit CRC32C checksum of the object. This checksum is only present if the checksum was uploaded with the object. |
+| `ChecksumCRC64NVME` | `string \| null` | No | The Base64 encoded, 64-bit CRC64NVME checksum of the object. This header is present if the object was uploaded with the CRC64NVME checksum algorithm,… |
+| `ChecksumSHA1` | `string \| null` | No | The Base64 encoded, 160-bit SHA1 digest of the object. This checksum is only present if the checksum was uploaded with the object. |
+| `ChecksumSHA256` | `string \| null` | No | The Base64 encoded, 256-bit SHA256 digest of the object. This checksum is only present if the checksum was uploaded with the object. |
+| `ChecksumSHA512` | `string \| null` | No | The Base64 encoded, 512-bit SHA512 digest of the object. This header is present if the object was uploaded with the SHA512 checksum algorithm. |
+| `ChecksumMD5` | `string \| null` | No | The Base64 encoded, 128-bit MD5 digest of the object. This header is present if the object was uploaded with the MD5 checksum algorithm. |
+| `ChecksumXXHASH64` | `string \| null` | No | The Base64 encoded, 64-bit XXHASH64 checksum of the object. This header is present if the object was uploaded with the XXHASH64 checksum algorithm. |
+| `ChecksumXXHASH3` | `string \| null` | No | The Base64 encoded, 64-bit XXHASH3 checksum of the object. This header is present if the object was uploaded with the XXHASH3 checksum algorithm. |
+| `ChecksumXXHASH128` | `string \| null` | No | The Base64 encoded, 128-bit XXHASH128 checksum of the object. This header is present if the object was uploaded with the XXHASH128 checksum algorithm.… |
+| `ChecksumType` | `string \| null` | No | This header specifies the checksum type of the object, which determines how part-level checksums are combined to create an object-level checksum for m… One of: COMPOSITE, FULL_OBJECT. |
+| `ServerSideEncryption` | `string \| null` | No | The server-side encryption algorithm used when you store this object in Amazon S3 or Amazon FSx. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `VersionId` | `string \| null` | No | Version ID of the object. If you enable versioning for a bucket, Amazon S3 automatically generates a unique version ID for the object being stored. |
+| `SSECustomerAlgorithm` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to confirm the encryption algor… |
+| `SSECustomerKeyMD5` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to provide the round-trip messa… |
+| `SSEKMSKeyId` | `string \| null` | No | If present, indicates the ID of the KMS key that was used for object encryption. |
+| `SSEKMSEncryptionContext` | `string \| null` | No | If present, indicates the Amazon Web Services KMS Encryption Context to use for object encryption. |
+| `BucketKeyEnabled` | `boolean \| null` | No | Indicates whether the uploaded object uses an S3 Bucket Key for server-side encryption with Key Management Service (KMS) keys (SSE-KMS). |
+| `Size` | `number \| null` | No | The size of the object in bytes. This value is only be present if you append to an object. |
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectAcl
+
+`s3.putObjectAcl`
+
+End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs). If you attempt to use an Email Grantee ACL in a request after October 1, 2025, the request will receive an HTTP 405 (Method Not Allowed) error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.s3.putObjectAcl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ACL` | `string` | No | The canned ACL to apply to the object. For more information, see Canned ACL. One of: private, public-read, public-read-write, authenticated-read, aws-exec-read, bucket-owner-read, bucket-owner-full-control. |
+| `AccessControlPolicy` | `object` | No | Contains the elements that set the ACL permissions for an object per grantee. |
+| `Bucket` | `string` | Yes | The bucket name that contains the object to which you want to attach the ACL. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the data. This header must be used as a message integrity check to verify that the request body was not corru… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `GrantFullControl` | `string` | No | Allows grantee the read, write, read ACP, and write ACP permissions on the bucket. This functionality is not supported for Amazon S3 on Outposts. |
+| `GrantRead` | `string` | No | Allows grantee to list the objects in the bucket. This functionality is not supported for Amazon S3 on Outposts. |
+| `GrantReadACP` | `string` | No | Allows grantee to read the bucket ACL. This functionality is not supported for Amazon S3 on Outposts. |
+| `GrantWrite` | `string` | No | Allows grantee to create new objects in the bucket. For the bucket and object owners of existing objects, also allows deletions and overwrites of thos… |
+| `GrantWriteACP` | `string` | No | Allows grantee to write the ACL for the applicable bucket. This functionality is not supported for Amazon S3 on Outposts. |
+| `Key` | `string` | Yes | Key for which the PUT action was initiated. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `VersionId` | `string` | No | Version ID used to reference a specific version of the object. This functionality is not supported for directory buckets. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AccessControlPolicy full type">
+
+```text
+{
+  Grants?: {
+    Grantee?: {
+      DisplayName?: string,
+      EmailAddress?: string,
+      ID?: string,
+      URI?: string,
+      Type: string
+    },
+    Permission?: string
+  }[],
+  Owner?: {
+    DisplayName?: string,
+    ID?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectAnnotation
+
+`s3.putObjectAnnotation`
+
+Attaches an annotation to an Amazon S3 object. An annotation is a named payload of 1 byte to 1 MiB that you can associate with a specific object or object version. Each object can have up to 1,000 annotations.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObjectAnnotation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket that contains the object. |
+| `Key` | `string` | Yes | The object key. |
+| `VersionId` | `string` | No | The version ID of the object to attach the annotation to. |
+| `AnnotationName` | `string` | Yes | The name of the annotation. Length Constraints: Minimum length of 1. Maximum length of 512 bytes. |
+| `AnnotationPayload` | `string \| object \| custom` | Yes | The annotation payload. Must be between 1 byte and 1 MiB in size, and must be valid UTF-8 encoded text. The content: a string (sent as UTF-8 text), &#123;text&#125;, &#123;base64&#125; for binary, or &#123;url&#125; to send a public file. |
+| `ObjectIfMatch` | `string` | No | If specified, the operation only succeeds if the object's ETag matches the provided value. |
+| `ChecksumAlgorithm` | `string` | No | The checksum algorithm to use. Supported values: CRC32, CRC32C, CRC64NVME, SHA1, SHA256, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ChecksumCRC32` | `string` | No | Base64-encoded CRC32 checksum of the annotation payload. |
+| `ChecksumCRC32C` | `string` | No | Base64-encoded CRC32C checksum of the annotation payload. |
+| `ChecksumCRC64NVME` | `string` | No | Base64-encoded CRC64NVME checksum of the annotation payload. |
+| `ChecksumSHA1` | `string` | No | Base64-encoded SHA1 checksum of the annotation payload. |
+| `ChecksumSHA256` | `string` | No | Base64-encoded SHA256 checksum of the annotation payload. |
+| `ChecksumSHA512` | `string` | No | Base64-encoded SHA512 checksum of the annotation payload. |
+| `ChecksumMD5` | `string` | No | Base64-encoded MD5 checksum of the annotation payload. |
+| `ChecksumXXHASH64` | `string` | No | Base64-encoded XXHASH64 checksum of the annotation payload. |
+| `ChecksumXXHASH3` | `string` | No | Base64-encoded XXHASH3 checksum of the annotation payload. |
+| `ChecksumXXHASH128` | `string` | No | Base64-encoded XXHASH128 checksum of the annotation payload. |
+| `ContentMD5` | `string` | No | Base64-encoded MD5 digest of the message. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the bucket is owned by a different account, the request fails with an HTTP 403 (Access Denied) error. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AnnotationPayload full type">
+
+```text
+string | {
+  text: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Key` | `string \| null` | No | The object key. |
+| `AnnotationName` | `string \| null` | No | The name of the annotation. |
+| `ObjectVersionId` | `string \| null` | No | The version ID of the object that the annotation was attached to. |
+| `ETag` | `string \| null` | No | The entity tag of the annotation. |
+| `ChecksumCRC32` | `string \| null` | No | The CRC32 checksum of the stored annotation. |
+| `ChecksumCRC32C` | `string \| null` | No | The CRC32C checksum of the stored annotation. |
+| `ChecksumCRC64NVME` | `string \| null` | No | The CRC64NVME checksum of the stored annotation. |
+| `ChecksumSHA1` | `string \| null` | No | The SHA1 checksum of the stored annotation. |
+| `ChecksumSHA256` | `string \| null` | No | The SHA256 checksum of the stored annotation. |
+| `ChecksumSHA512` | `string \| null` | No | The SHA512 checksum of the stored annotation. |
+| `ChecksumMD5` | `string \| null` | No | The MD5 checksum of the stored annotation. |
+| `ChecksumXXHASH64` | `string \| null` | No | The XXHASH64 checksum of the stored annotation. |
+| `ChecksumXXHASH3` | `string \| null` | No | The XXHASH3 checksum of the stored annotation. |
+| `ChecksumXXHASH128` | `string \| null` | No | The XXHASH128 checksum of the stored annotation. |
+| `ChecksumType` | `string \| null` | No | The type of checksum used. One of: COMPOSITE, FULL_OBJECT. |
+| `ServerSideEncryption` | `string \| null` | No | The server-side encryption algorithm used to encrypt the annotation. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectLegalHold
+
+`s3.putObjectLegalHold`
+
+This operation is not supported for directory buckets. Applies a legal hold configuration to the specified object. For more information, see Locking Objects. This functionality is not supported for Amazon S3 on Outposts. You must URL encode any signed header values that contain spaces.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObjectLegalHold({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name containing the object that you want to place a legal hold on. |
+| `Key` | `string` | Yes | The key name for the object that you want to place a legal hold on. |
+| `LegalHold` | `object` | No | Container element for the legal hold configuration you want to apply to the specified object. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `VersionId` | `string` | No | The version ID of the object that you want to place a legal hold on. |
+| `ContentMD5` | `string` | No | The MD5 hash for the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this fiel… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="LegalHold full type">
+
+```text
+{
+  Status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectLockConfiguration
+
+`s3.putObjectLockConfiguration`
+
+This operation is not supported for directory buckets. Places an Object Lock configuration on the specified bucket. The rule specified in the Object Lock configuration will be applied by default to every new object placed in the specified bucket. For more information, see Locking Objects.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObjectLockConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket whose Object Lock configuration you want to create or replace. |
+| `ObjectLockConfiguration` | `object` | No | The Object Lock configuration that you want to apply to the specified bucket. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `Token` | `string` | No | A token to allow Object Lock to be enabled for an existing bucket. |
+| `ContentMD5` | `string` | No | The MD5 hash for the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this fiel… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ObjectLockConfiguration full type">
+
+```text
+{
+  ObjectLockEnabled?: string,
+  Rule?: {
+    DefaultRetention?: {
+      Mode?: string,
+      Days?: number,
+      Years?: number,
+      DefaultEventHold?: {
+        Days?: number,
+        Years?: number
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectRetention
+
+`s3.putObjectRetention`
+
+This operation is not supported for directory buckets. Places an Object Retention configuration on an object. For more information, see Locking Objects. Users or accounts require the s3:PutObjectRetention permission in order to place an Object Retention configuration on objects.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObjectRetention({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name that contains the object you want to apply this Object Retention configuration to. |
+| `Key` | `string` | Yes | The key name for the object that you want to apply this Object Retention configuration to. |
+| `Retention` | `object` | No | The container element for the Object Retention configuration. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `VersionId` | `string` | No | The version ID for the object that you want to apply this Object Retention configuration to. |
+| `BypassGovernanceRetention` | `boolean` | No | Indicates whether this action should bypass Governance-mode restrictions. |
+| `ContentMD5` | `string` | No | The MD5 hash for the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this fiel… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Retention full type">
+
+```text
+{
+  Mode?: string,
+  RetainUntilDate?: string | number | Date,
+  EventHold?: string,
+  EventHoldDuration?: {
+    Days?: number,
+    Years?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## putObjectTagging
+
+`s3.putObjectTagging`
+
+This operation is not supported for directory buckets. Sets the supplied tag-set to an object that already exists in a bucket. A tag is a key-value pair. For more information, see Object Tagging.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.putObjectTagging({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name containing the object. Access points - When you use this action with an access point for general purpose buckets, you must provide the… |
+| `Key` | `string` | Yes | Name of the object key. |
+| `VersionId` | `string` | No | The versionId of the object that the tag-set will be added to. |
+| `ContentMD5` | `string` | No | The MD5 hash for the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this fiel… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `Tagging` | `object` | Yes | Container for the TagSet and Tag elements |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `RequestPayer` | `string` | No | Confirms that the requester knows that she or he will be charged for the tagging object request. One of: requester. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tagging full type">
+
+```text
+{
+  TagSet: {
+    Key: string,
+    Value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VersionId` | `string \| null` | No | The versionId of the object the tag-set was added to. |
+
+
+
+---
+
+## putPublicAccessBlock
+
+`s3.putPublicAccessBlock`
+
+This operation is not supported for directory buckets. Creates or modifies the PublicAccessBlock configuration for an Amazon S3 bucket. To use this operation, you must have the s3:PutBucketPublicAccessBlock permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.s3.putPublicAccessBlock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket whose PublicAccessBlock configuration you want to set. |
+| `ContentMD5` | `string` | No | The MD5 hash of the PutPublicAccessBlock request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Serv… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `PublicAccessBlockConfiguration` | `object` | Yes | The PublicAccessBlock configuration that you want to apply to this Amazon S3 bucket. You can enable the configuration options in any combination. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PublicAccessBlockConfiguration full type">
+
+```text
+{
+  BlockPublicAcls?: boolean,
+  IgnorePublicAcls?: boolean,
+  BlockPublicPolicy?: boolean,
+  RestrictPublicBuckets?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## renameObject
+
+`s3.renameObject`
+
+Renames an existing object in a directory bucket that uses the S3 Express One Zone storage class. You can use RenameObject by specifying an existing object’s name as the source and the new name of the object as the destination within the same directory bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.renameObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name of the directory bucket containing the object. |
+| `Key` | `string` | Yes | Key name of the object to rename. |
+| `RenameSource` | `string` | Yes | Specifies the source for the rename operation. The value must be URL encoded. |
+| `DestinationIfMatch` | `string` | No | Renames the object only if the ETag (entity tag) value provided during the operation matches the ETag of the object in S3. |
+| `DestinationIfNoneMatch` | `string` | No | Renames the object only if the destination does not already exist in the specified directory bucket. |
+| `DestinationIfModifiedSince` | `string \| number \| Date` | No | Renames the object if the destination exists and if it has been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `DestinationIfUnmodifiedSince` | `string \| number \| Date` | No | Renames the object if it hasn't been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `SourceIfMatch` | `string` | No | Renames the object if the source exists and if its entity tag (ETag) matches the specified ETag. |
+| `SourceIfNoneMatch` | `string` | No | Renames the object if the source exists and if its entity tag (ETag) is different than the specified ETag. |
+| `SourceIfModifiedSince` | `string \| number \| Date` | No | Renames the object if the source exists and if it has been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `SourceIfUnmodifiedSince` | `string \| number \| Date` | No | Renames the object if the source exists and hasn't been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ClientToken` | `string` | No | A unique string with a max of 64 ASCII characters in the ASCII range of 33 - 126. RenameObject supports idempotency using a client token. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## restoreObject
+
+`s3.restoreObject`
+
+This operation is not supported for directory buckets. Restores an archived copy of an object back into Amazon S3 This functionality is not supported for Amazon S3 on Outposts.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.restoreObject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name containing the object to restore. Access points - When you use this action with an access point for general purpose buckets, you must… |
+| `Key` | `string` | Yes | Object key for which the action was initiated. |
+| `VersionId` | `string` | No | VersionId used to reference a specific version of the object. |
+| `RestoreRequest` | `object` | No | — |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="RestoreRequest full type">
+
+```text
+{
+  Days?: number,
+  GlacierJobParameters?: {
+    Tier: string
+  },
+  Type?: string,
+  Tier?: string,
+  Description?: string,
+  SelectParameters?: {
+    InputSerialization: {
+      CSV?: {
+        FileHeaderInfo?: string,
+        Comments?: string,
+        QuoteEscapeCharacter?: string,
+        RecordDelimiter?: string,
+        FieldDelimiter?: string,
+        QuoteCharacter?: string,
+        AllowQuotedRecordDelimiter?: boolean
+      },
+      CompressionType?: string,
+      JSON?: {
+        Type?: string
+      },
+      Parquet?: {
+      }
+    },
+    ExpressionType: string,
+    Expression: string,
+    OutputSerialization: {
+      CSV?: {
+        QuoteFields?: string,
+        QuoteEscapeCharacter?: string,
+        RecordDelimiter?: string,
+        FieldDelimiter?: string,
+        QuoteCharacter?: string
+      },
+      JSON?: {
+        RecordDelimiter?: string
+      }
+    }
+  },
+  OutputLocation?: {
+    S3?: {
+      BucketName: string,
+      Prefix: string,
+      Encryption?: {
+        EncryptionType: string,
+        KMSKeyId?: string,
+        KMSContext?: string
+      },
+      CannedACL?: string,
+      AccessControlList?: {
+        Grantee?: {
+          DisplayName?: string,
+          EmailAddress?: string,
+          ID?: string,
+          URI?: string,
+          Type: string
+        },
+        Permission?: string
+      }[],
+      Tagging?: {
+        TagSet: {
+          Key: string,
+          Value: string
+        }[]
+      },
+      UserMetadata?: {
+        Name?: string,
+        Value?: string
+      }[],
+      StorageClass?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+| `RestoreOutputPath` | `string \| null` | No | Indicates the path in the provided S3 output location where Select results will be restored to. |
+
+
+
+---
+
+## updateBucketMetadataAnnotationTableConfiguration
+
+`s3.updateBucketMetadataAnnotationTableConfiguration`
+
+Updates the annotation table configuration for an Amazon S3 bucket's metadata configuration. Use this operation to enable or disable the annotation table, or to update its associated IAM role.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.updateBucketMetadataAnnotationTableConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the bucket whose annotation table configuration to update. |
+| `ContentMD5` | `string` | No | Base64-encoded MD5 digest of the message body. |
+| `ChecksumAlgorithm` | `string` | No | Checksum algorithm for the request payload. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `AnnotationTableConfiguration` | `object` | Yes | The annotation table configuration updates to apply. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AnnotationTableConfiguration full type">
+
+```text
+{
+  ConfigurationState: string,
+  EncryptionConfiguration?: {
+    SseAlgorithm: string,
+    KmsKeyArn?: string
+  },
+  Role?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateBucketMetadataInventoryTableConfiguration
+
+`s3.updateBucketMetadataInventoryTableConfiguration`
+
+Enables or disables a live inventory table for an S3 Metadata configuration on a general purpose bucket. For more information, see Accelerating data discovery with S3 Metadata in the Amazon S3 User Guide . Permissions To use this operation, you must have the following permissions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.updateBucketMetadataInventoryTableConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The general purpose bucket that corresponds to the metadata configuration that you want to enable or disable an inventory table for. |
+| `ContentMD5` | `string` | No | The Content-MD5 header for the inventory table configuration. |
+| `ChecksumAlgorithm` | `string` | No | The checksum algorithm to use with your inventory table configuration. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `InventoryTableConfiguration` | `object` | Yes | The contents of your inventory table configuration. |
+| `ExpectedBucketOwner` | `string` | No | The expected owner of the general purpose bucket that corresponds to the metadata table configuration that you want to enable or disable an inventory… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InventoryTableConfiguration full type">
+
+```text
+{
+  ConfigurationState: string,
+  EncryptionConfiguration?: {
+    SseAlgorithm: string,
+    KmsKeyArn?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateBucketMetadataJournalTableConfiguration
+
+`s3.updateBucketMetadataJournalTableConfiguration`
+
+Enables or disables journal table record expiration for an S3 Metadata configuration on a general purpose bucket. For more information, see Accelerating data discovery with S3 Metadata in the Amazon S3 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.updateBucketMetadataJournalTableConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The general purpose bucket that corresponds to the metadata configuration that you want to enable or disable journal table record expiration for. |
+| `ContentMD5` | `string` | No | The Content-MD5 header for the journal table configuration. |
+| `ChecksumAlgorithm` | `string` | No | The checksum algorithm to use with your journal table configuration. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `JournalTableConfiguration` | `object` | Yes | The contents of your journal table configuration. |
+| `ExpectedBucketOwner` | `string` | No | The expected owner of the general purpose bucket that corresponds to the metadata table configuration that you want to enable or disable journal table… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="JournalTableConfiguration full type">
+
+```text
+{
+  RecordExpiration: {
+    Expiration: string,
+    Days?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateObjectEncryption
+
+`s3.updateObjectEncryption`
+
+This operation is not supported for directory buckets or Amazon S3 on Outposts buckets. Updates the server-side encryption type of an existing encrypted object in a general purpose bucket.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.updateObjectEncryption({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The name of the general purpose bucket that contains the specified object key name. |
+| `Key` | `string` | Yes | The key name of the object that you want to update the server-side encryption type for. |
+| `VersionId` | `string` | No | The version ID of the object that you want to update the server-side encryption type for. |
+| `ObjectEncryption` | `object` | Yes | The updated server-side encryption type for this object. The UpdateObjectEncryption operation supports the SSE-S3 and SSE-KMS encryption types. Exactly one of: SSEKMS. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide doesn't match the actual owner of the bucket, the request fails with t… |
+| `ContentMD5` | `string` | No | The MD5 hash for the request body. For requests made using the Amazon Web Services Command Line Interface (CLI) or Amazon Web Services SDKs, this fiel… |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use an Amazon Web Services SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ObjectEncryption full type">
+
+```text
+{
+  SSEKMS?: {
+    KMSKeyArn: string,
+    BucketKeyEnabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+
+
+
+---
+
+## uploadPart
+
+`s3.uploadPart`
+
+Uploads a part in a multipart upload. In this operation, you provide new data as a part of an object in your request. However, you have an option to specify your existing Amazon S3 object as a data source for the part you are uploading.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.uploadPart({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Body` | `string \| object \| custom` | No | Object data. The content: a string (sent as UTF-8 text), &#123;text&#125;, &#123;base64&#125; for binary, or &#123;url&#125; to send a public file. |
+| `Bucket` | `string` | Yes | The name of the bucket to which the multipart upload was initiated. |
+| `ContentLength` | `number` | No | Size of the body in bytes. This parameter is useful when the size of the body cannot be determined automatically. |
+| `ContentMD5` | `string` | No | The Base64 encoded 128-bit MD5 digest of the part data. This parameter is auto-populated when using the command from the CLI. |
+| `ChecksumAlgorithm` | `string` | No | Indicates the algorithm used to create the checksum for the object when you use the SDK. One of: CRC32, CRC32C, SHA1, SHA256, CRC64NVME, SHA512, MD5, XXHASH64, XXHASH3, XXHASH128. |
+| `ChecksumCRC32` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC32C` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC64NVME` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA1` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA256` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA512` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumMD5` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH64` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH3` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH128` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `Key` | `string` | Yes | Object key for which the multipart upload was initiated. |
+| `PartNumber` | `number` | Yes | Part number of part being uploaded. This is a positive integer between 1 and 10,000. |
+| `UploadId` | `string` | Yes | Upload ID identifying the multipart upload whose part is being uploaded. |
+| `SSECustomerAlgorithm` | `string` | No | Specifies the algorithm to use when encrypting the object (for example, AES256). This functionality is not supported for directory buckets. |
+| `SSECustomerKey` | `string` | No | Specifies the customer-provided encryption key for Amazon S3 to use in encrypting data. |
+| `SSECustomerKeyMD5` | `string` | No | Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected bucket owner. If the account ID that you provide does not match the actual owner of the bucket, the request fails with… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+string | {
+  text: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerSideEncryption` | `string \| null` | No | The server-side encryption algorithm used when you store this object in Amazon S3 or Amazon FSx. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `ETag` | `string \| null` | No | Entity tag for the uploaded object. |
+| `ChecksumCRC32` | `string \| null` | No | The Base64 encoded, 32-bit CRC32 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumCRC32C` | `string \| null` | No | The Base64 encoded, 32-bit CRC32C checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumCRC64NVME` | `string \| null` | No | The Base64 encoded, 64-bit CRC64NVME checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumSHA1` | `string \| null` | No | The Base64 encoded, 160-bit SHA1 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumSHA256` | `string \| null` | No | The Base64 encoded, 256-bit SHA256 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumSHA512` | `string \| null` | No | The Base64 encoded, 512-bit SHA512 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumMD5` | `string \| null` | No | The Base64 encoded, 128-bit MD5 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumXXHASH64` | `string \| null` | No | The Base64 encoded, 64-bit XXHASH64 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumXXHASH3` | `string \| null` | No | The Base64 encoded, 64-bit XXHASH3 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `ChecksumXXHASH128` | `string \| null` | No | The Base64 encoded, 128-bit XXHASH128 checksum of the part. This will only be present if the checksum was provided in the request. |
+| `SSECustomerAlgorithm` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to confirm the encryption algor… |
+| `SSECustomerKeyMD5` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to provide the round-trip messa… |
+| `SSEKMSKeyId` | `string \| null` | No | If present, indicates the ID of the KMS key that was used for object encryption. |
+| `BucketKeyEnabled` | `boolean \| null` | No | Indicates whether the multipart upload uses an S3 Bucket Key for server-side encryption with Key Management Service (KMS) keys (SSE-KMS). |
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+| `VersionId` | `string \| null` | No | Version ID of the object. Returns the Version ID of the object for the uploaded part, if bucket versioning is enabled. |
+
+
+
+---
+
+## uploadPartCopy
+
+`s3.uploadPartCopy`
+
+Uploads a part by copying data from an existing object as data source. To specify the data source, you add the request header x-amz-copy-source in your request. To specify a byte range, you add the request header x-amz-copy-source-range in your request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.uploadPartCopy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Bucket` | `string` | Yes | The bucket name. Directory buckets - When you use this operation with a directory bucket, you must use virtual-hosted-style requests in the format Buc… |
+| `CopySource` | `string` | Yes | Specifies the source object for the copy operation. You specify the value in one of two formats, depending on whether you want to access the source ob… |
+| `CopySourceIfMatch` | `string` | No | Copies the object if its entity tag (ETag) matches the specified tag. |
+| `CopySourceIfModifiedSince` | `string \| number \| Date` | No | Copies the object if it has been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `CopySourceIfNoneMatch` | `string` | No | Copies the object if its entity tag (ETag) is different than the specified ETag. |
+| `CopySourceIfUnmodifiedSince` | `string \| number \| Date` | No | Copies the object if it hasn't been modified since the specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `CopySourceRange` | `string` | No | The range of bytes to copy from the source object. The range value must use the form bytes=first-last, where the first and last are the zero-based byt… |
+| `Key` | `string` | Yes | Object key for which the multipart upload was initiated. |
+| `PartNumber` | `number` | Yes | Part number of part being copied. This is a positive integer between 1 and 10,000. |
+| `UploadId` | `string` | Yes | Upload ID identifying the multipart upload whose part is being copied. |
+| `SSECustomerAlgorithm` | `string` | No | Specifies the algorithm to use when encrypting the object (for example, AES256). |
+| `SSECustomerKey` | `string` | No | Specifies the customer-provided encryption key for Amazon S3 to use in encrypting data. |
+| `SSECustomerKeyMD5` | `string` | No | Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321. |
+| `CopySourceSSECustomerAlgorithm` | `string` | No | Specifies the algorithm to use when decrypting the source object (for example, AES256). |
+| `CopySourceSSECustomerKey` | `string` | No | Specifies the customer-provided encryption key for Amazon S3 to use to decrypt the source object. |
+| `CopySourceSSECustomerKeyMD5` | `string` | No | Specifies the 128-bit MD5 digest of the encryption key according to RFC 1321. |
+| `RequestPayer` | `string` | No | One of: requester. |
+| `ExpectedBucketOwner` | `string` | No | The account ID of the expected destination bucket owner. If the account ID that you provide does not match the actual owner of the destination bucket,… |
+| `ExpectedSourceBucketOwner` | `string` | No | The account ID of the expected source bucket owner. If the account ID that you provide does not match the actual owner of the source bucket, the reque… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CopySourceVersionId` | `string \| null` | No | The version of the source object that was copied, if you have enabled versioning on the source bucket. |
+| `CopyPartResult` | `object \| null` | No | Container for all response elements. |
+| `ServerSideEncryption` | `string \| null` | No | The server-side encryption algorithm used when you store this object in Amazon S3 or Amazon FSx. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `SSECustomerAlgorithm` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to confirm the encryption algor… |
+| `SSECustomerKeyMD5` | `string \| null` | No | If server-side encryption with a customer-provided encryption key was requested, the response will include this header to provide the round-trip messa… |
+| `SSEKMSKeyId` | `string \| null` | No | If present, indicates the ID of the KMS key that was used for object encryption. |
+| `BucketKeyEnabled` | `boolean \| null` | No | Indicates whether the multipart upload uses an S3 Bucket Key for server-side encryption with Key Management Service (KMS) keys (SSE-KMS). |
+| `RequestCharged` | `string \| null` | No | One of: requester. |
+| `VersionId` | `string \| null` | No | Version ID of the object. Returns the Version ID of the object for the copied part, if bucket versioning is enabled. |
+
+<AccordionGroup>
+<Accordion title="CopyPartResult full type">
+
+```text
+{
+  ETag?: string | null,
+  LastModified?: string | null,
+  ChecksumCRC32?: string | null,
+  ChecksumCRC32C?: string | null,
+  ChecksumCRC64NVME?: string | null,
+  ChecksumSHA1?: string | null,
+  ChecksumSHA256?: string | null,
+  ChecksumSHA512?: string | null,
+  ChecksumMD5?: string | null,
+  ChecksumXXHASH64?: string | null,
+  ChecksumXXHASH3?: string | null,
+  ChecksumXXHASH128?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## writeGetObjectResponse
+
+`s3.writeGetObjectResponse`
+
+This operation is not supported for directory buckets. Passes transformed objects to a GetObject operation when using Object Lambda access points. For information about Object Lambda access points, see Transforming objects with Object Lambda access points in the Amazon S3 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.s3.writeGetObjectResponse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestRoute` | `string` | Yes | Route prefix to the HTTP URL generated. |
+| `RequestToken` | `string` | Yes | A single use encrypted token that maps WriteGetObjectResponse to the end user GetObject request. |
+| `Body` | `string \| object \| custom` | No | The object data. The content: a string (sent as UTF-8 text), &#123;text&#125;, &#123;base64&#125; for binary, or &#123;url&#125; to send a public file. |
+| `StatusCode` | `number` | No | The integer status code for an HTTP response of a corresponding GetObject request. The following is a list of status codes. |
+| `ErrorCode` | `string` | No | A string that uniquely identifies an error condition. Returned in the tag of the error XML response for a corresponding GetObject call. |
+| `ErrorMessage` | `string` | No | Contains a generic description of the error condition. Returned in the tag of the error XML response for a corresponding GetObject call. |
+| `AcceptRanges` | `string` | No | Indicates that a range of bytes was specified. |
+| `CacheControl` | `string` | No | Specifies caching behavior along the request/reply chain. |
+| `ContentDisposition` | `string` | No | Specifies presentational information for the object. |
+| `ContentEncoding` | `string` | No | Specifies what content encodings have been applied to the object and thus what decoding mechanisms must be applied to obtain the media-type referenced… |
+| `ContentLanguage` | `string` | No | The language the content is in. |
+| `ContentLength` | `number` | No | The size of the content body in bytes. |
+| `ContentRange` | `string` | No | The portion of the object returned in the response. |
+| `ContentType` | `string` | No | A standard MIME type describing the format of the object data. |
+| `ChecksumCRC32` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC32C` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumCRC64NVME` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA1` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA256` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumSHA512` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumMD5` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH64` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH3` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `ChecksumXXHASH128` | `string` | No | This header can be used as a data integrity check to verify that the data received is the same data that was originally sent. |
+| `DeleteMarker` | `boolean` | No | Specifies whether an object stored in Amazon S3 is (true) or is not (false) a delete marker. |
+| `ETag` | `string` | No | An opaque identifier assigned by a web server to a specific version of a resource found at a URL. |
+| `Expires` | `string` | No | The date and time at which the object is no longer cacheable. |
+| `Expiration` | `string` | No | If the object expiration is configured (see PUT Bucket lifecycle), the response includes this header. |
+| `LastModified` | `string \| number \| Date` | No | The date and time that the object was last modified. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `MissingMeta` | `number` | No | Set to the number of metadata entries not returned in x-amz-meta headers. |
+| `Metadata` | `Record<string, string>` | No | A map of metadata to store with the object in S3. |
+| `ObjectLockMode` | `string` | No | Indicates whether an object stored in Amazon S3 has Object Lock enabled. For more information about S3 Object Lock, see Object Lock. One of: GOVERNANCE, COMPLIANCE. |
+| `ObjectLockLegalHoldStatus` | `string` | No | Indicates whether an object stored in Amazon S3 has an active legal hold. One of: ON, OFF. |
+| `ObjectLockRetainUntilDate` | `string \| number \| Date` | No | The date and time when Object Lock is configured to expire. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `PartsCount` | `number` | No | The count of parts this object has. |
+| `ReplicationStatus` | `string` | No | Indicates if request involves bucket that is either a source or destination in a Replication rule. One of: COMPLETE, PENDING, FAILED, REPLICA, COMPLETED. |
+| `RequestCharged` | `string` | No | One of: requester. |
+| `Restore` | `string` | No | Provides information about object restoration operation and expiration time of the restored object copy. |
+| `ServerSideEncryption` | `string` | No | The server-side encryption algorithm used when storing requested object in Amazon S3 or Amazon FSx. One of: AES256, aws:fsx, aws:backup, aws:kms, aws:kms:dsse. |
+| `SSECustomerAlgorithm` | `string` | No | Encryption algorithm used if server-side encryption with a customer-provided encryption key was specified for object stored in Amazon S3. |
+| `SSEKMSKeyId` | `string` | No | If present, specifies the ID (Key ID, Key ARN, or Key Alias) of the Amazon Web Services Key Management Service (Amazon Web Services KMS) symmetric enc… |
+| `SSECustomerKeyMD5` | `string` | No | 128-bit MD5 digest of customer-provided encryption key used in Amazon S3 to encrypt data stored in S3. |
+| `StorageClass` | `string` | No | Provides storage class information of the object. Amazon S3 returns this header for all objects except for S3 Standard storage class objects. One of: STANDARD, REDUCED_REDUNDANCY, STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER, DEEP_ARCHIVE, OUTPOSTS, GLACIER_IR, SNOW, EXPRESS_ONEZONE, FSX_OPENZFS, FSX_ONTAP, AWS_BACKUP_WARM, AWS_BACKUP_LOW_COST_WARM. |
+| `TagCount` | `number` | No | The number of tags, if any, on the object. |
+| `VersionId` | `string` | No | An ID used to reference a specific version of the object. |
+| `BucketKeyEnabled` | `boolean` | No | Indicates whether the object stored in Amazon S3 uses an S3 bucket key for server-side encryption with Amazon Web Services KMS (SSE-KMS). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+string | {
+  text: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | custom | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

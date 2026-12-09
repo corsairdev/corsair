@@ -1,0 +1,2090 @@
+---
+title: "AWS API: Lambda, part 2 of 2"
+sidebarTitle: "Lambda (2/2)"
+description: "AWS API reference for Lambda, part 2 of 2: 25 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `lambda.putFunctionCodeSigningConfig` to `lambda.updateFunctionUrlConfig`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## putFunctionCodeSigningConfig
+
+`lambda.putFunctionCodeSigningConfig`
+
+Update the code signing configuration for the function. Changes to the code signing configuration take effect the next time a user tries to deploy a code package to the function.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putFunctionCodeSigningConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CodeSigningConfigArn` | `string` | Yes | The The Amazon Resource Name (ARN) of the code signing configuration. |
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name - MyFunction. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CodeSigningConfigArn` | `string \| null` | No | The The Amazon Resource Name (ARN) of the code signing configuration. |
+| `FunctionName` | `string \| null` | No | The name or ARN of the Lambda function. Name formats Function name - MyFunction. |
+
+
+
+---
+
+## putFunctionConcurrency
+
+`lambda.putFunctionConcurrency`
+
+Sets the maximum number of simultaneous executions for a Lambda Event Function, and reserves capacity for that concurrency level. Concurrency settings apply to the function as a whole, including all published versions and the unpublished version.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putFunctionConcurrency({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `ReservedConcurrentExecutions` | `number` | Yes | The number of simultaneous executions to reserve for the function. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedConcurrentExecutions` | `number \| null` | No | The number of concurrent executions that are reserved for this function. For more information, see Managing Lambda reserved concurrency. |
+
+
+
+---
+
+## putFunctionEventInvokeConfig
+
+`lambda.putFunctionEventInvokeConfig`
+
+Configures options for asynchronous invocation on a function, version, or alias. If a configuration already exists for a function, version, or alias, this operation overwrites it. If you exclude any settings, they are removed.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putFunctionEventInvokeConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function, version, or alias. Name formats Function name - my-function (name-only), my-function:v1 (with alias). |
+| `Qualifier` | `string` | No | A version number or alias name. |
+| `MaximumRetryAttempts` | `number` | No | The maximum number of times to retry when the function returns an error. |
+| `MaximumEventAgeInSeconds` | `number` | No | The maximum age of a request that Lambda sends to a function for processing. |
+| `DestinationConfig` | `object` | No | A destination for events after they have been sent to a function for processing. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string
+  },
+  OnFailure?: {
+    Destination?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LastModified` | `string \| null` | No | The date and time that the configuration was last updated. ISO 8601 date-time. |
+| `FunctionArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the function. |
+| `MaximumRetryAttempts` | `number \| null` | No | The maximum number of times to retry when the function returns an error. |
+| `MaximumEventAgeInSeconds` | `number \| null` | No | The maximum age of a request that Lambda sends to a function for processing. |
+| `DestinationConfig` | `object \| null` | No | A destination for events after they have been sent to a function for processing. |
+
+<AccordionGroup>
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string | null
+  } | null,
+  OnFailure?: {
+    Destination?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putFunctionRecursionConfig
+
+`lambda.putFunctionRecursionConfig`
+
+Sets the recursive loop detection configuration for a Lambda Event Function. When you configure a Lambda function to output to the same service or resource that invokes the function, it's possible to create an infinite recursive loop.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putFunctionRecursionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `RecursiveLoop` | `string` | Yes | If you set your function's recursive loop detection configuration to Allow, Lambda doesn't take any action when it detects your function being invoked… One of: Allow, Terminate. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecursiveLoop` | `string \| null` | No | The status of your function's recursive loop detection configuration. One of: Allow, Terminate. |
+
+
+
+---
+
+## putFunctionScalingConfig
+
+`lambda.putFunctionScalingConfig`
+
+Sets the scaling configuration for a Lambda Managed Instances function. The scaling configuration defines the minimum and maximum number of execution environments that can be provisioned for the function, allowing you to control scaling behavior and resource allocation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putFunctionScalingConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. |
+| `Qualifier` | `string` | Yes | Specify a version or alias to set the scaling configuration for a published version of the function. |
+| `FunctionScalingConfig` | `object` | No | The scaling configuration to apply to the function, including minimum and maximum execution environment limits. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="FunctionScalingConfig full type">
+
+```text
+{
+  MinExecutionEnvironments?: number,
+  MaxExecutionEnvironments?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionState` | `string \| null` | No | The current state of the function after applying the scaling configuration. One of: Pending, Active, Inactive, Failed, Deactivating, Deactivated, ActiveNonInvocable, Deleting. |
+
+
+
+---
+
+## putProvisionedConcurrencyConfig
+
+`lambda.putProvisionedConcurrencyConfig`
+
+Adds a provisioned concurrency configuration to a function's alias or version.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putProvisionedConcurrencyConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `Qualifier` | `string` | Yes | The version number or alias name. |
+| `ProvisionedConcurrentExecutions` | `number` | Yes | The amount of provisioned concurrency to allocate for the version or alias. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RequestedProvisionedConcurrentExecutions` | `number \| null` | No | The amount of provisioned concurrency requested. |
+| `AllocatedProvisionedConcurrentExecutions` | `number \| null` | No | The amount of provisioned concurrency allocated. When a weighted alias is used during linear and canary deployments, this value fluctuates depending o… |
+| `AvailableProvisionedConcurrentExecutions` | `number \| null` | No | The amount of provisioned concurrency available. |
+| `Status` | `string \| null` | No | The status of the allocation process. One of: IN_PROGRESS, READY, FAILED. |
+| `StatusReason` | `string \| null` | No | For failed allocations, the reason that provisioned concurrency could not be allocated. |
+| `LastModified` | `string \| null` | No | The date and time that a user last updated the configuration, in ISO 8601 format. |
+
+
+
+---
+
+## putResourcePolicy
+
+`lambda.putResourcePolicy`
+
+Adds a resource-based policy to a Lambda resource. Resource-based policies grant access to other Amazon Web Services accounts, organizations, or services. Resource-based policies apply to a single Lambda resource (for example, a function, function version, or function alias).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.putResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Lambda resource you want to add the policy to. You can use a qualified or an unqualified ARN. |
+| `Policy` | `string` | Yes | The policy document you want to add to your Lambda resource. This is formatted as a JSON string. |
+| `RevisionId` | `string` | No | The revision ID that the existing policy must match for the replacement to proceed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `string \| null` | No | The resource-based policy that Lambda adds to the resource. |
+| `RevisionId` | `string \| null` | No | The revision ID of the policy that Lambda adds to your Lambda resource. |
+
+
+
+---
+
+## putRuntimeManagementConfig
+
+`lambda.putRuntimeManagementConfig`
+
+Sets the runtime management configuration for a function's version. For more information, see Runtime updates.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.putRuntimeManagementConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `Qualifier` | `string` | No | Specify a version of the function. This can be $LATEST or a published version number. |
+| `UpdateRuntimeOn` | `string` | Yes | Specify the runtime update mode. Auto (default) - Automatically update to the most recent and secure runtime version using a Two-phase runtime version… One of: Auto, Manual, FunctionUpdate. |
+| `RuntimeVersionArn` | `string` | No | The ARN of the runtime version you want the function to use. This is only required if you're using the Manual runtime update mode. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UpdateRuntimeOn` | `string \| null` | No | The runtime update mode. One of: Auto, Manual, FunctionUpdate. |
+| `FunctionArn` | `string \| null` | No | The ARN of the function |
+| `RuntimeVersionArn` | `string \| null` | No | The ARN of the runtime the function is configured to use. If the runtime update mode is manual , the ARN is returned, otherwise null is returned. |
+
+
+
+---
+
+## removeLayerVersionPermission
+
+`lambda.removeLayerVersionPermission`
+
+Removes a statement from the permissions policy for a version of an Lambda layer. For more information, see AddLayerVersionPermission .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.removeLayerVersionPermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LayerName` | `string` | Yes | The name or Amazon Resource Name (ARN) of the layer. |
+| `VersionNumber` | `number` | Yes | The version number. |
+| `StatementId` | `string` | Yes | The identifier that was specified when the statement was added. |
+| `RevisionId` | `string` | No | Only update the policy if the revision ID matches the ID specified. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removePermission
+
+`lambda.removePermission`
+
+Revokes function-use permission from an Amazon Web Services service or another Amazon Web Services account. You can get the ID of the statement from the output of GetPolicy .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.removePermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function, version, or alias. Name formats Function name – my-function (name-only), my-function:v1 (with alias). |
+| `StatementId` | `string` | Yes | Statement ID of the permission to remove. |
+| `Qualifier` | `string` | No | Specify a version or alias to remove permissions from a published version of the function. |
+| `RevisionId` | `string` | No | Update the policy only if the revision ID matches the ID that's specified. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resumeDurableExecution
+
+`lambda.resumeDurableExecution`
+
+Resumes a paused durable execution. If the pause interrupted an invocation, or an operation completed while the execution was paused, Lambda invokes your function. Otherwise, the execution continues to wait for its pending operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.resumeDurableExecution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DurableExecutionArn` | `string` | Yes | The Amazon Resource Name (ARN) of the durable execution. |
+| `ClientToken` | `string` | No | A unique, case-sensitive identifier that you provide so that the request completes no more than one time. |
+| `Reason` | `string` | No | A description of why you're resuming the execution. Lambda records the reason in the execution history. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendDurableExecutionCallbackFailure
+
+`lambda.sendDurableExecutionCallbackFailure`
+
+Sends a failure response for a callback operation in a durable execution. Use this API when an external system cannot complete a callback operation successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.lambda.sendDurableExecutionCallbackFailure({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallbackId` | `string` | Yes | The unique identifier for the callback operation. |
+| `Error` | `object` | No | Error details describing why the callback operation failed. The combined size of all error fields is limited to 1 MB. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Error full type">
+
+```text
+{
+  ErrorMessage?: string,
+  ErrorType?: string,
+  ErrorData?: string,
+  StackTrace?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendDurableExecutionCallbackHeartbeat
+
+`lambda.sendDurableExecutionCallbackHeartbeat`
+
+Sends a heartbeat signal for a long-running callback operation to prevent timeout. Use this API to extend the callback timeout period while the external operation is still in progress.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.lambda.sendDurableExecutionCallbackHeartbeat({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallbackId` | `string` | Yes | The unique identifier for the callback operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendDurableExecutionCallbackSuccess
+
+`lambda.sendDurableExecutionCallbackSuccess`
+
+Sends a successful completion response for a callback operation in a durable execution. Use this API when an external system has successfully completed a callback operation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.lambda.sendDurableExecutionCallbackSuccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CallbackId` | `string` | Yes | The unique identifier for the callback operation. |
+| `Result` | `string \| object \| custom` | No | The result data from the successful callback operation. Maximum size is 1 MB. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Result full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## stopDurableExecution
+
+`lambda.stopDurableExecution`
+
+Stops a running or paused durable execution. The execution transitions to STOPPED status and cannot be resumed. Any in-progress operations are terminated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.stopDurableExecution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DurableExecutionArn` | `string` | Yes | The Amazon Resource Name (ARN) of the durable execution. |
+| `Error` | `object` | No | Optional error details explaining why the execution is being stopped. The combined size of all error fields is limited to 1 MB. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Error full type">
+
+```text
+{
+  ErrorMessage?: string,
+  ErrorType?: string,
+  ErrorData?: string,
+  StackTrace?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StopTimestamp` | `string \| null` | No | The timestamp when the execution was stopped (ISO 8601 format). ISO 8601 date-time. |
+
+
+
+---
+
+## tagResource
+
+`lambda.tagResource`
+
+Adds tags to a function, event source mapping, or code signing configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resource` | `string` | Yes | The resource's Amazon Resource Name (ARN). |
+| `Tags` | `Record<string, string>` | Yes | A list of tags to apply to the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`lambda.untagResource`
+
+Removes tags from a function, event source mapping, or code signing configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resource` | `string` | Yes | The resource's Amazon Resource Name (ARN). |
+| `TagKeys` | `string[]` | Yes | A list of tag keys to remove from the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAlias
+
+`lambda.updateAlias`
+
+Updates the configuration of a Lambda Event Function alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name - MyFunction. |
+| `Name` | `string` | Yes | The name of the alias. |
+| `FunctionVersion` | `string` | No | The function version that the alias invokes. |
+| `Description` | `string` | No | A description of the alias. |
+| `RoutingConfig` | `object` | No | The routing configuration of the alias. |
+| `RevisionId` | `string` | No | Only update the alias if the revision ID matches the ID that's specified. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="RoutingConfig full type">
+
+```text
+{
+  AdditionalVersionWeights?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AliasArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the alias. |
+| `Name` | `string \| null` | No | The name of the alias. |
+| `FunctionVersion` | `string \| null` | No | The function version that the alias invokes. |
+| `Description` | `string \| null` | No | A description of the alias. |
+| `RoutingConfig` | `object \| null` | No | The routing configuration of the alias. |
+| `RevisionId` | `string \| null` | No | A unique identifier that changes when you update the alias. |
+
+<AccordionGroup>
+<Accordion title="RoutingConfig full type">
+
+```text
+{
+  AdditionalVersionWeights?: Record<string, number | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCapacityProvider
+
+`lambda.updateCapacityProvider`
+
+Updates the configuration of an existing capacity provider.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateCapacityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityProviderName` | `string` | Yes | The name of the capacity provider to update. |
+| `CapacityProviderScalingConfig` | `object` | No | The updated scaling configuration for the capacity provider. |
+| `PropagateTags` | `object` | No | — |
+| `TelemetryConfig` | `object` | No | The updated telemetry configuration for the capacity provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CapacityProviderScalingConfig full type">
+
+```text
+{
+  MaxVCpuCount?: number,
+  ScalingMode?: string,
+  ScalingPolicies?: {
+    PredefinedMetricType: string,
+    TargetValue: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="PropagateTags full type">
+
+```text
+{
+  Mode?: string,
+  ExplicitTags?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="TelemetryConfig full type">
+
+```text
+{
+  LoggingConfig?: {
+    SystemLogLevel?: string,
+    LogGroup?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityProvider` | `object \| null` | No | Information about the updated capacity provider. |
+
+<AccordionGroup>
+<Accordion title="CapacityProvider full type">
+
+```text
+{
+  CapacityProviderArn?: string | null,
+  State?: string | null,
+  VpcConfig?: {
+    SubnetIds?: (string | null)[] | null,
+    SecurityGroupIds?: (string | null)[] | null
+  } | null,
+  PermissionsConfig?: {
+    CapacityProviderOperatorRoleArn?: string | null
+  } | null,
+  InstanceRequirements?: {
+    Architectures?: (string | null)[] | null,
+    AllowedInstanceTypes?: (string | null)[] | null,
+    ExcludedInstanceTypes?: (string | null)[] | null
+  } | null,
+  CapacityProviderScalingConfig?: {
+    MaxVCpuCount?: number | null,
+    ScalingMode?: string | null,
+    ScalingPolicies?: (
+      {
+        PredefinedMetricType?: string | null,
+        TargetValue?: number | null
+      } | null
+    )[] | null
+  } | null,
+  KmsKeyArn?: string | null,
+  LastModified?: string | null,
+  PropagateTags?: {
+    Mode?: string | null,
+    ExplicitTags?: Record<string, string | null> | null
+  } | null,
+  TelemetryConfig?: {
+    LoggingConfig?: {
+      SystemLogLevel?: string | null,
+      LogGroup?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCodeSigningConfig
+
+`lambda.updateCodeSigningConfig`
+
+Update the code signing configuration. Changes to the code signing configuration take effect the next time a user tries to deploy a code package to the function.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateCodeSigningConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CodeSigningConfigArn` | `string` | Yes | The The Amazon Resource Name (ARN) of the code signing configuration. |
+| `Description` | `string` | No | Descriptive name for this code signing configuration. |
+| `AllowedPublishers` | `object` | No | Signing profiles for this code signing configuration. |
+| `CodeSigningPolicies` | `object` | No | The code signing policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AllowedPublishers full type">
+
+```text
+{
+  SigningProfileVersionArns: string[]
+}
+```
+</Accordion>
+
+<Accordion title="CodeSigningPolicies full type">
+
+```text
+{
+  UntrustedArtifactOnDeployment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CodeSigningConfig` | `object \| null` | No | The code signing configuration |
+
+<AccordionGroup>
+<Accordion title="CodeSigningConfig full type">
+
+```text
+{
+  CodeSigningConfigId?: string | null,
+  CodeSigningConfigArn?: string | null,
+  Description?: string | null,
+  AllowedPublishers?: {
+    SigningProfileVersionArns?: (string | null)[] | null
+  } | null,
+  CodeSigningPolicies?: {
+    UntrustedArtifactOnDeployment?: string | null
+  } | null,
+  LastModified?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEventSourceMapping
+
+`lambda.updateEventSourceMapping`
+
+Updates an event source mapping. You can change the function that Lambda invokes, or pause invocation and resume later from the same location. For details about how to configure different event sources, see the following topics.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateEventSourceMapping({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UUID` | `string` | Yes | The identifier of the event source mapping. |
+| `FunctionName` | `string` | No | The name or ARN of the Lambda function. Name formats Function name – MyFunction. |
+| `Enabled` | `boolean` | No | When true, the event source mapping is active. When false, Lambda pauses polling and invocation. Default: True |
+| `BatchSize` | `number` | No | The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. |
+| `FilterCriteria` | `object` | No | An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see Lambda event filtering. |
+| `KMSKeyArn` | `string` | No | The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's filter criteria. |
+| `MetricsConfig` | `object` | No | The metrics configuration for your event source. For more information, see Event source mapping metrics. |
+| `LoggingConfig` | `object` | No | — |
+| `ScalingConfig` | `object` | No | (Amazon SQS only) The scaling configuration for the event source. |
+| `MaximumBatchingWindowInSeconds` | `number` | No | The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. |
+| `ParallelizationFactor` | `number` | No | (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently. |
+| `DestinationConfig` | `object` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda… |
+| `MaximumRecordAgeInSeconds` | `number` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. |
+| `BisectBatchOnFunctionError` | `boolean` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. |
+| `MaximumRetryAttempts` | `number` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. |
+| `TumblingWindowInSeconds` | `number` | No | (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. |
+| `SourceAccessConfigurations` | `object[]` | No | An array of authentication protocols or VPC components required to secure your event source. |
+| `FunctionResponseTypes` | `string[]` | No | (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source m… |
+| `AmazonManagedKafkaEventSourceConfig` | `object` | No | — |
+| `SelfManagedKafkaEventSourceConfig` | `object` | No | — |
+| `DocumentDBEventSourceConfig` | `object` | No | Specific configuration settings for a DocumentDB event source. |
+| `ProvisionedPollerConfig` | `object` | No | (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="FilterCriteria full type">
+
+```text
+{
+  Filters?: {
+    Pattern?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="MetricsConfig full type">
+
+```text
+{
+  Metrics?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  SystemLogLevel?: string
+}
+```
+</Accordion>
+
+<Accordion title="ScalingConfig full type">
+
+```text
+{
+  MaximumConcurrency?: number
+}
+```
+</Accordion>
+
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string
+  },
+  OnFailure?: {
+    Destination?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="SourceAccessConfigurations full type">
+
+```text
+{
+  Type?: string,
+  URI?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="AmazonManagedKafkaEventSourceConfig full type">
+
+```text
+{
+  ConsumerGroupId?: string,
+  SchemaRegistryConfig?: {
+    SchemaRegistryURI?: string,
+    EventRecordFormat?: string,
+    AccessConfigs?: {
+      Type?: string,
+      URI?: string
+    }[],
+    SchemaValidationConfigs?: {
+      Attribute?: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="SelfManagedKafkaEventSourceConfig full type">
+
+```text
+{
+  ConsumerGroupId?: string,
+  SchemaRegistryConfig?: {
+    SchemaRegistryURI?: string,
+    EventRecordFormat?: string,
+    AccessConfigs?: {
+      Type?: string,
+      URI?: string
+    }[],
+    SchemaValidationConfigs?: {
+      Attribute?: string
+    }[]
+  },
+  ConsumptionMode?: string
+}
+```
+</Accordion>
+
+<Accordion title="DocumentDBEventSourceConfig full type">
+
+```text
+{
+  DatabaseName?: string,
+  CollectionName?: string,
+  FullDocument?: string
+}
+```
+</Accordion>
+
+<Accordion title="ProvisionedPollerConfig full type">
+
+```text
+{
+  MinimumPollers?: number,
+  MaximumPollers?: number,
+  PollerGroupName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UUID` | `string \| null` | No | The identifier of the event source mapping. |
+| `StartingPosition` | `string \| null` | No | The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. One of: TRIM_HORIZON, LATEST, AT_TIMESTAMP. |
+| `StartingPositionTimestamp` | `string \| null` | No | With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future. ISO 8601 date-time. |
+| `BatchSize` | `number \| null` | No | The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. |
+| `MaximumBatchingWindowInSeconds` | `number \| null` | No | The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. |
+| `ParallelizationFactor` | `number \| null` | No | (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1. |
+| `EventSourceArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the event source. |
+| `FilterCriteria` | `object \| null` | No | An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see Lambda event filtering. |
+| `FilterCriteriaError` | `object \| null` | No | An object that contains details about an error related to filter criteria encryption. |
+| `KMSKeyArn` | `string \| null` | No | The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's filter criteria. |
+| `MetricsConfig` | `object \| null` | No | The metrics configuration for your event source. For more information, see Event source mapping metrics. |
+| `LoggingConfig` | `object \| null` | No | (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. |
+| `ScalingConfig` | `object \| null` | No | (Amazon SQS only) The scaling configuration for the event source. |
+| `FunctionArn` | `string \| null` | No | The ARN of the Lambda function. |
+| `LastModified` | `string \| null` | No | The date that the event source mapping was last updated or that its state changed. ISO 8601 date-time. |
+| `LastProcessingResult` | `string \| null` | No | The result of the event source mapping's last processing attempt. |
+| `State` | `string \| null` | No | The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting. |
+| `StateTransitionReason` | `string \| null` | No | Indicates whether a user or Lambda made the last change to the event source mapping. |
+| `DestinationConfig` | `object \| null` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda… |
+| `Topics` | `(string \| null)[] \| null` | No | The name of the Kafka topic. |
+| `Queues` | `(string \| null)[] \| null` | No | (Amazon MQ) The name of the Amazon MQ broker destination queue to consume. |
+| `SourceAccessConfigurations` | `object[] \| null` | No | An array of the authentication protocol, VPC components, or virtual host to secure and define your event source. |
+| `SelfManagedEventSource` | `object \| null` | No | The self-managed Apache Kafka cluster for your event source. |
+| `MaximumRecordAgeInSeconds` | `number \| null` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. |
+| `BisectBatchOnFunctionError` | `boolean \| null` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. |
+| `MaximumRetryAttempts` | `number \| null` | No | (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. |
+| `TumblingWindowInSeconds` | `number \| null` | No | (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. |
+| `FunctionResponseTypes` | `(string \| null)[] \| null` | No | (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source m… |
+| `AmazonManagedKafkaEventSourceConfig` | `object \| null` | No | Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source. |
+| `SelfManagedKafkaEventSourceConfig` | `object \| null` | No | Specific configuration settings for a self-managed Apache Kafka event source. |
+| `DocumentDBEventSourceConfig` | `object \| null` | No | Specific configuration settings for a DocumentDB event source. |
+| `EventSourceMappingArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the event source mapping. |
+| `ProvisionedPollerConfig` | `object \| null` | No | (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. |
+
+<AccordionGroup>
+<Accordion title="FilterCriteria full type">
+
+```text
+{
+  Filters?: (
+    {
+      Pattern?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="FilterCriteriaError full type">
+
+```text
+{
+  ErrorCode?: string | null,
+  Message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MetricsConfig full type">
+
+```text
+{
+  Metrics?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  SystemLogLevel?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ScalingConfig full type">
+
+```text
+{
+  MaximumConcurrency?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string | null
+  } | null,
+  OnFailure?: {
+    Destination?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SourceAccessConfigurations full type">
+
+```text
+(
+  {
+    Type?: string | null,
+    URI?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SelfManagedEventSource full type">
+
+```text
+{
+  Endpoints?: Record<string, (string | null)[] | null> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AmazonManagedKafkaEventSourceConfig full type">
+
+```text
+{
+  ConsumerGroupId?: string | null,
+  SchemaRegistryConfig?: {
+    SchemaRegistryURI?: string | null,
+    EventRecordFormat?: string | null,
+    AccessConfigs?: (
+      {
+        Type?: string | null,
+        URI?: string | null
+      } | null
+    )[] | null,
+    SchemaValidationConfigs?: (
+      {
+        Attribute?: string | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SelfManagedKafkaEventSourceConfig full type">
+
+```text
+{
+  ConsumerGroupId?: string | null,
+  SchemaRegistryConfig?: {
+    SchemaRegistryURI?: string | null,
+    EventRecordFormat?: string | null,
+    AccessConfigs?: (
+      {
+        Type?: string | null,
+        URI?: string | null
+      } | null
+    )[] | null,
+    SchemaValidationConfigs?: (
+      {
+        Attribute?: string | null
+      } | null
+    )[] | null
+  } | null,
+  ConsumptionMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DocumentDBEventSourceConfig full type">
+
+```text
+{
+  DatabaseName?: string | null,
+  CollectionName?: string | null,
+  FullDocument?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ProvisionedPollerConfig full type">
+
+```text
+{
+  MinimumPollers?: number | null,
+  MaximumPollers?: number | null,
+  PollerGroupName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFunctionCode
+
+`lambda.updateFunctionCode`
+
+Updates a Lambda Event Function's code. If code signing is enabled for the function, the code package must be signed by a trusted publisher. For more information, see Configuring code signing for Lambda.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.updateFunctionCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `ZipFile` | `string \| object \| custom` | No | The base64-encoded contents of the deployment package. Amazon Web Services SDK and CLI clients handle the encoding for you. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `S3Bucket` | `string` | No | An Amazon S3 bucket in the same Amazon Web Services Region as your function. The bucket can be in a different Amazon Web Services account. |
+| `S3Key` | `string` | No | The Amazon S3 key of the deployment package. Use only with a function defined with a .zip file archive deployment package. |
+| `S3ObjectVersion` | `string` | No | For versioned objects, the version of the deployment package object to use. |
+| `S3ObjectStorageMode` | `string` | No | Specifies how the deployment package is stored. Valid values: COPY (default) – Uploads a copy of your deployment package to Lambda. One of: COPY, REFERENCE. |
+| `ImageUri` | `string` | No | URI of a container image in the Amazon ECR registry. Do not use for a function defined with a .zip file archive. |
+| `Architectures` | `string[]` | No | The instruction set architecture that the function supports. Enter a string array with one of the valid values (arm64 or x86_64). |
+| `Publish` | `boolean` | No | Set to true to publish a new version of the function after updating the code. This has the same effect as calling PublishVersion separately. |
+| `PublishTo` | `string` | No | Specifies where to publish the function version or configuration. One of: LATEST_PUBLISHED. |
+| `DryRun` | `boolean` | No | Set to true to validate the request parameters and access permissions without modifying the function code. |
+| `RevisionId` | `string` | No | Update the function only if the revision ID matches the ID that's specified. |
+| `SourceKMSKeyArn` | `string` | No | The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt your function's .zip deployment package. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ZipFile full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string \| null` | No | The name of the function. |
+| `FunctionArn` | `string \| null` | No | The function's Amazon Resource Name (ARN). |
+| `Runtime` | `string \| null` | No | The identifier of the function's runtime. Runtime is required if the deployment package is a .zip file archive. One of: nodejs, nodejs4.3, nodejs6.10, nodejs8.10, nodejs10.x, nodejs12.x, nodejs14.x, nodejs16.x, nodejs18.x, nodejs20.x, nodejs22.x, nodejs24.x, java8, java8.al2, java11, java17, java21, java25, python2.7, python3.6, python3.7, python3.8, python3.9, python3.10, python3.11, python3.12, python3.13, python3.14, dotnetcore1.0, dotnetcore2.0, dotnetcore2.1, dotnetcore3.1, dotnet6, dotnet8, dotnet10, nodejs4.3-edge, go1.x, ruby2.5, ruby2.7, ruby3.2, … (52 values). |
+| `Role` | `string \| null` | No | The function's execution role. |
+| `Handler` | `string \| null` | No | The function that Lambda calls to begin running your function. |
+| `CodeSize` | `number \| null` | No | The size of the function's deployment package, in bytes. |
+| `Description` | `string \| null` | No | The function's description. |
+| `Timeout` | `number \| null` | No | The amount of time in seconds that Lambda allows a function to run before stopping it. |
+| `MemorySize` | `number \| null` | No | The amount of memory available to the function at runtime. |
+| `LastModified` | `string \| null` | No | The date and time that the function was last updated, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD). |
+| `CodeSha256` | `string \| null` | No | The SHA256 hash of the function's deployment package. |
+| `Version` | `string \| null` | No | The version of the Lambda function. |
+| `VpcConfig` | `object \| null` | No | The function's networking configuration. |
+| `DeadLetterConfig` | `object \| null` | No | The function's dead letter queue. |
+| `Environment` | `object \| null` | No | The function's environment variables. Omitted from CloudTrail logs. |
+| `KMSKeyArn` | `string \| null` | No | The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt the following resources: The function's environment variables.… |
+| `TracingConfig` | `object \| null` | No | The function's X-Ray tracing configuration. |
+| `MasterArn` | `string \| null` | No | For Lambda@Edge functions, the ARN of the main function. |
+| `RevisionId` | `string \| null` | No | The latest updated revision of the function or alias. |
+| `Layers` | `object[] \| null` | No | The function's layers. |
+| `State` | `string \| null` | No | The current state of the function. When the state is Inactive, you can reactivate the function by invoking it. One of: Pending, Active, Inactive, Failed, Deactivating, Deactivated, ActiveNonInvocable, Deleting. |
+| `StateReason` | `string \| null` | No | The reason for the function's current state. |
+| `StateReasonCode` | `string \| null` | No | The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function. One of: Idle, Creating, Restoring, EniLimitExceeded, InsufficientRolePermissions, InvalidConfiguration, InternalError, SubnetOutOfIPAddresses, InvalidSubnet, InvalidSecurityGroup, ImageDeleted, ImageAccessDenied, InvalidImage, KMSKeyAccessDenied, KMSKeyNotFound, InvalidStateKMSKey, DisabledKMSKey, EFSIOError, EFSMountConnectivityError, EFSMountFailure, EFSMountTimeout, InvalidRuntime, InvalidZipFileException, FunctionError, ServiceQuotaExceededException, VcpuLimitExceeded, CapacityProviderScalingLimitExceeded, InsufficientCapacity, EC2RequestLimitExceeded, FunctionError.InitTimeout, FunctionError.RuntimeInitError, FunctionError.ExtensionInitError, FunctionError.InvalidEntryPoint, FunctionError.InvalidWorkingDirectory, FunctionError.PermissionDenied, FunctionError.TooManyExtensions, FunctionError.InitResourceExhausted, DisallowedByVpcEncryptionControl, DrainingDurableExecutions, IncompatibleAcceleratorInstanceTypes, … (41 values). |
+| `LastUpdateStatus` | `string \| null` | No | The status of the last update that was performed on the function. This is first set to Successful after function creation completes. One of: Successful, Failed, InProgress. |
+| `LastUpdateStatusReason` | `string \| null` | No | The reason for the last update that was performed on the function. |
+| `LastUpdateStatusReasonCode` | `string \| null` | No | The reason code for the last update that was performed on the function. One of: EniLimitExceeded, InsufficientRolePermissions, InvalidConfiguration, InternalError, SubnetOutOfIPAddresses, InvalidSubnet, InvalidSecurityGroup, ImageDeleted, ImageAccessDenied, InvalidImage, KMSKeyAccessDenied, KMSKeyNotFound, InvalidStateKMSKey, DisabledKMSKey, EFSIOError, EFSMountConnectivityError, EFSMountFailure, EFSMountTimeout, InvalidRuntime, InvalidZipFileException, FunctionError, ServiceQuotaExceededException, VcpuLimitExceeded, CapacityProviderScalingLimitExceeded, InsufficientCapacity, EC2RequestLimitExceeded, FunctionError.InitTimeout, FunctionError.RuntimeInitError, FunctionError.ExtensionInitError, FunctionError.InvalidEntryPoint, FunctionError.InvalidWorkingDirectory, FunctionError.PermissionDenied, FunctionError.TooManyExtensions, FunctionError.InitResourceExhausted, DisallowedByVpcEncryptionControl, IncompatibleAcceleratorInstanceTypes, DependencyError. |
+| `FileSystemConfigs` | `object[] \| null` | No | Connection settings for an Amazon EFS file system or an Amazon S3 file system. |
+| `SigningProfileVersionArn` | `string \| null` | No | The ARN of the signing profile version. |
+| `SigningJobArn` | `string \| null` | No | The ARN of the signing job. |
+| `PackageType` | `string \| null` | No | The type of deployment package. Set to Image for container image and set Zip for .zip file archive. One of: Zip, Image. |
+| `ImageConfigResponse` | `object \| null` | No | The function's image configuration values. |
+| `Architectures` | `(string \| null)[] \| null` | No | The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. |
+| `EphemeralStorage` | `object \| null` | No | The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. |
+| `SnapStart` | `object \| null` | No | Set ApplyOn to PublishedVersions to create a snapshot of the initialized execution environment when you publish a function version. |
+| `RuntimeVersionConfig` | `object \| null` | No | The ARN of the runtime and any errors that occured. |
+| `LoggingConfig` | `object \| null` | No | The function's Amazon CloudWatch Logs configuration settings. |
+| `TenancyConfig` | `object \| null` | No | The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique… |
+| `CapacityProviderConfig` | `object \| null` | No | Configuration for the capacity provider that manages compute resources for Lambda functions. |
+| `ConfigSha256` | `string \| null` | No | The SHA256 hash of the function configuration. |
+| `DurableConfig` | `object \| null` | No | The function's durable execution configuration settings, if the function is configured for durability. |
+| `RuntimeConfig` | `object \| null` | No | The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses. |
+| `AcceleratorConfig` | `object \| null` | No | The accelerator resource settings for a Lambda execution environment. |
+
+<AccordionGroup>
+<Accordion title="VpcConfig full type">
+
+```text
+{
+  SubnetIds?: (string | null)[] | null,
+  SecurityGroupIds?: (string | null)[] | null,
+  VpcId?: string | null,
+  Ipv6AllowedForDualStack?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DeadLetterConfig full type">
+
+```text
+{
+  TargetArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Environment full type">
+
+```text
+{
+  Variables?: Record<string, string | null> | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TracingConfig full type">
+
+```text
+{
+  Mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Layers full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    CodeSize?: number | null,
+    SigningProfileVersionArn?: string | null,
+    SigningJobArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="FileSystemConfigs full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    LocalMountPath?: string | null,
+    S3FilesConfig?: {
+      DirectS3Read?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ImageConfigResponse full type">
+
+```text
+{
+  ImageConfig?: {
+    EntryPoint?: (string | null)[] | null,
+    Command?: (string | null)[] | null,
+    WorkingDirectory?: string | null
+  } | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="EphemeralStorage full type">
+
+```text
+{
+  Size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SnapStart full type">
+
+```text
+{
+  ApplyOn?: string | null,
+  OptimizationStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RuntimeVersionConfig full type">
+
+```text
+{
+  RuntimeVersionArn?: string | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogFormat?: string | null,
+  ApplicationLogLevel?: string | null,
+  SystemLogLevel?: string | null,
+  LogGroup?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TenancyConfig full type">
+
+```text
+{
+  TenantIsolationMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CapacityProviderConfig full type">
+
+```text
+{
+  LambdaManagedInstancesCapacityProviderConfig?: {
+    CapacityProviderArn?: string | null,
+    PerExecutionEnvironmentMaxConcurrency?: number | null,
+    ExecutionEnvironmentMemoryGiBPerVCpu?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DurableConfig full type">
+
+```text
+{
+  KMSKeyArn?: string | null,
+  RetentionPeriodInDays?: number | null,
+  ExecutionTimeout?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RuntimeConfig full type">
+
+```text
+{
+  RuntimeArn?: string | null,
+  RuntimeAlias?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AcceleratorConfig full type">
+
+```text
+{
+  AcceleratorMemorySize?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFunctionConfiguration
+
+`lambda.updateFunctionConfiguration`
+
+Modifies the version-specific settings of a Lambda Event Function. When you update a function, Lambda provisions an instance of the function and its supporting resources. If your function connects to a VPC, this process can take a minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateFunctionConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `Role` | `string` | No | The Amazon Resource Name (ARN) of the function's execution role. |
+| `Handler` | `string` | No | The name of the method within your code that Lambda calls to run your function. Handler is required if the deployment package is a .zip file archive. |
+| `Description` | `string` | No | A description of the function. |
+| `Timeout` | `number` | No | The amount of time (in seconds) that Lambda allows a function to run before stopping it. |
+| `MemorySize` | `number` | No | The amount of memory available to the function at runtime. Increasing the function memory also increases its CPU allocation. |
+| `VpcConfig` | `object` | No | For network connectivity to Amazon Web Services resources in a VPC, specify a list of security groups and subnets in the VPC. |
+| `Environment` | `object` | No | Environment variables that are accessible from function code during execution. |
+| `Runtime` | `string` | No | The identifier of the function's runtime. Runtime is required if the deployment package is a .zip file archive. One of: nodejs, nodejs4.3, nodejs6.10, nodejs8.10, nodejs10.x, nodejs12.x, nodejs14.x, nodejs16.x, nodejs18.x, nodejs20.x, nodejs22.x, nodejs24.x, java8, java8.al2, java11, java17, java21, java25, python2.7, python3.6, python3.7, python3.8, python3.9, python3.10, python3.11, python3.12, python3.13, python3.14, dotnetcore1.0, dotnetcore2.0, dotnetcore2.1, dotnetcore3.1, dotnet6, dotnet8, dotnet10, nodejs4.3-edge, go1.x, ruby2.5, ruby2.7, ruby3.2, … (52 values). |
+| `DeadLetterConfig` | `object` | No | A dead-letter queue configuration that specifies the queue or topic where Lambda sends asynchronous events when they fail processing. |
+| `KMSKeyArn` | `string` | No | The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt the following resources: The function's environment variables.… |
+| `TracingConfig` | `object` | No | Set Mode to Active to sample and trace a subset of incoming requests with X-Ray. |
+| `RevisionId` | `string` | No | Update the function only if the revision ID matches the ID that's specified. |
+| `Layers` | `string[]` | No | A list of function layers to add to the function's execution environment. Specify each layer by its ARN, including the version. |
+| `FileSystemConfigs` | `object[]` | No | Connection settings for an Amazon EFS file system or an Amazon S3 Files file system. |
+| `ImageConfig` | `object` | No | Container image configuration values that override the values in the container image Docker file. |
+| `EphemeralStorage` | `object` | No | The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. |
+| `SnapStart` | `object` | No | The function's SnapStart setting. |
+| `LoggingConfig` | `object` | No | The function's Amazon CloudWatch Logs configuration settings. |
+| `CapacityProviderConfig` | `object` | No | Configuration for the capacity provider that manages compute resources for Lambda functions. |
+| `DurableConfig` | `object` | No | Configuration settings for durable functions, including execution timeout, retention period for execution history, and an optional ARN of the Key Mana… |
+| `RuntimeConfig` | `object` | No | The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses. |
+| `AcceleratorConfig` | `object` | No | The accelerator resource settings for a Lambda execution environment. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VpcConfig full type">
+
+```text
+{
+  SubnetIds?: string[],
+  SecurityGroupIds?: string[],
+  Ipv6AllowedForDualStack?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="Environment full type">
+
+```text
+{
+  Variables?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="DeadLetterConfig full type">
+
+```text
+{
+  TargetArn?: string
+}
+```
+</Accordion>
+
+<Accordion title="TracingConfig full type">
+
+```text
+{
+  Mode?: string
+}
+```
+</Accordion>
+
+<Accordion title="FileSystemConfigs full type">
+
+```text
+{
+  Arn: string,
+  LocalMountPath: string,
+  S3FilesConfig?: {
+    DirectS3Read?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="ImageConfig full type">
+
+```text
+{
+  EntryPoint?: string[],
+  Command?: string[],
+  WorkingDirectory?: string
+}
+```
+</Accordion>
+
+<Accordion title="EphemeralStorage full type">
+
+```text
+{
+  Size: number
+}
+```
+</Accordion>
+
+<Accordion title="SnapStart full type">
+
+```text
+{
+  ApplyOn?: string
+}
+```
+</Accordion>
+
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogFormat?: string,
+  ApplicationLogLevel?: string,
+  SystemLogLevel?: string,
+  LogGroup?: string
+}
+```
+</Accordion>
+
+<Accordion title="CapacityProviderConfig full type">
+
+```text
+{
+  LambdaManagedInstancesCapacityProviderConfig: {
+    CapacityProviderArn: string,
+    PerExecutionEnvironmentMaxConcurrency?: number,
+    ExecutionEnvironmentMemoryGiBPerVCpu?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="DurableConfig full type">
+
+```text
+{
+  KMSKeyArn?: string,
+  RetentionPeriodInDays?: number,
+  ExecutionTimeout?: number
+}
+```
+</Accordion>
+
+<Accordion title="RuntimeConfig full type">
+
+```text
+{
+  RuntimeArn: string,
+  RuntimeAlias: string
+}
+```
+</Accordion>
+
+<Accordion title="AcceleratorConfig full type">
+
+```text
+{
+  AcceleratorMemorySize: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string \| null` | No | The name of the function. |
+| `FunctionArn` | `string \| null` | No | The function's Amazon Resource Name (ARN). |
+| `Runtime` | `string \| null` | No | The identifier of the function's runtime. Runtime is required if the deployment package is a .zip file archive. One of: nodejs, nodejs4.3, nodejs6.10, nodejs8.10, nodejs10.x, nodejs12.x, nodejs14.x, nodejs16.x, nodejs18.x, nodejs20.x, nodejs22.x, nodejs24.x, java8, java8.al2, java11, java17, java21, java25, python2.7, python3.6, python3.7, python3.8, python3.9, python3.10, python3.11, python3.12, python3.13, python3.14, dotnetcore1.0, dotnetcore2.0, dotnetcore2.1, dotnetcore3.1, dotnet6, dotnet8, dotnet10, nodejs4.3-edge, go1.x, ruby2.5, ruby2.7, ruby3.2, … (52 values). |
+| `Role` | `string \| null` | No | The function's execution role. |
+| `Handler` | `string \| null` | No | The function that Lambda calls to begin running your function. |
+| `CodeSize` | `number \| null` | No | The size of the function's deployment package, in bytes. |
+| `Description` | `string \| null` | No | The function's description. |
+| `Timeout` | `number \| null` | No | The amount of time in seconds that Lambda allows a function to run before stopping it. |
+| `MemorySize` | `number \| null` | No | The amount of memory available to the function at runtime. |
+| `LastModified` | `string \| null` | No | The date and time that the function was last updated, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD). |
+| `CodeSha256` | `string \| null` | No | The SHA256 hash of the function's deployment package. |
+| `Version` | `string \| null` | No | The version of the Lambda function. |
+| `VpcConfig` | `object \| null` | No | The function's networking configuration. |
+| `DeadLetterConfig` | `object \| null` | No | The function's dead letter queue. |
+| `Environment` | `object \| null` | No | The function's environment variables. Omitted from CloudTrail logs. |
+| `KMSKeyArn` | `string \| null` | No | The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt the following resources: The function's environment variables.… |
+| `TracingConfig` | `object \| null` | No | The function's X-Ray tracing configuration. |
+| `MasterArn` | `string \| null` | No | For Lambda@Edge functions, the ARN of the main function. |
+| `RevisionId` | `string \| null` | No | The latest updated revision of the function or alias. |
+| `Layers` | `object[] \| null` | No | The function's layers. |
+| `State` | `string \| null` | No | The current state of the function. When the state is Inactive, you can reactivate the function by invoking it. One of: Pending, Active, Inactive, Failed, Deactivating, Deactivated, ActiveNonInvocable, Deleting. |
+| `StateReason` | `string \| null` | No | The reason for the function's current state. |
+| `StateReasonCode` | `string \| null` | No | The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function. One of: Idle, Creating, Restoring, EniLimitExceeded, InsufficientRolePermissions, InvalidConfiguration, InternalError, SubnetOutOfIPAddresses, InvalidSubnet, InvalidSecurityGroup, ImageDeleted, ImageAccessDenied, InvalidImage, KMSKeyAccessDenied, KMSKeyNotFound, InvalidStateKMSKey, DisabledKMSKey, EFSIOError, EFSMountConnectivityError, EFSMountFailure, EFSMountTimeout, InvalidRuntime, InvalidZipFileException, FunctionError, ServiceQuotaExceededException, VcpuLimitExceeded, CapacityProviderScalingLimitExceeded, InsufficientCapacity, EC2RequestLimitExceeded, FunctionError.InitTimeout, FunctionError.RuntimeInitError, FunctionError.ExtensionInitError, FunctionError.InvalidEntryPoint, FunctionError.InvalidWorkingDirectory, FunctionError.PermissionDenied, FunctionError.TooManyExtensions, FunctionError.InitResourceExhausted, DisallowedByVpcEncryptionControl, DrainingDurableExecutions, IncompatibleAcceleratorInstanceTypes, … (41 values). |
+| `LastUpdateStatus` | `string \| null` | No | The status of the last update that was performed on the function. This is first set to Successful after function creation completes. One of: Successful, Failed, InProgress. |
+| `LastUpdateStatusReason` | `string \| null` | No | The reason for the last update that was performed on the function. |
+| `LastUpdateStatusReasonCode` | `string \| null` | No | The reason code for the last update that was performed on the function. One of: EniLimitExceeded, InsufficientRolePermissions, InvalidConfiguration, InternalError, SubnetOutOfIPAddresses, InvalidSubnet, InvalidSecurityGroup, ImageDeleted, ImageAccessDenied, InvalidImage, KMSKeyAccessDenied, KMSKeyNotFound, InvalidStateKMSKey, DisabledKMSKey, EFSIOError, EFSMountConnectivityError, EFSMountFailure, EFSMountTimeout, InvalidRuntime, InvalidZipFileException, FunctionError, ServiceQuotaExceededException, VcpuLimitExceeded, CapacityProviderScalingLimitExceeded, InsufficientCapacity, EC2RequestLimitExceeded, FunctionError.InitTimeout, FunctionError.RuntimeInitError, FunctionError.ExtensionInitError, FunctionError.InvalidEntryPoint, FunctionError.InvalidWorkingDirectory, FunctionError.PermissionDenied, FunctionError.TooManyExtensions, FunctionError.InitResourceExhausted, DisallowedByVpcEncryptionControl, IncompatibleAcceleratorInstanceTypes, DependencyError. |
+| `FileSystemConfigs` | `object[] \| null` | No | Connection settings for an Amazon EFS file system or an Amazon S3 file system. |
+| `SigningProfileVersionArn` | `string \| null` | No | The ARN of the signing profile version. |
+| `SigningJobArn` | `string \| null` | No | The ARN of the signing job. |
+| `PackageType` | `string \| null` | No | The type of deployment package. Set to Image for container image and set Zip for .zip file archive. One of: Zip, Image. |
+| `ImageConfigResponse` | `object \| null` | No | The function's image configuration values. |
+| `Architectures` | `(string \| null)[] \| null` | No | The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. |
+| `EphemeralStorage` | `object \| null` | No | The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. |
+| `SnapStart` | `object \| null` | No | Set ApplyOn to PublishedVersions to create a snapshot of the initialized execution environment when you publish a function version. |
+| `RuntimeVersionConfig` | `object \| null` | No | The ARN of the runtime and any errors that occured. |
+| `LoggingConfig` | `object \| null` | No | The function's Amazon CloudWatch Logs configuration settings. |
+| `TenancyConfig` | `object \| null` | No | The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique… |
+| `CapacityProviderConfig` | `object \| null` | No | Configuration for the capacity provider that manages compute resources for Lambda functions. |
+| `ConfigSha256` | `string \| null` | No | The SHA256 hash of the function configuration. |
+| `DurableConfig` | `object \| null` | No | The function's durable execution configuration settings, if the function is configured for durability. |
+| `RuntimeConfig` | `object \| null` | No | The customer-managed runtime configuration for your function. Specifies the customer-managed runtime and the runtime alias that your function uses. |
+| `AcceleratorConfig` | `object \| null` | No | The accelerator resource settings for a Lambda execution environment. |
+
+<AccordionGroup>
+<Accordion title="VpcConfig full type">
+
+```text
+{
+  SubnetIds?: (string | null)[] | null,
+  SecurityGroupIds?: (string | null)[] | null,
+  VpcId?: string | null,
+  Ipv6AllowedForDualStack?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DeadLetterConfig full type">
+
+```text
+{
+  TargetArn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Environment full type">
+
+```text
+{
+  Variables?: Record<string, string | null> | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TracingConfig full type">
+
+```text
+{
+  Mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Layers full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    CodeSize?: number | null,
+    SigningProfileVersionArn?: string | null,
+    SigningJobArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="FileSystemConfigs full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    LocalMountPath?: string | null,
+    S3FilesConfig?: {
+      DirectS3Read?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ImageConfigResponse full type">
+
+```text
+{
+  ImageConfig?: {
+    EntryPoint?: (string | null)[] | null,
+    Command?: (string | null)[] | null,
+    WorkingDirectory?: string | null
+  } | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="EphemeralStorage full type">
+
+```text
+{
+  Size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SnapStart full type">
+
+```text
+{
+  ApplyOn?: string | null,
+  OptimizationStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RuntimeVersionConfig full type">
+
+```text
+{
+  RuntimeVersionArn?: string | null,
+  Error?: {
+    ErrorCode?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggingConfig full type">
+
+```text
+{
+  LogFormat?: string | null,
+  ApplicationLogLevel?: string | null,
+  SystemLogLevel?: string | null,
+  LogGroup?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TenancyConfig full type">
+
+```text
+{
+  TenantIsolationMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="CapacityProviderConfig full type">
+
+```text
+{
+  LambdaManagedInstancesCapacityProviderConfig?: {
+    CapacityProviderArn?: string | null,
+    PerExecutionEnvironmentMaxConcurrency?: number | null,
+    ExecutionEnvironmentMemoryGiBPerVCpu?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="DurableConfig full type">
+
+```text
+{
+  KMSKeyArn?: string | null,
+  RetentionPeriodInDays?: number | null,
+  ExecutionTimeout?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="RuntimeConfig full type">
+
+```text
+{
+  RuntimeArn?: string | null,
+  RuntimeAlias?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AcceleratorConfig full type">
+
+```text
+{
+  AcceleratorMemorySize?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFunctionEventInvokeConfig
+
+`lambda.updateFunctionEventInvokeConfig`
+
+Updates the configuration for asynchronous invocation for a function, version, or alias. To configure options for asynchronous invocation, use PutFunctionEventInvokeConfig .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.lambda.updateFunctionEventInvokeConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function, version, or alias. Name formats Function name - my-function (name-only), my-function:v1 (with alias). |
+| `Qualifier` | `string` | No | A version number or alias name. |
+| `MaximumRetryAttempts` | `number` | No | The maximum number of times to retry when the function returns an error. |
+| `MaximumEventAgeInSeconds` | `number` | No | The maximum age of a request that Lambda sends to a function for processing. |
+| `DestinationConfig` | `object` | No | A destination for events after they have been sent to a function for processing. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string
+  },
+  OnFailure?: {
+    Destination?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LastModified` | `string \| null` | No | The date and time that the configuration was last updated. ISO 8601 date-time. |
+| `FunctionArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the function. |
+| `MaximumRetryAttempts` | `number \| null` | No | The maximum number of times to retry when the function returns an error. |
+| `MaximumEventAgeInSeconds` | `number \| null` | No | The maximum age of a request that Lambda sends to a function for processing. |
+| `DestinationConfig` | `object \| null` | No | A destination for events after they have been sent to a function for processing. |
+
+<AccordionGroup>
+<Accordion title="DestinationConfig full type">
+
+```text
+{
+  OnSuccess?: {
+    Destination?: string | null
+  } | null,
+  OnFailure?: {
+    Destination?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFunctionUrlConfig
+
+`lambda.updateFunctionUrlConfig`
+
+Updates the configuration for a function URL of a Lambda Event Function.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.lambda.updateFunctionUrlConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionName` | `string` | Yes | The name or ARN of the Lambda function. Name formats Function name – my-function. |
+| `Qualifier` | `string` | No | The alias name. |
+| `AuthType` | `string` | No | The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. One of: NONE, AWS_IAM. |
+| `Cors` | `object` | No | The cross-origin resource sharing (CORS) settings for your function URL. |
+| `InvokeMode` | `string` | No | Use one of the following options: BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. One of: BUFFERED, RESPONSE_STREAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Cors full type">
+
+```text
+{
+  AllowCredentials?: boolean,
+  AllowHeaders?: string[],
+  AllowMethods?: string[],
+  AllowOrigins?: string[],
+  ExposeHeaders?: string[],
+  MaxAge?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionUrl` | `string \| null` | No | The HTTP URL endpoint for your function. |
+| `FunctionArn` | `string \| null` | No | The Amazon Resource Name (ARN) of your function. |
+| `AuthType` | `string \| null` | No | The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. One of: NONE, AWS_IAM. |
+| `Cors` | `object \| null` | No | The cross-origin resource sharing (CORS) settings for your function URL. |
+| `CreationTime` | `string \| null` | No | When the function URL was created, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD). |
+| `LastModifiedTime` | `string \| null` | No | When the function URL configuration was last updated, in ISO-8601 format (YYYY-MM-DDThh:mm:ss.sTZD). |
+| `InvokeMode` | `string \| null` | No | Use one of the following options: BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. One of: BUFFERED, RESPONSE_STREAM. |
+
+<AccordionGroup>
+<Accordion title="Cors full type">
+
+```text
+{
+  AllowCredentials?: boolean | null,
+  AllowHeaders?: (string | null)[] | null,
+  AllowMethods?: (string | null)[] | null,
+  AllowOrigins?: (string | null)[] | null,
+  ExposeHeaders?: (string | null)[] | null,
+  MaxAge?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,5698 @@
+---
+title: "AWS API: Iam, part 1 of 2"
+sidebarTitle: "Iam (1/2)"
+description: "AWS API reference for Iam, part 1 of 2: 124 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `iam.acceptDelegationRequest` to `iam.listMFADevices`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptDelegationRequest
+
+`iam.acceptDelegationRequest`
+
+Accepts a delegation request, granting the requested temporary access. Once the delegation request is accepted, it is eligible to send the exchange token to the partner. The SendDelegationToken API has to be explicitly called to send the delegation token.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.acceptDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request to accept. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## acquireRole
+
+`iam.acquireRole`
+
+Creates an IAM role from the specified role template. The new role takes its configuration—including its name, path, trust policy, inline and managed policies, permissions boundary, tags, and maximum session duration—from the role template version that you specify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.acquireRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the role template to create the role from. |
+| `TemplateMinorVersion` | `number` | No | The minor version of the role template to use. If you do not specify a minor version, the service uses the template's default minor version. |
+| `ReplacementValues` | `object` | No | A map of values to substitute for the parameters that are defined in the role template version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ReplacementValues full type">
+
+```text
+Record<string, {
+  Values: string[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Role` | `object \| null` | No | A structure that contains details about the IAM role that was created. |
+
+<AccordionGroup>
+<Accordion title="Role full type">
+
+```text
+{
+  Path?: string | null,
+  RoleName?: string | null,
+  RoleId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  AssumeRolePolicyDocument?: string | null,
+  Description?: string | null,
+  MaxSessionDuration?: number | null,
+  MaxSigninSessionDuration?: number | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  RoleLastUsed?: {
+    LastUsedDate?: string | null,
+    Region?: string | null
+  } | null,
+  SourceRoleTemplate?: {
+    TemplateArn?: string | null,
+    TemplateMinorVersion?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addClientIDToOpenIDConnectProvider
+
+`iam.addClientIDToOpenIDConnectProvider`
+
+Adds a new client ID (also known as audience) to the list of client IDs already registered for the specified IAM OpenID Connect (OIDC) provider resource. This operation is idempotent; it does not fail or return an error if you add an existing client ID to the provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.addClientIDToOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM OpenID Connect (OIDC) provider resource to add the client ID to. |
+| `ClientID` | `string` | Yes | The client ID (also known as audience) to add to the IAM OpenID Connect provider resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## addRoleToInstanceProfile
+
+`iam.addRoleToInstanceProfile`
+
+Adds the specified IAM role to the specified instance profile. An instance profile can contain only one role, and this quota cannot be increased. You can remove the existing role and then add a different role to an instance profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.addRoleToInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the instance profile to update. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase… |
+| `RoleName` | `string` | Yes | The name of the role to add. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric c… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## addUserToGroup
+
+`iam.addUserToGroup`
+
+Adds the specified user to the specified group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.addUserToGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group to update. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumer… |
+| `UserName` | `string` | Yes | The name of the user to add. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric c… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## associateDelegationRequest
+
+`iam.associateDelegationRequest`
+
+Associates a delegation request with the current identity. If the partner that created the delegation request has specified the owner account during creation, only an identity from that owner account can call the AssociateDelegationRequest API for the specified delegation request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.associateDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request to associate. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachGroupPolicy
+
+`iam.attachGroupPolicy`
+
+Attaches the specified managed policy to the specified IAM group. You use this operation to attach a managed policy to a group. To embed an inline policy in a group, use PutGroupPolicy . As a best practice, you can validate your IAM policies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.attachGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name (friendly name, not ARN) of the group to attach the policy to. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to attach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachRolePolicy
+
+`iam.attachRolePolicy`
+
+Attaches the specified managed policy to the specified IAM role. When you attach a managed policy to a role, the managed policy becomes part of the role's permission (access) policy. You cannot use a managed policy as the role's trust policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.attachRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) of the role to attach the policy to. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to attach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachUserPolicy
+
+`iam.attachUserPolicy`
+
+Attaches the specified managed policy to the specified user. You use this operation to attach a managed policy to a user. To embed an inline policy in a user, use PutUserPolicy . As a best practice, you can validate your IAM policies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.attachUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) of the IAM user to attach the policy to. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to attach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## changePassword
+
+`iam.changePassword`
+
+Changes the password of the IAM user who is calling this operation. This operation can be performed using the CLI, the Amazon Web Services API, or the My Security Credentials page in the Amazon Web Services Management Console.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.changePassword({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OldPassword` | `string` | Yes | The IAM user's current password. |
+| `NewPassword` | `string` | Yes | The new password. The new password must conform to the Amazon Web Services account's password policy, if one exists. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createAccessKey
+
+`iam.createAccessKey`
+
+Creates a new Amazon Web Services secret access key and corresponding Amazon Web Services access key ID for the specified user. The default status for new keys is Active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createAccessKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user that the new key will belong to. This parameter allows (through its regex pattern) a string of characters consisting of upper… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessKey` | `object \| null` | No | A structure with details about the access key. |
+
+<AccordionGroup>
+<Accordion title="AccessKey full type">
+
+```text
+{
+  UserName?: string | null,
+  AccessKeyId?: string | null,
+  Status?: string | null,
+  SecretAccessKey?: string | null,
+  CreateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAccountAlias
+
+`iam.createAccountAlias`
+
+Creates an alias for your Amazon Web Services account. For information about using an Amazon Web Services account alias, see Creating, deleting, and listing an Amazon Web Services account alias in the Amazon Web Services Sign-In User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createAccountAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountAlias` | `string` | Yes | The account alias to create. This parameter allows (through its regex pattern) a string of characters consisting of lowercase letters, digits, and das… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createDelegationRequest
+
+`iam.createDelegationRequest`
+
+Creates an IAM delegation request for temporary access delegation. This API is not available for general use. In order to use this API, a caller first need to go through an onboarding process described in the partner onboarding documentation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OwnerAccountId` | `string` | No | The Amazon Web Services account ID this delegation request is targeted to. |
+| `Description` | `string` | Yes | A description of the delegation request. |
+| `Permissions` | `object` | Yes | The permissions to be delegated in this delegation request. |
+| `RequestMessage` | `string` | No | A message explaining the reason for the delegation request. Requesters can utilize this field to add a custom note to the delegation request. |
+| `RequestorWorkflowId` | `string` | Yes | The workflow ID associated with the requestor. This is the unique identifier on the partner side that can be used to track the progress of the request… |
+| `RedirectUrl` | `string` | No | The URL to redirect to after the delegation request is processed. |
+| `NotificationChannel` | `string` | Yes | The notification channel for updates about the delegation request. At this time,only SNS topic ARNs are accepted for notification. |
+| `SessionDuration` | `number` | Yes | The duration for which the delegated session should remain active, in seconds. |
+| `OnlySendByOwner` | `boolean` | No | Specifies whether the delegation token should only be sent by the owner. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Permissions full type">
+
+```text
+{
+  PolicyTemplateArn?: string,
+  Parameters?: {
+    Name?: string,
+    Values?: string[],
+    Type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConsoleDeepLink` | `string \| null` | No | A deep link URL to the Amazon Web Services Management Console for managing the delegation request. |
+| `DelegationRequestId` | `string \| null` | No | The unique identifier for the created delegation request. |
+
+
+
+---
+
+## createGroup
+
+`iam.createGroup`
+
+Creates a new group. For information about the number of groups you can create, see IAM and STS quotas in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | No | The path to the group. For more information about paths, see IAM identifiers in the IAM User Guide . This parameter is optional. |
+| `GroupName` | `string` | Yes | The name of the group to create. Do not include the path in this value. IAM user, group, role, and policy names must be unique within the account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Group` | `object \| null` | No | A structure containing details about the new group. |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+  Path?: string | null,
+  GroupName?: string | null,
+  GroupId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInstanceProfile
+
+`iam.createInstanceProfile`
+
+Creates a new instance profile. For information about instance profiles, see Using roles for applications on Amazon EC2 in the IAM User Guide , and Instance profiles in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the instance profile to create. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase… |
+| `Path` | `string` | No | The path to the instance profile. For more information about paths, see IAM Identifiers in the IAM User Guide . This parameter is optional. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the newly created IAM instance profile. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfile` | `object \| null` | No | A structure containing details about the new instance profile. |
+
+<AccordionGroup>
+<Accordion title="InstanceProfile full type">
+
+```text
+{
+  Path?: string | null,
+  InstanceProfileName?: string | null,
+  InstanceProfileId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  Roles?: (
+    {
+      Path?: string | null,
+      RoleName?: string | null,
+      RoleId?: string | null,
+      Arn?: string | null,
+      CreateDate?: string | null,
+      AssumeRolePolicyDocument?: string | null,
+      Description?: string | null,
+      MaxSessionDuration?: number | null,
+      MaxSigninSessionDuration?: number | null,
+      PermissionsBoundary?: {
+        PermissionsBoundaryType?: string | null,
+        PermissionsBoundaryArn?: string | null
+      } | null,
+      Tags?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null,
+      RoleLastUsed?: {
+        LastUsedDate?: string | null,
+        Region?: string | null
+      } | null,
+      SourceRoleTemplate?: {
+        TemplateArn?: string | null,
+        TemplateMinorVersion?: number | null
+      } | null
+    } | null
+  )[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLoginProfile
+
+`iam.createLoginProfile`
+
+Creates a password for the specified IAM user. A password allows an IAM user to access Amazon Web Services services through the Amazon Web Services Management Console. You can use the CLI, the Amazon Web Services API, or the Users page in the IAM console to create a password for any IAM user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createLoginProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user to create a password for. The user must already exist. This parameter is optional. |
+| `Password` | `string` | No | The new password for the user. This parameter must be omitted when you make the request with an AssumeRoot session. |
+| `PasswordResetRequired` | `boolean` | No | Specifies whether the user is required to set a new password on next sign-in. |
+| `MaxSigninSessionDuration` | `number` | No | The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login profile, which is the IAM user's user name and passwo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LoginProfile` | `object \| null` | No | A structure containing the user name and password create date. |
+
+<AccordionGroup>
+<Accordion title="LoginProfile full type">
+
+```text
+{
+  UserName?: string | null,
+  CreateDate?: string | null,
+  PasswordResetRequired?: boolean | null,
+  MaxSigninSessionDuration?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOpenIDConnectProvider
+
+`iam.createOpenIDConnectProvider`
+
+Creates an IAM entity to describe an identity provider (IdP) that supports OpenID Connect (OIDC). The OIDC provider that you create with this operation can be used as a principal in a role's trust policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Url` | `string` | Yes | The URL of the identity provider. The URL must begin with https:// and should correspond to the iss claim in the provider's OpenID Connect ID tokens. |
+| `ClientIDList` | `string[]` | No | Provides a list of client IDs, also known as audiences. When a mobile or web app registers with an OpenID Connect provider, they establish a value tha… |
+| `ThumbprintList` | `string[]` | No | A list of server certificate thumbprints for the OpenID Connect (OIDC) identity provider's server certificates. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new IAM OpenID Connect (OIDC) provider. Each tag consists of a key name and an associated value. |
+| `ContextProvider` | `object` | No | The trusted identity propagation context provider configuration to associate with the OpenID Connect (OIDC) provider. |
+| `IdentityCenterInstanceArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the OpenID Connect (OIDC) provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: {
+    SourceKey: string,
+    TargetKey?: string
+  }[],
+  SubjectSourceKey: string,
+  SubjectTypeValue?: string,
+  SubjectTypeSourceKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the new IAM OpenID Connect provider that is created. For more information, see OpenIDConnectProviderListEntry. |
+| `Tags` | `object[] \| null` | No | A list of tags that are attached to the new IAM OIDC provider. The returned list of tags is sorted by tag key. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPolicy
+
+`iam.createPolicy`
+
+Creates a new managed policy for your Amazon Web Services account. This operation creates a policy version with a version identifier of v1 and sets v1 as the policy's default version. For more information about policy versions, see Versioning for managed policies in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyName` | `string` | Yes | The friendly name of the policy. IAM user, group, role, and policy names must be unique within the account. Names are not distinguished by case. |
+| `Path` | `string` | No | The path for the policy. For more information about paths, see IAM identifiers in the IAM User Guide . This parameter is optional. |
+| `PolicyDocument` | `string` | Yes | The JSON policy document that you want to use as the content for the new policy. You must provide policies in JSON format in IAM. |
+| `Description` | `string` | No | A friendly description of the policy. Typically used to store information about the permissions defined in the policy. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new IAM customer managed policy. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `object \| null` | No | A structure containing details about the new policy. |
+
+<AccordionGroup>
+<Accordion title="Policy full type">
+
+```text
+{
+  PolicyName?: string | null,
+  PolicyId?: string | null,
+  Arn?: string | null,
+  Path?: string | null,
+  DefaultVersionId?: string | null,
+  AttachmentCount?: number | null,
+  PermissionsBoundaryUsageCount?: number | null,
+  IsAttachable?: boolean | null,
+  Description?: string | null,
+  CreateDate?: string | null,
+  UpdateDate?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPolicyVersion
+
+`iam.createPolicyVersion`
+
+Creates a new version of the specified managed policy. To update a managed policy, you create a new policy version. A managed policy can have up to five versions. If the policy has five versions, you must delete an existing version using DeletePolicyVersion before you create a new version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createPolicyVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy to which you want to add a new version. |
+| `PolicyDocument` | `string` | Yes | The JSON policy document that you want to use as the content for this new version of the policy. You must provide policies in JSON format in IAM. |
+| `SetAsDefault` | `boolean` | No | Specifies whether to set this version as the policy's default version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyVersion` | `object \| null` | No | A structure containing details about the new policy version. |
+
+<AccordionGroup>
+<Accordion title="PolicyVersion full type">
+
+```text
+{
+  Document?: string | null,
+  VersionId?: string | null,
+  IsDefaultVersion?: boolean | null,
+  CreateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRole
+
+`iam.createRole`
+
+Creates a new role for your Amazon Web Services account. For more information about roles, see IAM roles in the IAM User Guide . For information about quotas for role names and the number of roles you can create, see IAM and STS quotas in the IAM User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | No | The path to the role. For more information about paths, see IAM Identifiers in the IAM User Guide . This parameter is optional. |
+| `RoleName` | `string` | Yes | The name of the role to create. IAM user, group, role, and policy names must be unique within the account. Names are not distinguished by case. |
+| `AssumeRolePolicyDocument` | `string` | Yes | The trust relationship policy document that grants an entity permission to assume the role. |
+| `Description` | `string` | No | A description of the role. |
+| `MaxSessionDuration` | `number` | No | The maximum session duration (in seconds) that you want to set for the specified role. |
+| `MaxSigninSessionDuration` | `number` | No | The maximum Amazon Web Services Sign-In duration (in seconds) for users who authenticate with the specified role through OAuth-based flows (signin:Cre… |
+| `PermissionsBoundary` | `string` | No | The ARN of the managed policy that is used to set the permissions boundary for the role. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new role. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Role` | `object \| null` | No | A structure containing details about the new role. |
+
+<AccordionGroup>
+<Accordion title="Role full type">
+
+```text
+{
+  Path?: string | null,
+  RoleName?: string | null,
+  RoleId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  AssumeRolePolicyDocument?: string | null,
+  Description?: string | null,
+  MaxSessionDuration?: number | null,
+  MaxSigninSessionDuration?: number | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  RoleLastUsed?: {
+    LastUsedDate?: string | null,
+    Region?: string | null
+  } | null,
+  SourceRoleTemplate?: {
+    TemplateArn?: string | null,
+    TemplateMinorVersion?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSAMLProvider
+
+`iam.createSAMLProvider`
+
+Creates an IAM resource that describes an identity provider (IdP) that supports SAML 2.0. The SAML provider resource that you create with this operation can be used as a principal in an IAM role's trust policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLMetadataDocument` | `string` | Yes | An XML document generated by an identity provider (IdP) that supports SAML 2.0. |
+| `Name` | `string` | Yes | The name of the provider to create. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanu… |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new IAM SAML provider. Each tag consists of a key name and an associated value. |
+| `AssertionEncryptionMode` | `string` | No | Specifies the encryption setting for the SAML provider. One of: Required, Allowed. |
+| `AddPrivateKey` | `string` | No | The private key generated from your external identity provider. |
+| `ContextProvider` | `object` | No | The trusted identity propagation context provider configuration to associate with the SAML provider. |
+| `IdentityCenterInstanceArn` | `string` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance to associate with the SAML provider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: {
+    SourceKey: string,
+    TargetKey?: string
+  }[],
+  SubjectSourceKey: string,
+  SubjectTypeValue?: string,
+  SubjectTypeSourceKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the new SAML provider resource in IAM. |
+| `Tags` | `object[] \| null` | No | A list of tags that are attached to the new IAM SAML provider. The returned list of tags is sorted by tag key. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createServiceLinkedRole
+
+`iam.createServiceLinkedRole`
+
+Creates an IAM role that is linked to a specific Amazon Web Services service. The service controls the attached policies and when the role can be deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createServiceLinkedRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AWSServiceName` | `string` | Yes | The service principal for the Amazon Web Services service to which this role is attached. |
+| `Description` | `string` | No | The description of the role. |
+| `CustomSuffix` | `string` | No | A string that you provide, which is combined with the service-provided prefix to form the complete role name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Role` | `object \| null` | No | A Role object that contains details about the newly created role. |
+
+<AccordionGroup>
+<Accordion title="Role full type">
+
+```text
+{
+  Path?: string | null,
+  RoleName?: string | null,
+  RoleId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  AssumeRolePolicyDocument?: string | null,
+  Description?: string | null,
+  MaxSessionDuration?: number | null,
+  MaxSigninSessionDuration?: number | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  RoleLastUsed?: {
+    LastUsedDate?: string | null,
+    Region?: string | null
+  } | null,
+  SourceRoleTemplate?: {
+    TemplateArn?: string | null,
+    TemplateMinorVersion?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createServiceSpecificCredential
+
+`iam.createServiceSpecificCredential`
+
+Generates a set of credentials consisting of a user name and password that can be used to access the service specified in the request. These credentials are generated by IAM, and can be used only for the specified service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.createServiceSpecificCredential({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user that is to be associated with the credentials. |
+| `ServiceName` | `string` | Yes | The name of the Amazon Web Services service that is to be associated with the credentials. |
+| `CredentialAgeDays` | `number` | No | The number of days until the service specific credential expires. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServiceSpecificCredential` | `object \| null` | No | A structure that contains information about the newly created service-specific credential. |
+
+<AccordionGroup>
+<Accordion title="ServiceSpecificCredential full type">
+
+```text
+{
+  CreateDate?: string | null,
+  ExpirationDate?: string | null,
+  ServiceName?: string | null,
+  ServiceUserName?: string | null,
+  ServicePassword?: string | null,
+  ServiceCredentialAlias?: string | null,
+  ServiceCredentialSecret?: string | null,
+  ServiceSpecificCredentialId?: string | null,
+  UserName?: string | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUser
+
+`iam.createUser`
+
+Creates a new IAM user for your Amazon Web Services account. For information about quotas for the number of IAM users you can create, see IAM and STS quotas in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | No | The path for the user name. For more information about paths, see IAM identifiers in the IAM User Guide . This parameter is optional. |
+| `UserName` | `string` | Yes | The name of the user to create. IAM user, group, role, and policy names must be unique within the account. Names are not distinguished by case. |
+| `PermissionsBoundary` | `string` | No | The ARN of the managed policy that is used to set the permissions boundary for the user. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new user. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `User` | `object \| null` | No | A structure with details about the new IAM user. |
+
+<AccordionGroup>
+<Accordion title="User full type">
+
+```text
+{
+  Path?: string | null,
+  UserName?: string | null,
+  UserId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  PasswordLastUsed?: string | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVirtualMFADevice
+
+`iam.createVirtualMFADevice`
+
+Creates a new virtual MFA device for the Amazon Web Services account. After creating the virtual MFA, use EnableMFADevice to attach the MFA device to an IAM user. For more information about creating and working with virtual MFA devices, see Using a virtual MFA device in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createVirtualMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | No | The path for the virtual MFA device. For more information about paths, see IAM identifiers in the IAM User Guide . This parameter is optional. |
+| `VirtualMFADeviceName` | `string` | Yes | The name of the virtual MFA device, which must be unique. Use with path to uniquely identify a virtual MFA device. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new IAM virtual MFA device. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VirtualMFADevice` | `object \| null` | No | A structure containing details about the new virtual MFA device. |
+
+<AccordionGroup>
+<Accordion title="VirtualMFADevice full type">
+
+```text
+{
+  SerialNumber?: string | null,
+  Base32StringSeed?: {
+    base64: string
+  } | null,
+  QRCodePNG?: {
+    base64: string
+  } | null,
+  User?: {
+    Path?: string | null,
+    UserName?: string | null,
+    UserId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    PasswordLastUsed?: string | null,
+    PermissionsBoundary?: {
+      PermissionsBoundaryType?: string | null,
+      PermissionsBoundaryArn?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  EnableDate?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkloadIdentityProvider
+
+`iam.createWorkloadIdentityProvider`
+
+Creates a workload identity provider in your account or in your organization, according to ResourceScope. A provider is the issuer and the trust boundary for every workload identifier minted under it. The provider's name must be unique within the collection it is created in.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createWorkloadIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProviderName` | `string` | Yes | The friendly name of the provider to create. The name must be unique within the collection the provider is created in, and it becomes the resource nam… |
+| `Description` | `string` | No | A description of the provider. If you omit it, the provider carries no description and responses omit the Description element. |
+| `Scheme` | `string` | Yes | The naming scheme of the identifiers minted under the provider. One of: NONE, SPIFFE. |
+| `WorkloadIdentityDomain` | `string` | No | The domain that roots the identifiers minted under the provider. Use lowercase characters only. |
+| `ResourceScope` | `string` | No | The scope the provider is created at, which is fixed at creation. One of: ACCOUNT, ORGANIZATION. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new provider. Each tag consists of a key name and an associated value. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) specifying the provider, for example arn:aws:iam::111122223333:workload-identity-provider/PaymentsProd. |
+| `ResourceScope` | `string \| null` | No | The resolved scope of the provider, so ACCOUNT is reported when the request omitted it. One of: ACCOUNT, ORGANIZATION. |
+| `ProviderName` | `string \| null` | No | The friendly name of the provider, as supplied on the request. |
+| `ProviderId` | `string \| null` | No | The unique identifier of the provider, which does not change for the life of the provider. |
+| `Description` | `string \| null` | No | The description of the provider. Present only when the provider carries one. |
+| `Scheme` | `string \| null` | No | The naming scheme of the provider. SPIFFE roots every identifier at the provider's domain, and NONE renders the path alone. One of: NONE, SPIFFE. |
+| `WorkloadIdentityDomain` | `string \| null` | No | The domain that roots the identifiers minted under the provider. Present only when a domain is claimed. |
+| `OutboundSigners` | `object \| null` | No | The provider's outbound signing material. On a create this carries the JWT signers only, one for each supported signing algorithm, plus the publishing… |
+| `Tags` | `object[] \| null` | No | The tags attached to the provider. Present only when the provider carries tags. |
+| `CreateDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the provider was created. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigners full type">
+
+```text
+{
+  X509?: (
+    {
+      Configuration?: {
+        CertificateAuthorityId?: string | null,
+        AccountId?: string | null
+      } | null,
+      Status?: string | null,
+      StartSigningTime?: string | null,
+      EndSigningTime?: string | null,
+      DiscoveryExpirationTime?: string | null
+    } | null
+  )[] | null,
+  Jwt?: (
+    {
+      SigningAlgorithm?: string | null,
+      Configuration?: {
+        KeyAlgorithm?: string | null
+      } | null,
+      StartSigningTime?: string | null
+    } | null
+  )[] | null,
+  OidcIssuerUri?: string | null,
+  BundleEndpointUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkloadIdentityProviderOutboundSigner
+
+`iam.createWorkloadIdentityProviderOutboundSigner`
+
+Attaches an Amazon Web Services Private CA certificate authority to a workload identity provider as an X.509 outbound signer, in a slot that is empty. An outbound signer is the signing authority a provider uses to issue credentials of one format.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createWorkloadIdentityProviderOutboundSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `OutboundSigner` | `object` | Yes | The certificate authority to attach. Specify the X509 member. Exactly one of: X509. |
+| `SigningDelayInHours` | `number` | No | The number of hours before the new signer starts signing. During that time IAM publishes the signer's trust material, so verifiers can obtain it befor… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigner full type">
+
+```text
+{
+  X509?: {
+    CertificateAuthorityId: string,
+    AccountId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createWorkloadIdentityTemplate
+
+`iam.createWorkloadIdentityTemplate`
+
+Creates a workload identity template under a workload identity provider. The operation accepts two mutually exclusive modes, and the member you supply decides which one you are in. TemplateDefinition puts the request in template definition mode, and PathPattern puts it in direct authoring mode.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.createWorkloadIdentityTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | The name of the template. It is the leaf of the template's own resource ARN and it does not appear in any rendered identifier. |
+| `Description` | `string` | No | A description of the template. If you omit it, the template carries no description and responses omit the Description element. |
+| `ResourceScope` | `string` | No | The scope the template is created at. An ORGANIZATION-scoped template belongs to your organization. One of: ACCOUNT, ORGANIZATION. |
+| `WorkloadIdentityProviderArn` | `string` | No | The Amazon Resource Name (ARN) of the workload identity provider to create the template under. |
+| `PathPrefix` | `string` | No | The namespace between the provider's naming root and the rendered pattern. |
+| `PathPattern` | `string` | No | The pattern that workload identifiers are rendered from. For the pattern grammar, and for the checks the regular expression cannot express, see Worklo… |
+| `AttestationPolicy` | `string` | No | The attestation policy that decides which workloads can be attested through the template. |
+| `Tags` | `object[]` | No | A list of tags that you want to attach to the new template. Each tag consists of a key name and an associated value. |
+| `TemplateDefinition` | `object` | No | The service-owned definition to render the template from, carrying only the values that definition leaves open. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="TemplateDefinition full type">
+
+```text
+{
+  TemplateDefinitionArn: string,
+  ReplacementValues?: Record<string, {
+    Values: string[]
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | The name of the template. In template definition mode, the service renders it from the definition. |
+| `TemplateId` | `string \| null` | No | The template's immutable identifier, which is distinct from its ARN. |
+| `Description` | `string \| null` | No | The description of the template. Omitted when none was supplied. |
+| `ResourceScope` | `string \| null` | No | The resolved scope, so you learn which scope applied even when you omitted the parameter. One of: ACCOUNT, ORGANIZATION. |
+| `Arn` | `string \| null` | No | The template's own Amazon Resource Name (ARN). Name is its leaf. |
+| `WorkloadIdentityProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the provider the template was created under. |
+| `PathPrefix` | `string \| null` | No | The namespace the pattern sits under. Omitted when none was supplied. |
+| `PathPattern` | `string \| null` | No | The pattern that workload identifiers are rendered from. |
+| `AttestationPolicy` | `string \| null` | No | The attestation policy set by this call. Echoed when a policy was set by this call, and omitted otherwise. |
+| `Tags` | `object[] \| null` | No | The tags attached to the template. Omitted when no tags were supplied. |
+| `CreateDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the template was created. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivateMFADevice
+
+`iam.deactivateMFADevice`
+
+Deactivates the specified MFA device and removes it from association with the user name for which it was originally enabled. For more information about creating and working with virtual MFA devices, see Enabling a virtual multi-factor authentication (MFA) device in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.deactivateMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose MFA device you want to deactivate. This parameter is optional. |
+| `SerialNumber` | `string` | Yes | The serial number that uniquely identifies the MFA device. For virtual MFA devices, the serial number is the device ARN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAccessKey
+
+`iam.deleteAccessKey`
+
+Deletes the access key pair associated with the specified IAM user. If you do not specify a user name, IAM determines the user name implicitly based on the Amazon Web Services access key ID signing the request. This operation works for access keys under the Amazon Web Services account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteAccessKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose access key pair you want to delete. |
+| `AccessKeyId` | `string` | Yes | The access key ID for the access key ID and secret access key you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAccountAlias
+
+`iam.deleteAccountAlias`
+
+Deletes the specified Amazon Web Services account alias. For information about using an Amazon Web Services account alias, see Creating, deleting, and listing an Amazon Web Services account alias in the Amazon Web Services Sign-In User Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteAccountAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountAlias` | `string` | Yes | The name of the account alias to delete. This parameter allows (through its regex pattern) a string of characters consisting of lowercase letters, dig… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAccountPasswordPolicy
+
+`iam.deleteAccountPasswordPolicy`
+
+Deletes the password policy for the Amazon Web Services account. There are no parameters.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteAccountPasswordPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteGroup
+
+`iam.deleteGroup`
+
+Deletes the specified IAM group. The group must not contain any users or have any attached policies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the IAM group to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphan… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteGroupPolicy
+
+`iam.deleteGroupPolicy`
+
+Deletes the specified inline policy that is embedded in the specified IAM group. A group can also have managed policies attached to it. To detach a managed policy from a group, use DetachGroupPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name (friendly name, not ARN) identifying the group that the policy is embedded in. |
+| `PolicyName` | `string` | Yes | The name identifying the policy document to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and l… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteInstanceProfile
+
+`iam.deleteInstanceProfile`
+
+Deletes the specified instance profile. The instance profile must not have an associated role. Make sure that you do not have any Amazon EC2 instances running with the instance profile you are about to delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the instance profile to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteLoginProfile
+
+`iam.deleteLoginProfile`
+
+Deletes the password for the specified IAM user or root user, For more information, see Managing passwords for IAM users. You can use the CLI, the Amazon Web Services API, or the Users page in the IAM console to delete a password for any IAM user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteLoginProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose password you want to delete. This parameter is optional. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOpenIDConnectProvider
+
+`iam.deleteOpenIDConnectProvider`
+
+Deletes an OpenID Connect identity provider (IdP) resource object in IAM. Deleting the provider also deletes its trusted identity propagation context provider and removes any IAM Identity Center instance association.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM OpenID Connect provider resource object to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deletePolicy
+
+`iam.deletePolicy`
+
+Deletes the specified managed policy. Before you can delete a managed policy, you must first detach the policy from all users, groups, and roles that it is attached to. In addition, you must delete all the policy's versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deletePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deletePolicyVersion
+
+`iam.deletePolicyVersion`
+
+Deletes the specified version from the specified managed policy. You cannot delete the default version from a policy using this operation. To delete the default version from a policy, use DeletePolicy. To find out which version of a policy is marked as the default version, use ListPolicyVersions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deletePolicyVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy from which you want to delete a version. |
+| `VersionId` | `string` | Yes | The policy version to delete. This parameter allows (through its regex pattern) a string of characters that consists of the lowercase letter 'v' follo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRole
+
+`iam.deleteRole`
+
+Deletes the specified role. Unlike the Amazon Web Services Management Console, when you delete a role programmatically, you must delete the items attached to the role manually, or the deletion fails. For more information, see Deleting an IAM role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeri… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRolePermissionsBoundary
+
+`iam.deleteRolePermissionsBoundary`
+
+Deletes the permissions boundary for the specified IAM role. You cannot set the boundary for a service-linked role. Deleting the permissions boundary for a role might increase its permissions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteRolePermissionsBoundary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) of the IAM role from which you want to remove the permissions boundary. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRolePolicy
+
+`iam.deleteRolePolicy`
+
+Deletes the specified inline policy that is embedded in the specified IAM role. A role can also have managed policies attached to it. To detach a managed policy from a role, use DetachRolePolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) identifying the role that the policy is embedded in. |
+| `PolicyName` | `string` | Yes | The name of the inline policy to delete from the specified IAM role. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSAMLProvider
+
+`iam.deleteSAMLProvider`
+
+Deletes a SAML provider resource in IAM. Deleting the provider resource from IAM does not update any roles that reference the SAML provider resource's ARN as a principal in their trust policies. Any attempt to assume a role that references a non-existent provider resource ARN fails.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the SAML provider to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteServerCertificate
+
+`iam.deleteServerCertificate`
+
+Deletes the specified server certificate. For more information about working with server certificates, see Working with server certificates in the IAM User Guide . This topic also includes a list of Amazon Web Services services that can use the server certificates that you manage with IAM.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateName` | `string` | Yes | The name of the server certificate you want to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper an… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteServiceLinkedRole
+
+`iam.deleteServiceLinkedRole`
+
+Submits a service-linked role deletion request and returns a DeletionTaskId, which you can use to check the status of the deletion. Before you call this operation, confirm that the role has no active sessions and that any resources used by the role in the linked service are deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteServiceLinkedRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the service-linked role to be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionTaskId` | `string \| null` | No | The deletion task identifier that you can use to check the status of the deletion. |
+
+
+
+---
+
+## deleteServiceSpecificCredential
+
+`iam.deleteServiceSpecificCredential`
+
+Deletes the specified service-specific credential.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteServiceSpecificCredential({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the IAM user associated with the service-specific credential. |
+| `ServiceSpecificCredentialId` | `string` | Yes | The unique identifier of the service-specific credential. You can get this value by calling ListServiceSpecificCredentials. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSigningCertificate
+
+`iam.deleteSigningCertificate`
+
+Deletes a signing certificate associated with the specified IAM user. If you do not specify a user name, IAM determines the user name implicitly based on the Amazon Web Services access key ID signing the request. This operation works for access keys under the Amazon Web Services account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteSigningCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user the signing certificate belongs to. This parameter allows (through its regex pattern) a string of characters consisting of upper… |
+| `CertificateId` | `string` | Yes | The ID of the signing certificate to delete. The format of this parameter, as described by its regex pattern, is a string of characters that can be up… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSSHPublicKey
+
+`iam.deleteSSHPublicKey`
+
+Deletes the specified SSH public key. The SSH public key deleted by this operation is used only for authenticating the associated IAM user to an CodeCommit repository.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteSSHPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user associated with the SSH public key. This parameter allows (through its regex pattern) a string of characters consisting of up… |
+| `SSHPublicKeyId` | `string` | Yes | The unique identifier for the SSH public key. This parameter allows (through its regex pattern) a string of characters that can consist of any upper o… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteUser
+
+`iam.deleteUser`
+
+Deletes the specified IAM user. Unlike the Amazon Web Services Management Console, when you delete a user programmatically, you must delete the items attached to the user manually, or the deletion fails. For more information, see Deleting an IAM user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeri… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteUserPermissionsBoundary
+
+`iam.deleteUserPermissionsBoundary`
+
+Deletes the permissions boundary for the specified IAM user. Deleting the permissions boundary for a user might increase its permissions by allowing the user to perform all the actions granted in its permissions policies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteUserPermissionsBoundary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) of the IAM user from which you want to remove the permissions boundary. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteUserPolicy
+
+`iam.deleteUserPolicy`
+
+Deletes the specified inline policy that is embedded in the specified IAM user. A user can also have managed policies attached to it. To detach a managed policy from a user, use DetachUserPolicy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) identifying the user that the policy is embedded in. |
+| `PolicyName` | `string` | Yes | The name identifying the policy document to delete. This parameter allows (through its regex pattern) a string of characters consisting of upper and l… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteVirtualMFADevice
+
+`iam.deleteVirtualMFADevice`
+
+Deletes a virtual MFA device. You must deactivate a user's virtual MFA device before you can delete it. For information about deactivating MFA devices, see DeactivateMFADevice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteVirtualMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SerialNumber` | `string` | Yes | The serial number that uniquely identifies the MFA device. For virtual MFA devices, the serial number is the same as the ARN. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteWorkloadIdentityProvider
+
+`iam.deleteWorkloadIdentityProvider`
+
+Deletes a workload identity provider. The provider must be empty first. A workload identity template that still references it causes DeleteConflictException. Delete every X.509 outbound signer on the provider before you delete the provider itself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteWorkloadIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the provider to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionTaskId` | `string \| null` | No | The identifier of the deletion. Pass it to GetWorkloadIdentityProviderDeletionStatus to read the deletion's status. |
+
+
+
+---
+
+## deleteWorkloadIdentityProviderOutboundSigner
+
+`iam.deleteWorkloadIdentityProviderOutboundSigner`
+
+Permanently removes one X.509 outbound signer entry from a workload identity provider. The provider stops signing with that entry's certificate authority, and IAM stops publishing the entry's trust material. The certificate authority itself is not deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteWorkloadIdentityProviderOutboundSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `OutboundSigner` | `object` | Yes | The certificate authority of the signer to delete. Specify the X509 member. AccountId must match the account recorded for the signer. Exactly one of: X509. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigner full type">
+
+```text
+{
+  X509?: {
+    CertificateAuthorityId: string,
+    AccountId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string \| null` | No | The provider's Amazon Resource Name (ARN), exactly as specified in the request. |
+| `OutboundSigner` | `object \| null` | No | The certificate authority whose signer was removed, exactly as specified in the request. |
+| `Status` | `string \| null` | No | The status of the deletion. The value is SUCCEEDED. One of: SUCCEEDED. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigner full type">
+
+```text
+{
+  X509?: {
+    CertificateAuthorityId?: string | null,
+    AccountId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteWorkloadIdentityProviderResourcePolicy
+
+`iam.deleteWorkloadIdentityProviderResourcePolicy`
+
+Removes the resource policy from a workload identity provider and leaves the provider in place. Removing the policy while member accounts hold records bound to this provider leaves those members unable to delete their own records, because DeleteWorkloadIdentityTemplate requires iam:DisassociateWorkl…
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteWorkloadIdentityProviderResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the provider whose resource policy you want to remove. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteWorkloadIdentityTemplate
+
+`iam.deleteWorkloadIdentityTemplate`
+
+Deletes a workload identity template, addressed by its own ARN. A template that does not exist returns NoSuchEntityException rather than success, so a mis-addressed ARN cannot read as a completed delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteWorkloadIdentityTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the template to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the deleted template. |
+| `Status` | `string \| null` | No | The status of the deletion. One of: SUCCEEDED. |
+
+
+
+---
+
+## deleteWorkloadIdentityTemplateAttestationPolicy
+
+`iam.deleteWorkloadIdentityTemplateAttestationPolicy`
+
+Removes a workload identity template's attestation policy and leaves the template itself in place. The template admits nothing until a policy is set again. A template that holds no policy returns NoSuchEntityException rather than success.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.iam.deleteWorkloadIdentityTemplateAttestationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the template whose policy is removed. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## detachGroupPolicy
+
+`iam.detachGroupPolicy`
+
+Removes the specified managed policy from the specified IAM group. A group can also have inline policies embedded with it. To delete an inline policy, use DeleteGroupPolicy. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.detachGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name (friendly name, not ARN) of the IAM group to detach the policy from. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to detach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## detachRolePolicy
+
+`iam.detachRolePolicy`
+
+Removes the specified managed policy from the specified role. A role can also have inline policies embedded with it. To delete an inline policy, use DeleteRolePolicy. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.detachRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) of the IAM role to detach the policy from. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to detach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## detachUserPolicy
+
+`iam.detachUserPolicy`
+
+Removes the specified managed policy from the specified user. A user can also have inline policies embedded with it. To delete an inline policy, use DeleteUserPolicy. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.detachUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) of the IAM user to detach the policy from. |
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy you want to detach. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableOrganizationLevelResources
+
+`iam.disableOrganizationLevelResources`
+
+Disables your organization's ability to create organization-level resources. An organization-level resource is an IAM resource that your organization owns instead of an individual Amazon Web Services account owning it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.disableOrganizationLevelResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of the organization that the calling account belongs to. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features that are enabled for your organization after this call. |
+
+
+
+---
+
+## disableOrganizationsRootCredentialsManagement
+
+`iam.disableOrganizationsRootCredentialsManagement`
+
+Disables the management of privileged root user credentials across member accounts in your organization. When you disable this feature, the management account and the delegated administrator for IAM can no longer manage root user credentials for member accounts in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.disableOrganizationsRootCredentialsManagement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of an organization. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features enabled for centralized root access for member accounts in your organization. |
+
+
+
+---
+
+## disableOrganizationsRootSessions
+
+`iam.disableOrganizationsRootSessions`
+
+Disables root user sessions for privileged tasks across member accounts in your organization. When you disable this feature, the management account and the delegated administrator for IAM can no longer perform privileged tasks on member accounts in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.disableOrganizationsRootSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of an organization. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features you have enabled for centralized root access of member accounts in your organization. |
+
+
+
+---
+
+## disableOutboundWebIdentityFederation
+
+`iam.disableOutboundWebIdentityFederation`
+
+Disables the outbound identity federation feature for your Amazon Web Services account. When disabled, IAM principals in the account cannot use the GetWebIdentityToken API to obtain JSON Web Tokens (JWTs) for authentication with external services.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.disableOutboundWebIdentityFederation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableWorkloadIdentityProviderOutboundSigner
+
+`iam.disableWorkloadIdentityProviderOutboundSigner`
+
+Immediately stops a workload identity provider from issuing X.509 credentials. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.iam.disableWorkloadIdentityProviderOutboundSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `SignerType` | `string` | Yes | The credential format to disable. The value must be X509. IAM rejects JWT, because IAM manages the outbound signers for JWT credentials, and you canno… One of: X509, JWT. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableMFADevice
+
+`iam.enableMFADevice`
+
+Enables the specified MFA device and associates it with the specified IAM user. When enabled, the MFA device is required for every subsequent login by the IAM user associated with the device.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user for whom you want to enable the MFA device. |
+| `SerialNumber` | `string` | Yes | The serial number that uniquely identifies the MFA device. For virtual MFA devices, the serial number is the device ARN. |
+| `AuthenticationCode1` | `string` | Yes | An authentication code emitted by the device. The format for this parameter is a string of six digits. |
+| `AuthenticationCode2` | `string` | Yes | A subsequent authentication code emitted by the device. The format for this parameter is a string of six digits. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableOrganizationLevelResources
+
+`iam.enableOrganizationLevelResources`
+
+Enables your organization to create organization-level resources. An organization-level resource is an IAM resource that your organization owns instead of an individual Amazon Web Services account owning it. Creating organization-level resources is an opt-in capability.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableOrganizationLevelResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of the organization that the calling account belongs to. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features that are enabled for your organization after this call. |
+
+
+
+---
+
+## enableOrganizationsRootCredentialsManagement
+
+`iam.enableOrganizationsRootCredentialsManagement`
+
+Enables the management of privileged root user credentials across member accounts in your organization. When you enable root credentials management for centralized root access, the management account and the delegated administrator for IAM can manage root user credentials for member accounts in your…
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableOrganizationsRootCredentialsManagement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of an organization. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features you have enabled for centralized root access. |
+
+
+
+---
+
+## enableOrganizationsRootSessions
+
+`iam.enableOrganizationsRootSessions`
+
+Allows the management account or delegated administrator to perform privileged tasks on member accounts in your organization. For more information, see Centrally manage root access for member accounts in the Identity and Access Management User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableOrganizationsRootSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationId` | `string \| null` | No | The unique identifier (ID) of an organization. |
+| `EnabledFeatures` | `(string \| null)[] \| null` | No | The features you have enabled for centralized root access. |
+
+
+
+---
+
+## enableOutboundWebIdentityFederation
+
+`iam.enableOutboundWebIdentityFederation`
+
+Enables the outbound identity federation feature for your Amazon Web Services account. When enabled, IAM principals in your account can use the GetWebIdentityToken API to obtain JSON Web Tokens (JWTs) for secure authentication with external services.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableOutboundWebIdentityFederation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IssuerIdentifier` | `string \| null` | No | A unique issuer URL for your Amazon Web Services account that hosts the OpenID Connect (OIDC) discovery endpoints at /.well-known/openid-configuration… |
+
+
+
+---
+
+## enableWorkloadIdentityProviderOutboundSigner
+
+`iam.enableWorkloadIdentityProviderOutboundSigner`
+
+Resumes X.509 signing that was stopped with DisableWorkloadIdentityProviderOutboundSigner. For an organization-scoped provider, only the organization's management account or a delegated administrator can call this operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.enableWorkloadIdentityProviderOutboundSigner({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the workload identity provider. |
+| `SignerType` | `string` | Yes | The credential format to resume. The value must be X509. IAM rejects JWT, because IAM manages the outbound signers for JWT credentials, and you cannot… One of: X509, JWT. |
+| `SigningDelayInHours` | `number` | No | The number of hours before each resumed signer starts signing. Default: 1. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## generateCredentialReport
+
+`iam.generateCredentialReport`
+
+Generates a credential report for the Amazon Web Services account. For more information about the credential report, see Getting credential reports in the IAM User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.generateCredentialReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `State` | `string \| null` | No | Information about the state of the credential report. One of: STARTED, INPROGRESS, COMPLETE. |
+| `Description` | `string \| null` | No | Information about the credential report. |
+
+
+
+---
+
+## generateOrganizationsAccessReport
+
+`iam.generateOrganizationsAccessReport`
+
+Generates a report for service last accessed data for Organizations. You can generate a report for any entities (organization root, organizational unit, or account) or policies in your organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.generateOrganizationsAccessReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityPath` | `string` | Yes | The path of the Organizations entity (root, OU, or account). You can build an entity path using the known structure of your organization. |
+| `OrganizationsPolicyId` | `string` | No | The identifier of the Organizations service control policy (SCP). This parameter is optional. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | The job identifier that you can use in the GetOrganizationsAccessReport operation. |
+
+
+
+---
+
+## generateServiceLastAccessedDetails
+
+`iam.generateServiceLastAccessedDetails`
+
+Generates a report that includes details about when an IAM resource (user, group, role, or policy) was last used in an attempt to access Amazon Web Services services. Recent activity usually appears within four hours.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.iam.generateServiceLastAccessedDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string` | Yes | The ARN of the IAM resource (user, group, role, or managed policy) used to generate information about when the resource was last used in an attempt to… |
+| `Granularity` | `string` | No | The level of detail that you want to generate. You can specify whether you want to generate information about the last attempt to access services or a… One of: SERVICE_LEVEL, ACTION_LEVEL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string \| null` | No | The JobId that you can use in the GetServiceLastAccessedDetails or GetServiceLastAccessedDetailsWithEntities operations. |
+
+
+
+---
+
+## getAccessKeyLastUsed
+
+`iam.getAccessKeyLastUsed`
+
+Retrieves information about when the specified access key was last used. The information includes the date and time of last use, along with the Amazon Web Services service and Region that were specified in the last request made with that key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getAccessKeyLastUsed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessKeyId` | `string` | Yes | The identifier of an access key. This parameter allows (through its regex pattern) a string of characters that can consist of any upper or lowercased… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string \| null` | No | The name of the IAM user that owns this access key. |
+| `AccessKeyLastUsed` | `object \| null` | No | Contains information about the last time the access key was used. |
+
+<AccordionGroup>
+<Accordion title="AccessKeyLastUsed full type">
+
+```text
+{
+  LastUsedDate?: string | null,
+  ServiceName?: string | null,
+  Region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountAuthorizationDetails
+
+`iam.getAccountAuthorizationDetails`
+
+Retrieves information about all IAM users, groups, roles, and policies in your Amazon Web Services account, including their relationships to one another. Use this operation to obtain a snapshot of the configuration of IAM permissions (users, groups, roles, and policies) in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getAccountAuthorizationDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filter` | `string[]` | No | A list of entity types used to filter the results. Only the entities that match the types you specify are included in the output. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserDetailList` | `object[] \| null` | No | A list containing information about IAM users. |
+| `GroupDetailList` | `object[] \| null` | No | A list containing information about IAM groups. |
+| `RoleDetailList` | `object[] \| null` | No | A list containing information about IAM roles. |
+| `Policies` | `object[] \| null` | No | A list containing information about managed policies. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="UserDetailList full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    UserName?: string | null,
+    UserId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    UserPolicyList?: (
+      {
+        PolicyName?: string | null,
+        PolicyDocument?: string | null
+      } | null
+    )[] | null,
+    GroupList?: (string | null)[] | null,
+    AttachedManagedPolicies?: (
+      {
+        PolicyName?: string | null,
+        PolicyArn?: string | null
+      } | null
+    )[] | null,
+    PermissionsBoundary?: {
+      PermissionsBoundaryType?: string | null,
+      PermissionsBoundaryArn?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="GroupDetailList full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    GroupName?: string | null,
+    GroupId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    GroupPolicyList?: (
+      {
+        PolicyName?: string | null,
+        PolicyDocument?: string | null
+      } | null
+    )[] | null,
+    AttachedManagedPolicies?: (
+      {
+        PolicyName?: string | null,
+        PolicyArn?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="RoleDetailList full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    RoleName?: string | null,
+    RoleId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    AssumeRolePolicyDocument?: string | null,
+    InstanceProfileList?: (
+      {
+        Path?: string | null,
+        InstanceProfileName?: string | null,
+        InstanceProfileId?: string | null,
+        Arn?: string | null,
+        CreateDate?: string | null,
+        Roles?: (
+          {
+            Path?: string | null,
+            RoleName?: string | null,
+            RoleId?: string | null,
+            Arn?: string | null,
+            CreateDate?: string | null,
+            AssumeRolePolicyDocument?: string | null,
+            Description?: string | null,
+            MaxSessionDuration?: number | null,
+            MaxSigninSessionDuration?: number | null,
+            PermissionsBoundary?: {
+              PermissionsBoundaryType?: string | null,
+              PermissionsBoundaryArn?: string | null
+            } | null,
+            Tags?: (
+              {
+                Key?: string | null,
+                Value?: string | null
+              } | null
+            )[] | null,
+            RoleLastUsed?: {
+              LastUsedDate?: string | null,
+              Region?: string | null
+            } | null,
+            SourceRoleTemplate?: {
+              TemplateArn?: string | null,
+              TemplateMinorVersion?: number | null
+            } | null
+          } | null
+        )[] | null,
+        Tags?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    RolePolicyList?: (
+      {
+        PolicyName?: string | null,
+        PolicyDocument?: string | null
+      } | null
+    )[] | null,
+    AttachedManagedPolicies?: (
+      {
+        PolicyName?: string | null,
+        PolicyArn?: string | null
+      } | null
+    )[] | null,
+    PermissionsBoundary?: {
+      PermissionsBoundaryType?: string | null,
+      PermissionsBoundaryArn?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    RoleLastUsed?: {
+      LastUsedDate?: string | null,
+      Region?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Policies full type">
+
+```text
+(
+  {
+    PolicyName?: string | null,
+    PolicyId?: string | null,
+    Arn?: string | null,
+    Path?: string | null,
+    DefaultVersionId?: string | null,
+    AttachmentCount?: number | null,
+    PermissionsBoundaryUsageCount?: number | null,
+    IsAttachable?: boolean | null,
+    Description?: string | null,
+    CreateDate?: string | null,
+    UpdateDate?: string | null,
+    PolicyVersionList?: (
+      {
+        Document?: string | null,
+        VersionId?: string | null,
+        IsDefaultVersion?: boolean | null,
+        CreateDate?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountPasswordPolicy
+
+`iam.getAccountPasswordPolicy`
+
+Retrieves the password policy for the Amazon Web Services account. This tells you the complexity requirements and mandatory rotation periods for the IAM user passwords in your account. For more information about using a password policy, see Managing an IAM password policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getAccountPasswordPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PasswordPolicy` | `object \| null` | No | A structure that contains details about the account's password policy. |
+
+<AccordionGroup>
+<Accordion title="PasswordPolicy full type">
+
+```text
+{
+  MinimumPasswordLength?: number | null,
+  RequireSymbols?: boolean | null,
+  RequireNumbers?: boolean | null,
+  RequireUppercaseCharacters?: boolean | null,
+  RequireLowercaseCharacters?: boolean | null,
+  AllowUsersToChangePassword?: boolean | null,
+  ExpirePasswords?: boolean | null,
+  MaxPasswordAge?: number | null,
+  PasswordReusePrevention?: number | null,
+  HardExpiry?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountProperties
+
+`iam.getAccountProperties`
+
+Retrieves the account-level properties for the caller's Amazon Web Services account. Account properties are configuration settings that control account-wide IAM features such as Role Manager. The service returns properties as key-value pairs in Namespace/PropertyName format.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getAccountProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Properties` | `Record<string, string \| null> \| null` | No | A map of account property key-value pairs. Keys are in the format Namespace/PropertyName. |
+
+
+
+---
+
+## getAccountSummary
+
+`iam.getAccountSummary`
+
+Retrieves information about IAM entity usage and IAM quotas in the Amazon Web Services account. For information about IAM quotas, see IAM and STS quotas in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getAccountSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SummaryMap` | `Record<string, number \| null> \| null` | No | A set of key–value pairs containing information about IAM entity usage and IAM quotas. |
+
+
+
+---
+
+## getContextKeysForCustomPolicy
+
+`iam.getContextKeysForCustomPolicy`
+
+Gets a list of all of the context keys referenced in the input policies. The policies are supplied as a list of one or more strings. To get the context keys from policies associated with an IAM user, group, or role, use GetContextKeysForPrincipalPolicy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getContextKeysForCustomPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyInputList` | `string[]` | Yes | A list of policies for which you want the list of context keys referenced in those policies. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContextKeyNames` | `(string \| null)[] \| null` | No | The list of context keys that are referenced in the input policies. |
+
+
+
+---
+
+## getContextKeysForPrincipalPolicy
+
+`iam.getContextKeysForPrincipalPolicy`
+
+Gets a list of all of the context keys referenced in all the IAM policies that are attached to the specified IAM entity. The entity can be an IAM user, group, or role. If you specify a user, then the request also includes all of the policies attached to groups that the user is a member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getContextKeysForPrincipalPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicySourceArn` | `string` | Yes | The ARN of a user, group, or role whose policies contain the context keys that you want listed. |
+| `PolicyInputList` | `string[]` | No | An optional list of additional policies for which you want the list of context keys that are referenced. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContextKeyNames` | `(string \| null)[] \| null` | No | The list of context keys that are referenced in the input policies. |
+
+
+
+---
+
+## getCredentialReport
+
+`iam.getCredentialReport`
+
+Retrieves a credential report for the Amazon Web Services account. For more information about the credential report, see Getting credential reports in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getCredentialReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `object \| null` | No | Contains the credential report. The report is Base64-encoded. The bytes, base64-encoded. |
+| `ReportFormat` | `string \| null` | No | The format (MIME type) of the credential report. One of: text/csv. |
+| `GeneratedTime` | `string \| null` | No | The date and time when the credential report was created, in ISO 8601 date-time format. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="Content full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDelegationRequest
+
+`iam.getDelegationRequest`
+
+Retrieves information about a specific delegation request. If a delegation request has no owner or owner account, GetDelegationRequest for that delegation request can be called by any account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getDelegationRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequestId` | `string` | Yes | The unique identifier of the delegation request to retrieve. |
+| `DelegationPermissionCheck` | `boolean` | No | Specifies whether to perform a permission check for the delegation request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequest` | `object \| null` | No | The delegation request object containing all details about the request. |
+| `PermissionCheckStatus` | `string \| null` | No | The status of the permission check for the delegation request. One of: COMPLETE, IN_PROGRESS, FAILED. |
+| `PermissionCheckResult` | `string \| null` | No | The result of the permission check, indicating whether the caller has sufficient permissions to cover the requested permissions. One of: ALLOWED, DENIED, UNSURE. |
+
+<AccordionGroup>
+<Accordion title="DelegationRequest full type">
+
+```text
+{
+  DelegationRequestId?: string | null,
+  OwnerAccountId?: string | null,
+  Description?: string | null,
+  RequestMessage?: string | null,
+  Permissions?: {
+    PolicyTemplateArn?: string | null,
+    Parameters?: (
+      {
+        Name?: string | null,
+        Values?: (string | null)[] | null,
+        Type?: string | null
+      } | null
+    )[] | null
+  } | null,
+  PermissionPolicy?: string | null,
+  RolePermissionRestrictionArns?: (string | null)[] | null,
+  OwnerId?: string | null,
+  ApproverId?: string | null,
+  State?: string | null,
+  ExpirationTime?: string | null,
+  RequestorId?: string | null,
+  RequestorName?: string | null,
+  CreateDate?: string | null,
+  SessionDuration?: number | null,
+  RedirectUrl?: string | null,
+  Notes?: string | null,
+  RejectionReason?: string | null,
+  OnlySendByOwner?: boolean | null,
+  UpdatedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`iam.getGroup`
+
+Returns a list of IAM users that are in the specified IAM group. You can paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric charact… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Group` | `object \| null` | No | A structure that contains details about the group. |
+| `Users` | `object[] \| null` | No | A list of users in the group. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Group full type">
+
+```text
+{
+  Path?: string | null,
+  GroupName?: string | null,
+  GroupId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Users full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    UserName?: string | null,
+    UserId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    PasswordLastUsed?: string | null,
+    PermissionsBoundary?: {
+      PermissionsBoundaryType?: string | null,
+      PermissionsBoundaryArn?: string | null
+    } | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroupPolicy
+
+`iam.getGroupPolicy`
+
+Retrieves the specified inline policy document that is embedded in the specified IAM group. Policies returned by this operation are URL-encoded compliant with RFC 3986. You can use a URL decoding method to convert the policy back to plain JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getGroupPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group the policy is associated with. This parameter allows (through its regex pattern) a string of characters consisting of upper and… |
+| `PolicyName` | `string` | Yes | The name of the policy document to get. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alp… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string \| null` | No | The group the policy is associated with. |
+| `PolicyName` | `string \| null` | No | The name of the policy. |
+| `PolicyDocument` | `string \| null` | No | The policy document. IAM stores policies in JSON format. However, resources that were created using CloudFormation templates can be formatted in YAML.… |
+
+
+
+---
+
+## getHumanReadableSummary
+
+`iam.getHumanReadableSummary`
+
+Retrieves a human readable summary for a given entity. At this time, the only supported entity type is delegation-request This method uses a Large Language Model (LLM) to generate the summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getHumanReadableSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityArn` | `string` | Yes | Arn of the entity to be summarized. At this time, the only supported entity type is delegation-request |
+| `Locale` | `string` | No | A string representing the locale to use for the summary generation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SummaryContent` | `string \| null` | No | Summary content in the specified locale. Summary content is non-empty only if the SummaryState is AVAILABLE. |
+| `Locale` | `string \| null` | No | The locale that this response was generated for. This maps to the input locale. |
+| `SummaryState` | `string \| null` | No | State of summary generation. This generation process is asynchronous and this attribute indicates the state of the generation process. One of: AVAILABLE, NOT_AVAILABLE, NOT_SUPPORTED, FAILED. |
+
+
+
+---
+
+## getInstanceProfile
+
+`iam.getInstanceProfile`
+
+Retrieves information about the specified instance profile, including the instance profile's path, GUID, ARN, and role. For more information about instance profiles, see Using instance profiles in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getInstanceProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the instance profile to get information about. This parameter allows (through its regex pattern) a string of characters consisting of uppe… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfile` | `object \| null` | No | A structure containing details about the instance profile. |
+
+<AccordionGroup>
+<Accordion title="InstanceProfile full type">
+
+```text
+{
+  Path?: string | null,
+  InstanceProfileName?: string | null,
+  InstanceProfileId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  Roles?: (
+    {
+      Path?: string | null,
+      RoleName?: string | null,
+      RoleId?: string | null,
+      Arn?: string | null,
+      CreateDate?: string | null,
+      AssumeRolePolicyDocument?: string | null,
+      Description?: string | null,
+      MaxSessionDuration?: number | null,
+      MaxSigninSessionDuration?: number | null,
+      PermissionsBoundary?: {
+        PermissionsBoundaryType?: string | null,
+        PermissionsBoundaryArn?: string | null
+      } | null,
+      Tags?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null,
+      RoleLastUsed?: {
+        LastUsedDate?: string | null,
+        Region?: string | null
+      } | null,
+      SourceRoleTemplate?: {
+        TemplateArn?: string | null,
+        TemplateMinorVersion?: number | null
+      } | null
+    } | null
+  )[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLoginProfile
+
+`iam.getLoginProfile`
+
+Retrieves the user name for the specified IAM user. A login profile is created when you create a password for the user to access the Amazon Web Services Management Console. If the user does not exist or does not have a password, the operation returns a 404 (NoSuchEntity) error.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getLoginProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose login profile you want to retrieve. This parameter is optional. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LoginProfile` | `object \| null` | No | A structure containing the user name and the profile creation date for the user. |
+
+<AccordionGroup>
+<Accordion title="LoginProfile full type">
+
+```text
+{
+  UserName?: string | null,
+  CreateDate?: string | null,
+  PasswordResetRequired?: boolean | null,
+  MaxSigninSessionDuration?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMFADevice
+
+`iam.getMFADevice`
+
+Retrieves information about an MFA device for a specified user.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getMFADevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SerialNumber` | `string` | Yes | Serial number that uniquely identifies the MFA device. For this API, we only accept FIDO security key ARNs. |
+| `UserName` | `string` | No | The friendly name identifying the user. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string \| null` | No | The friendly name identifying the user. |
+| `SerialNumber` | `string \| null` | No | Serial number that uniquely identifies the MFA device. For this API, we only accept FIDO security key ARNs. |
+| `EnableDate` | `string \| null` | No | The date that a specified user's MFA device was first enabled. ISO 8601 date-time. |
+| `Certifications` | `Record<string, string \| null> \| null` | No | The certifications of a specified user's MFA device. We currently provide FIPS-140-2, FIPS-140-3, and FIDO certification levels obtained from FIDO All… |
+
+
+
+---
+
+## getOpenIDConnectProvider
+
+`iam.getOpenIDConnectProvider`
+
+Returns information about the specified OpenID Connect (OIDC) provider resource object in IAM.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getOpenIDConnectProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpenIDConnectProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the OIDC provider resource object in IAM to get information for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Url` | `string \| null` | No | The URL that the IAM OIDC provider resource object is associated with. For more information, see CreateOpenIDConnectProvider. |
+| `ClientIDList` | `(string \| null)[] \| null` | No | A list of client IDs (also known as audiences) that are associated with the specified IAM OIDC provider resource object. |
+| `ThumbprintList` | `(string \| null)[] \| null` | No | A list of certificate thumbprints that are associated with the specified IAM OIDC provider resource object. |
+| `CreateDate` | `string \| null` | No | The date and time when the IAM OIDC provider resource object was created in the Amazon Web Services account. ISO 8601 date-time. |
+| `Tags` | `object[] \| null` | No | A list of tags that are attached to the specified IAM OIDC provider. The returned list of tags is sorted by tag key. |
+| `ContextProvider` | `object \| null` | No | The trusted identity propagation context provider configuration associated with the IAM OIDC provider resource object. |
+| `IdentityCenterInstanceArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with the IAM OIDC provider resource object. |
+| `IdentityStoreArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the identity store that is resolved from the associated IAM Identity Center instance. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: (
+    {
+      SourceKey?: string | null,
+      TargetKey?: string | null
+    } | null
+  )[] | null,
+  SubjectSourceKey?: string | null,
+  SubjectTypeValue?: string | null,
+  SubjectTypeSourceKey?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrganizationsAccessReport
+
+`iam.getOrganizationsAccessReport`
+
+Retrieves the service last accessed data report for Organizations that was previously generated using the GenerateOrganizationsAccessReport operation. This operation retrieves the status of your report job and the report contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getOrganizationsAccessReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The identifier of the request generated by the GenerateOrganizationsAccessReport operation. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `SortKey` | `string` | No | The key that is used to sort the results. If you choose the namespace key, the results are returned in alphabetical order. One of: SERVICE_NAMESPACE_ASCENDING, SERVICE_NAMESPACE_DESCENDING, LAST_AUTHENTICATED_TIME_ASCENDING, LAST_AUTHENTICATED_TIME_DESCENDING. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobStatus` | `string \| null` | No | The status of the job. One of: IN_PROGRESS, COMPLETED, FAILED. |
+| `JobCreationDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the report job was created. ISO 8601 date-time. |
+| `JobCompletionDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the generated report job was completed or failed. ISO 8601 date-time. |
+| `NumberOfServicesAccessible` | `number \| null` | No | The number of services that the applicable SCPs allow account principals to access. |
+| `NumberOfServicesNotAccessed` | `number \| null` | No | The number of services that account principals are allowed but did not attempt to access. |
+| `AccessDetails` | `object[] \| null` | No | An object that contains details about the most recent attempt to access the service. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+| `ErrorDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AccessDetails full type">
+
+```text
+(
+  {
+    ServiceName?: string | null,
+    ServiceNamespace?: string | null,
+    Region?: string | null,
+    EntityPath?: string | null,
+    LastAuthenticatedTime?: string | null,
+    TotalAuthenticatedEntities?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ErrorDetails full type">
+
+```text
+{
+  Message?: string | null,
+  Code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutboundWebIdentityFederationInfo
+
+`iam.getOutboundWebIdentityFederationInfo`
+
+Retrieves the configuration information for the outbound identity federation feature in your Amazon Web Services account. The response includes the unique issuer URL for your Amazon Web Services account and the current enabled/disabled status of the feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getOutboundWebIdentityFederationInfo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IssuerIdentifier` | `string \| null` | No | A unique issuer URL for your Amazon Web Services account that hosts the OpenID Connect (OIDC) discovery endpoints at /.well-known/openid-configuration… |
+| `JwtVendingEnabled` | `boolean \| null` | No | Indicates whether outbound identity federation is currently enabled for your Amazon Web Services account. |
+
+
+
+---
+
+## getPolicy
+
+`iam.getPolicy`
+
+Retrieves information about the specified managed policy, including the policy's default version and the total number of IAM users, groups, and roles to which the policy is attached.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the managed policy that you want information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `object \| null` | No | A structure containing details about the policy. |
+
+<AccordionGroup>
+<Accordion title="Policy full type">
+
+```text
+{
+  PolicyName?: string | null,
+  PolicyId?: string | null,
+  Arn?: string | null,
+  Path?: string | null,
+  DefaultVersionId?: string | null,
+  AttachmentCount?: number | null,
+  PermissionsBoundaryUsageCount?: number | null,
+  IsAttachable?: boolean | null,
+  Description?: string | null,
+  CreateDate?: string | null,
+  UpdateDate?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPolicyVersion
+
+`iam.getPolicyVersion`
+
+Retrieves information about the specified version of the specified managed policy, including the policy document. Policies returned by this operation are URL-encoded compliant with RFC 3986. You can use a URL decoding method to convert the policy back to plain JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getPolicyVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the managed policy that you want information about. |
+| `VersionId` | `string` | Yes | Identifies the policy version to retrieve. This parameter allows (through its regex pattern) a string of characters that consists of the lowercase let… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyVersion` | `object \| null` | No | A structure containing details about the policy version. |
+
+<AccordionGroup>
+<Accordion title="PolicyVersion full type">
+
+```text
+{
+  Document?: string | null,
+  VersionId?: string | null,
+  IsDefaultVersion?: boolean | null,
+  CreateDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRole
+
+`iam.getRole`
+
+Retrieves information about the specified role, including the role's path, GUID, ARN, and the role's trust policy that grants permission to assume the role. For more information about roles, see IAM roles in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the IAM role to get information about. This parameter allows (through its regex pattern) a string of characters consisting of upper and lo… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Role` | `object \| null` | No | A structure containing details about the IAM role. |
+
+<AccordionGroup>
+<Accordion title="Role full type">
+
+```text
+{
+  Path?: string | null,
+  RoleName?: string | null,
+  RoleId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  AssumeRolePolicyDocument?: string | null,
+  Description?: string | null,
+  MaxSessionDuration?: number | null,
+  MaxSigninSessionDuration?: number | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  RoleLastUsed?: {
+    LastUsedDate?: string | null,
+    Region?: string | null
+  } | null,
+  SourceRoleTemplate?: {
+    TemplateArn?: string | null,
+    TemplateMinorVersion?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRolePolicy
+
+`iam.getRolePolicy`
+
+Retrieves the specified inline policy document that is embedded with the specified IAM role. Policies returned by this operation are URL-encoded compliant with RFC 3986. You can use a URL decoding method to convert the policy back to plain JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getRolePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role associated with the policy. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowe… |
+| `PolicyName` | `string` | Yes | The name of the policy document to get. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alp… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string \| null` | No | The role the policy is associated with. |
+| `PolicyName` | `string \| null` | No | The name of the policy. |
+| `PolicyDocument` | `string \| null` | No | The policy document. IAM stores policies in JSON format. However, resources that were created using CloudFormation templates can be formatted in YAML.… |
+
+
+
+---
+
+## getRoleTemplateVersion
+
+`iam.getRoleTemplateVersion`
+
+Retrieves information about a version of the specified role template. Role templates define a reusable configuration—including role name and path patterns, trust policy, inline and managed policies, permissions boundary, tags, and maximum session duration—that you use to create IAM roles with Acquir…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getRoleTemplateVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the role template whose version you want to retrieve. |
+| `MinorVersion` | `number` | No | The minor version of the role template to retrieve. If you do not specify a minor version, the service returns the template's default minor version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleTemplateVersion` | `object \| null` | No | A structure that contains details about the requested role template version. |
+
+<AccordionGroup>
+<Accordion title="RoleTemplateVersion full type">
+
+```text
+{
+  TemplateArn?: string | null,
+  TemplateName?: string | null,
+  TemplateVersionId?: string | null,
+  Description?: string | null,
+  MajorVersion?: number | null,
+  DefaultMinorVersion?: number | null,
+  ManagedByType?: string | null,
+  ManagedByValue?: string | null,
+  Enabled?: boolean | null,
+  MinorVersion?: number | null,
+  RoleNamePattern?: string | null,
+  RolePathPattern?: string | null,
+  RoleDescriptionPattern?: string | null,
+  AssumeRolePolicyDocumentTemplate?: string | null,
+  InlinePolicyTemplates?: (
+    {
+      PolicyName?: string | null,
+      PolicyDocument?: string | null
+    } | null
+  )[] | null,
+  ManagedPolicyArns?: (string | null)[] | null,
+  PermissionBoundaryArn?: string | null,
+  ParametersDefinition?: (
+    {
+      Name?: string | null,
+      Type?: string | null,
+      SubType?: string | null,
+      Description?: string | null,
+      IsRequired?: boolean | null,
+      DefaultValue?: string | null,
+      Immutable?: boolean | null
+    } | null
+  )[] | null,
+  RoleTagsTemplate?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  MaxSessionDuration?: number | null,
+  VersionEnabled?: boolean | null,
+  CreateTimestamp?: string | null,
+  UpdateTimestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSAMLProvider
+
+`iam.getSAMLProvider`
+
+Returns the SAML provider metadocument that was uploaded when the IAM SAML provider resource object was created or updated. This operation requires Signature Version 4.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getSAMLProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the SAML provider resource object in IAM to get information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SAMLProviderUUID` | `string \| null` | No | The unique identifier assigned to the SAML provider. |
+| `SAMLMetadataDocument` | `string \| null` | No | The XML metadata document that includes information about an identity provider. |
+| `ContextProvider` | `object \| null` | No | The trusted identity propagation context provider configuration associated with the SAML provider. For more information, see ContextProvider. |
+| `SAMLKeyHashes` | `object[] \| null` | No | The key hashes associated with the SAML provider, grouped by identity provider issuer. For more information, see SAMLKeyHashEntry. |
+| `CreateDate` | `string \| null` | No | The date and time when the SAML provider was created. ISO 8601 date-time. |
+| `ValidUntil` | `string \| null` | No | The expiration date and time for the SAML provider. ISO 8601 date-time. |
+| `Tags` | `object[] \| null` | No | A list of tags that are attached to the specified IAM SAML provider. The returned list of tags is sorted by tag key. |
+| `AssertionEncryptionMode` | `string \| null` | No | Specifies the encryption setting for the SAML provider. One of: Required, Allowed. |
+| `PrivateKeyList` | `object[] \| null` | No | The private key metadata for the SAML provider. |
+| `IdentityCenterInstanceArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the IAM Identity Center instance associated with the SAML provider. |
+| `IdentityStoreArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the identity store that is resolved from the associated IAM Identity Center instance. |
+
+<AccordionGroup>
+<Accordion title="ContextProvider full type">
+
+```text
+{
+  KeyDefinitionList?: (
+    {
+      SourceKey?: string | null,
+      TargetKey?: string | null
+    } | null
+  )[] | null,
+  SubjectSourceKey?: string | null,
+  SubjectTypeValue?: string | null,
+  SubjectTypeSourceKey?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SAMLKeyHashes full type">
+
+```text
+(
+  {
+    IssuerURL?: string | null,
+    KeyHashes?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PrivateKeyList full type">
+
+```text
+(
+  {
+    KeyId?: string | null,
+    Timestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServerCertificate
+
+`iam.getServerCertificate`
+
+Retrieves information about the specified server certificate stored in IAM. For more information about working with server certificates, see Working with server certificates in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getServerCertificate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificateName` | `string` | Yes | The name of the server certificate you want to retrieve information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerCertificate` | `object \| null` | No | A structure containing details about the server certificate. |
+
+<AccordionGroup>
+<Accordion title="ServerCertificate full type">
+
+```text
+{
+  ServerCertificateMetadata?: {
+    Path?: string | null,
+    ServerCertificateName?: string | null,
+    ServerCertificateId?: string | null,
+    Arn?: string | null,
+    UploadDate?: string | null,
+    Expiration?: string | null
+  } | null,
+  CertificateBody?: string | null,
+  CertificateChain?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceLastAccessedDetails
+
+`iam.getServiceLastAccessedDetails`
+
+Retrieves a service last accessed report that was created using the GenerateServiceLastAccessedDetails operation. You can use the JobId parameter in GetServiceLastAccessedDetails to retrieve the status of your report job. When the report is complete, you can retrieve the generated report.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getServiceLastAccessedDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The ID of the request generated by the GenerateServiceLastAccessedDetails operation. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobStatus` | `string \| null` | No | The status of the job. One of: IN_PROGRESS, COMPLETED, FAILED. |
+| `JobType` | `string \| null` | No | The type of job. Service jobs return information about when each service was last accessed. One of: SERVICE_LEVEL, ACTION_LEVEL. |
+| `JobCreationDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the report job was created. ISO 8601 date-time. |
+| `ServicesLastAccessed` | `object[] \| null` | No | A ServiceLastAccessed object that contains details about the most recent attempt to access the service. |
+| `JobCompletionDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the generated report job was completed or failed. ISO 8601 date-time. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+| `Error` | `object \| null` | No | An object that contains details about the reason the operation failed. |
+
+<AccordionGroup>
+<Accordion title="ServicesLastAccessed full type">
+
+```text
+(
+  {
+    ServiceName?: string | null,
+    LastAuthenticated?: string | null,
+    ServiceNamespace?: string | null,
+    LastAuthenticatedEntity?: string | null,
+    LastAuthenticatedRegion?: string | null,
+    TotalAuthenticatedEntities?: number | null,
+    TrackedActionsLastAccessed?: (
+      {
+        ActionName?: string | null,
+        LastAccessedEntity?: string | null,
+        LastAccessedTime?: string | null,
+        LastAccessedRegion?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Error full type">
+
+```text
+{
+  Message?: string | null,
+  Code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceLastAccessedDetailsWithEntities
+
+`iam.getServiceLastAccessedDetailsWithEntities`
+
+After you generate a group or policy report using the GenerateServiceLastAccessedDetails operation, you can use the JobId parameter in GetServiceLastAccessedDetailsWithEntities.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getServiceLastAccessedDetailsWithEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `string` | Yes | The ID of the request generated by the GenerateServiceLastAccessedDetails operation. |
+| `ServiceNamespace` | `string` | Yes | The service namespace for an Amazon Web Services service. Provide the service namespace to learn when the IAM entity last attempted to access the spec… |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobStatus` | `string \| null` | No | The status of the job. One of: IN_PROGRESS, COMPLETED, FAILED. |
+| `JobCreationDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the report job was created. ISO 8601 date-time. |
+| `JobCompletionDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the generated report job was completed or failed. ISO 8601 date-time. |
+| `EntityDetailsList` | `object[] \| null` | No | An EntityDetailsList object that contains details about when an IAM entity (user or role) used group or policy permissions in an attempt to access the… |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+| `Error` | `object \| null` | No | An object that contains details about the reason the operation failed. |
+
+<AccordionGroup>
+<Accordion title="EntityDetailsList full type">
+
+```text
+(
+  {
+    EntityInfo?: {
+      Arn?: string | null,
+      Name?: string | null,
+      Type?: string | null,
+      Id?: string | null,
+      Path?: string | null
+    } | null,
+    LastAuthenticated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Error full type">
+
+```text
+{
+  Message?: string | null,
+  Code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceLinkedRoleDeletionStatus
+
+`iam.getServiceLinkedRoleDeletionStatus`
+
+Retrieves the status of your service-linked role deletion. After you use DeleteServiceLinkedRole to submit a service-linked role for deletion, you can use the DeletionTaskId parameter in GetServiceLinkedRoleDeletionStatus to check the status of the deletion.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getServiceLinkedRoleDeletionStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionTaskId` | `string` | Yes | The deletion task identifier. This identifier is returned by the DeleteServiceLinkedRole operation in the format task/aws-service-role/&lt;service-princi… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | The status of the deletion. One of: SUCCEEDED, IN_PROGRESS, FAILED, NOT_STARTED. |
+| `Reason` | `object \| null` | No | An object that contains details about the reason the deletion failed. |
+
+<AccordionGroup>
+<Accordion title="Reason full type">
+
+```text
+{
+  Reason?: string | null,
+  RoleUsageList?: (
+    {
+      Region?: string | null,
+      Resources?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSSHPublicKey
+
+`iam.getSSHPublicKey`
+
+Retrieves the specified SSH public key, including metadata about the key. The SSH public key retrieved by this operation is used only for authenticating the associated IAM user to an CodeCommit repository.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getSSHPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the IAM user associated with the SSH public key. This parameter allows (through its regex pattern) a string of characters consisting of up… |
+| `SSHPublicKeyId` | `string` | Yes | The unique identifier for the SSH public key. This parameter allows (through its regex pattern) a string of characters that can consist of any upper o… |
+| `Encoding` | `string` | Yes | Specifies the public key encoding format to use in the response. To retrieve the public key in ssh-rsa format, use SSH. One of: SSH, PEM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SSHPublicKey` | `object \| null` | No | A structure containing details about the SSH public key. |
+
+<AccordionGroup>
+<Accordion title="SSHPublicKey full type">
+
+```text
+{
+  UserName?: string | null,
+  SSHPublicKeyId?: string | null,
+  Fingerprint?: string | null,
+  SSHPublicKeyBody?: string | null,
+  Status?: string | null,
+  UploadDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`iam.getUser`
+
+Retrieves information about the specified IAM user, including the user's creation date, path, unique ID, and ARN. If you do not specify a user name, IAM determines the user name implicitly based on the Amazon Web Services access key ID used to sign the request to this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user to get information about. This parameter is optional. If it is not included, it defaults to the user making the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `User` | `object \| null` | No | A structure containing details about the IAM user. Due to a service issue, password last used data does not include password use from May 3, 2018 22:5… |
+
+<AccordionGroup>
+<Accordion title="User full type">
+
+```text
+{
+  Path?: string | null,
+  UserName?: string | null,
+  UserId?: string | null,
+  Arn?: string | null,
+  CreateDate?: string | null,
+  PasswordLastUsed?: string | null,
+  PermissionsBoundary?: {
+    PermissionsBoundaryType?: string | null,
+    PermissionsBoundaryArn?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserPolicy
+
+`iam.getUserPolicy`
+
+Retrieves the specified inline policy document that is embedded in the specified IAM user. Policies returned by this operation are URL-encoded compliant with RFC 3986. You can use a URL decoding method to convert the policy back to plain JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getUserPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user who the policy is associated with. This parameter allows (through its regex pattern) a string of characters consisting of upper a… |
+| `PolicyName` | `string` | Yes | The name of the policy document to get. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alp… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string \| null` | No | The user the policy is associated with. |
+| `PolicyName` | `string \| null` | No | The name of the policy. |
+| `PolicyDocument` | `string \| null` | No | The policy document. IAM stores policies in JSON format. However, resources that were created using CloudFormation templates can be formatted in YAML.… |
+
+
+
+---
+
+## getWorkloadIdentityProvider
+
+`iam.getWorkloadIdentityProvider`
+
+Retrieves a workload identity provider by ARN, including its tags and its outbound signers.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getWorkloadIdentityProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the provider to read. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) specifying the provider. For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services G… |
+| `ResourceScope` | `string \| null` | No | The scope the provider was created at. One of: ACCOUNT, ORGANIZATION. |
+| `ProviderName` | `string \| null` | No | The friendly name of the provider. |
+| `ProviderId` | `string \| null` | No | The unique identifier of the provider, which does not change for the life of the provider. |
+| `Description` | `string \| null` | No | The description of the provider. Present only when the provider carries one. |
+| `Scheme` | `string \| null` | No | The naming scheme of the provider. SPIFFE roots every identifier at the provider's domain, and NONE renders the path alone. One of: NONE, SPIFFE. |
+| `WorkloadIdentityDomain` | `string \| null` | No | The domain that roots the identifiers minted under the provider. Present only when a domain is claimed. |
+| `OutboundSigners` | `object \| null` | No | The provider's outbound signing material. Present only when the provider holds signing material. |
+| `Tags` | `object[] \| null` | No | The tags attached to the provider. Present only when the provider carries tags. |
+| `CreateDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the provider was created. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="OutboundSigners full type">
+
+```text
+{
+  X509?: (
+    {
+      Configuration?: {
+        CertificateAuthorityId?: string | null,
+        AccountId?: string | null
+      } | null,
+      Status?: string | null,
+      StartSigningTime?: string | null,
+      EndSigningTime?: string | null,
+      DiscoveryExpirationTime?: string | null
+    } | null
+  )[] | null,
+  Jwt?: (
+    {
+      SigningAlgorithm?: string | null,
+      Configuration?: {
+        KeyAlgorithm?: string | null
+      } | null,
+      StartSigningTime?: string | null
+    } | null
+  )[] | null,
+  OidcIssuerUri?: string | null,
+  BundleEndpointUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkloadIdentityProviderDeletionStatus
+
+`iam.getWorkloadIdentityProviderDeletionStatus`
+
+Reads the status of the deletion whose identifier DeleteWorkloadIdentityProvider returned. Only the account that sent the delete can read it, and only until the identifier expires.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getWorkloadIdentityProviderDeletionStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionTaskId` | `string` | Yes | The identifier of the deletion to read, which is the value returned by DeleteWorkloadIdentityProvider. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the provider the deletion applied to. |
+| `Status` | `string \| null` | No | The state of the deletion. SUCCEEDED means the deletion completed. One of: SUCCEEDED, IN_PROGRESS, FAILED, NOT_STARTED. |
+
+
+
+---
+
+## getWorkloadIdentityProviderResourcePolicy
+
+`iam.getWorkloadIdentityProviderResourcePolicy`
+
+Reads the resource policy on a workload identity provider. NoSuchEntityException covers both a provider that does not exist and a provider that has no resource policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getWorkloadIdentityProviderResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityProviderArn` | `string` | Yes | The Amazon Resource Name (ARN) of the provider whose resource policy you want to read. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The provider's Amazon Resource Name (ARN). Note that this element is named Arn, not WorkloadIdentityProviderArn as on the request. |
+| `PolicyDocument` | `string \| null` | No | The resource policy attached to the provider, returned exactly as stored. |
+
+
+
+---
+
+## getWorkloadIdentityTemplate
+
+`iam.getWorkloadIdentityTemplate`
+
+Retrieves a workload identity template, including its tags, addressed by its own ARN rather than by any name. The attestation policy is deliberately not returned here.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getWorkloadIdentityTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the template to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | The name of the template. |
+| `TemplateId` | `string \| null` | No | The template's immutable identifier, which is distinct from its ARN. |
+| `Description` | `string \| null` | No | The description of the template. Omitted when the template carries none. |
+| `ResourceScope` | `string \| null` | No | The scope the template is stored at. One of: ACCOUNT, ORGANIZATION. |
+| `Arn` | `string \| null` | No | The template's own Amazon Resource Name (ARN). For more information about ARNs, see Amazon Resource Names (ARNs) in the Amazon Web Services General Re… |
+| `WorkloadIdentityProviderArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the provider the template was created under. |
+| `PathPrefix` | `string \| null` | No | The namespace the pattern sits under. Omitted when the template carries none. |
+| `PathPattern` | `string \| null` | No | The pattern that workload identifiers are rendered from. |
+| `Tags` | `object[] \| null` | No | The tags attached to the template. Omitted when the template carries none. |
+| `CreateDate` | `string \| null` | No | The date and time, in ISO 8601 date-time format, when the template was created. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkloadIdentityTemplateAttestationPolicy
+
+`iam.getWorkloadIdentityTemplateAttestationPolicy`
+
+Retrieves a workload identity template's attestation policy. NoSuchEntityException covers both a template that does not exist and a template that holds no policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.getWorkloadIdentityTemplateAttestationPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string` | Yes | The Amazon Resource Name (ARN) of the template whose policy is retrieved. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkloadIdentityTemplateArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the template, echoed from the request. |
+| `AttestationPolicy` | `string \| null` | No | The template's attestation policy. A success always carries a policy. |
+
+
+
+---
+
+## listAccessKeys
+
+`iam.listAccessKeys`
+
+Returns information about the access key IDs associated with the specified IAM user. If there is none, the operation returns an empty list. Although each user is limited to a small number of keys, you can still paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listAccessKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric characte… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessKeyMetadata` | `object[] \| null` | No | A list of objects containing metadata about the access keys. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="AccessKeyMetadata full type">
+
+```text
+(
+  {
+    UserName?: string | null,
+    AccessKeyId?: string | null,
+    Status?: string | null,
+    CreateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccountAliases
+
+`iam.listAccountAliases`
+
+Lists the account alias associated with the Amazon Web Services account (Note: you can have only one). For information about using an Amazon Web Services account alias, see Creating, deleting, and listing an Amazon Web Services account alias in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listAccountAliases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountAliases` | `(string \| null)[] \| null` | No | A list of aliases associated with the account. Amazon Web Services supports only one alias per account. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+
+
+---
+
+## listAttachedGroupPolicies
+
+`iam.listAttachedGroupPolicies`
+
+Lists all managed policies that are attached to the specified IAM group. An IAM group can also have inline policies embedded with it. To list the inline policies for a group, use ListGroupPolicies. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listAttachedGroupPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name (friendly name, not ARN) of the group to list attached policies for. |
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. This parameter is optional. If it is not included, it defaults to a slash (/), listing all policies. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AttachedPolicies` | `object[] \| null` | No | A list of the attached policies. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="AttachedPolicies full type">
+
+```text
+(
+  {
+    PolicyName?: string | null,
+    PolicyArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedRolePolicies
+
+`iam.listAttachedRolePolicies`
+
+Lists all managed policies that are attached to the specified IAM role. An IAM role can also have inline policies embedded with it. To list the inline policies for a role, use ListRolePolicies. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listAttachedRolePolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name (friendly name, not ARN) of the role to list attached policies for. |
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. This parameter is optional. If it is not included, it defaults to a slash (/), listing all policies. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AttachedPolicies` | `object[] \| null` | No | A list of the attached policies. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="AttachedPolicies full type">
+
+```text
+(
+  {
+    PolicyName?: string | null,
+    PolicyArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachedUserPolicies
+
+`iam.listAttachedUserPolicies`
+
+Lists all managed policies that are attached to the specified IAM user. An IAM user can also have inline policies embedded with it. To list the inline policies for a user, use ListUserPolicies. For information about policies, see Managed policies and inline policies in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listAttachedUserPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name (friendly name, not ARN) of the user to list attached policies for. |
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. This parameter is optional. If it is not included, it defaults to a slash (/), listing all policies. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AttachedPolicies` | `object[] \| null` | No | A list of the attached policies. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="AttachedPolicies full type">
+
+```text
+(
+  {
+    PolicyName?: string | null,
+    PolicyArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDelegationRequests
+
+`iam.listDelegationRequests`
+
+Lists delegation requests based on the specified criteria. If a delegation request has no owner, even if it is assigned to a specific account, it will not be part of the ListDelegationRequests output for that account. For more details, see Managing Permissions for Delegation Requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listDelegationRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OwnerId` | `string` | No | The owner ID to filter delegation requests by. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DelegationRequests` | `object[] \| null` | No | A list of delegation requests that match the specified criteria. |
+| `Marker` | `string \| null` | No | When isTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+| `isTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+
+<AccordionGroup>
+<Accordion title="DelegationRequests full type">
+
+```text
+(
+  {
+    DelegationRequestId?: string | null,
+    OwnerAccountId?: string | null,
+    Description?: string | null,
+    RequestMessage?: string | null,
+    Permissions?: {
+      PolicyTemplateArn?: string | null,
+      Parameters?: (
+        {
+          Name?: string | null,
+          Values?: (string | null)[] | null,
+          Type?: string | null
+        } | null
+      )[] | null
+    } | null,
+    PermissionPolicy?: string | null,
+    RolePermissionRestrictionArns?: (string | null)[] | null,
+    OwnerId?: string | null,
+    ApproverId?: string | null,
+    State?: string | null,
+    ExpirationTime?: string | null,
+    RequestorId?: string | null,
+    RequestorName?: string | null,
+    CreateDate?: string | null,
+    SessionDuration?: number | null,
+    RedirectUrl?: string | null,
+    Notes?: string | null,
+    RejectionReason?: string | null,
+    OnlySendByOwner?: boolean | null,
+    UpdatedTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntitiesForPolicy
+
+`iam.listEntitiesForPolicy`
+
+Lists all IAM users, groups, and roles that the specified managed policy is attached to. You can use the optional EntityFilter parameter to limit the results to a particular type of entity (users, groups, or roles).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listEntitiesForPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM policy for which you want the versions. |
+| `EntityFilter` | `string` | No | The entity type to use for filtering the results. For example, when EntityFilter is Role, only the roles that are attached to the specified policy are… One of: User, Role, Group, LocalManagedPolicy, AWSManagedPolicy. |
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. This parameter is optional. If it is not included, it defaults to a slash (/), listing all entities. |
+| `PolicyUsageFilter` | `string` | No | The policy usage method to use for filtering the results. To list only permissions policies, set PolicyUsageFilter to PermissionsPolicy. One of: PermissionsPolicy, PermissionsBoundary. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyGroups` | `object[] \| null` | No | A list of IAM groups that the policy is attached to. |
+| `PolicyUsers` | `object[] \| null` | No | A list of IAM users that the policy is attached to. |
+| `PolicyRoles` | `object[] \| null` | No | A list of IAM roles that the policy is attached to. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="PolicyGroups full type">
+
+```text
+(
+  {
+    GroupName?: string | null,
+    GroupId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PolicyUsers full type">
+
+```text
+(
+  {
+    UserName?: string | null,
+    UserId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="PolicyRoles full type">
+
+```text
+(
+  {
+    RoleName?: string | null,
+    RoleId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupPolicies
+
+`iam.listGroupPolicies`
+
+Lists the names of the inline policies that are embedded in the specified IAM group. An IAM group can also have managed policies attached to it. To list the managed policies that are attached to a group, use ListAttachedGroupPolicies.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listGroupPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupName` | `string` | Yes | The name of the group to list policies for. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyNames` | `(string \| null)[] \| null` | No | A list of policy names. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase alphanumeric charac… |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+
+
+---
+
+## listGroups
+
+`iam.listGroups`
+
+Lists the IAM groups that have the specified path prefix. You can paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. For example, the prefix /division_abc/subdivision_xyz/ gets all groups whose path starts with /division_abc… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Groups` | `object[] \| null` | No | A list of groups. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Groups full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    GroupName?: string | null,
+    GroupId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupsForUser
+
+`iam.listGroupsForUser`
+
+Lists the IAM groups that the specified IAM user belongs to. You can paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listGroupsForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | Yes | The name of the user to list groups for. This parameter allows (through its regex pattern) a string of characters consisting of upper and lowercase al… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Groups` | `object[] \| null` | No | A list of groups. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Groups full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    GroupName?: string | null,
+    GroupId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstanceProfiles
+
+`iam.listInstanceProfiles`
+
+Lists the instance profiles that have the specified path prefix. If there are none, the operation returns an empty list. For more information about instance profiles, see Using instance profiles in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listInstanceProfiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PathPrefix` | `string` | No | The path prefix for filtering the results. For example, the prefix /application_abc/component_xyz/ gets all instance profiles whose path starts with /… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfiles` | `object[] \| null` | No | A list of instance profiles. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="InstanceProfiles full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    InstanceProfileName?: string | null,
+    InstanceProfileId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    Roles?: (
+      {
+        Path?: string | null,
+        RoleName?: string | null,
+        RoleId?: string | null,
+        Arn?: string | null,
+        CreateDate?: string | null,
+        AssumeRolePolicyDocument?: string | null,
+        Description?: string | null,
+        MaxSessionDuration?: number | null,
+        MaxSigninSessionDuration?: number | null,
+        PermissionsBoundary?: {
+          PermissionsBoundaryType?: string | null,
+          PermissionsBoundaryArn?: string | null
+        } | null,
+        Tags?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          } | null
+        )[] | null,
+        RoleLastUsed?: {
+          LastUsedDate?: string | null,
+          Region?: string | null
+        } | null,
+        SourceRoleTemplate?: {
+          TemplateArn?: string | null,
+          TemplateMinorVersion?: number | null
+        } | null
+      } | null
+    )[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstanceProfilesForRole
+
+`iam.listInstanceProfilesForRole`
+
+Lists the instance profiles that have the specified associated IAM role. If there are none, the operation returns an empty list. For more information about instance profiles, go to Using instance profiles in the IAM User Guide . You can paginate the results using the MaxItems and Marker parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listInstanceProfilesForRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoleName` | `string` | Yes | The name of the role to list instance profiles for. This parameter allows (through its regex pattern) a string of characters consisting of upper and l… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfiles` | `object[] \| null` | No | A list of instance profiles. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="InstanceProfiles full type">
+
+```text
+(
+  {
+    Path?: string | null,
+    InstanceProfileName?: string | null,
+    InstanceProfileId?: string | null,
+    Arn?: string | null,
+    CreateDate?: string | null,
+    Roles?: (
+      {
+        Path?: string | null,
+        RoleName?: string | null,
+        RoleId?: string | null,
+        Arn?: string | null,
+        CreateDate?: string | null,
+        AssumeRolePolicyDocument?: string | null,
+        Description?: string | null,
+        MaxSessionDuration?: number | null,
+        MaxSigninSessionDuration?: number | null,
+        PermissionsBoundary?: {
+          PermissionsBoundaryType?: string | null,
+          PermissionsBoundaryArn?: string | null
+        } | null,
+        Tags?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          } | null
+        )[] | null,
+        RoleLastUsed?: {
+          LastUsedDate?: string | null,
+          Region?: string | null
+        } | null,
+        SourceRoleTemplate?: {
+          TemplateArn?: string | null,
+          TemplateMinorVersion?: number | null
+        } | null
+      } | null
+    )[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstanceProfileTags
+
+`iam.listInstanceProfileTags`
+
+Lists the tags that are attached to the specified IAM instance profile. The returned list of tags is sorted by tag key. For more information about tagging, see Tagging IAM resources in the IAM User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listInstanceProfileTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProfileName` | `string` | Yes | The name of the IAM instance profile whose tags you want to see. |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The list of tags that are currently attached to the IAM instance profile. Each tag consists of a key name and an associated value. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMFADevices
+
+`iam.listMFADevices`
+
+Lists the MFA devices for an IAM user. If the request includes a IAM user name, then this operation lists all the MFA devices associated with the specified user.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.iam.listMFADevices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserName` | `string` | No | The name of the user whose MFA devices you want to list. This parameter allows (through its regex pattern) a string of characters consisting of upper… |
+| `Marker` | `string` | No | Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. |
+| `MaxItems` | `number` | No | Use this only when paginating results to indicate the maximum number of items you want in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MFADevices` | `object[] \| null` | No | A list of MFA devices. |
+| `IsTruncated` | `boolean \| null` | No | A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the M… |
+| `Marker` | `string \| null` | No | When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request. |
+
+<AccordionGroup>
+<Accordion title="MFADevices full type">
+
+```text
+(
+  {
+    UserName?: string | null,
+    SerialNumber?: string | null,
+    EnableDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

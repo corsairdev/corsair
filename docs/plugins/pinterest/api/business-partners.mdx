@@ -1,0 +1,389 @@
+---
+title: "Pinterest API: Business Partners"
+sidebarTitle: "Business Partners"
+description: "Pinterest API reference for Business Partners: 6 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAssetAccess
+
+`businessPartners.deleteAssetAccess`
+
+Terminate multiple partners' access to an asset. If - partner_type=INTERNAL: You will terminate a partner's asset access to your business assets. - partner_type=EXTERNAL: You will terminate your own access to your partner's business assets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessPartners.deleteAssetAccess({
+	business_id: '689613899099765649',
+	accesses: [{ asset_id: '549755885175', partner_id: '879750245867626567' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `accesses` | `object[]` | Yes | List of partner asset accesses to delete. |
+
+<AccordionGroup>
+<Accordion title="accesses full type">
+
+```text
+{
+  asset_id: string,
+  partner_id: string,
+  partner_type?: INTERNAL | EXTERNAL
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of terminated partner asset accesses. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_id?: string | null,
+  asset_type?: string | null,
+  is_shared_partner?: boolean | null,
+  partner_id?: string | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`businessPartners.deleteMany`
+
+Terminate partnerships between the specified partners and your business. Note: You may only batch terminate partners of the same partner type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessPartners.deleteMany({
+	business_id: '689613899099765649',
+	partner_ids: ['879750245867626567'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_ids` | `string[]` | Yes | A list of partner ids to be deleted |
+| `partner_type` | `INTERNAL \| EXTERNAL \| null \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_partners` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`businessPartners.list`
+
+Get all partners of the specified business. If the assets_summary=TRUE and: - partner_type=INTERNAL, the business assets returned are your business assets the partner has access to. - partner_type=EXTERNAL, the business assets returned are your partner's business assets the partner has granted you access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessPartners.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `assets_summary` | `boolean` | No | Include assets summary in the response if this is true. The assets summary returns a dictionary representing a summary of the assets for the business user ID, with information like the ad accounts and profiles the user has permissions for and what those permissions are |
+| `partner_type` | `INTERNAL \| EXTERNAL` | No | — |
+| `partner_ids` | `string` | No | A list of business partner ids separated by commas used to filter the results. Only partners with the specified ids will be returned. |
+| `start_index` | `number` | No | An index to start fetching the results from. Only the results starting from this index will be returned. |
+| `sort_ascending` | `boolean` | No | Sort ascending. |
+| `business_partner_type` | `REGULAR \| RMN \| UNDEFINED` | No | — |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assets_summary?: {
+    ad_accounts?: {
+      id?: string | null,
+      permissions?: string[] | null
+    }[] | null,
+    profiles?: {
+      id?: string | null,
+      permissions?: string[] | null
+    }[] | null
+  } | null | null,
+  business_partner_type?: string | null,
+  business_roles?: string[] | null,
+  created_by_business?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null,
+  created_by_user?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null,
+  created_time?: number | null | null,
+  id?: string | null,
+  is_shared_partner?: boolean | null,
+  user?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`businessPartners.listAssets`
+
+Can be used to get the business assets your partner has granted you access to or the business assets you have granted your partner access to. If you specify: - partner_type=INTERNAL, you will retrieve your business assets that the partner has access to. - partner_type=EXTERNAL, you will retrieve the partner's business assets that the partner has granted you access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessPartners.listAssets({ business_id: '689613899099765649', partner_id: '879750245867626567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `partner_id` | `string` | Yes | The partner id to be bound to the Business |
+| `partner_type` | `INTERNAL \| EXTERNAL` | No | Specifies whether to fetch internal or external (shared) partners. If partner_type=INTERNAL, the asset being queried is for accesses the partner has to your business assets. If partner_type=EXTERNAL, the asset being queried is for the accesses you have to the partner's business asset. |
+| `asset_type` | `AD_ACCOUNT \| PROFILE \| ASSET_GROUP \| PINNER_LIST \| CONVERSION_TAG \| CATALOG \| CONSUMER \| CONVERSION_SEGMENT` | No | A resource type to filter the assets by. Only assets of the specified type will be returned. |
+| `start_index` | `number` | No | An index to start fetching the results from. Only the results starting from this index will be returned. |
+| `sort_by` | `NAME \| ID \| PERMISSIONS` | No | The field to sort member assets by |
+| `sort_ascending` | `boolean` | No | Sort assets in ascending order |
+| `search_by` | `NAME \| ID \| NAME_OR_ID \| OWNER_NAME \| NAME_OR_OWNER` | No | The field to search member assets by |
+| `search_value` | `string` | No | The value to search for |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_group_info?: {
+    ad_accounts_ids?: string[] | null,
+    asset_group_description?: string | null | null,
+    asset_group_name?: string | null | null,
+    asset_group_types?: string[] | null,
+    catalogs_ids?: string[] | null,
+    created_by?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    created_time?: number | null | null,
+    id?: string | null,
+    owner?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    profiles_ids?: string[] | null,
+    updated_time?: number | null | null
+  } | null,
+  asset_id?: string | null,
+  asset_type?: string | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestAssetAccess
+
+`businessPartners.requestAssetAccess`
+
+Create a request to access an existing partner's assets with the specified permissions. The request will be sent to the partner for approval. The assets that can be requested are ad accounts and profiles.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessPartners.requestAssetAccess({
+	business_id: '689613899099765649',
+	asset_requests: [{
+		asset_id_to_permissions: {},
+		partner_id: '879750245867626567',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `asset_requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset_requests full type">
+
+```text
+{
+  asset_id_to_permissions: Record<string, (ADMIN | ANALYST | FINANCE_MANAGER | FINANCE_EDIT | FINANCE_VIEW | AUDIENCE_MANAGER | CAMPAIGN_MANAGER | CATALOGS_MANAGER | CATALOGS_VIEWER | PROFILE_PUBLISHER | CONSUMER_USER | BIZ_PINNER_LIST_SHARER | BIZ_CONVERSION_SEGMENT_SHARER | BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]>,
+  partner_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exceptions` | `object[] \| null` | No | A list of errors associated with the asset access requests. Will be returned if there is an error. |
+| `invites` | `Record<string, string> \| null` | No | An object mapping each partner id to the asset access request id. Only one request id is returned per partner. |
+
+<AccordionGroup>
+<Accordion title="exceptions full type">
+
+```text
+{
+  code?: number | null,
+  messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssetAccess
+
+`businessPartners.updateAssetAccess`
+
+Grant multiple partners access to assets and/or update multiple partner's exisiting permissions to an asset. If your partner already had permissions on the asset, they will be overriden with the new permissions you assign to them. To learn more about permission levels, visit https://help.pinterest.com/en/business/article/business-manager-overview Note: Not all listed permissions are applicable to each asset type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessPartners.updateAssetAccess({
+	business_id: '689613899099765649',
+	accesses: [{
+		asset_id: '549755885175',
+		partner_id: '879750245867626567',
+		permissions: ['ADMIN'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `accesses` | `object[]` | Yes | List of partner asset accesses to assign or update. |
+
+<AccordionGroup>
+<Accordion title="accesses full type">
+
+```text
+{
+  asset_id: string,
+  partner_id: string,
+  partner_type?: INTERNAL | EXTERNAL,
+  permissions: (ADMIN | ANALYST | FINANCE_MANAGER | FINANCE_EDIT | FINANCE_VIEW | AUDIENCE_MANAGER | CAMPAIGN_MANAGER | CATALOGS_MANAGER | CATALOGS_VIEWER | PROFILE_PUBLISHER | CONSUMER_USER | BIZ_PINNER_LIST_SHARER | BIZ_CONVERSION_SEGMENT_SHARER | BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of assigned/updated partner asset access. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_id?: string | null,
+  asset_type?: string | null,
+  partner_id?: string | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1366 @@
+---
+title: "GitHub API: Issues, part 4 of 4"
+sidebarTitle: "Issues (4/4)"
+description: "GitHub API reference for Issues, part 4 of 4: 9 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `issues.reprioritizeSubIssue` to `issues.updateMilestone`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## reprioritizeSubIssue
+
+`issues.reprioritizeSubIssue`
+
+Reprioritize sub-issue. You can use the REST API to reprioritize a sub-issue to a different position in the parent list. GitHub App permission: issues (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.reprioritizeSubIssue({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | `number \| string` | Yes | The number that identifies the issue. |
+| `sub_issue_id` | `number` | Yes | The id of the sub-issue to reprioritize |
+| `after_id` | `number` | No | The id of the sub-issue to be prioritized after (either positional argument after OR before should be specified). |
+| `before_id` | `number` | No | The id of the sub-issue to be prioritized before (either positional argument after OR before should be specified). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the issue |
+| `repository_url` | `string \| null` | No | — |
+| `labels_url` | `string \| null` | No | — |
+| `comments_url` | `string \| null` | No | — |
+| `events_url` | `string \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `number` | `number \| null` | No | Number uniquely identifying the issue within its repository |
+| `state` | `string \| null` | No | State of the issue; either 'open' or 'closed' |
+| `status` | `object \| null` | No | The status of the issue, or `null` if it has none. Issue statuses are in public preview and subject to change. |
+| `state_reason` | `completed \| reopened \| not_planned \| duplicate \| string \| null \| null` | No | The reason for the current state |
+| `title` | `string \| null` | No | Title of the issue |
+| `body` | `string \| null \| null` | No | Contents of the issue |
+| `user` | `object \| null` | No | A GitHub user. |
+| `labels` | `object[] \| null` | No | Labels to associate with this issue; pass one or more label names to replace the set of labels on this issue; send an empty array to clear all labels from the issue; note that the labels are silently dropped for users without push access to the repository |
+| `assignee` | `object \| null` | No | A GitHub user. |
+| `assignees` | `object[] \| null` | No | — |
+| `milestone` | `object \| null` | No | A collection of related issues and pull requests. |
+| `locked` | `boolean \| null` | No | — |
+| `active_lock_reason` | `string \| null \| null` | No | — |
+| `comments` | `number \| null` | No | — |
+| `pull_request` | `object \| null` | No | — |
+| `closed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `closed_by` | `object \| null` | No | A GitHub user. |
+| `body_html` | `string \| null` | No | — |
+| `body_text` | `string \| null` | No | — |
+| `timeline_url` | `string \| null` | No | — |
+| `type` | `object \| null` | No | The type assigned to the issue. This is only present for issues in repositories where issue types are supported. |
+| `repository` | `object \| null` | No | A repository on GitHub. |
+| `performed_via_github_app` | `object \| null` | No | GitHub apps are a new way to extend GitHub. They can be installed directly on organizations and user accounts and granted access to specific repositories. They come with granular permissions and built-in webhooks. GitHub apps are first class actors within GitHub. |
+| `author_association` | `COLLABORATOR \| CONTRIBUTOR \| FIRST_TIMER \| FIRST_TIME_CONTRIBUTOR \| MANNEQUIN \| MEMBER \| NONE \| OWNER \| string \| null` | No | How the author is associated with the repository. |
+| `reactions` | `object \| null` | No | — |
+| `sub_issues_summary` | `object \| null` | No | — |
+| `parent_issue_url` | `string \| null \| null` | No | URL to get the parent issue of this issue, if it is a sub-issue |
+| `pinned_comment` | `object \| null` | No | Comments provide a way for people to collaborate on an issue. |
+| `issue_dependencies_summary` | `object \| null` | No | — |
+| `issue_field_values` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  category?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+(string | {
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  color?: string | null | null,
+  default?: boolean | null,
+  archived_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null
+} | null)[] | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="milestone full type">
+
+```text
+{
+  url?: string | null,
+  html_url?: string | null,
+  labels_url?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  number?: number | null,
+  state?: open | closed | string | null,
+  title?: string | null,
+  description?: string | null | null,
+  creator?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  open_issues?: number | null,
+  closed_issues?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  due_on?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pull_request full type">
+
+```text
+{
+  merged_at?: string | null | null,
+  diff_url?: string | null | null,
+  html_url?: string | null | null,
+  patch_url?: string | null | null,
+  url?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="closed_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  license?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null | null,
+    spdx_id?: string | null | null,
+    node_id?: string | null,
+    html_url?: string | null
+  } | null | null,
+  forks?: number | null,
+  permissions?: {
+    admin?: boolean | null,
+    pull?: boolean | null,
+    triage?: boolean | null,
+    push?: boolean | null,
+    maintain?: boolean | null
+  } | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  git_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  ssh_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  clone_url?: string | null,
+  mirror_url?: string | null | null,
+  hooks_url?: string | null,
+  svn_url?: string | null,
+  homepage?: string | null | null,
+  language?: string | null | null,
+  forks_count?: number | null,
+  stargazers_count?: number | null,
+  watchers_count?: number | null,
+  size?: number | null,
+  default_branch?: string | null,
+  open_issues_count?: number | null,
+  is_template?: boolean | null,
+  topics?: (string | null)[] | null,
+  has_issues?: boolean | null,
+  has_projects?: boolean | null,
+  has_wiki?: boolean | null,
+  has_pages?: boolean | null,
+  has_downloads?: boolean | null,
+  has_discussions?: boolean | null,
+  has_pull_requests?: boolean | null,
+  pull_request_creation_policy?: all | collaborators_only | string | null,
+  archived?: boolean | null,
+  disabled?: boolean | null,
+  visibility?: string | null,
+  pushed_at?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  allow_rebase_merge?: boolean | null,
+  temp_clone_token?: string | null,
+  allow_squash_merge?: boolean | null,
+  allow_auto_merge?: boolean | null,
+  delete_branch_on_merge?: boolean | null,
+  allow_update_branch?: boolean | null,
+  use_squash_pr_title_as_default?: boolean | null,
+  squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+  squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+  merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+  merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+  allow_merge_commit?: boolean | null,
+  allow_forking?: boolean | null,
+  web_commit_signoff_required?: boolean | null,
+  open_issues?: number | null,
+  watchers?: number | null,
+  master_branch?: string | null,
+  starred_at?: string | null,
+  anonymous_access_enabled?: boolean | null,
+  code_search_index_status?: {
+    lexical_search_ok?: boolean | null,
+    lexical_commit_sha?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="performed_via_github_app full type">
+
+```text
+{
+  id?: number | null,
+  slug?: string | null,
+  node_id?: string | null,
+  client_id?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | {
+    description?: string | null | null,
+    html_url?: string | null,
+    website_url?: string | null | null,
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    avatar_url?: string | null
+  } | null,
+  name?: string | null,
+  description?: string | null | null,
+  external_url?: string | null,
+  html_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  permissions?: {
+    issues?: string | null,
+    checks?: string | null,
+    metadata?: string | null,
+    contents?: string | null,
+    deployments?: string | null
+  } | null,
+  events?: (string | null)[] | null,
+  installations_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+  url?: string | null,
+  total_count?: number | null,
+  +1?: number | null,
+  -1?: number | null,
+  laugh?: number | null,
+  confused?: number | null,
+  heart?: number | null,
+  hooray?: number | null,
+  eyes?: number | null,
+  rocket?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_issues_summary full type">
+
+```text
+{
+  total?: number | null,
+  completed?: number | null,
+  percent_completed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pinned_comment full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  body?: string | null,
+  body_text?: string | null,
+  body_html?: string | null,
+  html_url?: string | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  issue_url?: string | null,
+  author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+  performed_via_github_app?: {
+    id?: number | null,
+    slug?: string | null,
+    node_id?: string | null,
+    client_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | {
+      description?: string | null | null,
+      html_url?: string | null,
+      website_url?: string | null | null,
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      avatar_url?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null | null,
+    external_url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    permissions?: {
+      issues?: string | null,
+      checks?: string | null,
+      metadata?: string | null,
+      contents?: string | null,
+      deployments?: string | null
+    } | null,
+    events?: (string | null)[] | null,
+    installations_count?: number | null
+  } | null | null,
+  reactions?: {
+    url?: string | null,
+    total_count?: number | null,
+    +1?: number | null,
+    -1?: number | null,
+    laugh?: number | null,
+    confused?: number | null,
+    heart?: number | null,
+    hooray?: number | null,
+    eyes?: number | null,
+    rocket?: number | null
+  } | null,
+  pin?: {
+    pinned_at?: string | null,
+    pinned_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null | null,
+  minimized?: {
+    reason?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="issue_dependencies_summary full type">
+
+```text
+{
+  blocked_by?: number | null,
+  blocking?: number | null,
+  total_blocked_by?: number | null,
+  total_blocking?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issue_field_values full type">
+
+```text
+(
+  {
+    issue_field_id?: number | null,
+    issue_field_name?: string | null,
+    node_id?: string | null,
+    data_type?: text | single_select | multi_select | number | date | string | null,
+    value?: string | number | number | null | null,
+    single_select_option?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    } | null | null,
+    multi_select_options?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null
+    )[] | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setIssueFieldValues
+
+`issues.setIssueFieldValues`
+
+Set issue field values for an issue. Set custom field values for an issue, replacing any existing values. You can set values for issue fields that have been defined for the repository's owner. GitHub App permission: issues (write), pull_requests (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.setIssueFieldValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | `number \| string` | Yes | The number that identifies the issue. |
+| `issue_field_values` | `object[]` | No | An array of issue field values to set for this issue. Each field value must include the field ID and the value to set. All existing field values will be replaced. |
+
+<AccordionGroup>
+<Accordion title="issue_field_values full type">
+
+```text
+{
+  field_id: number,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    issue_field_id?: number | null,
+    issue_field_name?: string | null,
+    node_id?: string | null,
+    data_type?: text | single_select | multi_select | number | date | string | null,
+    value?: string | number | number | null | null,
+    single_select_option?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    } | null | null,
+    multi_select_options?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null
+    )[] | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setLabels
+
+`issues.setLabels`
+
+Set labels for an issue. Removes any previous labels and sets the new labels for an issue. GitHub App permission: issues (write), pull_requests (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.setLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | `number \| string` | Yes | The number that identifies the issue. |
+| `labels` | `string[] \| object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+string[] | {
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: string | null,
+    default?: boolean | null,
+    archived_at?: string | null | null,
+    archived_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlock
+
+`issues.unlock`
+
+Unlock an issue. Users with push access can unlock an issue's conversation. GitHub App permission: issues (write), pull_requests (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.issues.unlock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | `number \| string` | Yes | The number that identifies the issue. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## unpinComment
+
+`issues.unpinComment`
+
+Unpin an issue comment. You can use the REST API to unpin comments on issues. GitHub App permission: issues (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.issues.unpinComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `comment_id` | `number \| string` | Yes | The unique identifier of the comment. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`issues.update`
+
+Update an existing issue
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `issueNumber` | `number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `assignee` | `string \| null` | No | — |
+| `state` | `open \| closed` | No | — |
+| `stateReason` | `completed \| not_planned \| duplicate \| reopened \| null` | No | — |
+| `milestone` | `string \| number \| null` | No | — |
+| `labels` | `object[]` | No | — |
+| `assignees` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+(string | {
+  id?: number,
+  name?: string,
+  description?: string | null,
+  color?: string | null
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `nodeId` | `string` | No | — |
+| `url` | `string` | No | — |
+| `repositoryUrl` | `string` | No | — |
+| `labelsUrl` | `string` | No | — |
+| `commentsUrl` | `string` | No | — |
+| `eventsUrl` | `string` | No | — |
+| `htmlUrl` | `string` | No | — |
+| `number` | `number` | Yes | — |
+| `state` | `string` | Yes | — |
+| `stateReason` | `completed \| reopened \| not_planned \| duplicate \| null` | No | — |
+| `title` | `string` | Yes | — |
+| `body` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `labels` | `object[]` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `locked` | `boolean` | No | — |
+| `comments` | `number` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
+| `closedAt` | `Date \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  login: string,
+  id: number,
+  nodeId?: string,
+  avatarUrl?: string,
+  gravatarId?: string | null,
+  url?: string,
+  htmlUrl?: string,
+  followersUrl?: string,
+  followingUrl?: string,
+  gistsUrl?: string,
+  starredUrl?: string,
+  subscriptionsUrl?: string,
+  organizationsUrl?: string,
+  reposUrl?: string,
+  eventsUrl?: string,
+  receivedEventsUrl?: string,
+  type?: string,
+  siteAdmin?: boolean,
+  starredAt?: Date | null,
+  userViewType?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+(string | {
+  id?: number,
+  nodeId?: string,
+  url?: string,
+  name?: string,
+  description?: string | null,
+  color?: string | null,
+  default?: boolean
+})[]
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  login: string,
+  id: number,
+  nodeId?: string,
+  avatarUrl?: string,
+  gravatarId?: string | null,
+  url?: string,
+  htmlUrl?: string,
+  followersUrl?: string,
+  followingUrl?: string,
+  gistsUrl?: string,
+  starredUrl?: string,
+  subscriptionsUrl?: string,
+  organizationsUrl?: string,
+  reposUrl?: string,
+  eventsUrl?: string,
+  receivedEventsUrl?: string,
+  type?: string,
+  siteAdmin?: boolean,
+  starredAt?: Date | null,
+  userViewType?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  login: string,
+  id: number,
+  nodeId?: string,
+  avatarUrl?: string,
+  gravatarId?: string | null,
+  url?: string,
+  htmlUrl?: string,
+  followersUrl?: string,
+  followingUrl?: string,
+  gistsUrl?: string,
+  starredUrl?: string,
+  subscriptionsUrl?: string,
+  organizationsUrl?: string,
+  reposUrl?: string,
+  eventsUrl?: string,
+  receivedEventsUrl?: string,
+  type?: string,
+  siteAdmin?: boolean,
+  starredAt?: Date | null,
+  userViewType?: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssueArtifact
+
+`issues.updateIssueArtifact`
+
+Update an issue artifact. Updates the name, body, or both for an artifact attached to an issue. GitHub App permission: issues (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.updateIssueArtifact({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `issue_number` | `number \| string` | Yes | The number that identifies the issue. |
+| `artifact_number` | `number \| string` | Yes | The artifact number within the issue. |
+| `name` | `string` | No | The new human-readable name of the artifact. |
+| `body` | `string` | No | The new artifact content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The globally unique identifier of the artifact. |
+| `html_url` | `string \| null` | No | The canonical browser URL for the artifact in its issue context. |
+| `number` | `number \| null` | No | The artifact number within the issue. |
+| `type` | `string \| null` | No | The artifact type. The types supported for external creation and filtering are: - `generic` is a general-purpose Markdown document. - `link` represents a named link. - `plan` is a Markdown plan. - `embedded_html` is a self-contained HTML document. Its `body` contains the HTML source. |
+| `name` | `string \| null` | No | The human-readable name of the artifact. |
+| `body` | `string \| null` | No | The artifact content. For `embedded_html` artifacts, this is the HTML source. |
+| `body_html` | `string \| null \| null` | No | The artifact content rendered as HTML, or `null` if rendering times out or is skipped to protect the response's time budget. The raw content remains available in `body`. |
+| `description` | `string \| null` | No | A short, generated summary of the artifact. |
+| `creator` | `object \| null` | No | The user or integration that created the artifact. |
+| `updated_by_actor` | `object \| null` | No | The user or integration that most recently updated the artifact. |
+| `created_at` | `string \| null \| null` | No | The time the artifact was created. |
+| `updated_at` | `string \| null \| null` | No | The time the artifact was last updated. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="updated_by_actor full type">
+
+```text
+{
+  login?: string | null,
+  id?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLabel
+
+`issues.updateLabel`
+
+Update a label. Updates a label using the given label name. GitHub App permission: issues (write), pull_requests (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.updateLabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `name` | `string` | Yes | — |
+| `new_name` | `string` | No | The new name of the label. Emoji can be added to label names, using either native emoji or colon-style markup. For example, typing `:strawberry:` will render the emoji ![:strawberry:](https://github.githubassets.com/images/icons/emoji/unicode/1f353.png ":strawberry:"). For a full list of available emoji and codes, see "[Emoji cheat sheet](https://github.com/ikatyang/emoji-cheat-sheet)." |
+| `color` | `string` | No | The [hexadecimal color code](http://www.color-hex.com/) for the label, without the leading `#`. |
+| `description` | `string` | No | A short description of the label. Must be 100 characters or fewer. |
+| `archived` | `boolean` | No | Whether to archive or unarchive the label. Archived labels cannot be added to issues or pull requests. For more information, see "[Archiving labels](https://docs.github.com/issues/organizing-your-work-with-labels/managing-labels)." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the label. |
+| `node_id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | URL for the label |
+| `name` | `string \| null` | No | The name of the label. |
+| `description` | `string \| null \| null` | No | Optional description of the label, such as its purpose. |
+| `color` | `string \| null` | No | 6-character hex code, without the leading #, identifying the color |
+| `default` | `boolean \| null` | No | Whether this label comes by default in a new repository. |
+| `archived_at` | `string \| null \| null` | No | Timestamp indicating when the label was archived, or `null` if it has not been archived. |
+| `archived_by` | `object \| null` | No | The user who archived the label, or `null` if it has not been archived. |
+
+<AccordionGroup>
+<Accordion title="archived_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMilestone
+
+`issues.updateMilestone`
+
+Update a milestone. GitHub App permission: issues (write), pull_requests (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.issues.updateMilestone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `milestone_number` | `number \| string` | Yes | The number that identifies the milestone. |
+| `title` | `string` | No | The title of the milestone. |
+| `state` | `open \| closed` | No | The state of the milestone. Either `open` or `closed`. |
+| `description` | `string` | No | A description of the milestone. |
+| `due_on` | `string` | No | The milestone due date. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `html_url` | `string \| null` | No | — |
+| `labels_url` | `string \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `node_id` | `string \| null` | No | — |
+| `number` | `number \| null` | No | The number of the milestone. |
+| `state` | `open \| closed \| string \| null` | No | The state of the milestone. |
+| `title` | `string \| null` | No | The title of the milestone. |
+| `description` | `string \| null \| null` | No | — |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `open_issues` | `number \| null` | No | — |
+| `closed_issues` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `closed_at` | `string \| null \| null` | No | — |
+| `due_on` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,4878 @@
+---
+title: "PingOne API: Applications, part 1 of 2"
+sidebarTitle: "Applications (1/2)"
+description: "PingOne API reference for Applications, part 1 of 2: 46 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `applications.attributes.create` to `applications.trustedIssuerAssignments.update`. Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attributes.create
+
+`applications.attributes.create`
+
+Adds a new attribute mapping to the application resource specified by its ID in the request URL. In the request body, the `name` and `value` attributes are required. All other attribute values are optional for the `POST` request. If you have multiple identity providers (IdPs) configured, you need to include an attribute mapping for `IDP ID` to distinguish between the IdPs. Needs the PingOne permission `applications:create:application`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.applications.attributes.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	name: 'email',
+	value: '${user.email}',
+	required: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `application` | `object` | No | — |
+| `mappingType` | `CORE \| SCOPE \| CUSTOM` | No | A string that specifies the mapping type of the attribute. Options are CORE, SCOPE, and CUSTOM. The CORE and SCOPE mapping types are for reserved attributes managed by the API and cannot be removed. Attribute values for these mapping types can be updated. The CUSTOM mapping type is for user-defined attributes. Attributes of this type can be updated and deleted. |
+| `name` | `string` | Yes | A string that specifies the name of attribute and must be unique within an application. For SAML applications, the samlAssertion.subject name is a reserved case-insensitive name which indicates the mapping to be used for the subject in an assertion. For OpenID Connect applications, the following names are reserved and cannot be used acr, amr, at_hash, aud, auth_time, azp, client_id, exp, iat, iss, jti, nbf, nonce, org, scope, sid, sub This is a required property. |
+| `required` | `boolean` | Yes | A boolean to specify whether a mapping value is required for this attribute. If true, a value must be set and a non-empty value must be available in the SAML assertion or ID token. |
+| `value` | `string` | Yes | A string that specifies the string constants or expression for mapping the attribute path against a specific source. The expression format is $&#123;&lt;source&gt;.&lt;attribute_path&gt;&#125;. The only supported source is user (for example, $&#123;user.id&#125;). This is a required property. |
+| `nameFormat` | `string` | No | A URI reference representing the classification of the attribute. Helps the service provider interpret the attribute format. |
+| `idToken` | `boolean` | No | Whether the attribute mapping should be available in the ID Token. This property is applicable only when the application's `protocol` property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of true. |
+| `userInfo` | `boolean` | No | Whether the attribute mapping should be available through the `/as/userinfo` endpoint. This property is applicable only when the application's protocol property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of `true`. |
+| `oidcScopes` | `string[]` | No | OIDC resource scope IDs that this attribute mapping is available for exclusively. This setting overrides any global OIDC resource scopes that contain an attribute mapping with the same name. The list can contain only scope IDs that have been granted for the application through the `/grants` endpoint. A null value is accepted for backwards compatibility. However, an empty set is invalid, and one scope ID is expected. If null, the response includes this mapping in the `openid` scope. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the application ID. |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `mappingType` | `string \| null` | No | A string that specifies the mapping type of the attribute. Options are CORE, SCOPE, and CUSTOM. The CORE and SCOPE mapping types are for reserved attributes managed by the API and cannot be removed. Attribute values for these mapping types can be updated. The CUSTOM mapping type is for user-defined attributes. Attributes of this type can be updated and deleted. |
+| `name` | `string \| null` | No | A string that specifies the name of attribute and must be unique within an application. For SAML applications, the samlAssertion.subject name is a reserved case-insensitive name which indicates the mapping to be used for the subject in an assertion. For OpenID Connect applications, the following names are reserved and cannot be used acr, amr, at_hash, aud, auth_time, azp, client_id, exp, iat, iss, jti, nbf, nonce, org, scope, sid, sub This is a required property. |
+| `required` | `boolean \| null` | No | A boolean to specify whether a mapping value is required for this attribute. If true, a value must be set and a non-empty value must be available in the SAML assertion or ID token. |
+| `updatedAt` | `string \| null` | No | The time the resource was updated. |
+| `value` | `string \| null` | No | A string that specifies the string constants or expression for mapping the attribute path against a specific source. The expression format is $&#123;&lt;source&gt;.&lt;attribute_path&gt;&#125;. The only supported source is user (for example, $&#123;user.id&#125;). This is a required property. |
+| `nameFormat` | `string \| null` | No | A URI reference representing the classification of the attribute. Helps the service provider interpret the attribute format. |
+| `idToken` | `boolean \| null` | No | Whether the attribute mapping should be available in the ID Token. This property is applicable only when the application's `protocol` property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of true. |
+| `userInfo` | `boolean \| null` | No | Whether the attribute mapping should be available through the `/as/userinfo` endpoint. This property is applicable only when the application's protocol property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of `true`. |
+| `oidcScopes` | `string[] \| null` | No | OIDC resource scope IDs that this attribute mapping is available for exclusively. This setting overrides any global OIDC resource scopes that contain an attribute mapping with the same name. The list can contain only scope IDs that have been granted for the application through the `/grants` endpoint. A null value is accepted for backwards compatibility. However, an empty set is invalid, and one scope ID is expected. If null, the response includes this mapping in the `openid` scope. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.delete
+
+`applications.attributes.delete`
+
+To delete an attribute mapping associated with an application resource, you need to specify the application resource ID and the attribute ID. This call deletes the identified attribute mapping from the specified application. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `applications:delete:application`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applications.attributes.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', attrMappingID: 'dd291e36-a24a-51dc-87ca-1a5720fdf08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `attrMappingID` | `string` | Yes | The ID of the attribute mapping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## attributes.get
+
+`applications.attributes.get`
+
+To get data for a single attribute mapping associated with an application resource, this call returns data only for the application resource with the specified ID. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.attributes.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', attrMappingID: 'dd291e36-a24a-51dc-87ca-1a5720fdf08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `attrMappingID` | `string` | Yes | The ID of the attribute mapping. |
+| `expand` | `string` | No | When equal to `oidcscopes`, shows the list of OIDC resource scope IDs that this attribute mapping is available for. See `oidcscopes` in Applications attribute mapping data model for details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the application ID. |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `mappingType` | `string \| null` | No | A string that specifies the mapping type of the attribute. Options are CORE, SCOPE, and CUSTOM. The CORE and SCOPE mapping types are for reserved attributes managed by the API and cannot be removed. Attribute values for these mapping types can be updated. The CUSTOM mapping type is for user-defined attributes. Attributes of this type can be updated and deleted. |
+| `name` | `string \| null` | No | A string that specifies the name of attribute and must be unique within an application. For SAML applications, the samlAssertion.subject name is a reserved case-insensitive name which indicates the mapping to be used for the subject in an assertion. For OpenID Connect applications, the following names are reserved and cannot be used acr, amr, at_hash, aud, auth_time, azp, client_id, exp, iat, iss, jti, nbf, nonce, org, scope, sid, sub This is a required property. |
+| `required` | `boolean \| null` | No | A boolean to specify whether a mapping value is required for this attribute. If true, a value must be set and a non-empty value must be available in the SAML assertion or ID token. |
+| `updatedAt` | `string \| null` | No | The time the resource was updated. |
+| `value` | `string \| null` | No | A string that specifies the string constants or expression for mapping the attribute path against a specific source. The expression format is $&#123;&lt;source&gt;.&lt;attribute_path&gt;&#125;. The only supported source is user (for example, $&#123;user.id&#125;). This is a required property. |
+| `nameFormat` | `string \| null` | No | A URI reference representing the classification of the attribute. Helps the service provider interpret the attribute format. |
+| `idToken` | `boolean \| null` | No | Whether the attribute mapping should be available in the ID Token. This property is applicable only when the application's `protocol` property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of true. |
+| `userInfo` | `boolean \| null` | No | Whether the attribute mapping should be available through the `/as/userinfo` endpoint. This property is applicable only when the application's protocol property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of `true`. |
+| `oidcScopes` | `string[] \| null` | No | OIDC resource scope IDs that this attribute mapping is available for exclusively. This setting overrides any global OIDC resource scopes that contain an attribute mapping with the same name. The list can contain only scope IDs that have been granted for the application through the `/grants` endpoint. A null value is accepted for backwards compatibility. However, an empty set is invalid, and one scope ID is expected. If null, the response includes this mapping in the `openid` scope. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.list
+
+`applications.attributes.list`
+
+Returns a list of all application attribute mappings for the application specified by its ID in the request URL. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.attributes.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  attributes?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      application?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      mappingType?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      updatedAt?: string | null,
+      value?: string | null,
+      nameFormat?: string | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null,
+      oidcScopes?: string[] | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      mappingType?: string | null,
+      name?: string | null,
+      value?: string | null,
+      update?: string | null,
+      id?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      identityProvider?: {
+        id?: string | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      description?: string | null,
+      displayName?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      id?: string | null,
+      ldapAttribute?: string | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+        id?: string | null
+      } | null,
+      schemaType?: string | null,
+      subAttributes?: {
+        _links?: Record<string, {
+          href?: string | null
+        }> | null,
+        description?: string | null,
+        displayName?: string | null,
+        enabled?: boolean | null,
+        environment?: {
+          id?: string | null
+        } | null,
+        id?: string | null,
+        ldapAttribute?: string | null,
+        name?: string | null,
+        required?: boolean | null,
+        schema?: {
+          id?: string | null
+        } | null,
+        schemaType?: string | null,
+        subAttributes?: (recursive)[] | null,
+        type?: string | null,
+        unique?: boolean | null,
+        multiValued?: boolean | null,
+        enumeratedValues?: {
+          value?: string | null,
+          archived?: boolean | null,
+          description?: string | null
+        }[] | null,
+        regexValidation?: {
+          pattern?: string | null,
+          requirements?: string | null,
+          valuesPatternShouldMatch?: string[] | null,
+          valuesPatternShouldNotMatch?: string[] | null
+        } | null
+      }[] | null,
+      type?: string | null,
+      unique?: boolean | null,
+      multiValued?: boolean | null,
+      enumeratedValues?: {
+        value?: string | null,
+        archived?: boolean | null,
+        description?: string | null
+      }[] | null,
+      regexValidation?: {
+        pattern?: string | null,
+        requirements?: string | null,
+        valuesPatternShouldMatch?: string[] | null,
+        valuesPatternShouldNotMatch?: string[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: string | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      resource?: {
+        id?: string | null
+      } | null,
+      idToken?: boolean | null,
+      userInfo?: boolean | null
+    } | {
+      id?: string | null,
+      integration?: {
+        id?: string | null
+      } | null,
+      name?: string | null,
+      required?: boolean | null,
+      schema?: {
+      } | null,
+      version?: {
+        id?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attributes.update
+
+`applications.attributes.update`
+
+Updates the attribute mapping specified by its ID in the request URL. Needs the PingOne permission `applications:update:application`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.applications.attributes.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	attrMappingID: 'dd291e36-a24a-51dc-87ca-1a5720fdf08b',
+	name: 'email',
+	value: '${user.email}',
+	required: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `attrMappingID` | `string` | Yes | The ID of the attribute mapping. |
+| `application` | `object` | No | — |
+| `mappingType` | `CORE \| SCOPE \| CUSTOM` | No | A string that specifies the mapping type of the attribute. Options are CORE, SCOPE, and CUSTOM. The CORE and SCOPE mapping types are for reserved attributes managed by the API and cannot be removed. Attribute values for these mapping types can be updated. The CUSTOM mapping type is for user-defined attributes. Attributes of this type can be updated and deleted. |
+| `name` | `string` | Yes | A string that specifies the name of attribute and must be unique within an application. For SAML applications, the samlAssertion.subject name is a reserved case-insensitive name which indicates the mapping to be used for the subject in an assertion. For OpenID Connect applications, the following names are reserved and cannot be used acr, amr, at_hash, aud, auth_time, azp, client_id, exp, iat, iss, jti, nbf, nonce, org, scope, sid, sub This is a required property. |
+| `required` | `boolean` | Yes | A boolean to specify whether a mapping value is required for this attribute. If true, a value must be set and a non-empty value must be available in the SAML assertion or ID token. |
+| `value` | `string` | Yes | A string that specifies the string constants or expression for mapping the attribute path against a specific source. The expression format is $&#123;&lt;source&gt;.&lt;attribute_path&gt;&#125;. The only supported source is user (for example, $&#123;user.id&#125;). This is a required property. |
+| `nameFormat` | `string` | No | A URI reference representing the classification of the attribute. Helps the service provider interpret the attribute format. |
+| `idToken` | `boolean` | No | Whether the attribute mapping should be available in the ID Token. This property is applicable only when the application's `protocol` property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of true. |
+| `userInfo` | `boolean` | No | Whether the attribute mapping should be available through the `/as/userinfo` endpoint. This property is applicable only when the application's protocol property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of `true`. |
+| `oidcScopes` | `string[]` | No | OIDC resource scope IDs that this attribute mapping is available for exclusively. This setting overrides any global OIDC resource scopes that contain an attribute mapping with the same name. The list can contain only scope IDs that have been granted for the application through the `/grants` endpoint. A null value is accepted for backwards compatibility. However, an empty set is invalid, and one scope ID is expected. If null, the response includes this mapping in the `openid` scope. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the application ID. |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `mappingType` | `string \| null` | No | A string that specifies the mapping type of the attribute. Options are CORE, SCOPE, and CUSTOM. The CORE and SCOPE mapping types are for reserved attributes managed by the API and cannot be removed. Attribute values for these mapping types can be updated. The CUSTOM mapping type is for user-defined attributes. Attributes of this type can be updated and deleted. |
+| `name` | `string \| null` | No | A string that specifies the name of attribute and must be unique within an application. For SAML applications, the samlAssertion.subject name is a reserved case-insensitive name which indicates the mapping to be used for the subject in an assertion. For OpenID Connect applications, the following names are reserved and cannot be used acr, amr, at_hash, aud, auth_time, azp, client_id, exp, iat, iss, jti, nbf, nonce, org, scope, sid, sub This is a required property. |
+| `required` | `boolean \| null` | No | A boolean to specify whether a mapping value is required for this attribute. If true, a value must be set and a non-empty value must be available in the SAML assertion or ID token. |
+| `updatedAt` | `string \| null` | No | The time the resource was updated. |
+| `value` | `string \| null` | No | A string that specifies the string constants or expression for mapping the attribute path against a specific source. The expression format is $&#123;&lt;source&gt;.&lt;attribute_path&gt;&#125;. The only supported source is user (for example, $&#123;user.id&#125;). This is a required property. |
+| `nameFormat` | `string \| null` | No | A URI reference representing the classification of the attribute. Helps the service provider interpret the attribute format. |
+| `idToken` | `boolean \| null` | No | Whether the attribute mapping should be available in the ID Token. This property is applicable only when the application's `protocol` property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of true. |
+| `userInfo` | `boolean \| null` | No | Whether the attribute mapping should be available through the `/as/userinfo` endpoint. This property is applicable only when the application's protocol property is `OPENID_CONNECT`. If omitted, the default is `true`. Note that the `idToken` and `userInfo` properties cannot both be set to `false`. At least one of these properties must have a value of `true`. |
+| `oidcScopes` | `string[] \| null` | No | OIDC resource scope IDs that this attribute mapping is available for exclusively. This setting overrides any global OIDC resource scopes that contain an attribute mapping with the same name. The list can contain only scope IDs that have been granted for the application through the `/grants` endpoint. A null value is accepted for backwards compatibility. However, an empty set is invalid, and one scope ID is expected. If null, the response includes this mapping in the `openid` scope. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`applications.create`
+
+Adds a new application resource to the specified environment. Needs the PingOne permission `applications:create:application`. The reference documents these request shapes: OIDC device authorization grant; OIDC mobile app; OIDC protocol - AI Agent app; OIDC protocol - Native app; OIDC protocol - PingFederate Worker app; OIDC protocol - Service app; OIDC protocol - Single-Page app; OIDC protocol - Web app; OIDC protocol - Worker app; OIDC protocol - Worker interactive app; SAML protocol; SAML protocol - URL metadata; SAML protocol - XML metadata; WS-Federation protocol; Import application (OIDC protocol).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	enabled: true,
+	name: 'New Policy',
+	protocol: 'OPENID_CONNECT',
+	type: 'WEB_APP',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `accessControl` | `object` | No | — |
+| `description` | `string` | No | A string that specifies the description of the application. |
+| `enabled` | `boolean` | Yes | A string that specifies the current enabled state of the application. Options are ENABLED or DISABLED. |
+| `environment` | `object` | No | — |
+| `hiddenFromAppPortal` | `boolean` | No | A boolean to specify whether the application is hidden in the application portal despite the configured group access policy. |
+| `icon` | `object` | No | The HREF and the ID for the application icon. |
+| `loginPageUrl` | `string` | No | A string that specifies the custom login page URL for the application. If you set the loginPageUrl property for applications in an environment that sets a custom domain, the URL should include the top-level domain and at least one additional domain level. Warning To avoid issues with third-party cookies in some browsers, a custom domain must be used, giving your PingOne environment the same parent domain as your authentication application. For more information about custom domains, see Custom domains. |
+| `name` | `string` | Yes | A string that specifies the name of the application. This is a required property. |
+| `protocol` | `OPENID_CONNECT \| SAML \| WS_FED \| EXTERNAL_LINK` | Yes | A string that specifies the protocol for the Application. |
+| `type` | `WEB_APP \| NATIVE_APP \| SINGLE_PAGE_APP \| WORKER \| SERVICE \| AI_AGENT \| CUSTOM_APP \| PING_ONE_SELF_SERVICE \| PING_ONE_ADMIN_CONSOLE \| PING_ONE_PORTAL \| TEMPLATE_APP \| PORTAL_LINK_APP` | Yes | A string that specifies the type associated with the application. This is a required property. The `AI_AGENT` type is required when you have the Agent IAM Core license package. |
+| `homePageUrl` | `string` | No | A string that specifies the custom home page URL for the application. |
+| `acsUrls` | `string[]` | No | A string that specifies the Assertion Consumer Service URLs. The first URL in the list is used as default (there must be at least one URL). This is a required property. |
+| `assertionDuration` | `number \| number` | No | — |
+| `assertionSigned` | `boolean` | No | A boolean that specifies whether the SAML assertion itself should be signed. The default value is `true`. |
+| `corsSettings` | `object` | No | Allows customization of how the Authorization and Authentication APIs interact with CORS requests that reference the application. If omitted, the application allows CORS requests from any origin except for operations that expose sensitive information (e.g. `/as/authorize` and `/as/token`). This is legacy behavior, and it is recommended that applications migrate to include specific `corsSettings`. |
+| `defaultTargetUrl` | `string` | No | This is used as the RelayState parameter by the IdP to deep link into the application after authentication. This value can be overridden by the applicationUrl query parameter for GET Identity Provider Initiated SSO. Although both of these parameters are generally URLs, because they are used as deep links, this is not enforced. If neither defaultTargetUrl nor applicationUrl is specified during a SAML authentication flow, no RelayState value is supplied to the application. The defaultTargetUrl (or the applicationUrl) value is passed to the SAML application's ACS URL as a separate RelayState key value (not within the SAMLResponse key value). |
+| `enableRequestedAuthnContext` | `boolean` | No | Indicates whether `requestedAuthnContext` is taken into account in policy decision-making during authentication. |
+| `enableAlwaysAcceptAcsUrlInSignedAuthnRequest` | `boolean` | No | If enabled (true), this indicates that when a service provider (SP) specifies an ACS URL in its AuthnRequest, and signs the AuthnRequest, then assuming the identity provider (IdP) can validate the signature, the IdP can accept the ACS URL as valid. This is so, regardless of whether the ACS URL is specified in acsUrls as an allowable ACS URL (refer to [Applications SAML metadata settings data model](https://developer.pingidentity.com/pingone-api/platform/applications/applications-1.html#applications-saml-settings-metadata-model)). Enabling this setting is useful when an SP generates ACS URLs dynamically. |
+| `idpSigning` | `object` | No | — |
+| `nameIdFormat` | `string` | No | A string that specifies the format of the Subject NameID attibute in the SAML assertion |
+| `responseSigned` | `boolean` | No | A boolean that specifies whether the SAML assertion response itself should be signed. The default value is `false`. |
+| `sessionNotOnOrAfterDuration` | `number` | No | Update this value if the SAML application requires a different `SessionNotOnOrAfter` attribute value within the `AuthnStatement` element than the `NotOnOrAfter` value set by the `assertionDuration` property. |
+| `sloBinding` | `HTTP_REDIRECT \| HTTP_POST` | No | A string that specifies the binding protocol to be used for the logout response. Options are HTTP_REDIRECT or HTTP_POST. The default is HTTP_POST; existing configurations with no data default to HTTP_POST. |
+| `sloEndpoint` | `string \| string` | No | — |
+| `sloResponseEndpoint` | `string` | No | A string that specifies the endpoint URL to submit the logout response. If a value is not provided, the sloEndpoint property value is used to submit SLO response. |
+| `sloWindow` | `number` | No | Defines how long PingOne can exchange logout messages with the application, specifically a `LogoutRequest` from the application, since the initial request. PingOne can also send a `LogoutRequest` to the application when a single logout is initiated by the user from other session participants, such as an application or identity provider. This setting is per application. The SLO logout is separate from the user session logout that revokes all tokens. |
+| `spEncryption` | `object` | No | Enables PingOne to encrypt SAML assertions to be sent to the application. Assertions are not encrypted by default. |
+| `spEntityId` | `string` | No | A string that specifies the service provider entity ID used to lookup the application. This is a required property and is unique within the environment. |
+| `spVerification` | `object` | No | — |
+| `template` | `object` | No | — |
+| `virtualServerIdSettings` | `object` | No | Contains the virtual server ID or IDs to be used. |
+| `additionalRefreshTokenReplayProtectionEnabled` | `boolean \| null` | No | When set to `true` (the default), if you attempt to reuse the refresh token, the authorization server immediately revokes the reused refresh token, as well as all descendant tokens. Setting this to null equates to a `false` setting. |
+| `allowWildcardInRedirectUris` | `boolean` | No | A boolean to specify whether wildcards are allowed in redirect URIs. For more information, see [Wildcards in Redirect URIs](https://docs.pingidentity.com/csh?context=p1_c_wildcard_redirect_uri). |
+| `assignActorRoles` | `boolean` | No | A boolean that specifies whether the permissions service should assign default roles to the application. This property is set only on the POST request. The property is ignored when included in a PUT request. |
+| `clientId` | `string` | No | (Required when `clientSecret` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the unique ID of an external application that is being migrated to PingOne. The ID must be a minimum of 8 alpha-numeric characters, and must be globally unique in PingOne. |
+| `clientSecret` | `string` | No | (Required when `clientId` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the client secret associated with `clientId` for an external application that is being migrated to PingOne. This must be a minimum of 8 alpha-numeric characters. |
+| `devicePathId` | `string` | No | A string that specifies a unique identifier within an environment for a device authorization grant flow to provide a short identifier to the application. This property is ignored when the `deviceCustomVerificationUri` property is configured. The string can contain any letters, numbers, and some special characters (regex `a-zA-Z0-9_-`). It can have a length of no more than 50 characters (`min`/`max`=`1`/`50`). |
+| `deviceCustomVerificationUri` | `string` | No | A string that specifies an optional custom verification URI that is returned for the `/device_authorization` endpoint. |
+| `deviceTimeout` | `number` | No | An integer that specifies the length of time (in seconds) that the `userCode` and `deviceCode` returned by the `/device_authorization` endpoint are valid. This property is required only for applications in which the `grantTypes` property is set to `device_code`. The default value is `600` seconds. It can have a value of no more than `3600` seconds (`min`/`max`=`1`/`3600`). |
+| `devicePollingInterval` | `number` | No | An integer that specifies the frequency (in seconds) for the client to poll the `/as/token` endpoint. This property is required only for applications in which the `grantTypes` property is set to `device_code`. The default value is `5` seconds. It can have a value of no more than `60` seconds (`min`/`max`=`1`/`60`). |
+| `idpSignoff` | `boolean` | No | Set this to true to allow an application to request to terminate a user session using only the ID token. The application is not required to have access to the session token cookie. |
+| `includeX5t` | `boolean` | No | Specifies whether tokens signed for this application include the `x5t`` signature header in the signed JWT. Refer to [JSON Web Signature (JWS), section "x5t" (X.509 Certificate SHA-1 Thumbprint) Header Parameter](https://www.rfc-editor.org/rfc/rfc7515.html#section-4.1.7). |
+| `includeTyp` | `boolean` | No | Specifies whether tokens signed for this application include the `typ` header with a value of `at+jwt`, regardless of whether the intended audience is the UserInfo endpoint, PingOne APIs, or custom resources. This specifies the JWT as an OAuth 2.0 access token for increased security. On March 2, 2027, PingOne will always include the `typ` header with a value of `at+jwt` when minting access token for the UserInfo endpoint, PingOne APIs, or custom resources. Learn more in [Access token claims](https://apidocs.pingidentity.com/pingone/platform/v1/api/#access-token-claims), https://datatracker.ietf.org/doc/html/rfc7519#section-5.1, and https://datatracker.ietf.org/doc/html/rfc9068#section-2.1. |
+| `jwks` | `string` | No | A JWKS string that validates the signature of signed JWTs for applications that use the `PRIVATE_KEY_JWT` option for the `tokenEndpointAuthMethod`. This property is required when `tokenEndpointAuthMethod` is `PRIVATE_KEY_JWT` and the `jwksUrl` property is empty. For more information, see [Create a private_key_jwt JWKS string](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-private_key_jwt-jwks-string). This property is also required if the optional `request` property JWT on the authorize endpoint is signed using the RS256 (or RS384, RS512) signing algorithm and the `jwksUrl` property is empty. For more infornmation about signing the request property JWT, see [Create a request property JWT](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-request-property-jwt). |
+| `jwksUrl` | `string` | No | A URL (supports `https://` only) that provides access to a JWKS string that validates the signature of signed JWTs for applications that use the `PRIVATE_KEY_JWT` option for the `tokenEndpointAuthMethod`. This property is required when `tokenEndpointAuthMethod` is `PRIVATE_KEY_JWT` and the `jwks` property is empty. For more information, see [Create a private_key_jwt JWKS string](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-private_key_jwt-jwks-string). This property is also required if the optional `request` property JWT on the authorize endpoint is signed using the RS256 (or RS384, RS512) signing algorithm and the `jwks` property is empty. For more infornmation about signing the request property JWT, see [Create a request property JWT](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-request-property-jwt). |
+| `mobile` | `object` | No | — |
+| `kerberos` | `object` | No | — |
+| `grantTypes` | `(AUTHORIZATION_CODE \| IMPLICIT \| REFRESH_TOKEN \| CLIENT_CREDENTIALS \| DEVICE_CODE \| TOKEN_EXCHANGE \| CIBA)[]` | No | A string that specifies the grant type for the authorization request. Options are AUTHORIZATION_CODE, IMPLICIT, REFRESH_TOKEN, CLIENT_CREDENTIALS. |
+| `initiateLoginUri` | `string` | No | A string that specifies the URI to use for third-parties to begin the sign-on process for the application. If specified, PingOne redirects users to this URI to initiate SSO to PingOne. The application is responsible for implementing the relevant OIDC flow when the initiate login URI is requested. This property is required if you want the application to appear in the PingOne Application Portal. See the OIDC specification section of [Initiating Login from a Third Party](https://openid.net/specs/openid-connect-core-1_0.html#ThirdPartyInitiatedLogin) for more information. |
+| `opSessionCheckEnabled` | `boolean` | No | When enabled, PingOne includes the `session_state` parameter in the authentication response, per spec with [OpenID Connect Session Management 1.0](https://openid.net/specs/openid-connect-session-1_0.html). Refer to [OIDC Session Management](https://apidocs.pingidentity.com/pingone/main/v1/api/#oidc-session-management) in the Developer's Foundations for more information. This property is disabled by default. |
+| `parRequirement` | `REQUIRED \| OPTIONAL` | No | Whether pushed authorization requests (PAR) are required. Options are `REQUIRED` and `OPTIONAL`. The default value is `OPTIONAL`. |
+| `parTimeout` | `number` | No | PAR timeout in seconds. Must be between `1` and `600`. The default value is `60`. |
+| `pkceEnforcement` | `OPTIONAL \| REQUIRED \| S256_REQUIRED` | No | A string that specifies how PKCE request parameters are handled on the authorize request. Options are OPTIONAL PKCE code_challenge is optional and any code challenge method is acceptable. REQUIRED PKCE code_challenge is required and any code challenge method is acceptable. S256_REQUIRED PKCE code_challege is required and the code_challenge_method must be S256. |
+| `postLogoutRedirectUris` | `string[]` | No | A string that specifies the URLs that the browser can be redirected to after logout. |
+| `redirectUris` | `string[]` | No | A string that specifies the callback URI for the authentication response. |
+| `refreshTokenDuration` | `number` | No | An integer that specifies the lifetime in seconds of the refresh token. If a value is not provided, the default value is 2592000, or 30 days. Valid values are between 60 and 2147483647. If the `refreshTokenRollingDuration` property is specified for the application, then this property must be less than or equal to the value of `refreshTokenRollingDuration`. After this property is set, the value cannot be nullified. This value is used to generate the value for the exp claim when minting a new refresh token. |
+| `refreshTokenRollingDuration` | `number` | No | An integer that specifies the number of seconds a refresh token can be exchanged before re-authentication is required. If a value is not provided, the refresh token is valid forever. Valid values are between 60 and 2147483647. After this property is set, the value cannot be nullified. This value is used to generate the value for the exp claim when minting a new refresh token. |
+| `refreshTokenRollingGracePeriodDuration` | `number` | No | The number of seconds that a refresh token may be reused after having been exchanged for a new set of tokens. This is useful in the case of network errors on the client. Valid values are between 0 and 86400 seconds. Null is treated the same as 0. |
+| `refreshTokenType` | `JSON_WEB_TOKEN \| OPAQUE_TOKEN` | No | The format of the refresh token. As opaque tokens are more secure and the recommended format, Ping Identity is shifting towards deprecating JWT tokens. For more information, refer to [Refresh Tokens](https://developer.pingidentity.com/pingone-api/foundations/authentication-concepts/access-tokens-and-id-tokens.html#refresh-tokens). |
+| `requestScopesForMultipleResourcesEnabled` | `boolean` | No | Specifies whether the application can request scopes from multiple custom resources. The default value is `false`. For more information about scopes and access tokens, refer to [Resource Scopes](https://apidocs.pingidentity.com/pingone/platform/v1/api/#resource-scopes). |
+| `requireSignedRequestObject` | `boolean` | No | Indicates that the Java Web Token (JWT) for the [request query](https://openid.net/specs/openid-connect-core-1_0.html#RequestObject) parameter is required to be signed. If `false` or null (default), a signed request object is not required. Both `supportUnsignedRequestObject` and this property cannot be set to `true`. |
+| `responseTypes` | `(TOKEN \| ID_TOKEN \| CODE)[]` | No | The code or token type returned by an authorization request. Options are `TOKEN`, `ID_TOKEN`, and `CODE`. For hybrid flows that specify `CODE` with `TOKEN` or `ID_TOKEN`, see [Hybrid grant type](https://apidocs.pingidentity.com/pingone/main/v1/api/#hybrid-grant-type). |
+| `skipTokenSessionValidation` | `boolean` | No | Indicates whether the session associated with an access token or a refresh token should be taken into consideration when PingOne needs to determine the validity of the token. When set to `true`, PingOne ignores the session status, allowing the use of a valid token even if the user session has expired. When unset, this property's value is treated as `false`, which invalidates the token (regardless of the token's validity) if the user session is invalid. To learn more, refer to [Token validation](https://apidocs.pingidentity.com/pingone/platform/v1/api/#token-validation). |
+| `signing` | `object` | No | Configuration for the signing key. If absent, application tokens will be signed and verified by the PingOne default key at runtime. This property only applies to OIDC applications of type `WEB_APP`, `NATIVE_APP`, `SINGLE_PAGE_APP`, and `CUSTOM_APP`. |
+| `supportUnsignedRequestObject` | `boolean` | No | A boolean that specifies whether the [request query](https://openid.net/specs/openid-connect-core-1_0.html#RequestObject) parameter JWT is allowed to be unsigned. If false or null (default), an unsigned request object is not allowed. |
+| `tags` | `PING_FED_CONNECTION_INTEGRATION[]` | No | An array that specifies the list of labels associated with the application. Options are `PING_FED_CONNECTION_INTEGRATION`. Only applicable for creating worker applications. |
+| `targetLinkUri` | `string` | No | The URI for the application. If specified, PingOne will redirect application users to this URI after a user is authenticated. In the PingOne admin console, this becomes the value of the `target_link_uri` parameter used for the Initiate Single Sign-On URL field. |
+| `tokenEndpointAuthMethod` | `NONE \| CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST \| PRIVATE_KEY_JWT \| CLIENT_SECRET_JWT` | No | A string that specifies the client authentication methods supported by the token endpoint. |
+| `audienceRestriction` | `string` | No | The service provider ID. Defaults to `urn:federation:MicrosoftOnline`. |
+| `domainName` | `string` | No | The federated domain name (for example, the Azure custom domain). |
+| `hybridJoinDeviceAttribute` | `string` | No | Required for Entra ID hybrid join. The value must be the name of a custom user attribute that an administrator has created. See [Creating attributes and a population for hybrid joined devices](https://docs.pingidentity.com/pingone/use_cases/p1_microsoft_entra_hybrid_join.html#p1-create-attributes) for more information. |
+| `stsTokenType` | `http://docs.oasis-open.org/wss/oasis-wss-saml-token-profile-1.1#SAMLV1.1 \| urn:oasis:names:tc:SAML:1.0:assertion` | No | The type of token to use for `stsTokenType`. Valid values are `http://docs.oasis-open.org/wss/oasis-wss-saml-token-profile-1.1#SAMLV1.1` (corresponds to SAML 1.1 in the admin console, not suitable for Entra ID hybrid join) and `urn:oasis:names:tc:SAML:1.0:assertion` (corresponds to SAML 1.1 for Office 365 in the admin console, required for Entra ID hybrid join). |
+| `useMex13` | `boolean` | No | Must be `true` to enable Entra ID hybrid join. After it's set to `true`, update Entra ID to use the new metadata exchange endpoint. See [Updating the federated IdP setting](https://docs.pingidentity.com/pingone/use_cases/p1_microsoft_entra_hybrid_join.html#p1-update-federated-idp) for more information. |
+| `userAttributeUsernameMatch` | `string` | No | Specifies the PingOne user attribute used to match the username from a Security Token Service (STS) request to an existing user profile. By default, PingOne matches the username against the user's email address. Configure this setting if the username in the token is the user's user principal name (`userPrincipalName` attribute in Active Directory) but it differs from their email address (`mail` attribute in Active Directory), or if the username is something other than the user's user principal name or email address. The selected attribute must match the username format in the token to ensure successful identification. When specifying a PingOne custom user attribute as the `userAttributeUsernameMatch` property value, the admin must ensure the attribute is configured with the schemaType `CUSTOM`, type `STRING`, unique `true`, enabled `true`, and multiValued `false`. |
+| `userAttributeX509Match` | `string` | No | The user attribute to match against the user information in the X.509 certificate. Supports Microsoft Windows primary refresh token (PRT) operations when users log on to their Windows devices, or unlock their locked Windows devices, using PingID. See [Integrating PingID with Windows Login](https://docs.pingidentity.com/pingid/pingid_integrations/pid_integrating_with_windows_login_passwordless.html). If this setting isn't specified, Windows PRT operations are still supported, but only when users log on to (or unlock) their Windows devices using their username and password. |
+| `validIssuanceCertificates` | `object[]` | No | Contains the list of valid issuance certificate IDs for the application. A maximum of 10 certificate IDs can be specified. Supports Microsoft Windows primary refresh token (PRT) operations when users log on to their Windows devices, or unlock their locked Windows devices, using PingID. See [Integrating PingID with Windows Login](https://docs.pingidentity.com/pingid/pingid_integrations/pid_integrating_with_windows_login_passwordless.html). If this setting isn't specified, Windows PRT operations are still supported, but only when users log on to (or unlock) their Windows devices using their username and password. |
+| `replyUrl` | `string` | No | The URL that the replying party (such as, Office365) uses to accept submissions of RequestSecurityTokenResponse messages that are a result of SSO requests. |
+| `subjectNameIdentifierFormat` | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified \| urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` | No | The format to use for the SubjectNameIdentifier element. |
+| `wsTrustVersion` | `1.2 \| 1.3` | No | The WS-Trust (Web Services Trust) version to use. Valid values are `1.2` and `1.3`. |
+| `externalId` | `string` | No | For applications whose type is `PORTAL_LINK_APP`, you can use this field to specify an external ID that should be used for the application in contexts such as targeted risk policies. Note that `PORTAL_LINK_APP` applications that do not have an external ID specified are not displayed in the list of applications when defining a targeted risk policy in the UI. |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  role?: {
+    type: ADMIN_USERS_ONLY
+  },
+  group?: {
+    type: ANY_GROUP | ALL_GROUPS,
+    groups: {
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  id: string,
+  href: string
+}
+```
+</Accordion>
+
+<Accordion title="corsSettings full type">
+
+```text
+{
+  behavior: ALLOW_NO_ORIGINS | ALLOW_SPECIFIC_ORIGINS,
+  origins?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="idpSigning full type">
+
+```text
+{
+  key: {
+    id: string
+  },
+  algorithm?: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512withECDSA
+} | {
+  algorithm: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512withECDSA,
+  key: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spEncryption full type">
+
+```text
+{
+  algorithm: AES_128 | AES_256 | TRIPLEDES,
+  certificate: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spVerification full type">
+
+```text
+{
+  authnRequestSigned?: boolean,
+  certificates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  configuration: Record<string, string>,
+  integration: {
+    id: string
+  },
+  version: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="virtualServerIdSettings full type">
+
+```text
+{
+  enabled?: boolean,
+  virtualServerIds?: {
+    vsId: string,
+    default?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  appleTeamId?: string,
+  bundleId?: string,
+  packageName?: string,
+  huaweiAppId?: string,
+  huaweiPackageName?: string,
+  passcodeGracePeriod?: number,
+  passcodeRefreshDuration?: {
+    duration: number,
+    timeUnit: SECONDS
+  },
+  integrityDetection?: {
+    excludedPlatforms?: (IOS | GOOGLE)[],
+    mode?: ENABLED | DISABLED,
+    appleAppAttestSettings?: {
+      enabled?: boolean
+    },
+    cacheDuration?: {
+      amount?: number,
+      units?: MINUTES | HOURS
+    },
+    googlePlay?: {
+      decryptionKey?: string,
+      serviceAccountCredentials?: string,
+      verificationKey?: string,
+      verificationType?: GOOGLE | INTERNAL
+    }
+  },
+  push?: {
+    numberMatching?: {
+      type?: SELECT_NUMBER | ENTER_MANUALLY
+    }
+  },
+  uriPrefix?: string,
+  pingIDSettings?: boolean,
+  allowAuthenticationDeviceLocked?: {
+    enabled?: boolean
+  },
+  allowUnPairAndChangeDeviceFromApp?: {
+    enabled?: boolean
+  },
+  mobileAppSecurityPinRequire?: {
+    enabled?: boolean,
+    requireForAllDevices?: boolean,
+    securityPinDigit?: FOUR_DIGIT | SIX_DIGIT
+  },
+  mobileDeviceBiometricsSetting?: {
+    required?: boolean,
+    devicePasscodeFallbackEnabled?: boolean,
+    faceIdConsentEnabled?: boolean,
+    notificationActionsEnabled?: boolean
+  },
+  notifyOptionalMobileVersionUpdates?: {
+    enabled?: boolean,
+    android?: string,
+    ios?: string
+  },
+  notifyRequireMobileVersionUpdates?: {
+    enabled?: boolean,
+    android?: string,
+    ios?: string
+  },
+  otpPushNotificationEnabled?: {
+    enabled?: boolean
+  },
+  showAuthenticationInformation?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="kerberos full type">
+
+```text
+{
+  key: {
+    id: string
+  }
+} | {
+  gateways?: {
+    id: string,
+    type: LDAP,
+    userType: {
+      id?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="signing full type">
+
+```text
+{
+  keyRotationPolicy: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="validIssuanceCertificates full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  acsUrls?: string[] | null,
+  assertionDuration?: number | null,
+  assertionSigned?: boolean | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  defaultTargetUrl?: string | null,
+  enableRequestedAuthnContext?: boolean | null,
+  enableAlwaysAcceptAcsUrlInSignedAuthnRequest?: boolean | null,
+  idpSigning?: {
+    key?: {
+      id?: string | null
+    } | null,
+    algorithm?: string | null
+  } | null,
+  nameIdFormat?: string | null,
+  responseSigned?: boolean | null,
+  sessionNotOnOrAfterDuration?: number | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  spEncryption?: {
+    algorithm?: string | null,
+    certificate?: {
+      id?: string | null
+    } | null
+  } | null,
+  spEntityId?: string | null,
+  spVerification?: {
+    authnRequestSigned?: boolean | null,
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  virtualServerIdSettings?: {
+    enabled?: boolean | null,
+    virtualServerIds?: {
+      vsId?: string | null,
+      default?: boolean | null
+    }[] | null
+  } | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  additionalRefreshTokenReplayProtectionEnabled?: boolean | null,
+  allowWildcardInRedirectUris?: boolean | null,
+  assignActorRoles?: boolean | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  devicePathId?: string | null,
+  deviceCustomVerificationUri?: string | null,
+  deviceTimeout?: number | null,
+  devicePollingInterval?: number | null,
+  idpSignoff?: boolean | null,
+  includeX5t?: boolean | null,
+  includeTyp?: boolean | null,
+  jwks?: string | null,
+  jwksUrl?: string | null,
+  mobile?: {
+    appleTeamId?: string | null,
+    bundleId?: string | null,
+    packageName?: string | null,
+    huaweiAppId?: string | null,
+    huaweiPackageName?: string | null,
+    passcodeGracePeriod?: number | null,
+    passcodeRefreshDuration?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    integrityDetection?: {
+      excludedPlatforms?: string[] | null,
+      mode?: string | null,
+      appleAppAttestSettings?: {
+        enabled?: boolean | null
+      } | null,
+      cacheDuration?: {
+        amount?: number | null,
+        units?: string | null
+      } | null,
+      googlePlay?: {
+        decryptionKey?: string | null,
+        serviceAccountCredentials?: string | null,
+        verificationKey?: string | null,
+        verificationType?: string | null
+      } | null
+    } | null,
+    push?: {
+      numberMatching?: {
+        type?: string | null
+      } | null
+    } | null,
+    uriPrefix?: string | null,
+    pingIDSettings?: boolean | null,
+    allowAuthenticationDeviceLocked?: {
+      enabled?: boolean | null
+    } | null,
+    allowUnPairAndChangeDeviceFromApp?: {
+      enabled?: boolean | null
+    } | null,
+    mobileAppSecurityPinRequire?: {
+      enabled?: boolean | null,
+      requireForAllDevices?: boolean | null,
+      securityPinDigit?: string | null
+    } | null,
+    mobileDeviceBiometricsSetting?: {
+      required?: boolean | null,
+      devicePasscodeFallbackEnabled?: boolean | null,
+      faceIdConsentEnabled?: boolean | null,
+      notificationActionsEnabled?: boolean | null
+    } | null,
+    notifyOptionalMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    notifyRequireMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    otpPushNotificationEnabled?: {
+      enabled?: boolean | null
+    } | null,
+    showAuthenticationInformation?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  kerberos?: {
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  grantTypes?: string[] | null,
+  homePageUrl?: string | null,
+  initiateLoginUri?: string | null,
+  opSessionCheckEnabled?: boolean | null,
+  parRequirement?: string | null,
+  parTimeout?: number | null,
+  pkceEnforcement?: string | null,
+  postLogoutRedirectUris?: string[] | null,
+  redirectUris?: string[] | null,
+  refreshTokenDuration?: number | null,
+  refreshTokenRollingDuration?: number | null,
+  refreshTokenRollingGracePeriodDuration?: number | null,
+  refreshTokenType?: string | null,
+  requestScopesForMultipleResourcesEnabled?: boolean | null,
+  requireSignedRequestObject?: boolean | null,
+  responseTypes?: string[] | null,
+  skipTokenSessionValidation?: boolean | null,
+  signing?: {
+    keyRotationPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  supportUnsignedRequestObject?: boolean | null,
+  tags?: string[] | null,
+  targetLinkUri?: string | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  tokenEndpointAuthMethod?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  assertionDuration?: number | null,
+  audienceRestriction?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  domainName?: string | null,
+  hybridJoinDeviceAttribute?: string | null,
+  stsTokenType?: string | null,
+  useMex13?: boolean | null,
+  userAttributeUsernameMatch?: string | null,
+  userAttributeX509Match?: string | null,
+  validIssuanceCertificates?: {
+    id?: string | null
+  }[] | null,
+  idpSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  kerberos?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  replyUrl?: string | null,
+  sloEndpoint?: string | null,
+  subjectNameIdentifierFormat?: string | null,
+  wsTrustVersion?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  externalId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`applications.delete`
+
+To delete an application resource, you need to specify the environment ID and the application resource ID. This call deletes the identified application resource. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `applications:delete:application`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applications.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteDeviceRequirements
+
+`applications.deleteDeviceRequirements`
+
+Clears the device requirement settings for the PingID app. This request completely remove the object that represents the device requirements. If you subsequently send a READ request, you will get an error that the object can't be found. Note that the ID of the PingID app must be included in the URL of the request. Needs the PingOne permission `applications:delete:application`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applications.deleteDeviceRequirements({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePreviousSecret
+
+`applications.deletePreviousSecret`
+
+To delete an application's previous secret, you need to specify the environment ID and the application ID. This call deletes the previous application secret. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `applications:delete:secret`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applications.deletePreviousSecret({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## flowPolicyAssignments.create
+
+`applications.flowPolicyAssignments.create`
+
+Creates a new flow policy assignment resource. The `id` for the `flowPolicy` property and the `priority` property are required in the request body. Needs the PingOne permission `applications:create:flowPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.flowPolicyAssignments.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	priority: 1,
+	flowPolicy: { id: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `application` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `flowPolicy` | `object` | Yes | An object that contains details of the flow policy resource. |
+| `priority` | `number` | Yes | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="flowPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the flow policy assignment resource's unique identifier. |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowPolicy` | `object \| null` | No | An object that contains details of the flow policy resource. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicyAssignments.delete
+
+`applications.flowPolicyAssignments.delete`
+
+Deletes the flow policy assignment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `applications:delete:flowPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.flowPolicyAssignments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', flowPolicyAssignmentID: '38f3c230-19ef-50c7-b79b-74aa7acdbbd1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `flowPolicyAssignmentID` | `string` | Yes | The ID of the flow policy assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## flowPolicyAssignments.get
+
+`applications.flowPolicyAssignments.get`
+
+To get data for a specific flow policy assignment, this call returns data for the flow policy assignment resource with the specified ID. Needs the PingOne permission `applications:read:flowPolicyAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.flowPolicyAssignments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', flowPolicyAssignmentID: '38f3c230-19ef-50c7-b79b-74aa7acdbbd1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `flowPolicyAssignmentID` | `string` | Yes | The ID of the flow policy assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the flow policy assignment resource's unique identifier. |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowPolicy` | `object \| null` | No | An object that contains details of the flow policy resource. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicyAssignments.list
+
+`applications.flowPolicyAssignments.list`
+
+Returns a list of all flow policy resources associated with the specified application. Needs the PingOne permission `applications:read:flowPolicyAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.flowPolicyAssignments.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  flowPolicyAssignments?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    application?: {
+      id?: string | null
+    } | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    flowPolicy?: {
+      id?: string | null
+    } | null,
+    priority?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flowPolicyAssignments.update
+
+`applications.flowPolicyAssignments.update`
+
+Modifies the flow policy assignment resource specified by its ID in the request URL. The `flowPolicy.id` and `priority` properties must be included in the request body. Needs the PingOne permission `applications:update:flowPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.flowPolicyAssignments.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	flowPolicyAssignmentID: '38f3c230-19ef-50c7-b79b-74aa7acdbbd1',
+	priority: 3,
+	flowPolicy: { id: 'a33a462d-6dd0-5ee2-8f95-2b18ecb893cf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `flowPolicyAssignmentID` | `string` | Yes | The ID of the flow policy assignment. |
+| `application` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `flowPolicy` | `object` | Yes | An object that contains details of the flow policy resource. |
+| `priority` | `number` | Yes | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="flowPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the flow policy assignment resource's unique identifier. |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `flowPolicy` | `object \| null` | No | An object that contains details of the flow policy resource. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flowPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`applications.get`
+
+To get data for a single application resource, this call returns data only for the application resource with the specified ID. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  acsUrls?: string[] | null,
+  assertionDuration?: number | null,
+  assertionSigned?: boolean | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  defaultTargetUrl?: string | null,
+  enableRequestedAuthnContext?: boolean | null,
+  enableAlwaysAcceptAcsUrlInSignedAuthnRequest?: boolean | null,
+  idpSigning?: {
+    key?: {
+      id?: string | null
+    } | null,
+    algorithm?: string | null
+  } | null,
+  nameIdFormat?: string | null,
+  responseSigned?: boolean | null,
+  sessionNotOnOrAfterDuration?: number | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  spEncryption?: {
+    algorithm?: string | null,
+    certificate?: {
+      id?: string | null
+    } | null
+  } | null,
+  spEntityId?: string | null,
+  spVerification?: {
+    authnRequestSigned?: boolean | null,
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  virtualServerIdSettings?: {
+    enabled?: boolean | null,
+    virtualServerIds?: {
+      vsId?: string | null,
+      default?: boolean | null
+    }[] | null
+  } | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  additionalRefreshTokenReplayProtectionEnabled?: boolean | null,
+  allowWildcardInRedirectUris?: boolean | null,
+  assignActorRoles?: boolean | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  devicePathId?: string | null,
+  deviceCustomVerificationUri?: string | null,
+  deviceTimeout?: number | null,
+  devicePollingInterval?: number | null,
+  idpSignoff?: boolean | null,
+  includeX5t?: boolean | null,
+  includeTyp?: boolean | null,
+  jwks?: string | null,
+  jwksUrl?: string | null,
+  mobile?: {
+    appleTeamId?: string | null,
+    bundleId?: string | null,
+    packageName?: string | null,
+    huaweiAppId?: string | null,
+    huaweiPackageName?: string | null,
+    passcodeGracePeriod?: number | null,
+    passcodeRefreshDuration?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    integrityDetection?: {
+      excludedPlatforms?: string[] | null,
+      mode?: string | null,
+      appleAppAttestSettings?: {
+        enabled?: boolean | null
+      } | null,
+      cacheDuration?: {
+        amount?: number | null,
+        units?: string | null
+      } | null,
+      googlePlay?: {
+        decryptionKey?: string | null,
+        serviceAccountCredentials?: string | null,
+        verificationKey?: string | null,
+        verificationType?: string | null
+      } | null
+    } | null,
+    push?: {
+      numberMatching?: {
+        type?: string | null
+      } | null
+    } | null,
+    uriPrefix?: string | null,
+    pingIDSettings?: boolean | null,
+    allowAuthenticationDeviceLocked?: {
+      enabled?: boolean | null
+    } | null,
+    allowUnPairAndChangeDeviceFromApp?: {
+      enabled?: boolean | null
+    } | null,
+    mobileAppSecurityPinRequire?: {
+      enabled?: boolean | null,
+      requireForAllDevices?: boolean | null,
+      securityPinDigit?: string | null
+    } | null,
+    mobileDeviceBiometricsSetting?: {
+      required?: boolean | null,
+      devicePasscodeFallbackEnabled?: boolean | null,
+      faceIdConsentEnabled?: boolean | null,
+      notificationActionsEnabled?: boolean | null
+    } | null,
+    notifyOptionalMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    notifyRequireMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    otpPushNotificationEnabled?: {
+      enabled?: boolean | null
+    } | null,
+    showAuthenticationInformation?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  kerberos?: {
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  grantTypes?: string[] | null,
+  homePageUrl?: string | null,
+  initiateLoginUri?: string | null,
+  opSessionCheckEnabled?: boolean | null,
+  parRequirement?: string | null,
+  parTimeout?: number | null,
+  pkceEnforcement?: string | null,
+  postLogoutRedirectUris?: string[] | null,
+  redirectUris?: string[] | null,
+  refreshTokenDuration?: number | null,
+  refreshTokenRollingDuration?: number | null,
+  refreshTokenRollingGracePeriodDuration?: number | null,
+  refreshTokenType?: string | null,
+  requestScopesForMultipleResourcesEnabled?: boolean | null,
+  requireSignedRequestObject?: boolean | null,
+  responseTypes?: string[] | null,
+  skipTokenSessionValidation?: boolean | null,
+  signing?: {
+    keyRotationPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  supportUnsignedRequestObject?: boolean | null,
+  tags?: string[] | null,
+  targetLinkUri?: string | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  tokenEndpointAuthMethod?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  assertionDuration?: number | null,
+  audienceRestriction?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  domainName?: string | null,
+  hybridJoinDeviceAttribute?: string | null,
+  stsTokenType?: string | null,
+  useMex13?: boolean | null,
+  userAttributeUsernameMatch?: string | null,
+  userAttributeX509Match?: string | null,
+  validIssuanceCertificates?: {
+    id?: string | null
+  }[] | null,
+  idpSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  kerberos?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  replyUrl?: string | null,
+  sloEndpoint?: string | null,
+  subjectNameIdentifierFormat?: string | null,
+  wsTrustVersion?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  externalId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  applyDefaultTheme?: boolean | null,
+  logoutType?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  enableDefaultThemeFooter?: boolean | null,
+  applyDefaultTheme?: boolean | null,
+  logoutType?: string | null,
+  manageDevicesViaMyAccountEnabled?: boolean | null
+} | {
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeviceRequirements
+
+`applications.getDeviceRequirements`
+
+Reads the device requirements that have been specified for use of the PingID app. Note that the ID of the PingID app must be included in the URL of the request. If no requirements have been defined, an error is returned, indicating that the object could not be found. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.getDeviceRequirements({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `deviceLockEnableRequire` | `object \| null` | No | — |
+| `restrictDevicesByBrand` | `object \| null` | No | — |
+| `minimumOSVersionRequire` | `object \| null` | No | — |
+| `deviceRequireBiometricsCapabilities` | `object \| null` | No | — |
+| `deviceNotAllowedRootedOrJailBroken` | `object \| null` | No | — |
+| `minimumPingIDAppVersionRequire` | `object \| null` | No | — |
+| `mobileDeviceManagementRequire` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceLockEnableRequire full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restrictDevicesByBrand full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="minimumOSVersionRequire full type">
+
+```text
+{
+  enabled?: boolean | null,
+  android?: string | null,
+  ios?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceRequireBiometricsCapabilities full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceNotAllowedRootedOrJailBroken full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="minimumPingIDAppVersionRequire full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileDeviceManagementRequire full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`applications.getMetadata`
+
+Returns an application's metadata specified by the application ID. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.getMetadata({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  applicationId?: string | null,
+  environmentId?: string | null,
+  metadata?: {
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSecret
+
+`applications.getSecret`
+
+Returns the specified application's `secret` attribute value. If a previous client secret has been designated (and has not expired), the previous secret is also returned by the request. An application's `secret` is a required parameter when you submit a `client_credentials` request to the PingOne authorization server. Needs the PingOne permission `applications:read:secret`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.getSecret({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | A string that specifies the application secret ID used to authenticate to the authorization server. |
+| `previous` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  secret?: string | null,
+  expiresAt?: string | null,
+  lastUsed?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grants.create
+
+`applications.grants.create`
+
+Creates a new resource access grant for the application specified in the request URL. You must specify the `resource` property ID to create the resource access grant. You can also identify the scopes from the resource being granted. The `scopes` property allows a list of scopes to associate with the resource access grant. Worker apps that have the `client_credentials` grant type do not support OIDC scopes. Note: An application cannot have multiple grants that refer to the same resource, even if the scopes differ. Additionally, an application cannot have multiple grants that refer to scopes having the same name. Needs the PingOne permission `applications:create:grant`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.grants.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	resource: { id: '49a7fe4b-0798-5645-b5c9-6e65c1f2b88d' },
+	scopes: [{ id: 'ae641f59-7a95-5f4b-96d1-d95b52ceb394' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `application` | `object` | No | — |
+| `resource` | `object` | Yes | — |
+| `scopes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `id` | `string \| null` | No | A string that specifies the application resource grant ID. |
+| `resource` | `object \| null` | No | — |
+| `scopes` | `object[] \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grants.delete
+
+`applications.grants.delete`
+
+To delete an application resource grant, you need to specify the environment ID, the application ID, and the grant ID. This call deletes the identified application resource grant. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `applications:delete:grant`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.grants.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', grantID: '6e96979f-b296-57f7-93bd-8a5ca2ae2564' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `grantID` | `string` | Yes | The ID of the grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## grants.get
+
+`applications.grants.get`
+
+To get data for a single application resource grant, this call returns data only for the application resource grant with the specified ID. Needs the PingOne permission `applications:read:grant`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.grants.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', grantID: '6e96979f-b296-57f7-93bd-8a5ca2ae2564' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `grantID` | `string` | Yes | The ID of the grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `id` | `string \| null` | No | A string that specifies the application resource grant ID. |
+| `resource` | `object \| null` | No | — |
+| `scopes` | `object[] \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grants.list
+
+`applications.grants.list`
+
+Returns a list of all resource access grants for the application specified in the request URL. Needs the PingOne permission `applications:read:grant`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.grants.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  grants?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    application?: {
+      id?: string | null
+    } | null,
+    createdAt?: string | null,
+    id?: string | null,
+    resource?: {
+      id?: string | null
+    } | null,
+    scopes?: {
+      id?: string | null
+    }[] | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grants.update
+
+`applications.grants.update`
+
+To update a property value associated with a selected application resource grant, use this call to modify the attribute values for the specified grant resource. For example, you can change the `scopes` attribute value to add another OIDC scope ID. The `resource.id` property must be include in the request body, and must be the same `resource.id` as that associated with the specified grant. Needs the PingOne permission `applications:update:grant`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.grants.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	grantID: '6e96979f-b296-57f7-93bd-8a5ca2ae2564',
+	resource: { id: '49a7fe4b-0798-5645-b5c9-6e65c1f2b88d' },
+	scopes: [{ id: 'ae641f59-7a95-5f4b-96d1-d95b52ceb394' }, { id: 'baa13c8b-d95a-5385-ab3f-a62b50cc5683' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `grantID` | `string` | Yes | The ID of the grant. |
+| `application` | `object` | No | — |
+| `resource` | `object` | Yes | — |
+| `scopes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `id` | `string \| null` | No | A string that specifies the application resource grant ID. |
+| `resource` | `object \| null` | No | — |
+| `scopes` | `object[] \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resource full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scopes full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applications.list`
+
+Returns a list of all application resources for the specified environment resource. Note: The PINGFEDERATE_SSO platform application is created automatically for environments in PingOne that contain PingFederate. It is deleted when PingFederate is removed from the environment. The PINGFEDERATE_SSO platform application is not returned through a GET request. However, it does contain a client secret that can be returned through the API. For information about getting an application's client secret, refer to Application secret. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  applications?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      homePageUrl?: string | null,
+      acsUrls?: string[] | null,
+      assertionDuration?: number | null,
+      assertionSigned?: boolean | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      defaultTargetUrl?: string | null,
+      enableRequestedAuthnContext?: boolean | null,
+      enableAlwaysAcceptAcsUrlInSignedAuthnRequest?: boolean | null,
+      idpSigning?: {
+        key?: {
+          id?: string | null
+        } | null,
+        algorithm?: string | null
+      } | null,
+      nameIdFormat?: string | null,
+      responseSigned?: boolean | null,
+      sessionNotOnOrAfterDuration?: number | null,
+      sloBinding?: string | null,
+      sloEndpoint?: string | null,
+      sloResponseEndpoint?: string | null,
+      sloWindow?: number | null,
+      spEncryption?: {
+        algorithm?: string | null,
+        certificate?: {
+          id?: string | null
+        } | null
+      } | null,
+      spEntityId?: string | null,
+      spVerification?: {
+        authnRequestSigned?: boolean | null,
+        certificates?: {
+          id?: string | null
+        }[] | null
+      } | null,
+      template?: {
+        configuration?: Record<string, string> | null,
+        integration?: {
+          id?: string | null
+        } | null,
+        version?: {
+          id?: string | null
+        } | null
+      } | null,
+      virtualServerIdSettings?: {
+        enabled?: boolean | null,
+        virtualServerIds?: {
+          vsId?: string | null,
+          default?: boolean | null
+        }[] | null
+      } | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      additionalRefreshTokenReplayProtectionEnabled?: boolean | null,
+      allowWildcardInRedirectUris?: boolean | null,
+      assignActorRoles?: boolean | null,
+      clientId?: string | null,
+      clientSecret?: string | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      devicePathId?: string | null,
+      deviceCustomVerificationUri?: string | null,
+      deviceTimeout?: number | null,
+      devicePollingInterval?: number | null,
+      idpSignoff?: boolean | null,
+      includeX5t?: boolean | null,
+      includeTyp?: boolean | null,
+      jwks?: string | null,
+      jwksUrl?: string | null,
+      mobile?: {
+        appleTeamId?: string | null,
+        bundleId?: string | null,
+        packageName?: string | null,
+        huaweiAppId?: string | null,
+        huaweiPackageName?: string | null,
+        passcodeGracePeriod?: number | null,
+        passcodeRefreshDuration?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        integrityDetection?: {
+          excludedPlatforms?: string[] | null,
+          mode?: string | null,
+          appleAppAttestSettings?: {
+            enabled?: boolean | null
+          } | null,
+          cacheDuration?: {
+            amount?: number | null,
+            units?: string | null
+          } | null,
+          googlePlay?: {
+            decryptionKey?: string | null,
+            serviceAccountCredentials?: string | null,
+            verificationKey?: string | null,
+            verificationType?: string | null
+          } | null
+        } | null,
+        push?: {
+          numberMatching?: {
+            type?: string | null
+          } | null
+        } | null,
+        uriPrefix?: string | null,
+        pingIDSettings?: boolean | null,
+        allowAuthenticationDeviceLocked?: {
+          enabled?: boolean | null
+        } | null,
+        allowUnPairAndChangeDeviceFromApp?: {
+          enabled?: boolean | null
+        } | null,
+        mobileAppSecurityPinRequire?: {
+          enabled?: boolean | null,
+          requireForAllDevices?: boolean | null,
+          securityPinDigit?: string | null
+        } | null,
+        mobileDeviceBiometricsSetting?: {
+          required?: boolean | null,
+          devicePasscodeFallbackEnabled?: boolean | null,
+          faceIdConsentEnabled?: boolean | null,
+          notificationActionsEnabled?: boolean | null
+        } | null,
+        notifyOptionalMobileVersionUpdates?: {
+          enabled?: boolean | null,
+          android?: string | null,
+          ios?: string | null
+        } | null,
+        notifyRequireMobileVersionUpdates?: {
+          enabled?: boolean | null,
+          android?: string | null,
+          ios?: string | null
+        } | null,
+        otpPushNotificationEnabled?: {
+          enabled?: boolean | null
+        } | null,
+        showAuthenticationInformation?: {
+          enabled?: boolean | null
+        } | null
+      } | null,
+      kerberos?: {
+        key?: {
+          id?: string | null
+        } | null
+      } | null,
+      grantTypes?: string[] | null,
+      homePageUrl?: string | null,
+      initiateLoginUri?: string | null,
+      opSessionCheckEnabled?: boolean | null,
+      parRequirement?: string | null,
+      parTimeout?: number | null,
+      pkceEnforcement?: string | null,
+      postLogoutRedirectUris?: string[] | null,
+      redirectUris?: string[] | null,
+      refreshTokenDuration?: number | null,
+      refreshTokenRollingDuration?: number | null,
+      refreshTokenRollingGracePeriodDuration?: number | null,
+      refreshTokenType?: string | null,
+      requestScopesForMultipleResourcesEnabled?: boolean | null,
+      requireSignedRequestObject?: boolean | null,
+      responseTypes?: string[] | null,
+      skipTokenSessionValidation?: boolean | null,
+      signing?: {
+        keyRotationPolicy?: {
+          id?: string | null
+        } | null
+      } | null,
+      supportUnsignedRequestObject?: boolean | null,
+      tags?: string[] | null,
+      targetLinkUri?: string | null,
+      template?: {
+        configuration?: Record<string, string> | null,
+        integration?: {
+          id?: string | null
+        } | null,
+        version?: {
+          id?: string | null
+        } | null
+      } | null,
+      tokenEndpointAuthMethod?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      assertionDuration?: number | null,
+      audienceRestriction?: string | null,
+      corsSettings?: {
+        behavior?: string | null,
+        origins?: string[] | null
+      } | null,
+      domainName?: string | null,
+      hybridJoinDeviceAttribute?: string | null,
+      stsTokenType?: string | null,
+      useMex13?: boolean | null,
+      userAttributeUsernameMatch?: string | null,
+      userAttributeX509Match?: string | null,
+      validIssuanceCertificates?: {
+        id?: string | null
+      }[] | null,
+      idpSigning?: {
+        algorithm?: string | null,
+        key?: {
+          id?: string | null
+        } | null
+      } | null,
+      kerberos?: {
+        gateways?: {
+          id?: string | null,
+          type?: string | null,
+          userType?: {
+            id?: string | null
+          } | null
+        }[] | null
+      } | null,
+      replyUrl?: string | null,
+      sloEndpoint?: string | null,
+      subjectNameIdentifierFormat?: string | null,
+      wsTrustVersion?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      homePageUrl?: string | null,
+      externalId?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null,
+      applyDefaultTheme?: boolean | null,
+      logoutType?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      accessControl?: {
+        role?: {
+          type?: string | null
+        } | null,
+        group?: {
+          type?: string | null,
+          groups?: {
+            id?: string | null
+          }[] | null
+        } | null
+      } | null,
+      createdAt?: string | null,
+      description?: string | null,
+      enabled?: boolean | null,
+      environment?: {
+        id?: string | null
+      } | null,
+      hiddenFromAppPortal?: boolean | null,
+      icon?: {
+        id?: string | null,
+        href?: string | null
+      } | null,
+      id?: string | null,
+      loginPageUrl?: string | null,
+      name?: string | null,
+      protocol?: string | null,
+      type?: string | null,
+      updatedAt?: string | null,
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null,
+      enableDefaultThemeFooter?: boolean | null,
+      applyDefaultTheme?: boolean | null,
+      logoutType?: string | null,
+      manageDevicesViaMyAccountEnabled?: boolean | null
+    } | {
+      pkceEnforcement?: string | null,
+      tokenEndpointAuthMethod?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSignons
+
+`applications.listSignons`
+
+You can get the authentications per application counts for a selected environment over a specified time period. This call must specify a `filter` expression that designates a date for the `occurredAt` attribute. The `samplePeriod`, and `samplePeriodCount` query parameters are expected values in the request URL, but they are not part of the `filter` expression. The `limit` request parameter is optional and can be omitted. Note: If the `limit` query parameter is omitted from the request, its value is set to 100 by default. When the `endDate` in the response is determined to overlap the current date, the `partial` attribute shows that the response represents a shorter duration than requested by the `samplePeriod` and `samplePeriodCount`. The request shows the `partial` attribute in the response. Needs the PingOne permission `audit_reporting:read:activity`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.listSignons({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	filter: 'occurredAt ge "2026-11-01T00:00:00Z"',
+	limit: 1,
+	samplePeriod: 1,
+	samplePeriodCount: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Adding a paging value to limit the number of resources displayed per page |
+| `samplePeriod` | `number` | No | — |
+| `samplePeriodCount` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pushCredentials.create
+
+`applications.pushCredentials.create`
+
+Creates the push credentials of a native application, which PingOne uses to send its MFA push notifications: Apple Push Notification service (`APNS`: `key`, `teamId` and the signing `token`), Firebase Cloud Messaging (`FCM_HTTP_V1`: `googleServiceAccountCredentials`) or Huawei Mobile Services (`HMS`: `clientId` and `clientSecret`). Needs the PingOne permission `applications:create:pushCredentials`. The reference documents these request shapes: APNS; FCM_HTTP_V1; HMS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.pushCredentials.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', type: 'APNS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `type` | `APNS \| FCM \| HMS \| FCM_HTTP_V1` | Yes | Specifies the push credential type. Valid values: * APNS (for Apple) * FCM_HTTP_V1 (for Google) * FCM (deprecated, used previously for Google) * HMS (for Huawei) |
+| `key` | `string \| string` | No | — |
+| `teamId` | `string` | No | A string that Apple uses as an identifier to identify teams. |
+| `token` | `string` | No | A string that Apple uses as the authentication token signing key to securely connect to APNS. This is a p8 file with a private key format. |
+| `googleServiceAccountCredentials` | `string` | No | Used when `type` is set to `FCM_HTTP_V1`. The value should be the contents of the JSON file that represents your Service Account Credentials. |
+| `clientId` | `string` | No | Used only if type is set to HMS. OAuth 2.0 Client ID from the Huawei Developers API console. |
+| `clientSecret` | `string` | No | Used only if type is set to HMS. The client secret associated with the OAuth 2.0 Client ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the push credential ID. |
+| `type` | `string \| null` | No | Specifies the push credential type. Valid values: * APNS (for Apple) * FCM_HTTP_V1 (for Google) * FCM (deprecated, used previously for Google) * HMS (for Huawei) |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushCredentials.delete
+
+`applications.pushCredentials.delete`
+
+Deletes the push credentials specified by its ID in the request URL. The push credentials are deleted only for the application identified in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `applications:delete:pushCredentials`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.applications.pushCredentials.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', pushCredentialID: 'c75f5ce3-2ed7-5844-85ae-e6e2f600e57a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `pushCredentialID` | `string` | Yes | The ID of the push credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## pushCredentials.get
+
+`applications.pushCredentials.get`
+
+Returns the push credentials (identified by its ID) assigned to the application specified by the application ID. Needs the PingOne permission `applications:read:pushCredentials`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.pushCredentials.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', pushCredentialID: 'c75f5ce3-2ed7-5844-85ae-e6e2f600e57a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `pushCredentialID` | `string` | Yes | The ID of the push credential. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the push credential ID. |
+| `type` | `string \| null` | No | Specifies the push credential type. Valid values: * APNS (for Apple) * FCM_HTTP_V1 (for Google) * FCM (deprecated, used previously for Google) * HMS (for Huawei) |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushCredentials.list
+
+`applications.pushCredentials.list`
+
+Returns all push credentials assigned to the application specified by the application ID. Since `key`, `teamId` and `token` are considered credentials, these fields can be created with a POST request and updated with a PUT request, but are not returned by a GET request. Needs the PingOne permission `applications:read:pushCredentials`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.pushCredentials.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  pushCredentials?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    type?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushCredentials.update
+
+`applications.pushCredentials.update`
+
+Updates the push credentials specified by its ID in the request URL. The push credentials are updated only for the application identified in the request URL. Since `key`, `teamId` and `token` are considered credentials, these fields can be created with a POST request and updated with a PUT request, but are not returned by a GET request. Needs the PingOne permission `applications:update:pushCredentials`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.pushCredentials.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	pushCredentialID: 'c75f5ce3-2ed7-5844-85ae-e6e2f600e57a',
+	type: 'APNS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `pushCredentialID` | `string` | Yes | The ID of the push credential. |
+| `type` | `APNS \| FCM \| HMS \| FCM_HTTP_V1` | Yes | Specifies the push credential type. Valid values: * APNS (for Apple) * FCM_HTTP_V1 (for Google) * FCM (deprecated, used previously for Google) * HMS (for Huawei) |
+| `key` | `string \| string` | No | — |
+| `teamId` | `string` | No | A string that Apple uses as an identifier to identify teams. |
+| `token` | `string` | No | A string that Apple uses as the authentication token signing key to securely connect to APNS. This is a p8 file with a private key format. |
+| `googleServiceAccountCredentials` | `string` | No | Used when `type` is set to `FCM_HTTP_V1`. The value should be the contents of the JSON file that represents your Service Account Credentials. |
+| `clientId` | `string` | No | Used only if type is set to HMS. OAuth 2.0 Client ID from the Huawei Developers API console. |
+| `clientSecret` | `string` | No | Used only if type is set to HMS. The client secret associated with the OAuth 2.0 Client ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the push credential ID. |
+| `type` | `string \| null` | No | Specifies the push credential type. Valid values: * APNS (for Apple) * FCM_HTTP_V1 (for Google) * FCM (deprecated, used previously for Google) * HMS (for Huawei) |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.create
+
+`applications.roleAssignments.create`
+
+You can manage the roles assigned to specific applications. When you assign a role to an application, you provide the attribute values required to identify the role and designate the role assignment scope for this application. Use this call to create the role assignment for the application in the specified environment resource. The request URL identifies the environment ID and application ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application. Needs the PingOne permission `applicationRoles:create:applicationRoleAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.roleAssignments.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	role: { id: 'e02705ff-90f8-5368-9381-dd423d754188' },
+	scope: { id: '1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7', type: 'ORGANIZATION' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `environment` | `object` | No | — |
+| `gateway` | `object` | No | — |
+| `group` | `object` | No | — |
+| `role` | `object` | Yes | — |
+| `scope` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id: string,
+  type: ORGANIZATION | ENVIRONMENT | POPULATION | APPLICATION | GROUP
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `gateway` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the user role assignment ID. |
+| `readOnly` | `boolean \| null` | No | A boolean that specifies whether this role assignment can be deleted by the current actor. |
+| `role` | `object \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.delete
+
+`applications.roleAssignments.delete`
+
+Deletes the role assignment specified by its ID in the request URL. The role assignment is deleted only for the application identified in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `applicationRoles:delete:applicationRoleAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.roleAssignments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', roleAssignmentID: '55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `roleAssignmentID` | `string` | Yes | The ID of the role assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## roleAssignments.get
+
+`applications.roleAssignments.get`
+
+Returns the specific role assignment assigned to the application identified by the application's ID. Needs the PingOne permission `applicationRoles:read:applicationRoleAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.roleAssignments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', roleAssignmentID: '55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `roleAssignmentID` | `string` | Yes | The ID of the role assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `gateway` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the user role assignment ID. |
+| `readOnly` | `boolean \| null` | No | A boolean that specifies whether this role assignment can be deleted by the current actor. |
+| `role` | `object \| null` | No | — |
+| `scope` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gateway full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roleAssignments.list
+
+`applications.roleAssignments.list`
+
+Applications in PingOne can be assigned one or more roles. You can view the roles assigned to a specific application, and you can view the role assignment scopes that define the limitations of each role. This call returns the list of roles assigned to the application specified by the application ID. Needs the PingOne permission `applicationRoles:read:applicationRoleAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.roleAssignments.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `filter` | `string` | No | N/A |
+| `limit` | `string` | No | 100000 |
+| `expand` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | N/A |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  roleAssignments?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    gateway?: {
+      id?: string | null
+    } | null,
+    group?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    readOnly?: boolean | null,
+    role?: {
+      id?: string | null
+    } | null,
+    scope?: {
+      id?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecret
+
+`applications.rotateSecret`
+
+Generates a new `client_secret` value for the specified application resource. This request supports optional parameters in the request body to designate the replaced secret as a "previous" secret that remains valid for a specified period, up to 90 days. Needs the PingOne permission `applications:update:secret`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.rotateSecret({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	previous: { expiresAt: '2024-01-02T13:54:34.487Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `environment` | `object` | No | — |
+| `previous` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  expiresAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | A string that specifies the application secret ID used to authenticate to the authorization server. |
+| `previous` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previous full type">
+
+```text
+{
+  secret?: string | null,
+  expiresAt?: string | null,
+  lastUsed?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSecret
+
+`applications.setSecret`
+
+Sets the `client_secret` value for the specified application. This request supports the optional `previous` object and properties in the request body to designate the replaced secret as a "previous" secret that remains valid for a specified period, up to 30 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.setSecret({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', secret: 'clientSecret-importedApp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `secret` | `string` | No | — |
+| `previous` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="previous full type">
+
+```text
+{
+  expiresAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signOnPolicyAssignments.create
+
+`applications.signOnPolicyAssignments.create`
+
+Creates a new sign-on policy assignment resource. The `id` for the `signOnPolicy` property and the `priority` property are required in the request body. Needs the PingOne permission `applications:create:signOnPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.signOnPolicyAssignments.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	priority: 1,
+	signOnPolicy: { id: '5d709ad0-997c-51eb-8439-7e10ec93d499' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `application` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `priority` | `number` | Yes | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+| `signOnPolicy` | `object` | Yes | The sign-on policy associated with this sign-on policy assignment |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy assignment resource’s unique identifier. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+| `signOnPolicy` | `object \| null` | No | The sign-on policy associated with this sign-on policy assignment |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signOnPolicyAssignments.delete
+
+`applications.signOnPolicyAssignments.delete`
+
+Deletes the sign-on policy assignment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `applications:delete:signOnPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.signOnPolicyAssignments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', SOPAssignmentID: 'f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `SOPAssignmentID` | `string` | Yes | The ID of the sign-on policy assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## signOnPolicyAssignments.get
+
+`applications.signOnPolicyAssignments.get`
+
+To get data for a specific sign-on policy assignment, this call returns data for the sign-on policy assignment resource with the specified ID. Needs the PingOne permission `applications:read:signOnPolicyAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.signOnPolicyAssignments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', SOPAssignmentID: 'f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `SOPAssignmentID` | `string` | Yes | The ID of the sign-on policy assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy assignment resource’s unique identifier. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+| `signOnPolicy` | `object \| null` | No | The sign-on policy associated with this sign-on policy assignment |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signOnPolicyAssignments.list
+
+`applications.signOnPolicyAssignments.list`
+
+Returns a list of all sign-on policy resources assigned to an application. Needs the PingOne permission `applications:read:signOnPolicyAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.signOnPolicyAssignments.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  signOnPolicyAssignments?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    application?: {
+      id?: string | null
+    } | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    id?: string | null,
+    priority?: number | null,
+    signOnPolicy?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signOnPolicyAssignments.update
+
+`applications.signOnPolicyAssignments.update`
+
+Modifies the sign-on policy assignment resource specified by its ID in the request URL. The `signOnPolicy.id` must be included in the request body and must match the current value. Needs the PingOne permission `applications:update:signOnPolicyAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.signOnPolicyAssignments.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	SOPAssignmentID: 'f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562',
+	priority: 2,
+	signOnPolicy: { id: '5d709ad0-997c-51eb-8439-7e10ec93d499' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `SOPAssignmentID` | `string` | Yes | The ID of the sign-on policy assignment. |
+| `application` | `object` | No | — |
+| `environment` | `object` | No | — |
+| `priority` | `number` | Yes | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+| `signOnPolicy` | `object` | Yes | The sign-on policy associated with this sign-on policy assignment |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the sign-on policy assignment resource’s unique identifier. |
+| `priority` | `number \| null` | No | The order in which the policy referenced by this assignment is evaluated during an authentication flow relative to other policies. An assignment with a lower priority will be evaluated first. |
+| `signOnPolicy` | `object \| null` | No | The sign-on policy associated with this sign-on policy assignment |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signOnPolicy full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustedIssuerAssignments.create
+
+`applications.trustedIssuerAssignments.create`
+
+Assigns a third-party trusted token issuer to the application. Needs the PingOne permission `applications:create:trustedIssuerAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.trustedIssuerAssignments.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	trustedIssuer: { id: '7613ecc7-e3e9-59db-8c3d-0a03bf260254' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `trustedIssuer` | `object` | Yes | — |
+| `application` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="trustedIssuer full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `trustedIssuer` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trustedIssuer full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  trustedIssuer?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustedIssuerAssignments.delete
+
+`applications.trustedIssuerAssignments.delete`
+
+Deletes the application's trusted issuer assignment identified in the request URL by its ID. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `applications:delete:trustedIssuerAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.trustedIssuerAssignments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', trustedIssuerAssignmentID: '765d1469-94c1-5636-bc88-28589fa7537a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `trustedIssuerAssignmentID` | `string` | Yes | The ID of the trusted issuer assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## trustedIssuerAssignments.get
+
+`applications.trustedIssuerAssignments.get`
+
+To get data for a single trusted issuer resource, this call returns data only for the trusted issuer assignment associated with the application and assignment IDs specified in the request URL. Needs the PingOne permission `applications:read:trustedIssuerAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.trustedIssuerAssignments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2', trustedIssuerAssignmentID: '765d1469-94c1-5636-bc88-28589fa7537a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `trustedIssuerAssignmentID` | `string` | Yes | The ID of the trusted issuer assignment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `trustedIssuer` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trustedIssuer full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  trustedIssuer?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustedIssuerAssignments.list
+
+`applications.trustedIssuerAssignments.list`
+
+Returns a list of all trusted issuer assignments associated with the application specified in the request URL. Needs the PingOne permission `applications:read:trustedIssuerAssignment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.applications.trustedIssuerAssignments.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  trustedIssuerAssignments?: {
+    _links?: {
+      trustedIssuer?: {
+        href?: string | null
+      } | null,
+      environment?: {
+        href?: string | null
+      } | null,
+      application?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    application?: {
+      id?: string | null
+    } | null,
+    trustedIssuer?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trustedIssuerAssignments.update
+
+`applications.trustedIssuerAssignments.update`
+
+You can update an existing trusted issuer assignment using this call. Needs the PingOne permission `applications:update:trustedIssuerAssignment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.trustedIssuerAssignments.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	trustedIssuerAssignmentID: '765d1469-94c1-5636-bc88-28589fa7537a',
+	trustedIssuer: { id: '7613ecc7-e3e9-59db-8c3d-0a03bf260254' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `trustedIssuerAssignmentID` | `string` | Yes | The ID of the trusted issuer assignment. |
+| `trustedIssuer` | `object` | Yes | — |
+| `application` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="trustedIssuer full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `trustedIssuer` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trustedIssuer full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  trustedIssuer?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

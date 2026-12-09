@@ -1,0 +1,4115 @@
+---
+title: "Baserow API: Builder, part 1 of 4"
+sidebarTitle: "Builder (1/4)"
+description: "Baserow API reference for Builder, part 1 of 4: 19 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `builder.dataSources.create` to `builder.domains.update`. Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dataSources.create
+
+`builder.dataSources.create`
+
+Creates a new builder data_source. (POST /api/builder/page/&#123;page_id&#125;/data-sources/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.dataSources.create({ page_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `page_id` | `number \| string` | Yes | Creates a data_source for the builder page related to the provided value. |
+| `type` | `local_baserow_get_row \| local_baserow_list_rows \| local_baserow_aggregate_rows \| local_baserow_upsert_row \| local_baserow_create_rows \| local_baserow_update_rows \| local_baserow_delete_row \| local_baserow_rows_created \| local_baserow_rows_updated \| local_baserow_rows_deleted \| local_baserow_fields_updated \| slack_write_message \| http_request \| http_get \| smtp_email \| router \| goto \| wait \| http_trigger \| email_trigger \| manual \| iterator \| periodic \| csv_file_reader \| start_workflow \| response \| ai_agent \| local_baserow_grouped_aggregate_rows \| code \| xls_file_reader \| local_baserow_semantic_search` | No | The type of the service. * `local_baserow_get_row` - local_baserow_get_row * `local_baserow_list_rows` - local_baserow_list_rows * `local_baserow_aggregate_rows` - local_baserow_aggregate_rows * `local_baserow_upsert_row` - local_baserow_upsert_row * `local_baserow_create_rows` - local_baserow_create_rows * `local_baserow_update_rows` - local_baserow_update_rows * `local_baserow_delete_row` - local_baserow_delete_row * `local_baserow_rows_created` - local_baserow_rows_created * `local_baserow_rows_updated` - local_baserow_rows_updated * `local_baserow_rows_deleted` - local_baserow_rows_deleted * `local_baserow_fields_updated` - local_baserow_fields_updated * `slack_write_message` - slack_write_message * `http_request` - http_request * `http_get` - http_get * `smtp_email` - smtp_email * `router` - router * `goto` - goto * `wait` - wait * `http_trigger` - http_trigger * `email_trigger` - email_trigger * `manual` - manual * `iterator` - iterator * `periodic` - periodic * `csv_file_reader` - csv_file_reader * `start_workflow` - start_workflow * `response` - response * `ai_agent` - ai_agent * `local_baserow_grouped_aggregate_rows` - local_baserow_grouped_aggregate_rows * `code` - code * `xls_file_reader` - xls_file_reader * `local_baserow_semantic_search` - local_baserow_semantic_search |
+| `name` | `string \| null` | No | Human name for this data source. |
+| `before_id` | `number` | No | If provided, creates the data_source before the data_source with the given id. |
+| `table_id` | `number \| null` | No | The id of the Baserow table we want the data for. |
+| `integration_id` | `number \| null \| number \| null \| number \| null \| number \| null` | No | — |
+| `view_id` | `number \| null` | No | The id of the Baserow view we want the data for. |
+| `filter_type` | `AND \| OR` | No | Indicates whether all the rows should apply to all filters (AND) or to any filter (OR). * `AND` - And * `OR` - Or |
+| `search_query` | `Record<string, any> \| Record<string, any>` | No | — |
+| `row_id` | `Record<string, any>` | No | A formula for defining the intended row. |
+| `default_result_count` | `number` | No | The default record count returned with each page. |
+| `field_id` | `number \| null` | No | The id of the Baserow field we want to aggregate on. |
+| `aggregation_type` | `string` | No | The field aggregation type. |
+| `field_mappings` | `object[]` | No | The field mapping associated with this service. |
+| `rows` | `Record<string, any> \| Record<string, any>` | No | — |
+| `field_ids` | `number[]` | No | The ids of the fields whose change triggers the workflow. |
+| `channel` | `string` | No | The Slack channel ID where the message will be sent. |
+| `text` | `Record<string, any>` | No | The text content of the Slack message. |
+| `http_method` | `GET \| POST \| PUT \| DELETE \| PATCH \| HEAD \| OPTIONS` | No | The HTTP method to use for the request (e.g., GET, POST). * `GET` - GET * `POST` - POST * `PUT` - PUT * `DELETE` - DELETE * `PATCH` - PATCH * `HEAD` - HEAD * `OPTIONS` - OPTIONS |
+| `url` | `Record<string, any>` | No | The URL to which the HTTP request will be sent. |
+| `headers` | `object[]` | No | — |
+| `query_params` | `object[]` | No | The query params for the request. |
+| `form_data` | `object[]` | No | The form data for the request. |
+| `body_type` | `json \| form \| raw \| none \| plain \| html \| empty \| json \| text` | No | — |
+| `body_content` | `Record<string, any>` | No | The content of the body of the HTTP request. |
+| `timeout` | `number \| number` | No | — |
+| `returns_list` | `boolean` | No | Whether the records are a list in the response, at `list_path`, instead of the response being one record. |
+| `list_path` | `string` | No | The dotted path to the list in the response. Blank means the response itself is the list. |
+| `use_instance_smtp_settings` | `boolean` | No | Whether to use the instance-level Django SMTP configuration. |
+| `from_email` | `Record<string, any>` | No | The sender's email address. |
+| `from_name` | `Record<string, any>` | No | The sender's name. |
+| `to_emails` | `Record<string, any>` | No | Comma-separated list of recipient email addresses. |
+| `cc_emails` | `Record<string, any>` | No | Comma-separated list of CC email addresses. |
+| `bcc_emails` | `Record<string, any>` | No | Comma-separated list of BCC email addresses. |
+| `subject` | `Record<string, any>` | No | The email subject. |
+| `body` | `Record<string, any> \| Record<string, any>` | No | — |
+| `default_edge_label` | `string` | No | The label to apply next to router edge. |
+| `edges` | `object[]` | No | The edges associated with this service. |
+| `condition` | `Record<string, any>` | No | The formula that must evaluate to true for the jump to the destination service to be followed. |
+| `destination_service_id` | `number \| null` | No | The service to jump to when the condition evaluates to true. |
+| `seconds` | `Record<string, any>` | No | A formula resolving to the number of seconds to wait before continuing. |
+| `uid` | `string` | No | The service identifier for the webhook. |
+| `exclude_get` | `boolean` | No | Whether the service should exclude GET requests for added security. By default all HTTP methods listed in the API endpoint are supported. |
+| `is_public` | `boolean` | No | Defines whether the service is published or not. |
+| `wait_for_response` | `boolean` | No | Whether the caller should wait for the workflow response. |
+| `response_timeout_seconds` | `number` | No | The maximum time to wait for the workflow response in seconds. |
+| `token` | `string` | No | The localpart of the generated inbound email address. |
+| `source` | `Record<string, any>` | No | The path of the array. |
+| `interval` | `MINUTE \| HOUR \| DAY \| WEEK \| MONTH \| never \| null \| null` | No | The interval frequency for running the service. * `MINUTE` - MINUTE * `HOUR` - HOUR * `DAY` - DAY * `WEEK` - WEEK * `MONTH` - MONTH |
+| `timezone` | `string` | No | The IANA timezone that the hour, minute, day of week and day of month are expressed in. The schedule keeps this local time across daylight saving transitions. |
+| `minute` | `number \| null` | No | The minute of the hour when to run (0-59). Required for hourly, daily, weekly, monthly intervals. |
+| `hour` | `number \| null` | No | The hour of the day when to run (0-23). Required for daily, weekly, monthly intervals. |
+| `day_of_week` | `number \| null` | No | The day of the week when to run (0=Monday, 6=Sunday). Required for weekly intervals. |
+| `day_of_month` | `number \| null` | No | The day of the month when to run (1-31). Required for monthly intervals. |
+| `file` | `Record<string, any> \| Record<string, any>` | No | — |
+| `csv` | `Record<string, any>` | No | The raw CSV data to read. |
+| `input_type` | `file \| content` | No | Whether the CSV should be read from a file or raw content. * `file` - File * `content` - Content |
+| `separator` | `, \| ; \| 	 \| \|` | No | The character used to separate columns in the CSV file. * `,` - Comma * `;` - Semicolon * ` ` - Tab * `\|` - Pipe |
+| `encoding` | `utf-8 \| utf-8-sig \| latin-1` | No | The character encoding used to decode the CSV file. * `utf-8` - UTF-8 * `utf-8-sig` - UTF-8 with BOM * `latin-1` - Latin-1 |
+| `first_line_is_header` | `boolean \| boolean` | No | — |
+| `workflow_id` | `number \| null` | No | The automation workflow to start. |
+| `status_code` | `Record<string, any>` | No | The HTTP status code to return. |
+| `ai_generative_ai_type` | `string \| null` | No | The generative AI provider type (e.g., 'openai', 'anthropic'). |
+| `ai_generative_ai_model` | `string \| null` | No | The specific AI model to use (e.g., 'gpt-4', 'claude-3-opus'). |
+| `ai_output_type` | `text \| choice` | No | The output type: 'text' for raw text, 'choice' for constrained selection. * `text` - Text * `choice` - Choice |
+| `ai_temperature` | `number \| null` | No | Temperature for response randomness (0-2). Lower is more focused. |
+| `ai_prompt` | `Record<string, any>` | No | The prompt to send to the AI model. Can be a formula. |
+| `ai_choices` | `string[]` | No | List of choice options for 'choice' output type. |
+| `aggregation_series` | `object[]` | No | — |
+| `aggregation_group_bys` | `object[]` | No | — |
+| `aggregation_sorts` | `object[]` | No | — |
+| `bucket_limit` | `number \| null` | No | — |
+| `code` | `string` | No | The code to execute. |
+| `injections` | `object[]` | No | The values to inject into the code executor context. |
+| `sheet_name` | `Record<string, any>` | No | The sheet to read. The first sheet is used when empty. |
+| `search_field_ids` | `number[]` | No | The fields with semantic search enabled to search in. All of them when empty. |
+| `included_field_ids` | `number[]` | No | The fields of which the values are returned. All when empty. |
+| `max_results` | `number` | No | The maximum number of rows to return. |
+| `min_similarity` | `number \| null` | No | Rows of which the meaning is less similar to the query are left out. |
+
+<AccordionGroup>
+<Accordion title="field_mappings full type">
+
+```text
+{
+  field_id: number,
+  enabled: boolean,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[] | {
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="query_params full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="form_data full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  uid?: string,
+  label?: string,
+  condition?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_series full type">
+
+```text
+{
+  id?: number,
+  aggregation_type?: string,
+  field_id: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_group_bys full type">
+
+```text
+{
+  field_id: number | null,
+  mode?: complete | individual
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_sorts full type">
+
+```text
+{
+  sort_on: SERIES | GROUP_BY | PRIMARY,
+  reference: string,
+  direction: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="injections full type">
+
+```text
+{
+  name: string,
+  formula?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  default_result_count?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  field_id?: number | null | null,
+  aggregation_type?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_mappings?: {
+    field_id?: number | null,
+    enabled?: boolean | null,
+    value?: Record<string, any> | null,
+    trashed?: boolean | null
+  }[] | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_ids?: number[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  channel?: string | null,
+  text?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  http_method?: string | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  form_data?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  body_type?: string | null,
+  body_content?: Record<string, any> | null,
+  timeout?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  timeout?: number | null,
+  returns_list?: boolean | null,
+  list_path?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  use_instance_smtp_settings?: boolean | null,
+  instance_smtp_settings_enabled?: boolean | null,
+  from_email?: Record<string, any> | null,
+  from_name?: Record<string, any> | null,
+  to_emails?: Record<string, any> | null,
+  cc_emails?: Record<string, any> | null,
+  bcc_emails?: Record<string, any> | null,
+  subject?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  default_edge_label?: string | null,
+  edges?: {
+    uid?: string | null,
+    label?: string | null,
+    order?: string | null,
+    condition?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  condition?: Record<string, any> | null,
+  destination_service_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  seconds?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  uid?: string | null,
+  exclude_get?: boolean | null,
+  is_public?: boolean | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  token?: string | null,
+  email_address?: any | null | null,
+  test_email_address?: any | null | null,
+  max_message_size_mb?: number | null,
+  is_public?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  source?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  interval?: string | any | null | null | null,
+  timezone?: string | null,
+  minute?: number | null | null,
+  hour?: number | null | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  csv?: Record<string, any> | null,
+  input_type?: string | null,
+  separator?: string | null,
+  encoding?: string | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  workflow_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  status_code?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  ai_generative_ai_type?: string | null | null,
+  ai_generative_ai_model?: string | null | null,
+  ai_output_type?: string | null,
+  ai_temperature?: number | null | null,
+  ai_prompt?: Record<string, any> | null,
+  ai_choices?: string[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  aggregation_series?: {
+    id?: number | null,
+    aggregation_type?: string | null,
+    field_id?: number | null | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_group_bys?: {
+    order?: number | null,
+    field_id?: number | null | null,
+    mode?: string | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_sorts?: {
+    order?: number | null,
+    sort_on?: string | null,
+    reference?: string | null,
+    direction?: string | null
+  }[] | null,
+  bucket_limit?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  code?: string | null,
+  injections?: {
+    id?: number | null,
+    name?: string | null,
+    formula?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  sheet_name?: Record<string, any> | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_all_fields?: boolean | null,
+  search_field_ids?: number[] | null,
+  include_all_fields?: boolean | null,
+  included_field_ids?: number[] | null,
+  search_query?: Record<string, any> | null,
+  max_results?: number | null,
+  min_similarity?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSources.delete
+
+`builder.dataSources.delete`
+
+Deletes the data_source related by the given id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.builder.dataSources.delete({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## dataSources.dispatch
+
+`builder.dataSources.dispatch`
+
+Dispatches the service of the related data_source and returns the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.dispatch({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source you want to call the dispatch for |
+| `metadata` | `object \| null` | No | Metadata of the dispatch payload. Can be either an object or a serialized string. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  data_source?: {
+    element?: number | null
+  } | null,
+  data_source_context?: Record<string, any> | null,
+  page_parameter?: Record<string, any> | null,
+  current_record?: Record<string, any> | null,
+  form_data?: Record<string, any> | null,
+  previous_action?: Record<string, any> | null,
+  user?: {
+    id?: number | null,
+    timezone?: Africa/Abidjan | Africa/Accra | Africa/Addis_Ababa | Africa/Algiers | Africa/Asmara | Africa/Asmera | Africa/Bamako | Africa/Bangui | Africa/Banjul | Africa/Bissau | Africa/Blantyre | Africa/Brazzaville | Africa/Bujumbura | Africa/Cairo | Africa/Casablanca | Africa/Ceuta | Africa/Conakry | Africa/Dakar | Africa/Dar_es_Salaam | Africa/Djibouti | Africa/Douala | Africa/El_Aaiun | Africa/Freetown | Africa/Gaborone | Africa/Harare | Africa/Johannesburg | Africa/Juba | Africa/Kampala | Africa/Khartoum | Africa/Kigali | Africa/Kinshasa | Africa/Lagos | Africa/Libreville | Africa/Lome | Africa/Luanda | Africa/Lubumbashi | Africa/Lusaka | Africa/Malabo | Africa/Maputo | Africa/Maseru | Africa/Mbabane | Africa/Mogadishu | Africa/Monrovia | Africa/Nairobi | Africa/Ndjamena | Africa/Niamey | Africa/Nouakchott | Africa/Ouagadougou | Africa/Porto-Novo | Africa/Sao_Tome | Africa/Timbuktu | Africa/Tripoli | Africa/Tunis | Africa/Windhoek | America/Adak | America/Anchorage | America/Anguilla | America/Antigua | America/Araguaina | America/Argentina/Buenos_Aires | America/Argentina/Catamarca | America/Argentina/ComodRivadavia | America/Argentina/Cordoba | America/Argentina/Jujuy | America/Argentina/La_Rioja | America/Argentina/Mendoza | America/Argentina/Rio_Gallegos | America/Argentina/Salta | America/Argentina/San_Juan | America/Argentina/San_Luis | America/Argentina/Tucuman | America/Argentina/Ushuaia | America/Aruba | America/Asuncion | America/Atikokan | America/Atka | America/Bahia | America/Bahia_Banderas | America/Barbados | America/Belem | America/Belize | America/Blanc-Sablon | America/Boa_Vista | America/Bogota | America/Boise | America/Buenos_Aires | America/Cambridge_Bay | America/Campo_Grande | America/Cancun | America/Caracas | America/Catamarca | America/Cayenne | America/Cayman | America/Chicago | America/Chihuahua | America/Ciudad_Juarez | America/Coral_Harbour | America/Cordoba | America/Costa_Rica | America/Coyhaique | America/Creston | America/Cuiaba | America/Curacao | America/Danmarkshavn | America/Dawson | America/Dawson_Creek | America/Denver | America/Detroit | America/Dominica | America/Edmonton | America/Eirunepe | America/El_Salvador | America/Ensenada | America/Fort_Nelson | America/Fort_Wayne | America/Fortaleza | America/Glace_Bay | America/Godthab | America/Goose_Bay | America/Grand_Turk | America/Grenada | America/Guadeloupe | America/Guatemala | America/Guayaquil | America/Guyana | America/Halifax | America/Havana | America/Hermosillo | America/Indiana/Indianapolis | America/Indiana/Knox | America/Indiana/Marengo | America/Indiana/Petersburg | America/Indiana/Tell_City | America/Indiana/Vevay | America/Indiana/Vincennes | America/Indiana/Winamac | America/Indianapolis | America/Inuvik | America/Iqaluit | America/Jamaica | America/Jujuy | America/Juneau | America/Kentucky/Louisville | America/Kentucky/Monticello | America/Knox_IN | America/Kralendijk | America/La_Paz | America/Lima | America/Los_Angeles | America/Louisville | America/Lower_Princes | America/Maceio | America/Managua | America/Manaus | America/Marigot | America/Martinique | America/Matamoros | America/Mazatlan | America/Mendoza | America/Menominee | America/Merida | America/Metlakatla | America/Mexico_City | America/Miquelon | America/Moncton | America/Monterrey | America/Montevideo | America/Montreal | America/Montserrat | America/Nassau | America/New_York | America/Nipigon | America/Nome | America/Noronha | America/North_Dakota/Beulah | America/North_Dakota/Center | America/North_Dakota/New_Salem | America/Nuuk | America/Ojinaga | America/Panama | America/Pangnirtung | America/Paramaribo | America/Phoenix | America/Port-au-Prince | America/Port_of_Spain | America/Porto_Acre | America/Porto_Velho | America/Puerto_Rico | America/Punta_Arenas | America/Rainy_River | America/Rankin_Inlet | America/Recife | America/Regina | America/Resolute | America/Rio_Branco | America/Rosario | America/Santa_Isabel | America/Santarem | America/Santiago | America/Santo_Domingo | America/Sao_Paulo | America/Scoresbysund | America/Shiprock | America/Sitka | America/St_Barthelemy | America/St_Johns | America/St_Kitts | America/St_Lucia | America/St_Thomas | America/St_Vincent | America/Swift_Current | America/Tegucigalpa | America/Thule | America/Thunder_Bay | America/Tijuana | America/Toronto | America/Tortola | America/Vancouver | America/Virgin | America/Whitehorse | America/Winnipeg | America/Yakutat | America/Yellowknife | Antarctica/Casey | Antarctica/Davis | Antarctica/DumontDUrville | Antarctica/Macquarie | Antarctica/Mawson | Antarctica/McMurdo | Antarctica/Palmer | Antarctica/Rothera | Antarctica/South_Pole | Antarctica/Syowa | Antarctica/Troll | Antarctica/Vostok | Arctic/Longyearbyen | Asia/Aden | Asia/Almaty | Asia/Amman | Asia/Anadyr | Asia/Aqtau | Asia/Aqtobe | Asia/Ashgabat | Asia/Ashkhabad | Asia/Atyrau | Asia/Baghdad | Asia/Bahrain | Asia/Baku | Asia/Bangkok | Asia/Barnaul | Asia/Beirut | Asia/Bishkek | Asia/Brunei | Asia/Calcutta | Asia/Chita | Asia/Choibalsan | Asia/Chongqing | Asia/Chungking | Asia/Colombo | Asia/Dacca | Asia/Damascus | Asia/Dhaka | Asia/Dili | Asia/Dubai | Asia/Dushanbe | Asia/Famagusta | Asia/Gaza | Asia/Harbin | Asia/Hebron | Asia/Ho_Chi_Minh | Asia/Hong_Kong | Asia/Hovd | Asia/Irkutsk | Asia/Istanbul | Asia/Jakarta | Asia/Jayapura | Asia/Jerusalem | Asia/Kabul | Asia/Kamchatka | Asia/Karachi | Asia/Kashgar | Asia/Kathmandu | Asia/Katmandu | Asia/Khandyga | Asia/Kolkata | Asia/Krasnoyarsk | Asia/Kuala_Lumpur | Asia/Kuching | Asia/Kuwait | Asia/Macao | Asia/Macau | Asia/Magadan | Asia/Makassar | Asia/Manila | Asia/Muscat | Asia/Nicosia | Asia/Novokuznetsk | Asia/Novosibirsk | Asia/Omsk | Asia/Oral | Asia/Phnom_Penh | Asia/Pontianak | Asia/Pyongyang | Asia/Qatar | Asia/Qostanay | Asia/Qyzylorda | Asia/Rangoon | Asia/Riyadh | Asia/Saigon | Asia/Sakhalin | Asia/Samarkand | Asia/Seoul | Asia/Shanghai | Asia/Singapore | Asia/Srednekolymsk | Asia/Taipei | Asia/Tashkent | Asia/Tbilisi | Asia/Tehran | Asia/Tel_Aviv | Asia/Thimbu | Asia/Thimphu | Asia/Tokyo | Asia/Tomsk | Asia/Ujung_Pandang | Asia/Ulaanbaatar | Asia/Ulan_Bator | Asia/Urumqi | Asia/Ust-Nera | Asia/Vientiane | Asia/Vladivostok | Asia/Yakutsk | Asia/Yangon | Asia/Yekaterinburg | Asia/Yerevan | Atlantic/Azores | Atlantic/Bermuda | Atlantic/Canary | Atlantic/Cape_Verde | Atlantic/Faeroe | Atlantic/Faroe | Atlantic/Jan_Mayen | Atlantic/Madeira | Atlantic/Reykjavik | Atlantic/South_Georgia | Atlantic/St_Helena | Atlantic/Stanley | Australia/ACT | Australia/Adelaide | Australia/Brisbane | Australia/Broken_Hill | Australia/Canberra | Australia/Currie | Australia/Darwin | Australia/Eucla | Australia/Hobart | Australia/LHI | Australia/Lindeman | Australia/Lord_Howe | Australia/Melbourne | Australia/NSW | Australia/North | Australia/Perth | Australia/Queensland | Australia/South | Australia/Sydney | Australia/Tasmania | Australia/Victoria | Australia/West | Australia/Yancowinna | Brazil/Acre | Brazil/DeNoronha | Brazil/East | Brazil/West | CET | CST6CDT | Canada/Atlantic | Canada/Central | Canada/Eastern | Canada/Mountain | Canada/Newfoundland | Canada/Pacific | Canada/Saskatchewan | Canada/Yukon | Chile/Continental | Chile/EasterIsland | Cuba | EET | EST | EST5EDT | Egypt | Eire | Etc/GMT | Etc/GMT+0 | Etc/GMT+1 | Etc/GMT+10 | Etc/GMT+11 | Etc/GMT+12 | Etc/GMT+2 | Etc/GMT+3 | Etc/GMT+4 | Etc/GMT+5 | Etc/GMT+6 | Etc/GMT+7 | Etc/GMT+8 | Etc/GMT+9 | Etc/GMT-0 | Etc/GMT-1 | Etc/GMT-10 | Etc/GMT-11 | Etc/GMT-12 | Etc/GMT-13 | Etc/GMT-14 | Etc/GMT-2 | Etc/GMT-3 | Etc/GMT-4 | Etc/GMT-5 | Etc/GMT-6 | Etc/GMT-7 | Etc/GMT-8 | Etc/GMT-9 | Etc/GMT0 | Etc/Greenwich | Etc/UCT | Etc/UTC | Etc/Universal | Etc/Zulu | Europe/Amsterdam | Europe/Andorra | Europe/Astrakhan | Europe/Athens | Europe/Belfast | Europe/Belgrade | Europe/Berlin | Europe/Bratislava | Europe/Brussels | Europe/Bucharest | Europe/Budapest | Europe/Busingen | Europe/Chisinau | Europe/Copenhagen | Europe/Dublin | Europe/Gibraltar | Europe/Guernsey | Europe/Helsinki | Europe/Isle_of_Man | Europe/Istanbul | Europe/Jersey | Europe/Kaliningrad | Europe/Kiev | Europe/Kirov | Europe/Kyiv | Europe/Lisbon | Europe/Ljubljana | Europe/London | Europe/Luxembourg | Europe/Madrid | Europe/Malta | Europe/Mariehamn | Europe/Minsk | Europe/Monaco | Europe/Moscow | Europe/Nicosia | Europe/Oslo | Europe/Paris | Europe/Podgorica | Europe/Prague | Europe/Riga | Europe/Rome | Europe/Samara | Europe/San_Marino | Europe/Sarajevo | Europe/Saratov | Europe/Simferopol | Europe/Skopje | Europe/Sofia | Europe/Stockholm | Europe/Tallinn | Europe/Tirane | Europe/Tiraspol | Europe/Ulyanovsk | Europe/Uzhgorod | Europe/Vaduz | Europe/Vatican | Europe/Vienna | Europe/Vilnius | Europe/Volgograd | Europe/Warsaw | Europe/Zagreb | Europe/Zaporozhye | Europe/Zurich | GB | GB-Eire | GMT | GMT+0 | GMT-0 | GMT0 | Greenwich | HST | Hongkong | Iceland | Indian/Antananarivo | Indian/Chagos | Indian/Christmas | Indian/Cocos | Indian/Comoro | Indian/Kerguelen | Indian/Mahe | Indian/Maldives | Indian/Mauritius | Indian/Mayotte | Indian/Reunion | Iran | Israel | Jamaica | Japan | Kwajalein | Libya | MET | MST | MST7MDT | Mexico/BajaNorte | Mexico/BajaSur | Mexico/General | NZ | NZ-CHAT | Navajo | PRC | PST8PDT | Pacific/Apia | Pacific/Auckland | Pacific/Bougainville | Pacific/Chatham | Pacific/Chuuk | Pacific/Easter | Pacific/Efate | Pacific/Enderbury | Pacific/Fakaofo | Pacific/Fiji | Pacific/Funafuti | Pacific/Galapagos | Pacific/Gambier | Pacific/Guadalcanal | Pacific/Guam | Pacific/Honolulu | Pacific/Johnston | Pacific/Kanton | Pacific/Kiritimati | Pacific/Kosrae | Pacific/Kwajalein | Pacific/Majuro | Pacific/Marquesas | Pacific/Midway | Pacific/Nauru | Pacific/Niue | Pacific/Norfolk | Pacific/Noumea | Pacific/Pago_Pago | Pacific/Palau | Pacific/Pitcairn | Pacific/Pohnpei | Pacific/Ponape | Pacific/Port_Moresby | Pacific/Rarotonga | Pacific/Saipan | Pacific/Samoa | Pacific/Tahiti | Pacific/Tarawa | Pacific/Tongatapu | Pacific/Truk | Pacific/Wake | Pacific/Wallis | Pacific/Yap | Poland | Portugal | ROC | ROK | Singapore | Turkey | UCT | US/Alaska | US/Aleutian | US/Arizona | US/Central | US/East-Indiana | US/Eastern | US/Hawaii | US/Indiana-Starke | US/Michigan | US/Mountain | US/Pacific | US/Samoa | UTC | Universal | W-SU | WET | Zulu | never | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## dataSources.dispatchAll
+
+`builder.dataSources.dispatchAll`
+
+Dispatches the service of the related page data_sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.dispatchAll({ page_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `page_id` | `number \| string` | Yes | The page we want to dispatch the data source for. |
+| `metadata` | `object \| null` | No | Metadata of the dispatch payload. Can be either an object or a serialized string. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  data_source?: {
+    element?: number | null
+  } | null,
+  data_source_context?: Record<string, any> | null,
+  page_parameter?: Record<string, any> | null,
+  current_record?: Record<string, any> | null,
+  form_data?: Record<string, any> | null,
+  previous_action?: Record<string, any> | null,
+  user?: {
+    id?: number | null,
+    timezone?: Africa/Abidjan | Africa/Accra | Africa/Addis_Ababa | Africa/Algiers | Africa/Asmara | Africa/Asmera | Africa/Bamako | Africa/Bangui | Africa/Banjul | Africa/Bissau | Africa/Blantyre | Africa/Brazzaville | Africa/Bujumbura | Africa/Cairo | Africa/Casablanca | Africa/Ceuta | Africa/Conakry | Africa/Dakar | Africa/Dar_es_Salaam | Africa/Djibouti | Africa/Douala | Africa/El_Aaiun | Africa/Freetown | Africa/Gaborone | Africa/Harare | Africa/Johannesburg | Africa/Juba | Africa/Kampala | Africa/Khartoum | Africa/Kigali | Africa/Kinshasa | Africa/Lagos | Africa/Libreville | Africa/Lome | Africa/Luanda | Africa/Lubumbashi | Africa/Lusaka | Africa/Malabo | Africa/Maputo | Africa/Maseru | Africa/Mbabane | Africa/Mogadishu | Africa/Monrovia | Africa/Nairobi | Africa/Ndjamena | Africa/Niamey | Africa/Nouakchott | Africa/Ouagadougou | Africa/Porto-Novo | Africa/Sao_Tome | Africa/Timbuktu | Africa/Tripoli | Africa/Tunis | Africa/Windhoek | America/Adak | America/Anchorage | America/Anguilla | America/Antigua | America/Araguaina | America/Argentina/Buenos_Aires | America/Argentina/Catamarca | America/Argentina/ComodRivadavia | America/Argentina/Cordoba | America/Argentina/Jujuy | America/Argentina/La_Rioja | America/Argentina/Mendoza | America/Argentina/Rio_Gallegos | America/Argentina/Salta | America/Argentina/San_Juan | America/Argentina/San_Luis | America/Argentina/Tucuman | America/Argentina/Ushuaia | America/Aruba | America/Asuncion | America/Atikokan | America/Atka | America/Bahia | America/Bahia_Banderas | America/Barbados | America/Belem | America/Belize | America/Blanc-Sablon | America/Boa_Vista | America/Bogota | America/Boise | America/Buenos_Aires | America/Cambridge_Bay | America/Campo_Grande | America/Cancun | America/Caracas | America/Catamarca | America/Cayenne | America/Cayman | America/Chicago | America/Chihuahua | America/Ciudad_Juarez | America/Coral_Harbour | America/Cordoba | America/Costa_Rica | America/Coyhaique | America/Creston | America/Cuiaba | America/Curacao | America/Danmarkshavn | America/Dawson | America/Dawson_Creek | America/Denver | America/Detroit | America/Dominica | America/Edmonton | America/Eirunepe | America/El_Salvador | America/Ensenada | America/Fort_Nelson | America/Fort_Wayne | America/Fortaleza | America/Glace_Bay | America/Godthab | America/Goose_Bay | America/Grand_Turk | America/Grenada | America/Guadeloupe | America/Guatemala | America/Guayaquil | America/Guyana | America/Halifax | America/Havana | America/Hermosillo | America/Indiana/Indianapolis | America/Indiana/Knox | America/Indiana/Marengo | America/Indiana/Petersburg | America/Indiana/Tell_City | America/Indiana/Vevay | America/Indiana/Vincennes | America/Indiana/Winamac | America/Indianapolis | America/Inuvik | America/Iqaluit | America/Jamaica | America/Jujuy | America/Juneau | America/Kentucky/Louisville | America/Kentucky/Monticello | America/Knox_IN | America/Kralendijk | America/La_Paz | America/Lima | America/Los_Angeles | America/Louisville | America/Lower_Princes | America/Maceio | America/Managua | America/Manaus | America/Marigot | America/Martinique | America/Matamoros | America/Mazatlan | America/Mendoza | America/Menominee | America/Merida | America/Metlakatla | America/Mexico_City | America/Miquelon | America/Moncton | America/Monterrey | America/Montevideo | America/Montreal | America/Montserrat | America/Nassau | America/New_York | America/Nipigon | America/Nome | America/Noronha | America/North_Dakota/Beulah | America/North_Dakota/Center | America/North_Dakota/New_Salem | America/Nuuk | America/Ojinaga | America/Panama | America/Pangnirtung | America/Paramaribo | America/Phoenix | America/Port-au-Prince | America/Port_of_Spain | America/Porto_Acre | America/Porto_Velho | America/Puerto_Rico | America/Punta_Arenas | America/Rainy_River | America/Rankin_Inlet | America/Recife | America/Regina | America/Resolute | America/Rio_Branco | America/Rosario | America/Santa_Isabel | America/Santarem | America/Santiago | America/Santo_Domingo | America/Sao_Paulo | America/Scoresbysund | America/Shiprock | America/Sitka | America/St_Barthelemy | America/St_Johns | America/St_Kitts | America/St_Lucia | America/St_Thomas | America/St_Vincent | America/Swift_Current | America/Tegucigalpa | America/Thule | America/Thunder_Bay | America/Tijuana | America/Toronto | America/Tortola | America/Vancouver | America/Virgin | America/Whitehorse | America/Winnipeg | America/Yakutat | America/Yellowknife | Antarctica/Casey | Antarctica/Davis | Antarctica/DumontDUrville | Antarctica/Macquarie | Antarctica/Mawson | Antarctica/McMurdo | Antarctica/Palmer | Antarctica/Rothera | Antarctica/South_Pole | Antarctica/Syowa | Antarctica/Troll | Antarctica/Vostok | Arctic/Longyearbyen | Asia/Aden | Asia/Almaty | Asia/Amman | Asia/Anadyr | Asia/Aqtau | Asia/Aqtobe | Asia/Ashgabat | Asia/Ashkhabad | Asia/Atyrau | Asia/Baghdad | Asia/Bahrain | Asia/Baku | Asia/Bangkok | Asia/Barnaul | Asia/Beirut | Asia/Bishkek | Asia/Brunei | Asia/Calcutta | Asia/Chita | Asia/Choibalsan | Asia/Chongqing | Asia/Chungking | Asia/Colombo | Asia/Dacca | Asia/Damascus | Asia/Dhaka | Asia/Dili | Asia/Dubai | Asia/Dushanbe | Asia/Famagusta | Asia/Gaza | Asia/Harbin | Asia/Hebron | Asia/Ho_Chi_Minh | Asia/Hong_Kong | Asia/Hovd | Asia/Irkutsk | Asia/Istanbul | Asia/Jakarta | Asia/Jayapura | Asia/Jerusalem | Asia/Kabul | Asia/Kamchatka | Asia/Karachi | Asia/Kashgar | Asia/Kathmandu | Asia/Katmandu | Asia/Khandyga | Asia/Kolkata | Asia/Krasnoyarsk | Asia/Kuala_Lumpur | Asia/Kuching | Asia/Kuwait | Asia/Macao | Asia/Macau | Asia/Magadan | Asia/Makassar | Asia/Manila | Asia/Muscat | Asia/Nicosia | Asia/Novokuznetsk | Asia/Novosibirsk | Asia/Omsk | Asia/Oral | Asia/Phnom_Penh | Asia/Pontianak | Asia/Pyongyang | Asia/Qatar | Asia/Qostanay | Asia/Qyzylorda | Asia/Rangoon | Asia/Riyadh | Asia/Saigon | Asia/Sakhalin | Asia/Samarkand | Asia/Seoul | Asia/Shanghai | Asia/Singapore | Asia/Srednekolymsk | Asia/Taipei | Asia/Tashkent | Asia/Tbilisi | Asia/Tehran | Asia/Tel_Aviv | Asia/Thimbu | Asia/Thimphu | Asia/Tokyo | Asia/Tomsk | Asia/Ujung_Pandang | Asia/Ulaanbaatar | Asia/Ulan_Bator | Asia/Urumqi | Asia/Ust-Nera | Asia/Vientiane | Asia/Vladivostok | Asia/Yakutsk | Asia/Yangon | Asia/Yekaterinburg | Asia/Yerevan | Atlantic/Azores | Atlantic/Bermuda | Atlantic/Canary | Atlantic/Cape_Verde | Atlantic/Faeroe | Atlantic/Faroe | Atlantic/Jan_Mayen | Atlantic/Madeira | Atlantic/Reykjavik | Atlantic/South_Georgia | Atlantic/St_Helena | Atlantic/Stanley | Australia/ACT | Australia/Adelaide | Australia/Brisbane | Australia/Broken_Hill | Australia/Canberra | Australia/Currie | Australia/Darwin | Australia/Eucla | Australia/Hobart | Australia/LHI | Australia/Lindeman | Australia/Lord_Howe | Australia/Melbourne | Australia/NSW | Australia/North | Australia/Perth | Australia/Queensland | Australia/South | Australia/Sydney | Australia/Tasmania | Australia/Victoria | Australia/West | Australia/Yancowinna | Brazil/Acre | Brazil/DeNoronha | Brazil/East | Brazil/West | CET | CST6CDT | Canada/Atlantic | Canada/Central | Canada/Eastern | Canada/Mountain | Canada/Newfoundland | Canada/Pacific | Canada/Saskatchewan | Canada/Yukon | Chile/Continental | Chile/EasterIsland | Cuba | EET | EST | EST5EDT | Egypt | Eire | Etc/GMT | Etc/GMT+0 | Etc/GMT+1 | Etc/GMT+10 | Etc/GMT+11 | Etc/GMT+12 | Etc/GMT+2 | Etc/GMT+3 | Etc/GMT+4 | Etc/GMT+5 | Etc/GMT+6 | Etc/GMT+7 | Etc/GMT+8 | Etc/GMT+9 | Etc/GMT-0 | Etc/GMT-1 | Etc/GMT-10 | Etc/GMT-11 | Etc/GMT-12 | Etc/GMT-13 | Etc/GMT-14 | Etc/GMT-2 | Etc/GMT-3 | Etc/GMT-4 | Etc/GMT-5 | Etc/GMT-6 | Etc/GMT-7 | Etc/GMT-8 | Etc/GMT-9 | Etc/GMT0 | Etc/Greenwich | Etc/UCT | Etc/UTC | Etc/Universal | Etc/Zulu | Europe/Amsterdam | Europe/Andorra | Europe/Astrakhan | Europe/Athens | Europe/Belfast | Europe/Belgrade | Europe/Berlin | Europe/Bratislava | Europe/Brussels | Europe/Bucharest | Europe/Budapest | Europe/Busingen | Europe/Chisinau | Europe/Copenhagen | Europe/Dublin | Europe/Gibraltar | Europe/Guernsey | Europe/Helsinki | Europe/Isle_of_Man | Europe/Istanbul | Europe/Jersey | Europe/Kaliningrad | Europe/Kiev | Europe/Kirov | Europe/Kyiv | Europe/Lisbon | Europe/Ljubljana | Europe/London | Europe/Luxembourg | Europe/Madrid | Europe/Malta | Europe/Mariehamn | Europe/Minsk | Europe/Monaco | Europe/Moscow | Europe/Nicosia | Europe/Oslo | Europe/Paris | Europe/Podgorica | Europe/Prague | Europe/Riga | Europe/Rome | Europe/Samara | Europe/San_Marino | Europe/Sarajevo | Europe/Saratov | Europe/Simferopol | Europe/Skopje | Europe/Sofia | Europe/Stockholm | Europe/Tallinn | Europe/Tirane | Europe/Tiraspol | Europe/Ulyanovsk | Europe/Uzhgorod | Europe/Vaduz | Europe/Vatican | Europe/Vienna | Europe/Vilnius | Europe/Volgograd | Europe/Warsaw | Europe/Zagreb | Europe/Zaporozhye | Europe/Zurich | GB | GB-Eire | GMT | GMT+0 | GMT-0 | GMT0 | Greenwich | HST | Hongkong | Iceland | Indian/Antananarivo | Indian/Chagos | Indian/Christmas | Indian/Cocos | Indian/Comoro | Indian/Kerguelen | Indian/Mahe | Indian/Maldives | Indian/Mauritius | Indian/Mayotte | Indian/Reunion | Iran | Israel | Jamaica | Japan | Kwajalein | Libya | MET | MST | MST7MDT | Mexico/BajaNorte | Mexico/BajaSur | Mexico/General | NZ | NZ-CHAT | Navajo | PRC | PST8PDT | Pacific/Apia | Pacific/Auckland | Pacific/Bougainville | Pacific/Chatham | Pacific/Chuuk | Pacific/Easter | Pacific/Efate | Pacific/Enderbury | Pacific/Fakaofo | Pacific/Fiji | Pacific/Funafuti | Pacific/Galapagos | Pacific/Gambier | Pacific/Guadalcanal | Pacific/Guam | Pacific/Honolulu | Pacific/Johnston | Pacific/Kanton | Pacific/Kiritimati | Pacific/Kosrae | Pacific/Kwajalein | Pacific/Majuro | Pacific/Marquesas | Pacific/Midway | Pacific/Nauru | Pacific/Niue | Pacific/Norfolk | Pacific/Noumea | Pacific/Pago_Pago | Pacific/Palau | Pacific/Pitcairn | Pacific/Pohnpei | Pacific/Ponape | Pacific/Port_Moresby | Pacific/Rarotonga | Pacific/Saipan | Pacific/Samoa | Pacific/Tahiti | Pacific/Tarawa | Pacific/Tongatapu | Pacific/Truk | Pacific/Wake | Pacific/Wallis | Pacific/Yap | Poland | Portugal | ROC | ROK | Singapore | Turkey | UCT | US/Alaska | US/Aleutian | US/Arizona | US/Central | US/East-Indiana | US/Eastern | US/Hawaii | US/Indiana-Starke | US/Michigan | US/Mountain | US/Pacific | US/Samoa | UTC | Universal | W-SU | WET | Zulu | never | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## dataSources.dispatchAllPublic
+
+`builder.dataSources.dispatchAllPublic`
+
+Dispatches the service of the related page data_sources. Takes the token of a published application's user (userSources.tokenAuth), not a Baserow account.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.dispatchAllPublic({ page_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `page_id` | `number \| string` | Yes | The page we want to dispatch the data source for. |
+| `user_source_token` | `string` | No | A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## dataSources.dispatchPublic
+
+`builder.dataSources.dispatchPublic`
+
+Dispatches the service of the related data_source and returns the result. Takes the token of a published application's user (userSources.tokenAuth), not a Baserow account.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.dispatchPublic({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source you want to call the dispatch for |
+| `metadata` | `object \| null` | No | Metadata of the dispatch payload. Can be either an object or a serialized string. |
+| `user_source_token` | `string` | No | A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  data_source?: {
+    element?: number | null
+  } | null,
+  data_source_context?: Record<string, any> | null,
+  page_parameter?: Record<string, any> | null,
+  current_record?: Record<string, any> | null,
+  form_data?: Record<string, any> | null,
+  previous_action?: Record<string, any> | null,
+  user?: {
+    id?: number | null,
+    timezone?: Africa/Abidjan | Africa/Accra | Africa/Addis_Ababa | Africa/Algiers | Africa/Asmara | Africa/Asmera | Africa/Bamako | Africa/Bangui | Africa/Banjul | Africa/Bissau | Africa/Blantyre | Africa/Brazzaville | Africa/Bujumbura | Africa/Cairo | Africa/Casablanca | Africa/Ceuta | Africa/Conakry | Africa/Dakar | Africa/Dar_es_Salaam | Africa/Djibouti | Africa/Douala | Africa/El_Aaiun | Africa/Freetown | Africa/Gaborone | Africa/Harare | Africa/Johannesburg | Africa/Juba | Africa/Kampala | Africa/Khartoum | Africa/Kigali | Africa/Kinshasa | Africa/Lagos | Africa/Libreville | Africa/Lome | Africa/Luanda | Africa/Lubumbashi | Africa/Lusaka | Africa/Malabo | Africa/Maputo | Africa/Maseru | Africa/Mbabane | Africa/Mogadishu | Africa/Monrovia | Africa/Nairobi | Africa/Ndjamena | Africa/Niamey | Africa/Nouakchott | Africa/Ouagadougou | Africa/Porto-Novo | Africa/Sao_Tome | Africa/Timbuktu | Africa/Tripoli | Africa/Tunis | Africa/Windhoek | America/Adak | America/Anchorage | America/Anguilla | America/Antigua | America/Araguaina | America/Argentina/Buenos_Aires | America/Argentina/Catamarca | America/Argentina/ComodRivadavia | America/Argentina/Cordoba | America/Argentina/Jujuy | America/Argentina/La_Rioja | America/Argentina/Mendoza | America/Argentina/Rio_Gallegos | America/Argentina/Salta | America/Argentina/San_Juan | America/Argentina/San_Luis | America/Argentina/Tucuman | America/Argentina/Ushuaia | America/Aruba | America/Asuncion | America/Atikokan | America/Atka | America/Bahia | America/Bahia_Banderas | America/Barbados | America/Belem | America/Belize | America/Blanc-Sablon | America/Boa_Vista | America/Bogota | America/Boise | America/Buenos_Aires | America/Cambridge_Bay | America/Campo_Grande | America/Cancun | America/Caracas | America/Catamarca | America/Cayenne | America/Cayman | America/Chicago | America/Chihuahua | America/Ciudad_Juarez | America/Coral_Harbour | America/Cordoba | America/Costa_Rica | America/Coyhaique | America/Creston | America/Cuiaba | America/Curacao | America/Danmarkshavn | America/Dawson | America/Dawson_Creek | America/Denver | America/Detroit | America/Dominica | America/Edmonton | America/Eirunepe | America/El_Salvador | America/Ensenada | America/Fort_Nelson | America/Fort_Wayne | America/Fortaleza | America/Glace_Bay | America/Godthab | America/Goose_Bay | America/Grand_Turk | America/Grenada | America/Guadeloupe | America/Guatemala | America/Guayaquil | America/Guyana | America/Halifax | America/Havana | America/Hermosillo | America/Indiana/Indianapolis | America/Indiana/Knox | America/Indiana/Marengo | America/Indiana/Petersburg | America/Indiana/Tell_City | America/Indiana/Vevay | America/Indiana/Vincennes | America/Indiana/Winamac | America/Indianapolis | America/Inuvik | America/Iqaluit | America/Jamaica | America/Jujuy | America/Juneau | America/Kentucky/Louisville | America/Kentucky/Monticello | America/Knox_IN | America/Kralendijk | America/La_Paz | America/Lima | America/Los_Angeles | America/Louisville | America/Lower_Princes | America/Maceio | America/Managua | America/Manaus | America/Marigot | America/Martinique | America/Matamoros | America/Mazatlan | America/Mendoza | America/Menominee | America/Merida | America/Metlakatla | America/Mexico_City | America/Miquelon | America/Moncton | America/Monterrey | America/Montevideo | America/Montreal | America/Montserrat | America/Nassau | America/New_York | America/Nipigon | America/Nome | America/Noronha | America/North_Dakota/Beulah | America/North_Dakota/Center | America/North_Dakota/New_Salem | America/Nuuk | America/Ojinaga | America/Panama | America/Pangnirtung | America/Paramaribo | America/Phoenix | America/Port-au-Prince | America/Port_of_Spain | America/Porto_Acre | America/Porto_Velho | America/Puerto_Rico | America/Punta_Arenas | America/Rainy_River | America/Rankin_Inlet | America/Recife | America/Regina | America/Resolute | America/Rio_Branco | America/Rosario | America/Santa_Isabel | America/Santarem | America/Santiago | America/Santo_Domingo | America/Sao_Paulo | America/Scoresbysund | America/Shiprock | America/Sitka | America/St_Barthelemy | America/St_Johns | America/St_Kitts | America/St_Lucia | America/St_Thomas | America/St_Vincent | America/Swift_Current | America/Tegucigalpa | America/Thule | America/Thunder_Bay | America/Tijuana | America/Toronto | America/Tortola | America/Vancouver | America/Virgin | America/Whitehorse | America/Winnipeg | America/Yakutat | America/Yellowknife | Antarctica/Casey | Antarctica/Davis | Antarctica/DumontDUrville | Antarctica/Macquarie | Antarctica/Mawson | Antarctica/McMurdo | Antarctica/Palmer | Antarctica/Rothera | Antarctica/South_Pole | Antarctica/Syowa | Antarctica/Troll | Antarctica/Vostok | Arctic/Longyearbyen | Asia/Aden | Asia/Almaty | Asia/Amman | Asia/Anadyr | Asia/Aqtau | Asia/Aqtobe | Asia/Ashgabat | Asia/Ashkhabad | Asia/Atyrau | Asia/Baghdad | Asia/Bahrain | Asia/Baku | Asia/Bangkok | Asia/Barnaul | Asia/Beirut | Asia/Bishkek | Asia/Brunei | Asia/Calcutta | Asia/Chita | Asia/Choibalsan | Asia/Chongqing | Asia/Chungking | Asia/Colombo | Asia/Dacca | Asia/Damascus | Asia/Dhaka | Asia/Dili | Asia/Dubai | Asia/Dushanbe | Asia/Famagusta | Asia/Gaza | Asia/Harbin | Asia/Hebron | Asia/Ho_Chi_Minh | Asia/Hong_Kong | Asia/Hovd | Asia/Irkutsk | Asia/Istanbul | Asia/Jakarta | Asia/Jayapura | Asia/Jerusalem | Asia/Kabul | Asia/Kamchatka | Asia/Karachi | Asia/Kashgar | Asia/Kathmandu | Asia/Katmandu | Asia/Khandyga | Asia/Kolkata | Asia/Krasnoyarsk | Asia/Kuala_Lumpur | Asia/Kuching | Asia/Kuwait | Asia/Macao | Asia/Macau | Asia/Magadan | Asia/Makassar | Asia/Manila | Asia/Muscat | Asia/Nicosia | Asia/Novokuznetsk | Asia/Novosibirsk | Asia/Omsk | Asia/Oral | Asia/Phnom_Penh | Asia/Pontianak | Asia/Pyongyang | Asia/Qatar | Asia/Qostanay | Asia/Qyzylorda | Asia/Rangoon | Asia/Riyadh | Asia/Saigon | Asia/Sakhalin | Asia/Samarkand | Asia/Seoul | Asia/Shanghai | Asia/Singapore | Asia/Srednekolymsk | Asia/Taipei | Asia/Tashkent | Asia/Tbilisi | Asia/Tehran | Asia/Tel_Aviv | Asia/Thimbu | Asia/Thimphu | Asia/Tokyo | Asia/Tomsk | Asia/Ujung_Pandang | Asia/Ulaanbaatar | Asia/Ulan_Bator | Asia/Urumqi | Asia/Ust-Nera | Asia/Vientiane | Asia/Vladivostok | Asia/Yakutsk | Asia/Yangon | Asia/Yekaterinburg | Asia/Yerevan | Atlantic/Azores | Atlantic/Bermuda | Atlantic/Canary | Atlantic/Cape_Verde | Atlantic/Faeroe | Atlantic/Faroe | Atlantic/Jan_Mayen | Atlantic/Madeira | Atlantic/Reykjavik | Atlantic/South_Georgia | Atlantic/St_Helena | Atlantic/Stanley | Australia/ACT | Australia/Adelaide | Australia/Brisbane | Australia/Broken_Hill | Australia/Canberra | Australia/Currie | Australia/Darwin | Australia/Eucla | Australia/Hobart | Australia/LHI | Australia/Lindeman | Australia/Lord_Howe | Australia/Melbourne | Australia/NSW | Australia/North | Australia/Perth | Australia/Queensland | Australia/South | Australia/Sydney | Australia/Tasmania | Australia/Victoria | Australia/West | Australia/Yancowinna | Brazil/Acre | Brazil/DeNoronha | Brazil/East | Brazil/West | CET | CST6CDT | Canada/Atlantic | Canada/Central | Canada/Eastern | Canada/Mountain | Canada/Newfoundland | Canada/Pacific | Canada/Saskatchewan | Canada/Yukon | Chile/Continental | Chile/EasterIsland | Cuba | EET | EST | EST5EDT | Egypt | Eire | Etc/GMT | Etc/GMT+0 | Etc/GMT+1 | Etc/GMT+10 | Etc/GMT+11 | Etc/GMT+12 | Etc/GMT+2 | Etc/GMT+3 | Etc/GMT+4 | Etc/GMT+5 | Etc/GMT+6 | Etc/GMT+7 | Etc/GMT+8 | Etc/GMT+9 | Etc/GMT-0 | Etc/GMT-1 | Etc/GMT-10 | Etc/GMT-11 | Etc/GMT-12 | Etc/GMT-13 | Etc/GMT-14 | Etc/GMT-2 | Etc/GMT-3 | Etc/GMT-4 | Etc/GMT-5 | Etc/GMT-6 | Etc/GMT-7 | Etc/GMT-8 | Etc/GMT-9 | Etc/GMT0 | Etc/Greenwich | Etc/UCT | Etc/UTC | Etc/Universal | Etc/Zulu | Europe/Amsterdam | Europe/Andorra | Europe/Astrakhan | Europe/Athens | Europe/Belfast | Europe/Belgrade | Europe/Berlin | Europe/Bratislava | Europe/Brussels | Europe/Bucharest | Europe/Budapest | Europe/Busingen | Europe/Chisinau | Europe/Copenhagen | Europe/Dublin | Europe/Gibraltar | Europe/Guernsey | Europe/Helsinki | Europe/Isle_of_Man | Europe/Istanbul | Europe/Jersey | Europe/Kaliningrad | Europe/Kiev | Europe/Kirov | Europe/Kyiv | Europe/Lisbon | Europe/Ljubljana | Europe/London | Europe/Luxembourg | Europe/Madrid | Europe/Malta | Europe/Mariehamn | Europe/Minsk | Europe/Monaco | Europe/Moscow | Europe/Nicosia | Europe/Oslo | Europe/Paris | Europe/Podgorica | Europe/Prague | Europe/Riga | Europe/Rome | Europe/Samara | Europe/San_Marino | Europe/Sarajevo | Europe/Saratov | Europe/Simferopol | Europe/Skopje | Europe/Sofia | Europe/Stockholm | Europe/Tallinn | Europe/Tirane | Europe/Tiraspol | Europe/Ulyanovsk | Europe/Uzhgorod | Europe/Vaduz | Europe/Vatican | Europe/Vienna | Europe/Vilnius | Europe/Volgograd | Europe/Warsaw | Europe/Zagreb | Europe/Zaporozhye | Europe/Zurich | GB | GB-Eire | GMT | GMT+0 | GMT-0 | GMT0 | Greenwich | HST | Hongkong | Iceland | Indian/Antananarivo | Indian/Chagos | Indian/Christmas | Indian/Cocos | Indian/Comoro | Indian/Kerguelen | Indian/Mahe | Indian/Maldives | Indian/Mauritius | Indian/Mayotte | Indian/Reunion | Iran | Israel | Jamaica | Japan | Kwajalein | Libya | MET | MST | MST7MDT | Mexico/BajaNorte | Mexico/BajaSur | Mexico/General | NZ | NZ-CHAT | Navajo | PRC | PST8PDT | Pacific/Apia | Pacific/Auckland | Pacific/Bougainville | Pacific/Chatham | Pacific/Chuuk | Pacific/Easter | Pacific/Efate | Pacific/Enderbury | Pacific/Fakaofo | Pacific/Fiji | Pacific/Funafuti | Pacific/Galapagos | Pacific/Gambier | Pacific/Guadalcanal | Pacific/Guam | Pacific/Honolulu | Pacific/Johnston | Pacific/Kanton | Pacific/Kiritimati | Pacific/Kosrae | Pacific/Kwajalein | Pacific/Majuro | Pacific/Marquesas | Pacific/Midway | Pacific/Nauru | Pacific/Niue | Pacific/Norfolk | Pacific/Noumea | Pacific/Pago_Pago | Pacific/Palau | Pacific/Pitcairn | Pacific/Pohnpei | Pacific/Ponape | Pacific/Port_Moresby | Pacific/Rarotonga | Pacific/Saipan | Pacific/Samoa | Pacific/Tahiti | Pacific/Tarawa | Pacific/Tongatapu | Pacific/Truk | Pacific/Wake | Pacific/Wallis | Pacific/Yap | Poland | Portugal | ROC | ROK | Singapore | Turkey | UCT | US/Alaska | US/Aleutian | US/Arizona | US/Central | US/East-Indiana | US/Eastern | US/Hawaii | US/Indiana-Starke | US/Michigan | US/Mountain | US/Pacific | US/Samoa | UTC | Universal | W-SU | WET | Zulu | never | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## dataSources.getRecordNames
+
+`builder.dataSources.getRecordNames`
+
+Find the record names associated with a given list of record ids. Takes a signed-in user or a published application's user.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.getRecordNames({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_source_id` | `number \| string` | Yes | The id of the data_source to find the record names. |
+| `record_ids` | `string` | No | A comma separated list of the record ids to search for. |
+| `user_source_token` | `string` | No | A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## dataSources.list
+
+`builder.dataSources.list`
+
+Lists all the data_sources of the page related to the provided parameter if the user has access to the related builder's workspace. If the workspace is related to a template, then this endpoint will be publicly accessible.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.list({ page_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `number \| string` | Yes | Returns only the data_sources of the page related to the provided Id. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    default_result_count?: number | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    field_id?: number | null | null,
+    aggregation_type?: string | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    field_mappings?: {
+      field_id?: number | null,
+      enabled?: boolean | null,
+      value?: Record<string, any> | null,
+      trashed?: boolean | null
+    }[] | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    rows?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    rows?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    field_ids?: number[] | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    channel?: string | null,
+    text?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    http_method?: string | null,
+    url?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    query_params?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    form_data?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    body_type?: string | null,
+    body_content?: Record<string, any> | null,
+    timeout?: number | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    url?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    query_params?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    timeout?: number | null,
+    returns_list?: boolean | null,
+    list_path?: string | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    use_instance_smtp_settings?: boolean | null,
+    instance_smtp_settings_enabled?: boolean | null,
+    from_email?: Record<string, any> | null,
+    from_name?: Record<string, any> | null,
+    to_emails?: Record<string, any> | null,
+    cc_emails?: Record<string, any> | null,
+    bcc_emails?: Record<string, any> | null,
+    subject?: Record<string, any> | null,
+    body_type?: string | null,
+    body?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    default_edge_label?: string | null,
+    edges?: {
+      uid?: string | null,
+      label?: string | null,
+      order?: string | null,
+      condition?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    condition?: Record<string, any> | null,
+    destination_service_id?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    seconds?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    uid?: string | null,
+    exclude_get?: boolean | null,
+    is_public?: boolean | null,
+    wait_for_response?: boolean | null,
+    response_timeout_seconds?: number | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    token?: string | null,
+    email_address?: any | null | null,
+    test_email_address?: any | null | null,
+    max_message_size_mb?: number | null,
+    is_public?: boolean | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    wait_for_response?: boolean | null,
+    response_timeout_seconds?: number | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    source?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    interval?: string | any | null | null | null,
+    timezone?: string | null,
+    minute?: number | null | null,
+    hour?: number | null | null,
+    day_of_week?: number | null | null,
+    day_of_month?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    file?: Record<string, any> | null,
+    csv?: Record<string, any> | null,
+    input_type?: string | null,
+    separator?: string | null,
+    encoding?: string | null,
+    first_line_is_header?: boolean | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    workflow_id?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    status_code?: Record<string, any> | null,
+    body_type?: string | null,
+    body?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    ai_generative_ai_type?: string | null | null,
+    ai_generative_ai_model?: string | null | null,
+    ai_output_type?: string | null,
+    ai_temperature?: number | null | null,
+    ai_prompt?: Record<string, any> | null,
+    ai_choices?: string[] | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    aggregation_series?: {
+      id?: number | null,
+      aggregation_type?: string | null,
+      field_id?: number | null | null,
+      trashed?: boolean | null
+    }[] | null,
+    aggregation_group_bys?: {
+      order?: number | null,
+      field_id?: number | null | null,
+      mode?: string | null,
+      trashed?: boolean | null
+    }[] | null,
+    aggregation_sorts?: {
+      order?: number | null,
+      sort_on?: string | null,
+      reference?: string | null,
+      direction?: string | null
+    }[] | null,
+    bucket_limit?: number | null | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    code?: string | null,
+    injections?: {
+      id?: number | null,
+      name?: string | null,
+      formula?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    file?: Record<string, any> | null,
+    sheet_name?: Record<string, any> | null,
+    first_line_is_header?: boolean | null
+  } | {
+    id?: number | null,
+    integration_id?: number | null | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    context_data?: Record<string, any> | null,
+    context_data_schema?: Record<string, any> | null,
+    sample_data?: any | null | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    table_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_all_fields?: boolean | null,
+    search_field_ids?: number[] | null,
+    include_all_fields?: boolean | null,
+    included_field_ids?: number[] | null,
+    search_query?: Record<string, any> | null,
+    max_results?: number | null,
+    min_similarity?: number | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSources.listPublic
+
+`builder.dataSources.listPublic`
+
+Lists all the data_sources of the page related to the provided parameter if the builder is public. Takes the token of a published application's user (userSources.tokenAuth), not a Baserow account.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.dataSources.listPublic({ page_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_id` | `number \| string` | Yes | Returns only the data_sources of the page related to the provided Id if the related builder is public. |
+| `user_source_token` | `string` | No | A published-app user's access token (userSources.tokenAuth: access_token). Leave out to call as an anonymous visitor (or, where the route takes one, as the connected account). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    default_result_count?: number | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_query?: Record<string, any> | null,
+    field_id?: number | null | null,
+    aggregation_type?: string | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    field_mappings?: {
+      field_id?: number | null,
+      enabled?: boolean | null,
+      value?: Record<string, any> | null,
+      trashed?: boolean | null
+    }[] | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    rows?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    rows?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    row_id?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    field_ids?: number[] | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    integration_id?: number | null | null,
+    channel?: string | null,
+    text?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    http_method?: string | null,
+    url?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    query_params?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    form_data?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    body_type?: string | null,
+    body_content?: Record<string, any> | null,
+    timeout?: number | null,
+    sample_data?: any | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    url?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    query_params?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null,
+    timeout?: number | null,
+    returns_list?: boolean | null,
+    list_path?: string | null,
+    sample_data?: any | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    integration_id?: number | null | null,
+    use_instance_smtp_settings?: boolean | null,
+    instance_smtp_settings_enabled?: boolean | null,
+    from_email?: Record<string, any> | null,
+    from_name?: Record<string, any> | null,
+    to_emails?: Record<string, any> | null,
+    cc_emails?: Record<string, any> | null,
+    bcc_emails?: Record<string, any> | null,
+    subject?: Record<string, any> | null,
+    body_type?: string | null,
+    body?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    default_edge_label?: string | null,
+    edges?: {
+      uid?: string | null,
+      label?: string | null,
+      order?: string | null,
+      condition?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    condition?: Record<string, any> | null,
+    destination_service_id?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    seconds?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    uid?: string | null,
+    exclude_get?: boolean | null,
+    is_public?: boolean | null,
+    wait_for_response?: boolean | null,
+    response_timeout_seconds?: number | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    token?: string | null,
+    email_address?: any | null | null,
+    test_email_address?: any | null | null,
+    max_message_size_mb?: number | null,
+    is_public?: boolean | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    wait_for_response?: boolean | null,
+    response_timeout_seconds?: number | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    source?: Record<string, any> | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    interval?: string | any | null | null | null,
+    timezone?: string | null,
+    minute?: number | null | null,
+    hour?: number | null | null,
+    day_of_week?: number | null | null,
+    day_of_month?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    file?: Record<string, any> | null,
+    csv?: Record<string, any> | null,
+    input_type?: string | null,
+    separator?: string | null,
+    encoding?: string | null,
+    first_line_is_header?: boolean | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    workflow_id?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    status_code?: Record<string, any> | null,
+    body_type?: string | null,
+    body?: Record<string, any> | null,
+    headers?: {
+      id?: number | null,
+      key?: string | null,
+      value?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    integration_id?: number | null | null,
+    ai_generative_ai_type?: string | null | null,
+    ai_generative_ai_model?: string | null | null,
+    ai_output_type?: string | null,
+    ai_temperature?: number | null | null,
+    ai_prompt?: Record<string, any> | null,
+    ai_choices?: string[] | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    aggregation_series?: {
+      id?: number | null,
+      aggregation_type?: string | null,
+      field_id?: number | null | null,
+      trashed?: boolean | null
+    }[] | null,
+    aggregation_group_bys?: {
+      order?: number | null,
+      field_id?: number | null | null,
+      mode?: string | null,
+      trashed?: boolean | null
+    }[] | null,
+    aggregation_sorts?: {
+      order?: number | null,
+      sort_on?: string | null,
+      reference?: string | null,
+      direction?: string | null
+    }[] | null,
+    bucket_limit?: number | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    code?: string | null,
+    injections?: {
+      id?: number | null,
+      name?: string | null,
+      formula?: Record<string, any> | null
+    }[] | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    file?: Record<string, any> | null,
+    sheet_name?: Record<string, any> | null,
+    first_line_is_header?: boolean | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    schema?: Record<string, any> | null,
+    name?: any | null,
+    page_id?: number | null,
+    order?: number | null,
+    context_data?: Record<string, any> | null,
+    table_id?: number | null | null,
+    integration_id?: number | null | null,
+    view_id?: number | null | null,
+    filter_type?: string | null,
+    search_all_fields?: boolean | null,
+    search_field_ids?: number[] | null,
+    include_all_fields?: boolean | null,
+    included_field_ids?: number[] | null,
+    search_query?: Record<string, any> | null,
+    max_results?: number | null,
+    min_similarity?: number | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSources.move
+
+`builder.dataSources.move`
+
+Moves the data_source in the page before another data_source or at the end of the page if no before data_source is given. The data_sources must belong to the same page.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.dataSources.move({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source to move |
+| `before_id` | `number \| null` | No | If provided, the data_source is moved before the data_source with this Id. Otherwise the data_source is placed last for this page. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  default_result_count?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  field_id?: number | null | null,
+  aggregation_type?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_mappings?: {
+    field_id?: number | null,
+    enabled?: boolean | null,
+    value?: Record<string, any> | null,
+    trashed?: boolean | null
+  }[] | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_ids?: number[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  channel?: string | null,
+  text?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  http_method?: string | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  form_data?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  body_type?: string | null,
+  body_content?: Record<string, any> | null,
+  timeout?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  timeout?: number | null,
+  returns_list?: boolean | null,
+  list_path?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  use_instance_smtp_settings?: boolean | null,
+  instance_smtp_settings_enabled?: boolean | null,
+  from_email?: Record<string, any> | null,
+  from_name?: Record<string, any> | null,
+  to_emails?: Record<string, any> | null,
+  cc_emails?: Record<string, any> | null,
+  bcc_emails?: Record<string, any> | null,
+  subject?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  default_edge_label?: string | null,
+  edges?: {
+    uid?: string | null,
+    label?: string | null,
+    order?: string | null,
+    condition?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  condition?: Record<string, any> | null,
+  destination_service_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  seconds?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  uid?: string | null,
+  exclude_get?: boolean | null,
+  is_public?: boolean | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  token?: string | null,
+  email_address?: any | null | null,
+  test_email_address?: any | null | null,
+  max_message_size_mb?: number | null,
+  is_public?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  source?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  interval?: string | any | null | null | null,
+  timezone?: string | null,
+  minute?: number | null | null,
+  hour?: number | null | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  csv?: Record<string, any> | null,
+  input_type?: string | null,
+  separator?: string | null,
+  encoding?: string | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  workflow_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  status_code?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  ai_generative_ai_type?: string | null | null,
+  ai_generative_ai_model?: string | null | null,
+  ai_output_type?: string | null,
+  ai_temperature?: number | null | null,
+  ai_prompt?: Record<string, any> | null,
+  ai_choices?: string[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  aggregation_series?: {
+    id?: number | null,
+    aggregation_type?: string | null,
+    field_id?: number | null | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_group_bys?: {
+    order?: number | null,
+    field_id?: number | null | null,
+    mode?: string | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_sorts?: {
+    order?: number | null,
+    sort_on?: string | null,
+    reference?: string | null,
+    direction?: string | null
+  }[] | null,
+  bucket_limit?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  code?: string | null,
+  injections?: {
+    id?: number | null,
+    name?: string | null,
+    formula?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  sheet_name?: Record<string, any> | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_all_fields?: boolean | null,
+  search_field_ids?: number[] | null,
+  include_all_fields?: boolean | null,
+  included_field_ids?: number[] | null,
+  search_query?: Record<string, any> | null,
+  max_results?: number | null,
+  min_similarity?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSources.simulateDispatch
+
+`builder.dataSources.simulateDispatch`
+
+Dispatches the service of the related data_source and stores the result as the service's sample data. Returns the updated data_source.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.dataSources.simulateDispatch({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source you want to test. |
+| `metadata` | `object \| null` | No | Metadata of the dispatch payload. Can be either an object or a serialized string. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  data_source?: {
+    element?: number | null
+  } | null,
+  data_source_context?: Record<string, any> | null,
+  page_parameter?: Record<string, any> | null,
+  current_record?: Record<string, any> | null,
+  form_data?: Record<string, any> | null,
+  previous_action?: Record<string, any> | null,
+  user?: {
+    id?: number | null,
+    timezone?: Africa/Abidjan | Africa/Accra | Africa/Addis_Ababa | Africa/Algiers | Africa/Asmara | Africa/Asmera | Africa/Bamako | Africa/Bangui | Africa/Banjul | Africa/Bissau | Africa/Blantyre | Africa/Brazzaville | Africa/Bujumbura | Africa/Cairo | Africa/Casablanca | Africa/Ceuta | Africa/Conakry | Africa/Dakar | Africa/Dar_es_Salaam | Africa/Djibouti | Africa/Douala | Africa/El_Aaiun | Africa/Freetown | Africa/Gaborone | Africa/Harare | Africa/Johannesburg | Africa/Juba | Africa/Kampala | Africa/Khartoum | Africa/Kigali | Africa/Kinshasa | Africa/Lagos | Africa/Libreville | Africa/Lome | Africa/Luanda | Africa/Lubumbashi | Africa/Lusaka | Africa/Malabo | Africa/Maputo | Africa/Maseru | Africa/Mbabane | Africa/Mogadishu | Africa/Monrovia | Africa/Nairobi | Africa/Ndjamena | Africa/Niamey | Africa/Nouakchott | Africa/Ouagadougou | Africa/Porto-Novo | Africa/Sao_Tome | Africa/Timbuktu | Africa/Tripoli | Africa/Tunis | Africa/Windhoek | America/Adak | America/Anchorage | America/Anguilla | America/Antigua | America/Araguaina | America/Argentina/Buenos_Aires | America/Argentina/Catamarca | America/Argentina/ComodRivadavia | America/Argentina/Cordoba | America/Argentina/Jujuy | America/Argentina/La_Rioja | America/Argentina/Mendoza | America/Argentina/Rio_Gallegos | America/Argentina/Salta | America/Argentina/San_Juan | America/Argentina/San_Luis | America/Argentina/Tucuman | America/Argentina/Ushuaia | America/Aruba | America/Asuncion | America/Atikokan | America/Atka | America/Bahia | America/Bahia_Banderas | America/Barbados | America/Belem | America/Belize | America/Blanc-Sablon | America/Boa_Vista | America/Bogota | America/Boise | America/Buenos_Aires | America/Cambridge_Bay | America/Campo_Grande | America/Cancun | America/Caracas | America/Catamarca | America/Cayenne | America/Cayman | America/Chicago | America/Chihuahua | America/Ciudad_Juarez | America/Coral_Harbour | America/Cordoba | America/Costa_Rica | America/Coyhaique | America/Creston | America/Cuiaba | America/Curacao | America/Danmarkshavn | America/Dawson | America/Dawson_Creek | America/Denver | America/Detroit | America/Dominica | America/Edmonton | America/Eirunepe | America/El_Salvador | America/Ensenada | America/Fort_Nelson | America/Fort_Wayne | America/Fortaleza | America/Glace_Bay | America/Godthab | America/Goose_Bay | America/Grand_Turk | America/Grenada | America/Guadeloupe | America/Guatemala | America/Guayaquil | America/Guyana | America/Halifax | America/Havana | America/Hermosillo | America/Indiana/Indianapolis | America/Indiana/Knox | America/Indiana/Marengo | America/Indiana/Petersburg | America/Indiana/Tell_City | America/Indiana/Vevay | America/Indiana/Vincennes | America/Indiana/Winamac | America/Indianapolis | America/Inuvik | America/Iqaluit | America/Jamaica | America/Jujuy | America/Juneau | America/Kentucky/Louisville | America/Kentucky/Monticello | America/Knox_IN | America/Kralendijk | America/La_Paz | America/Lima | America/Los_Angeles | America/Louisville | America/Lower_Princes | America/Maceio | America/Managua | America/Manaus | America/Marigot | America/Martinique | America/Matamoros | America/Mazatlan | America/Mendoza | America/Menominee | America/Merida | America/Metlakatla | America/Mexico_City | America/Miquelon | America/Moncton | America/Monterrey | America/Montevideo | America/Montreal | America/Montserrat | America/Nassau | America/New_York | America/Nipigon | America/Nome | America/Noronha | America/North_Dakota/Beulah | America/North_Dakota/Center | America/North_Dakota/New_Salem | America/Nuuk | America/Ojinaga | America/Panama | America/Pangnirtung | America/Paramaribo | America/Phoenix | America/Port-au-Prince | America/Port_of_Spain | America/Porto_Acre | America/Porto_Velho | America/Puerto_Rico | America/Punta_Arenas | America/Rainy_River | America/Rankin_Inlet | America/Recife | America/Regina | America/Resolute | America/Rio_Branco | America/Rosario | America/Santa_Isabel | America/Santarem | America/Santiago | America/Santo_Domingo | America/Sao_Paulo | America/Scoresbysund | America/Shiprock | America/Sitka | America/St_Barthelemy | America/St_Johns | America/St_Kitts | America/St_Lucia | America/St_Thomas | America/St_Vincent | America/Swift_Current | America/Tegucigalpa | America/Thule | America/Thunder_Bay | America/Tijuana | America/Toronto | America/Tortola | America/Vancouver | America/Virgin | America/Whitehorse | America/Winnipeg | America/Yakutat | America/Yellowknife | Antarctica/Casey | Antarctica/Davis | Antarctica/DumontDUrville | Antarctica/Macquarie | Antarctica/Mawson | Antarctica/McMurdo | Antarctica/Palmer | Antarctica/Rothera | Antarctica/South_Pole | Antarctica/Syowa | Antarctica/Troll | Antarctica/Vostok | Arctic/Longyearbyen | Asia/Aden | Asia/Almaty | Asia/Amman | Asia/Anadyr | Asia/Aqtau | Asia/Aqtobe | Asia/Ashgabat | Asia/Ashkhabad | Asia/Atyrau | Asia/Baghdad | Asia/Bahrain | Asia/Baku | Asia/Bangkok | Asia/Barnaul | Asia/Beirut | Asia/Bishkek | Asia/Brunei | Asia/Calcutta | Asia/Chita | Asia/Choibalsan | Asia/Chongqing | Asia/Chungking | Asia/Colombo | Asia/Dacca | Asia/Damascus | Asia/Dhaka | Asia/Dili | Asia/Dubai | Asia/Dushanbe | Asia/Famagusta | Asia/Gaza | Asia/Harbin | Asia/Hebron | Asia/Ho_Chi_Minh | Asia/Hong_Kong | Asia/Hovd | Asia/Irkutsk | Asia/Istanbul | Asia/Jakarta | Asia/Jayapura | Asia/Jerusalem | Asia/Kabul | Asia/Kamchatka | Asia/Karachi | Asia/Kashgar | Asia/Kathmandu | Asia/Katmandu | Asia/Khandyga | Asia/Kolkata | Asia/Krasnoyarsk | Asia/Kuala_Lumpur | Asia/Kuching | Asia/Kuwait | Asia/Macao | Asia/Macau | Asia/Magadan | Asia/Makassar | Asia/Manila | Asia/Muscat | Asia/Nicosia | Asia/Novokuznetsk | Asia/Novosibirsk | Asia/Omsk | Asia/Oral | Asia/Phnom_Penh | Asia/Pontianak | Asia/Pyongyang | Asia/Qatar | Asia/Qostanay | Asia/Qyzylorda | Asia/Rangoon | Asia/Riyadh | Asia/Saigon | Asia/Sakhalin | Asia/Samarkand | Asia/Seoul | Asia/Shanghai | Asia/Singapore | Asia/Srednekolymsk | Asia/Taipei | Asia/Tashkent | Asia/Tbilisi | Asia/Tehran | Asia/Tel_Aviv | Asia/Thimbu | Asia/Thimphu | Asia/Tokyo | Asia/Tomsk | Asia/Ujung_Pandang | Asia/Ulaanbaatar | Asia/Ulan_Bator | Asia/Urumqi | Asia/Ust-Nera | Asia/Vientiane | Asia/Vladivostok | Asia/Yakutsk | Asia/Yangon | Asia/Yekaterinburg | Asia/Yerevan | Atlantic/Azores | Atlantic/Bermuda | Atlantic/Canary | Atlantic/Cape_Verde | Atlantic/Faeroe | Atlantic/Faroe | Atlantic/Jan_Mayen | Atlantic/Madeira | Atlantic/Reykjavik | Atlantic/South_Georgia | Atlantic/St_Helena | Atlantic/Stanley | Australia/ACT | Australia/Adelaide | Australia/Brisbane | Australia/Broken_Hill | Australia/Canberra | Australia/Currie | Australia/Darwin | Australia/Eucla | Australia/Hobart | Australia/LHI | Australia/Lindeman | Australia/Lord_Howe | Australia/Melbourne | Australia/NSW | Australia/North | Australia/Perth | Australia/Queensland | Australia/South | Australia/Sydney | Australia/Tasmania | Australia/Victoria | Australia/West | Australia/Yancowinna | Brazil/Acre | Brazil/DeNoronha | Brazil/East | Brazil/West | CET | CST6CDT | Canada/Atlantic | Canada/Central | Canada/Eastern | Canada/Mountain | Canada/Newfoundland | Canada/Pacific | Canada/Saskatchewan | Canada/Yukon | Chile/Continental | Chile/EasterIsland | Cuba | EET | EST | EST5EDT | Egypt | Eire | Etc/GMT | Etc/GMT+0 | Etc/GMT+1 | Etc/GMT+10 | Etc/GMT+11 | Etc/GMT+12 | Etc/GMT+2 | Etc/GMT+3 | Etc/GMT+4 | Etc/GMT+5 | Etc/GMT+6 | Etc/GMT+7 | Etc/GMT+8 | Etc/GMT+9 | Etc/GMT-0 | Etc/GMT-1 | Etc/GMT-10 | Etc/GMT-11 | Etc/GMT-12 | Etc/GMT-13 | Etc/GMT-14 | Etc/GMT-2 | Etc/GMT-3 | Etc/GMT-4 | Etc/GMT-5 | Etc/GMT-6 | Etc/GMT-7 | Etc/GMT-8 | Etc/GMT-9 | Etc/GMT0 | Etc/Greenwich | Etc/UCT | Etc/UTC | Etc/Universal | Etc/Zulu | Europe/Amsterdam | Europe/Andorra | Europe/Astrakhan | Europe/Athens | Europe/Belfast | Europe/Belgrade | Europe/Berlin | Europe/Bratislava | Europe/Brussels | Europe/Bucharest | Europe/Budapest | Europe/Busingen | Europe/Chisinau | Europe/Copenhagen | Europe/Dublin | Europe/Gibraltar | Europe/Guernsey | Europe/Helsinki | Europe/Isle_of_Man | Europe/Istanbul | Europe/Jersey | Europe/Kaliningrad | Europe/Kiev | Europe/Kirov | Europe/Kyiv | Europe/Lisbon | Europe/Ljubljana | Europe/London | Europe/Luxembourg | Europe/Madrid | Europe/Malta | Europe/Mariehamn | Europe/Minsk | Europe/Monaco | Europe/Moscow | Europe/Nicosia | Europe/Oslo | Europe/Paris | Europe/Podgorica | Europe/Prague | Europe/Riga | Europe/Rome | Europe/Samara | Europe/San_Marino | Europe/Sarajevo | Europe/Saratov | Europe/Simferopol | Europe/Skopje | Europe/Sofia | Europe/Stockholm | Europe/Tallinn | Europe/Tirane | Europe/Tiraspol | Europe/Ulyanovsk | Europe/Uzhgorod | Europe/Vaduz | Europe/Vatican | Europe/Vienna | Europe/Vilnius | Europe/Volgograd | Europe/Warsaw | Europe/Zagreb | Europe/Zaporozhye | Europe/Zurich | GB | GB-Eire | GMT | GMT+0 | GMT-0 | GMT0 | Greenwich | HST | Hongkong | Iceland | Indian/Antananarivo | Indian/Chagos | Indian/Christmas | Indian/Cocos | Indian/Comoro | Indian/Kerguelen | Indian/Mahe | Indian/Maldives | Indian/Mauritius | Indian/Mayotte | Indian/Reunion | Iran | Israel | Jamaica | Japan | Kwajalein | Libya | MET | MST | MST7MDT | Mexico/BajaNorte | Mexico/BajaSur | Mexico/General | NZ | NZ-CHAT | Navajo | PRC | PST8PDT | Pacific/Apia | Pacific/Auckland | Pacific/Bougainville | Pacific/Chatham | Pacific/Chuuk | Pacific/Easter | Pacific/Efate | Pacific/Enderbury | Pacific/Fakaofo | Pacific/Fiji | Pacific/Funafuti | Pacific/Galapagos | Pacific/Gambier | Pacific/Guadalcanal | Pacific/Guam | Pacific/Honolulu | Pacific/Johnston | Pacific/Kanton | Pacific/Kiritimati | Pacific/Kosrae | Pacific/Kwajalein | Pacific/Majuro | Pacific/Marquesas | Pacific/Midway | Pacific/Nauru | Pacific/Niue | Pacific/Norfolk | Pacific/Noumea | Pacific/Pago_Pago | Pacific/Palau | Pacific/Pitcairn | Pacific/Pohnpei | Pacific/Ponape | Pacific/Port_Moresby | Pacific/Rarotonga | Pacific/Saipan | Pacific/Samoa | Pacific/Tahiti | Pacific/Tarawa | Pacific/Tongatapu | Pacific/Truk | Pacific/Wake | Pacific/Wallis | Pacific/Yap | Poland | Portugal | ROC | ROK | Singapore | Turkey | UCT | US/Alaska | US/Aleutian | US/Arizona | US/Central | US/East-Indiana | US/Eastern | US/Hawaii | US/Indiana-Starke | US/Michigan | US/Mountain | US/Pacific | US/Samoa | UTC | Universal | W-SU | WET | Zulu | never | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  default_result_count?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  field_id?: number | null | null,
+  aggregation_type?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_mappings?: {
+    field_id?: number | null,
+    enabled?: boolean | null,
+    value?: Record<string, any> | null,
+    trashed?: boolean | null
+  }[] | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_ids?: number[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  channel?: string | null,
+  text?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  http_method?: string | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  form_data?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  body_type?: string | null,
+  body_content?: Record<string, any> | null,
+  timeout?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  timeout?: number | null,
+  returns_list?: boolean | null,
+  list_path?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  use_instance_smtp_settings?: boolean | null,
+  instance_smtp_settings_enabled?: boolean | null,
+  from_email?: Record<string, any> | null,
+  from_name?: Record<string, any> | null,
+  to_emails?: Record<string, any> | null,
+  cc_emails?: Record<string, any> | null,
+  bcc_emails?: Record<string, any> | null,
+  subject?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  default_edge_label?: string | null,
+  edges?: {
+    uid?: string | null,
+    label?: string | null,
+    order?: string | null,
+    condition?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  condition?: Record<string, any> | null,
+  destination_service_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  seconds?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  uid?: string | null,
+  exclude_get?: boolean | null,
+  is_public?: boolean | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  token?: string | null,
+  email_address?: any | null | null,
+  test_email_address?: any | null | null,
+  max_message_size_mb?: number | null,
+  is_public?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  source?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  interval?: string | any | null | null | null,
+  timezone?: string | null,
+  minute?: number | null | null,
+  hour?: number | null | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  csv?: Record<string, any> | null,
+  input_type?: string | null,
+  separator?: string | null,
+  encoding?: string | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  workflow_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  status_code?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  ai_generative_ai_type?: string | null | null,
+  ai_generative_ai_model?: string | null | null,
+  ai_output_type?: string | null,
+  ai_temperature?: number | null | null,
+  ai_prompt?: Record<string, any> | null,
+  ai_choices?: string[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  aggregation_series?: {
+    id?: number | null,
+    aggregation_type?: string | null,
+    field_id?: number | null | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_group_bys?: {
+    order?: number | null,
+    field_id?: number | null | null,
+    mode?: string | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_sorts?: {
+    order?: number | null,
+    sort_on?: string | null,
+    reference?: string | null,
+    direction?: string | null
+  }[] | null,
+  bucket_limit?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  code?: string | null,
+  injections?: {
+    id?: number | null,
+    name?: string | null,
+    formula?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  sheet_name?: Record<string, any> | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_all_fields?: boolean | null,
+  search_field_ids?: number[] | null,
+  include_all_fields?: boolean | null,
+  included_field_ids?: number[] | null,
+  search_query?: Record<string, any> | null,
+  max_results?: number | null,
+  min_similarity?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dataSources.update
+
+`builder.dataSources.update`
+
+Updates an existing builder data_source.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.dataSources.update({ data_source_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `data_source_id` | `number \| string` | Yes | The id of the data_source |
+| `integration_id` | `number \| null \| number \| null \| number \| null \| number \| null \| number \| null` | No | — |
+| `name` | `string` | No | — |
+| `table_id` | `number \| null` | No | The id of the Baserow table we want the data for. |
+| `view_id` | `number \| null` | No | The id of the Baserow view we want the data for. |
+| `filter_type` | `AND \| OR` | No | Indicates whether all the rows should apply to all filters (AND) or to any filter (OR). * `AND` - And * `OR` - Or |
+| `search_query` | `Record<string, any> \| Record<string, any>` | No | — |
+| `row_id` | `Record<string, any>` | No | A formula for defining the intended row. |
+| `default_result_count` | `number` | No | The default record count returned with each page. |
+| `field_id` | `number \| null` | No | The id of the Baserow field we want to aggregate on. |
+| `aggregation_type` | `string` | No | The field aggregation type. |
+| `field_mappings` | `object[]` | No | The field mapping associated with this service. |
+| `rows` | `Record<string, any> \| Record<string, any>` | No | — |
+| `field_ids` | `number[]` | No | The ids of the fields whose change triggers the workflow. |
+| `channel` | `string` | No | The Slack channel ID where the message will be sent. |
+| `text` | `Record<string, any>` | No | The text content of the Slack message. |
+| `http_method` | `GET \| POST \| PUT \| DELETE \| PATCH \| HEAD \| OPTIONS` | No | The HTTP method to use for the request (e.g., GET, POST). * `GET` - GET * `POST` - POST * `PUT` - PUT * `DELETE` - DELETE * `PATCH` - PATCH * `HEAD` - HEAD * `OPTIONS` - OPTIONS |
+| `url` | `Record<string, any>` | No | The URL to which the HTTP request will be sent. |
+| `headers` | `object[]` | No | — |
+| `query_params` | `object[]` | No | The query params for the request. |
+| `form_data` | `object[]` | No | The form data for the request. |
+| `body_type` | `json \| form \| raw \| none \| plain \| html \| empty \| json \| text` | No | — |
+| `body_content` | `Record<string, any>` | No | The content of the body of the HTTP request. |
+| `timeout` | `number \| number` | No | — |
+| `returns_list` | `boolean` | No | Whether the records are a list in the response, at `list_path`, instead of the response being one record. |
+| `list_path` | `string` | No | The dotted path to the list in the response. Blank means the response itself is the list. |
+| `use_instance_smtp_settings` | `boolean` | No | Whether to use the instance-level Django SMTP configuration. |
+| `from_email` | `Record<string, any>` | No | The sender's email address. |
+| `from_name` | `Record<string, any>` | No | The sender's name. |
+| `to_emails` | `Record<string, any>` | No | Comma-separated list of recipient email addresses. |
+| `cc_emails` | `Record<string, any>` | No | Comma-separated list of CC email addresses. |
+| `bcc_emails` | `Record<string, any>` | No | Comma-separated list of BCC email addresses. |
+| `subject` | `Record<string, any>` | No | The email subject. |
+| `body` | `Record<string, any> \| Record<string, any>` | No | — |
+| `default_edge_label` | `string` | No | The label to apply next to router edge. |
+| `edges` | `object[]` | No | The edges associated with this service. |
+| `condition` | `Record<string, any>` | No | The formula that must evaluate to true for the jump to the destination service to be followed. |
+| `destination_service_id` | `number \| null` | No | The service to jump to when the condition evaluates to true. |
+| `seconds` | `Record<string, any>` | No | A formula resolving to the number of seconds to wait before continuing. |
+| `uid` | `string` | No | The service identifier for the webhook. |
+| `exclude_get` | `boolean` | No | Whether the service should exclude GET requests for added security. By default all HTTP methods listed in the API endpoint are supported. |
+| `is_public` | `boolean` | No | Defines whether the service is published or not. |
+| `wait_for_response` | `boolean` | No | Whether the caller should wait for the workflow response. |
+| `response_timeout_seconds` | `number` | No | The maximum time to wait for the workflow response in seconds. |
+| `token` | `string` | No | The localpart of the generated inbound email address. |
+| `source` | `Record<string, any>` | No | The path of the array. |
+| `interval` | `MINUTE \| HOUR \| DAY \| WEEK \| MONTH \| never \| null \| null` | No | The interval frequency for running the service. * `MINUTE` - MINUTE * `HOUR` - HOUR * `DAY` - DAY * `WEEK` - WEEK * `MONTH` - MONTH |
+| `timezone` | `string` | No | The IANA timezone that the hour, minute, day of week and day of month are expressed in. The schedule keeps this local time across daylight saving transitions. |
+| `minute` | `number \| null` | No | The minute of the hour when to run (0-59). Required for hourly, daily, weekly, monthly intervals. |
+| `hour` | `number \| null` | No | The hour of the day when to run (0-23). Required for daily, weekly, monthly intervals. |
+| `day_of_week` | `number \| null` | No | The day of the week when to run (0=Monday, 6=Sunday). Required for weekly intervals. |
+| `day_of_month` | `number \| null` | No | The day of the month when to run (1-31). Required for monthly intervals. |
+| `file` | `Record<string, any> \| Record<string, any>` | No | — |
+| `csv` | `Record<string, any>` | No | The raw CSV data to read. |
+| `input_type` | `file \| content` | No | Whether the CSV should be read from a file or raw content. * `file` - File * `content` - Content |
+| `separator` | `, \| ; \| 	 \| \|` | No | The character used to separate columns in the CSV file. * `,` - Comma * `;` - Semicolon * ` ` - Tab * `\|` - Pipe |
+| `encoding` | `utf-8 \| utf-8-sig \| latin-1` | No | The character encoding used to decode the CSV file. * `utf-8` - UTF-8 * `utf-8-sig` - UTF-8 with BOM * `latin-1` - Latin-1 |
+| `first_line_is_header` | `boolean \| boolean` | No | — |
+| `workflow_id` | `number \| null` | No | The automation workflow to start. |
+| `status_code` | `Record<string, any>` | No | The HTTP status code to return. |
+| `ai_generative_ai_type` | `string \| null` | No | The generative AI provider type (e.g., 'openai', 'anthropic'). |
+| `ai_generative_ai_model` | `string \| null` | No | The specific AI model to use (e.g., 'gpt-4', 'claude-3-opus'). |
+| `ai_output_type` | `text \| choice` | No | The output type: 'text' for raw text, 'choice' for constrained selection. * `text` - Text * `choice` - Choice |
+| `ai_temperature` | `number \| null` | No | Temperature for response randomness (0-2). Lower is more focused. |
+| `ai_prompt` | `Record<string, any>` | No | The prompt to send to the AI model. Can be a formula. |
+| `ai_choices` | `string[]` | No | List of choice options for 'choice' output type. |
+| `aggregation_series` | `object[]` | No | — |
+| `aggregation_group_bys` | `object[]` | No | — |
+| `aggregation_sorts` | `object[]` | No | — |
+| `bucket_limit` | `number \| null` | No | — |
+| `code` | `string` | No | The code to execute. |
+| `injections` | `object[]` | No | The values to inject into the code executor context. |
+| `sheet_name` | `Record<string, any>` | No | The sheet to read. The first sheet is used when empty. |
+| `search_field_ids` | `number[]` | No | The fields with semantic search enabled to search in. All of them when empty. |
+| `included_field_ids` | `number[]` | No | The fields of which the values are returned. All when empty. |
+| `max_results` | `number` | No | The maximum number of rows to return. |
+| `min_similarity` | `number \| null` | No | Rows of which the meaning is less similar to the query are left out. |
+
+<AccordionGroup>
+<Accordion title="field_mappings full type">
+
+```text
+{
+  field_id: number,
+  enabled: boolean,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[] | {
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="query_params full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="form_data full type">
+
+```text
+{
+  key: string,
+  value?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  uid?: string,
+  label?: string,
+  condition?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_series full type">
+
+```text
+{
+  id?: number,
+  aggregation_type?: string,
+  field_id: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_group_bys full type">
+
+```text
+{
+  field_id: number | null,
+  mode?: complete | individual
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregation_sorts full type">
+
+```text
+{
+  sort_on: SERIES | GROUP_BY | PRIMARY,
+  reference: string,
+  direction: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="injections full type">
+
+```text
+{
+  name: string,
+  formula?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  default_result_count?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_query?: Record<string, any> | null,
+  field_id?: number | null | null,
+  aggregation_type?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_mappings?: {
+    field_id?: number | null,
+    enabled?: boolean | null,
+    value?: Record<string, any> | null,
+    trashed?: boolean | null
+  }[] | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  rows?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  row_id?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  field_ids?: number[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  channel?: string | null,
+  text?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  http_method?: string | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  form_data?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  body_type?: string | null,
+  body_content?: Record<string, any> | null,
+  timeout?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  url?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  query_params?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null,
+  timeout?: number | null,
+  returns_list?: boolean | null,
+  list_path?: string | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  use_instance_smtp_settings?: boolean | null,
+  instance_smtp_settings_enabled?: boolean | null,
+  from_email?: Record<string, any> | null,
+  from_name?: Record<string, any> | null,
+  to_emails?: Record<string, any> | null,
+  cc_emails?: Record<string, any> | null,
+  bcc_emails?: Record<string, any> | null,
+  subject?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  default_edge_label?: string | null,
+  edges?: {
+    uid?: string | null,
+    label?: string | null,
+    order?: string | null,
+    condition?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  condition?: Record<string, any> | null,
+  destination_service_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  seconds?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  uid?: string | null,
+  exclude_get?: boolean | null,
+  is_public?: boolean | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  token?: string | null,
+  email_address?: any | null | null,
+  test_email_address?: any | null | null,
+  max_message_size_mb?: number | null,
+  is_public?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  wait_for_response?: boolean | null,
+  response_timeout_seconds?: number | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  source?: Record<string, any> | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  interval?: string | any | null | null | null,
+  timezone?: string | null,
+  minute?: number | null | null,
+  hour?: number | null | null,
+  day_of_week?: number | null | null,
+  day_of_month?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  csv?: Record<string, any> | null,
+  input_type?: string | null,
+  separator?: string | null,
+  encoding?: string | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  workflow_id?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  status_code?: Record<string, any> | null,
+  body_type?: string | null,
+  body?: Record<string, any> | null,
+  headers?: {
+    id?: number | null,
+    key?: string | null,
+    value?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  ai_generative_ai_type?: string | null | null,
+  ai_generative_ai_model?: string | null | null,
+  ai_output_type?: string | null,
+  ai_temperature?: number | null | null,
+  ai_prompt?: Record<string, any> | null,
+  ai_choices?: string[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  aggregation_series?: {
+    id?: number | null,
+    aggregation_type?: string | null,
+    field_id?: number | null | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_group_bys?: {
+    order?: number | null,
+    field_id?: number | null | null,
+    mode?: string | null,
+    trashed?: boolean | null
+  }[] | null,
+  aggregation_sorts?: {
+    order?: number | null,
+    sort_on?: string | null,
+    reference?: string | null,
+    direction?: string | null
+  }[] | null,
+  bucket_limit?: number | null | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  code?: string | null,
+  injections?: {
+    id?: number | null,
+    name?: string | null,
+    formula?: Record<string, any> | null
+  }[] | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  file?: Record<string, any> | null,
+  sheet_name?: Record<string, any> | null,
+  first_line_is_header?: boolean | null
+} | {
+  id?: number | null,
+  integration_id?: number | null | null,
+  type?: any | null,
+  schema?: Record<string, any> | null,
+  context_data?: Record<string, any> | null,
+  context_data_schema?: Record<string, any> | null,
+  sample_data?: any | null | null,
+  name?: any | null,
+  page_id?: number | null,
+  order?: number | null,
+  table_id?: number | null | null,
+  view_id?: number | null | null,
+  filter_type?: string | null,
+  search_all_fields?: boolean | null,
+  search_field_ids?: number[] | null,
+  include_all_fields?: boolean | null,
+  included_field_ids?: number[] | null,
+  search_query?: Record<string, any> | null,
+  max_results?: number | null,
+  min_similarity?: number | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## domains.askPublicExists
+
+`builder.domains.askPublicExists`
+
+This endpoint can be used to check whether a domain exists for SSL certificate purposes. It's compatible with the Caddy on_demand TLS as described here: https://caddyserver.com/docs/json/apps/tls/automation/on_demand/ask/. It will respond with a 200 status code if it exists or a 404 if it….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.domains.askPublicExists({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `number` | No | The domain name for which |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## domains.create
+
+`builder.domains.create`
+
+Creates a new domain for an application builder.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.domains.create({ builder_id: 1, domain_name: 'example', type: 'custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `builder_id` | `number \| string` | Yes | Creates a domain for the application builder related tothe provided value |
+| `type` | `custom \| sub_domain` | Yes | The type of the domain. * `custom` - custom * `sub_domain` - sub_domain |
+| `domain_name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  domain_name?: string | null,
+  order?: number | null,
+  builder_id?: number | null,
+  last_published?: string | null | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  domain_name?: string | null,
+  order?: number | null,
+  builder_id?: number | null,
+  last_published?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## domains.delete
+
+`builder.domains.delete`
+
+Deletes an existing domain of an application builder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.builder.domains.delete({ domain_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `domain_id` | `number \| string` | Yes | The id of the domain |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## domains.list
+
+`builder.domains.list`
+
+Gets all the domains of a builder. (GET /api/builder/&#123;builder_id&#125;/domains/)
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.builder.domains.list({ builder_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `builder_id` | `number \| string` | Yes | Gets all the domains for the specified builder |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: any | null,
+    domain_name?: string | null,
+    order?: number | null,
+    builder_id?: number | null,
+    last_published?: string | null | null
+  } | {
+    id?: number | null,
+    type?: any | null,
+    domain_name?: string | null,
+    order?: number | null,
+    builder_id?: number | null,
+    last_published?: string | null | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## domains.order
+
+`builder.domains.order`
+
+Apply a new order to the domains of a builder.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.domains.order({
+	builder_id: 1,
+	domain_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `builder_id` | `number \| string` | Yes | The builder the domain belongs to |
+| `domain_ids` | `number[]` | Yes | The ids of the domains in the order they are supposed to be set in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## domains.publish
+
+`builder.domains.publish`
+
+This endpoint starts an asynchronous job to publish the builder. The job clones the current version of the given builder and publish it for the given domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.domains.publish({ domain_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `domain_id` | `number \| string` | Yes | The builder application id the user wants to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## domains.update
+
+`builder.domains.update`
+
+Updates an existing domain of an application builder.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.builder.domains.update({ domain_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientSessionId` | `string` | No | An optional header that marks the action performed by this request as having occurred in a particular client session. Then using the undo/redo endpoints with the same ClientSessionId header this action can be undone/redone. |
+| `domain_id` | `number \| string` | Yes | The id of the domain |
+| `type` | `custom \| sub_domain` | No | The type of the domain. * `custom` - custom * `sub_domain` - sub_domain |
+| `domain_name` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  type?: any | null,
+  domain_name?: string | null,
+  order?: number | null,
+  builder_id?: number | null,
+  last_published?: string | null | null
+} | {
+  id?: number | null,
+  type?: any | null,
+  domain_name?: string | null,
+  order?: number | null,
+  builder_id?: number | null,
+  last_published?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

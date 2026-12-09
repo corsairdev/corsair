@@ -1,0 +1,1038 @@
+---
+title: "Bird API: Whatsapp Groups"
+sidebarTitle: "Whatsapp Groups"
+description: "Bird API reference for Whatsapp Groups: 12 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`whatsappGroups.create`
+
+Create a WhatsApp group.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappGroups.create({ whatsapp_number_id: 'wan_01krdgeqcxet5s7t44vh8rt9mg', subject: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `whatsapp_number_id` | `string` | Yes | The business number that will own and administer the group, as its id in `GET /v1/whatsapp/numbers`. It must be a number your workspace can send from, and WhatsApp must have granted it Official Business Account status; a number without that status returns a `412` `WhatsAppGroupsNotEligible`. The number cannot be changed afterwards, and every message to the group is sent from it. |
+| `subject` | `string` | Yes | The group's name, shown to participants and to anyone who opens the invite link. Surrounding whitespace is trimmed. |
+| `description` | `string` | No | The group's description, shown alongside the subject. |
+| `join_approval_mode` | `auto_approve \| approval_required` | No | Whether opening the invite link joins the group outright, or raises a join request for you to approve. Defaults to `auto_approve`. It cannot be changed once the group exists. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createApproveWhatsappGroupJoinRequests
+
+`whatsappGroups.createApproveWhatsappGroupJoinRequests`
+
+Approve WhatsApp group join requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappGroups.createApproveWhatsappGroupJoinRequests({
+	group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg',
+	join_request_ids: ['wgj_01krdgeqcxet5s7t44vh8rt9mg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `join_request_ids` | `string[]` | Yes | The join requests to act on, as returned by `GET /v1/whatsapp/groups/{group_id}/join-requests`. Each is decided on its own, so one can fail while the rest succeed. An ID that names no waiting request returns a `422` `WhatsAppGroupJoinRequestNotFound`. The 50 is Bird's own request bound, not a WhatsApp one: how many people the group can hold does not limit how many can queue at its link, so a rejection sweep is not held to the size of the group it is refusing entry to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decided` | `string[] \| null` | No | The join requests WhatsApp accepted the decision for. A person approved here can enter the group; a person rejected here sees the join button again. |
+| `failed` | `object[] \| null` | No | The join requests WhatsApp refused, each with its reason. Empty when the whole batch was applied. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  join_request_id?: string | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPinnedMessage
+
+`whatsappGroups.createPinnedMessage`
+
+Pin a message in a WhatsApp group.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappGroups.createPinnedMessage({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `message_id` | `string` | Yes | The message to pin. It has to be one this group carries: a message in another group, or a one-to-one message, returns a `422` `WhatsAppMessageNotInGroup`. |
+| `duration_days` | `number` | No | How many days the message stays pinned before WhatsApp unpins it, from 1 to 30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | The pinned message, as returned in the send response's `id`. |
+| `pinned_until` | `string \| null` | No | When the pin is due to lapse, projected from the `duration_days` the pin was asked for. An entry stays listed until it is unpinned, so a time in the past means WhatsApp has already taken the message off the chat. |
+
+
+
+---
+
+## createRejectWhatsappGroupJoinRequests
+
+`whatsappGroups.createRejectWhatsappGroupJoinRequests`
+
+Reject WhatsApp group join requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappGroups.createRejectWhatsappGroupJoinRequests({
+	group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg',
+	join_request_ids: ['wgj_01krdgeqcxet5s7t44vh8rt9mg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `join_request_ids` | `string[]` | Yes | The join requests to act on, as returned by `GET /v1/whatsapp/groups/{group_id}/join-requests`. Each is decided on its own, so one can fail while the rest succeed. An ID that names no waiting request returns a `422` `WhatsAppGroupJoinRequestNotFound`. The 50 is Bird's own request bound, not a WhatsApp one: how many people the group can hold does not limit how many can queue at its link, so a rejection sweep is not held to the size of the group it is refusing entry to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `decided` | `string[] \| null` | No | The join requests WhatsApp accepted the decision for. A person approved here can enter the group; a person rejected here sees the join button again. |
+| `failed` | `object[] \| null` | No | The join requests WhatsApp refused, each with its reason. Empty when the whole batch was applied. |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  join_request_id?: string | null,
+  error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`whatsappGroups.delete`
+
+Delete a WhatsApp group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappGroups.delete({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteParticipant
+
+`whatsappGroups.deleteParticipant`
+
+Remove a participant from a WhatsApp group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappGroups.deleteParticipant({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg', participant_ref: '+16505551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `participant_ref` | `string` | Yes | The person to remove, named by either identifier the group lists them under: their `bsuid`, or their `phone_number` in E.164 format (`+16505551234`) when WhatsApp gives you one. Pass the value as it reads: percent-encode the leading `+` as `%2B` only when your client does not do that for you. A value naming someone who is not in the group returns a `422` `WhatsAppGroupParticipantNotFound`. |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePinnedMessage
+
+`whatsappGroups.deletePinnedMessage`
+
+Unpin a message in a WhatsApp group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappGroups.deletePinnedMessage({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg', message_id: 'wam_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`whatsappGroups.get`
+
+Get a WhatsApp group.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappGroups.get({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`whatsappGroups.list`
+
+List WhatsApp groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Sortable fields for a WhatsApp group list. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `number` | `string` | No | Filter by the business number that administers the group, as either the number in E.164 format or the number's `id` (`wan_` prefix). A value that parses as a valid ID resolves by ID; any other value must be an E.164 number, and anything else is a `422`. The E.164 form is matched against the group's stored record of the number it was created on. |
+| `waba` | `string` | No | Filter by the WABA identifier returned on the group. Groups with `waba: null` do not match this filter. |
+| `q` | `string` | No | Case-insensitive substring match against the group's subject or description. |
+| `status` | `(pending \| active \| suspended \| deleted \| failed)[]` | No | Filter by status. Repeat the parameter to match any of several statuses. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The groups your workspace created, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_number_id?: string | null,
+  waba?: string | null | null,
+  subject?: string | null,
+  description?: string | null | null,
+  status?: string | null,
+  join_approval_mode?: string | null,
+  invite_link?: string | null | null,
+  participants?: {
+    bsuid?: string | null,
+    phone_number?: string | null,
+    username?: string | null,
+    last_operation?: {
+      type?: string | null,
+      status?: string | null,
+      requested_at?: string | null,
+      settled_at?: string | null | null,
+      results?: {
+        field?: string | null,
+        applied?: boolean | null,
+        error?: {
+          description?: string | null,
+          meta_error_code?: string | null | null
+        } | null
+      }[] | null,
+      last_error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    } | null
+  }[] | null,
+  participant_count?: number | null,
+  pinned_messages?: {
+    message_id?: string | null,
+    pinned_until?: string | null
+  }[] | null,
+  profile_picture_url?: string | null | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null,
+  suspended_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJoinRequests
+
+`whatsappGroups.listJoinRequests`
+
+List a WhatsApp group's join requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappGroups.listJoinRequests({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `sort` | `created_at` | No | Sortable fields for a WhatsApp group join-request list. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The join requests still waiting for a decision, oldest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateInviteLink
+
+`whatsappGroups.rotateInviteLink`
+
+Rotate a WhatsApp group's invite link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.whatsappGroups.rotateInviteLink({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite_link` | `string \| null` | No | The group's one invite link. Every link the group had before this one stops working. |
+
+
+
+---
+
+## update
+
+`whatsappGroups.update`
+
+Update a WhatsApp group.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.whatsappGroups.update({ group_id: 'wag_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `subject` | `string` | No | A new name for the group. Participants see the change in the group's chat. |
+| `description` | `string \| null` | No | A new description for the group. Send `null` to clear it; an empty string is a `422` rather than a second way to clear. |
+| `profile_picture_url` | `string \| null` | No | A new picture for the group, naming a file in your workspace's media library. WhatsApp takes a square JPEG of at least 192 by 192 pixels and up to 5 MB; anything else returns a `422`. Sending `null` clears the picture Bird stores, and an empty string is a `422` rather than a second way to clear it; WhatsApp has no operation for removing a group's photo, so the one participants see stays until another picture replaces it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the group. Accepted by every `/v1/whatsapp/groups/{group_id}` operation, and as `to` when sending a message to the group. |
+| `whatsapp_number_id` | `string \| null` | No | The business number that created the group. It is the group's admin and the number every message to the group is sent from. Fixed when the group is created. |
+| `waba` | `string \| null \| null` | No | Meta's identifier for the WhatsApp Business Account recorded when the group was created. This is a historical snapshot, not a live account directory projection. Null for a number we operate on your behalf, whose account is not yours to see. |
+| `subject` | `string \| null` | No | The group's name, shown to participants and to anyone who opens the invite link. |
+| `description` | `string \| null \| null` | No | The group's description, shown alongside the subject. Null when the group has none. |
+| `status` | `string \| null` | No | Where the group stands. A group is messageable only while it is `active`. |
+| `join_approval_mode` | `string \| null` | No | Whether opening the invite link joins the group outright or raises a join request to approve. |
+| `invite_link` | `string \| null \| null` | No | The link that lets someone join the group, which is the only way in. A group has one link at a time. Null while the group is `pending`, since WhatsApp issues the link when it confirms the group. Rotating it through `POST /v1/whatsapp/groups/{group_id}/invite-link/rotate` replaces it, and every link the group had before then stops working. |
+| `participants` | `object[] \| null` | No | Who is in the group, as of the last update WhatsApp sent, and the whole set rather than a page: WhatsApp holds a group to a handful of people, so there is never a page's worth to return. The business number that created the group is its admin and is not listed. |
+| `participant_count` | `number \| null` | No | How many people are in the group, excluding your business. |
+| `pinned_messages` | `object[] \| null` | No | The group's pins, newest first. WhatsApp holds a few at once, and pinning past that unpins the oldest rather than refusing. No entry here is merely requested. An entry stays listed until it is unpinned, so one whose `pinned_until` has passed is still listed after WhatsApp has taken it off the chat. |
+| `profile_picture_url` | `string \| null \| null` | No | Address of the group's picture, as WhatsApp serves it. Null when the group has none. |
+| `last_operation` | `object \| null` | No | The last change asked of this group or participant, and where it got to. WhatsApp confirms a change on a webhook rather than in its reply, so an operation is `pending` until that arrives. While it is, another change to the same thing is refused with a `409` `WhatsAppGroupUpdateInProgress`; a change to a different participant is not, so several removals can be in flight at once. Absent on something nothing has been asked of yet. |
+| `suspended_at` | `string \| null` | No | When WhatsApp suspended the group. Present only while the group is `suspended`, and gone once WhatsApp lifts the suspension. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  bsuid?: string | null,
+  phone_number?: string | null,
+  username?: string | null,
+  last_operation?: {
+    type?: string | null,
+    status?: string | null,
+    requested_at?: string | null,
+    settled_at?: string | null | null,
+    results?: {
+      field?: string | null,
+      applied?: boolean | null,
+      error?: {
+        description?: string | null,
+        meta_error_code?: string | null | null
+      } | null
+    }[] | null,
+    last_error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pinned_messages full type">
+
+```text
+{
+  message_id?: string | null,
+  pinned_until?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="last_operation full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  requested_at?: string | null,
+  settled_at?: string | null | null,
+  results?: {
+    field?: string | null,
+    applied?: boolean | null,
+    error?: {
+      description?: string | null,
+      meta_error_code?: string | null | null
+    } | null
+  }[] | null,
+  last_error?: {
+    description?: string | null,
+    meta_error_code?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

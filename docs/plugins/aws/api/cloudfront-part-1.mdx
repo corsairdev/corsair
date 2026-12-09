@@ -1,0 +1,7238 @@
+---
+title: "AWS API: Cloudfront, part 1 of 3"
+sidebarTitle: "Cloudfront (1/3)"
+description: "AWS API reference for Cloudfront, part 1 of 3: 85 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `cloudfront.associateAlias` to `cloudfront.getOriginAccessControlConfig`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateAlias
+
+`cloudfront.associateAlias`
+
+The AssociateAlias API operation only supports standard distributions. To move domains between distribution tenants and/or standard distributions, we recommend that you use the UpdateDomainAssociation API operation instead. Associates an alias with a CloudFront standard distribution.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.associateAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetDistributionId` | `string` | Yes | The ID of the standard distribution that you're associating the alias with. |
+| `Alias` | `string` | Yes | The alias (also known as a CNAME) to add to the target standard distribution. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## associateDistributionTenantWebACL
+
+`cloudfront.associateDistributionTenantWebACL`
+
+Associates the WAF web ACL with a distribution tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.associateDistributionTenantWebACL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution tenant. |
+| `WebACLArn` | `string` | Yes | The Amazon Resource Name (ARN) of the WAF web ACL to associate. |
+| `IfMatch` | `string` | No | The current ETag of the distribution tenant. This value is returned in the response of the GetDistributionTenant API operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the distribution tenant. |
+| `WebACLArn` | `string \| null` | No | The ARN of the WAF web ACL that you associated with the distribution tenant. |
+| `ETag` | `string \| null` | No | The current version of the distribution tenant. |
+
+
+
+---
+
+## associateDistributionWebACL
+
+`cloudfront.associateDistributionWebACL`
+
+Associates the WAF web ACL with a distribution.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.associateDistributionWebACL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution. |
+| `WebACLArn` | `string` | Yes | The Amazon Resource Name (ARN) of the WAF web ACL to associate. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when retrieving the distribution that you're associating with the WAF web ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the distribution. |
+| `WebACLArn` | `string \| null` | No | The ARN of the WAF web ACL that you associated with the distribution. |
+| `ETag` | `string \| null` | No | The current version of the distribution. |
+
+
+
+---
+
+## copyDistribution
+
+`cloudfront.copyDistribution`
+
+Creates a staging distribution using the configuration of the provided primary distribution. A staging distribution is a copy of an existing distribution (called the primary distribution) that you can use in a continuous deployment workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.copyDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PrimaryDistributionId` | `string` | Yes | The identifier of the primary distribution whose configuration you are copying. To get a distribution ID, use ListDistributions. |
+| `Staging` | `boolean` | No | The type of distribution that your primary distribution will be copied to. |
+| `IfMatch` | `string` | No | The version identifier of the primary distribution whose configuration you are copying. |
+| `CallerReference` | `string` | Yes | A value that uniquely identifies a request to create a resource. |
+| `Enabled` | `boolean` | No | A Boolean flag to specify the state of the staging distribution when it's created. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Distribution` | `object \| null` | No | — |
+| `Location` | `string \| null` | No | The URL of the staging distribution. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the staging distribution. |
+
+<AccordionGroup>
+<Accordion title="Distribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  InProgressInvalidationBatches?: number | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  ActiveTrustedKeyGroups?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        KeyGroupId?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  DistributionConfig?: {
+    CallerReference?: string | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    DefaultRootObject?: string | null,
+    Origins?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          DomainName?: string | null,
+          OriginPath?: string | null,
+          CustomHeaders?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                HeaderName?: string | null,
+                HeaderValue?: string | null
+              } | null
+            )[] | null
+          } | null,
+          S3OriginConfig?: {
+            OriginAccessIdentity?: string | null,
+            OriginReadTimeout?: number | null
+          } | null,
+          CustomOriginConfig?: {
+            HTTPPort?: number | null,
+            HTTPSPort?: number | null,
+            OriginProtocolPolicy?: string | null,
+            OriginSslProtocols?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            IpAddressType?: string | null,
+            OriginMtlsConfig?: {
+              ClientCertificateArn?: string | null
+            } | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          VpcOriginConfig?: {
+            VpcOriginId?: string | null,
+            OwnerAccountId?: string | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          ConnectionAttempts?: number | null,
+          ConnectionTimeout?: number | null,
+          ResponseCompletionTimeout?: number | null,
+          OriginShield?: {
+            Enabled?: boolean | null,
+            OriginShieldRegion?: string | null
+          } | null,
+          OriginAccessControlId?: string | null
+        } | null
+      )[] | null
+    } | null,
+    OriginGroups?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          FailoverCriteria?: {
+            StatusCodes?: {
+              Quantity?: number | null,
+              Items?: (number | null)[] | null
+            } | null
+          } | null,
+          Members?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                OriginId?: string | null
+              } | null
+            )[] | null
+          } | null,
+          SelectionCriteria?: string | null
+        } | null
+      )[] | null
+    } | null,
+    DefaultCacheBehavior?: {
+      TargetOriginId?: string | null,
+      TrustedSigners?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      TrustedKeyGroups?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      ViewerProtocolPolicy?: string | null,
+      AllowedMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null,
+        CachedMethods?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      SmoothStreaming?: boolean | null,
+      Compress?: boolean | null,
+      LambdaFunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            LambdaFunctionARN?: string | null,
+            EventType?: string | null,
+            IncludeBody?: boolean | null
+          } | null
+        )[] | null
+      } | null,
+      FunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            FunctionARN?: string | null,
+            EventType?: string | null
+          } | null
+        )[] | null
+      } | null,
+      FieldLevelEncryptionId?: string | null,
+      RealtimeLogConfigArn?: string | null,
+      CachePolicyId?: string | null,
+      OriginRequestPolicyId?: string | null,
+      ResponseHeadersPolicyId?: string | null,
+      GrpcConfig?: {
+        Enabled?: boolean | null
+      } | null,
+      ForwardedValues?: {
+        QueryString?: boolean | null,
+        Cookies?: {
+          Forward?: string | null,
+          WhitelistedNames?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        QueryStringCacheKeys?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      MinTTL?: number | null,
+      DefaultTTL?: number | null,
+      MaxTTL?: number | null
+    } | null,
+    CacheBehaviors?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PathPattern?: string | null,
+          TargetOriginId?: string | null,
+          TrustedSigners?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          TrustedKeyGroups?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          ViewerProtocolPolicy?: string | null,
+          AllowedMethods?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null,
+            CachedMethods?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          SmoothStreaming?: boolean | null,
+          Compress?: boolean | null,
+          LambdaFunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                LambdaFunctionARN?: string | null,
+                EventType?: string | null,
+                IncludeBody?: boolean | null
+              } | null
+            )[] | null
+          } | null,
+          FunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                FunctionARN?: string | null,
+                EventType?: string | null
+              } | null
+            )[] | null
+          } | null,
+          FieldLevelEncryptionId?: string | null,
+          RealtimeLogConfigArn?: string | null,
+          CachePolicyId?: string | null,
+          OriginRequestPolicyId?: string | null,
+          ResponseHeadersPolicyId?: string | null,
+          GrpcConfig?: {
+            Enabled?: boolean | null
+          } | null,
+          ForwardedValues?: {
+            QueryString?: boolean | null,
+            Cookies?: {
+              Forward?: string | null,
+              WhitelistedNames?: {
+                Quantity?: number | null,
+                Items?: (string | null)[] | null
+              } | null
+            } | null,
+            Headers?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            QueryStringCacheKeys?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          MinTTL?: number | null,
+          DefaultTTL?: number | null,
+          MaxTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    CustomErrorResponses?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          ErrorCode?: number | null,
+          ResponsePagePath?: string | null,
+          ResponseCode?: string | null,
+          ErrorCachingMinTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      IncludeCookies?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null,
+    ViewerCertificate?: {
+      CloudFrontDefaultCertificate?: boolean | null,
+      IAMCertificateId?: string | null,
+      ACMCertificateArn?: string | null,
+      SSLSupportMethod?: string | null,
+      MinimumProtocolVersion?: string | null,
+      Certificate?: string | null,
+      CertificateSource?: string | null
+    } | null,
+    Restrictions?: {
+      GeoRestriction?: {
+        RestrictionType?: string | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    WebACLId?: string | null,
+    HttpVersion?: string | null,
+    IsIPV6Enabled?: boolean | null,
+    ContinuousDeploymentPolicyId?: string | null,
+    Staging?: boolean | null,
+    AnycastIpListId?: string | null,
+    TenantConfig?: {
+      ParameterDefinitions?: (
+        {
+          Name?: string | null,
+          Definition?: {
+            StringSchema?: {
+              Comment?: string | null,
+              DefaultValue?: string | null,
+              Required?: boolean | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ConnectionMode?: string | null,
+    ViewerMtlsConfig?: {
+      Mode?: string | null,
+      TrustStoreConfig?: {
+        TrustStoreId?: string | null,
+        AdvertiseTrustStoreCaNames?: boolean | null,
+        IgnoreCertificateExpiry?: boolean | null
+      } | null
+    } | null,
+    ConnectionFunctionAssociation?: {
+      Id?: string | null
+    } | null,
+    CacheTagConfig?: {
+      HeaderName?: string | null
+    } | null
+  } | null,
+  AliasICPRecordals?: (
+    {
+      CNAME?: string | null,
+      ICPRecordalStatus?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAnycastIpList
+
+`cloudfront.createAnycastIpList`
+
+Creates an Anycast static IP list.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createAnycastIpList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | Name of the Anycast static IP list. |
+| `IpCount` | `number` | Yes | The number of static IP addresses that are allocated to the Anycast static IP list. Valid values: 21 or 3. |
+| `Tags` | `object` | No | — |
+| `IpAddressType` | `string` | No | The IP address type for the Anycast static IP list. You can specify one of the following options: ipv4 only ipv6 only dualstack - Allocate a list of b… One of: ipv4, ipv6, dualstack. |
+| `IpamCidrConfigs` | `object[]` | No | A list of IPAM CIDR configurations that specify the IP address ranges and IPAM pool settings for creating the Anycast static IP list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="IpamCidrConfigs full type">
+
+```text
+{
+  Cidr: string,
+  IpamPoolArn: string,
+  AnycastIp?: string,
+  Status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnycastIpList` | `object \| null` | No | A response structure that includes the version identifier (ETag) and the created AnycastIpList structure. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the Anycast static IP list. |
+
+<AccordionGroup>
+<Accordion title="AnycastIpList full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Status?: string | null,
+  Arn?: string | null,
+  IpAddressType?: string | null,
+  IpamConfig?: {
+    Quantity?: number | null,
+    IpamCidrConfigs?: (
+      {
+        Cidr?: string | null,
+        IpamPoolArn?: string | null,
+        AnycastIp?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null
+  } | null,
+  AnycastIps?: (string | null)[] | null,
+  IpCount?: number | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCachePolicy
+
+`cloudfront.createCachePolicy`
+
+Creates a cache policy. After you create a cache policy, you can attach it to one or more cache behaviors. When it's attached to a cache behavior, the cache policy determines the following: The values that CloudFront includes in the cache key .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createCachePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CachePolicyConfig` | `object` | Yes | A cache policy configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CachePolicyConfig full type">
+
+```text
+{
+  Comment?: string,
+  Name: string,
+  DefaultTTL?: number,
+  MaxTTL?: number,
+  MinTTL: number,
+  ParametersInCacheKeyAndForwardedToOrigin?: {
+    EnableAcceptEncodingGzip: boolean,
+    EnableAcceptEncodingBrotli?: boolean,
+    HeadersConfig: {
+      HeaderBehavior: string,
+      Headers?: {
+        Quantity: number,
+        Items?: string[]
+      }
+    },
+    CookiesConfig: {
+      CookieBehavior: string,
+      Cookies?: {
+        Quantity: number,
+        Items?: string[]
+      }
+    },
+    QueryStringsConfig: {
+      QueryStringBehavior: string,
+      QueryStrings?: {
+        Quantity: number,
+        Items?: string[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CachePolicy` | `object \| null` | No | A cache policy. |
+| `Location` | `string \| null` | No | The fully qualified URI of the cache policy just created. |
+| `ETag` | `string \| null` | No | The current version of the cache policy. |
+
+<AccordionGroup>
+<Accordion title="CachePolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  CachePolicyConfig?: {
+    Comment?: string | null,
+    Name?: string | null,
+    DefaultTTL?: number | null,
+    MaxTTL?: number | null,
+    MinTTL?: number | null,
+    ParametersInCacheKeyAndForwardedToOrigin?: {
+      EnableAcceptEncodingGzip?: boolean | null,
+      EnableAcceptEncodingBrotli?: boolean | null,
+      HeadersConfig?: {
+        HeaderBehavior?: string | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      CookiesConfig?: {
+        CookieBehavior?: string | null,
+        Cookies?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      QueryStringsConfig?: {
+        QueryStringBehavior?: string | null,
+        QueryStrings?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCloudFrontOriginAccessIdentity
+
+`cloudfront.createCloudFrontOriginAccessIdentity`
+
+Creates a new origin access identity. If you're using Amazon S3 for your origin, you can use an origin access identity to require users to access your content using a CloudFront URL instead of the Amazon S3 URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createCloudFrontOriginAccessIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudFrontOriginAccessIdentityConfig` | `object` | Yes | The current configuration information for the identity. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CloudFrontOriginAccessIdentityConfig full type">
+
+```text
+{
+  CallerReference: string,
+  Comment: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudFrontOriginAccessIdentity` | `object \| null` | No | The origin access identity's information. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new origin access identity just created. |
+| `ETag` | `string \| null` | No | The current version of the origin access identity created. |
+
+<AccordionGroup>
+<Accordion title="CloudFrontOriginAccessIdentity full type">
+
+```text
+{
+  Id?: string | null,
+  S3CanonicalUserId?: string | null,
+  CloudFrontOriginAccessIdentityConfig?: {
+    CallerReference?: string | null,
+    Comment?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnectionFunction
+
+`cloudfront.createConnectionFunction`
+
+Creates a connection function.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createConnectionFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | A name for the connection function. |
+| `ConnectionFunctionConfig` | `object` | Yes | — |
+| `ConnectionFunctionCode` | `string \| object \| custom` | Yes | The code for the connection function. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `Tags` | `object` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ConnectionFunctionConfig full type">
+
+```text
+{
+  Comment: string,
+  Runtime: string,
+  KeyValueStoreAssociations?: {
+    Quantity: number,
+    Items?: {
+      KeyValueStoreARN: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ConnectionFunctionCode full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionFunctionSummary` | `object \| null` | No | The summary for the connection function. |
+| `Location` | `string \| null` | No | The location of the connection function. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the connection function. |
+
+<AccordionGroup>
+<Accordion title="ConnectionFunctionSummary full type">
+
+```text
+{
+  Name?: string | null,
+  Id?: string | null,
+  ConnectionFunctionConfig?: {
+    Comment?: string | null,
+    Runtime?: string | null,
+    KeyValueStoreAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          KeyValueStoreARN?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  ConnectionFunctionArn?: string | null,
+  Status?: string | null,
+  Stage?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnectionGroup
+
+`cloudfront.createConnectionGroup`
+
+Creates a connection group.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createConnectionGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the connection group. Enter a friendly identifier that is unique within your Amazon Web Services account. |
+| `Ipv6Enabled` | `boolean` | No | Enable IPv6 for the connection group. The default is true. For more information, see Enable IPv6 in the Amazon CloudFront Developer Guide . |
+| `Tags` | `object` | No | — |
+| `AnycastIpListId` | `string` | No | The ID of the Anycast static IP list. |
+| `Enabled` | `boolean` | No | Enable the connection group. |
+| `ViewerFallback` | `object` | No | The distribution whose certificate CloudFront uses for viewer requests that arrive on the connection group's Anycast static IPs without Server Name In… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ViewerFallback full type">
+
+```text
+{
+  DistributionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionGroup` | `object \| null` | No | The connection group that you created. |
+| `ETag` | `string \| null` | No | The current version of the connection group. |
+
+<AccordionGroup>
+<Accordion title="ConnectionGroup full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Ipv6Enabled?: boolean | null,
+  RoutingEndpoint?: string | null,
+  AnycastIpListId?: string | null,
+  Status?: string | null,
+  Enabled?: boolean | null,
+  IsDefault?: boolean | null,
+  ViewerFallback?: {
+    DistributionId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createContinuousDeploymentPolicy
+
+`cloudfront.createContinuousDeploymentPolicy`
+
+Creates a continuous deployment policy that distributes traffic for a custom domain name to two different CloudFront distributions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createContinuousDeploymentPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinuousDeploymentPolicyConfig` | `object` | Yes | Contains the configuration for a continuous deployment policy. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ContinuousDeploymentPolicyConfig full type">
+
+```text
+{
+  StagingDistributionDnsNames: {
+    Quantity: number,
+    Items?: string[]
+  },
+  Enabled: boolean,
+  TrafficConfig?: {
+    SingleWeightConfig?: {
+      Weight: number,
+      SessionStickinessConfig?: {
+        IdleTTL: number,
+        MaximumTTL: number
+      }
+    },
+    SingleHeaderConfig?: {
+      Header: string,
+      Value: string
+    },
+    Type: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinuousDeploymentPolicy` | `object \| null` | No | A continuous deployment policy. |
+| `Location` | `string \| null` | No | The location of the continuous deployment policy. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the continuous deployment policy. |
+
+<AccordionGroup>
+<Accordion title="ContinuousDeploymentPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  ContinuousDeploymentPolicyConfig?: {
+    StagingDistributionDnsNames?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    Enabled?: boolean | null,
+    TrafficConfig?: {
+      SingleWeightConfig?: {
+        Weight?: number | null,
+        SessionStickinessConfig?: {
+          IdleTTL?: number | null,
+          MaximumTTL?: number | null
+        } | null
+      } | null,
+      SingleHeaderConfig?: {
+        Header?: string | null,
+        Value?: string | null
+      } | null,
+      Type?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDistribution
+
+`cloudfront.createDistribution`
+
+Creates a CloudFront distribution.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionConfig` | `object` | Yes | The distribution's configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DistributionConfig full type">
+
+```text
+{
+  CallerReference: string,
+  Aliases?: {
+    Quantity: number,
+    Items?: string[]
+  },
+  DefaultRootObject?: string,
+  Origins: {
+    Quantity: number,
+    Items: {
+      Id: string,
+      DomainName: string,
+      OriginPath?: string,
+      CustomHeaders?: {
+        Quantity: number,
+        Items?: {
+          HeaderName: string,
+          HeaderValue: string
+        }[]
+      },
+      S3OriginConfig?: {
+        OriginAccessIdentity?: string,
+        OriginReadTimeout?: number
+      },
+      CustomOriginConfig?: {
+        HTTPPort: number,
+        HTTPSPort: number,
+        OriginProtocolPolicy: string,
+        OriginSslProtocols?: {
+          Quantity: number,
+          Items: string[]
+        },
+        OriginReadTimeout?: number,
+        OriginKeepaliveTimeout?: number,
+        IpAddressType?: string,
+        OriginMtlsConfig?: {
+          ClientCertificateArn: string
+        },
+        OriginHttpVersion?: string
+      },
+      VpcOriginConfig?: {
+        VpcOriginId: string,
+        OwnerAccountId?: string,
+        OriginReadTimeout?: number,
+        OriginKeepaliveTimeout?: number,
+        OriginHttpVersion?: string
+      },
+      ConnectionAttempts?: number,
+      ConnectionTimeout?: number,
+      ResponseCompletionTimeout?: number,
+      OriginShield?: {
+        Enabled: boolean,
+        OriginShieldRegion?: string
+      },
+      OriginAccessControlId?: string
+    }[]
+  },
+  OriginGroups?: {
+    Quantity: number,
+    Items?: {
+      Id: string,
+      FailoverCriteria: {
+        StatusCodes: {
+          Quantity: number,
+          Items: number[]
+        }
+      },
+      Members: {
+        Quantity: number,
+        Items: {
+          OriginId: string
+        }[]
+      },
+      SelectionCriteria?: string
+    }[]
+  },
+  DefaultCacheBehavior: {
+    TargetOriginId: string,
+    TrustedSigners?: {
+      Enabled: boolean,
+      Quantity: number,
+      Items?: string[]
+    },
+    TrustedKeyGroups?: {
+      Enabled: boolean,
+      Quantity: number,
+      Items?: string[]
+    },
+    ViewerProtocolPolicy: string,
+    AllowedMethods?: {
+      Quantity: number,
+      Items: string[],
+      CachedMethods?: {
+        Quantity: number,
+        Items: string[]
+      }
+    },
+    SmoothStreaming?: boolean,
+    Compress?: boolean,
+    LambdaFunctionAssociations?: {
+      Quantity: number,
+      Items?: {
+        LambdaFunctionARN: string,
+        EventType: string,
+        IncludeBody?: boolean
+      }[]
+    },
+    FunctionAssociations?: {
+      Quantity: number,
+      Items?: {
+        FunctionARN: string,
+        EventType: string
+      }[]
+    },
+    FieldLevelEncryptionId?: string,
+    RealtimeLogConfigArn?: string,
+    CachePolicyId?: string,
+    OriginRequestPolicyId?: string,
+    ResponseHeadersPolicyId?: string,
+    GrpcConfig?: {
+      Enabled: boolean
+    },
+    ForwardedValues?: {
+      QueryString: boolean,
+      Cookies: {
+        Forward: string,
+        WhitelistedNames?: {
+          Quantity: number,
+          Items?: string[]
+        }
+      },
+      Headers?: {
+        Quantity: number,
+        Items?: string[]
+      },
+      QueryStringCacheKeys?: {
+        Quantity: number,
+        Items?: string[]
+      }
+    },
+    MinTTL?: number,
+    DefaultTTL?: number,
+    MaxTTL?: number
+  },
+  CacheBehaviors?: {
+    Quantity: number,
+    Items?: {
+      PathPattern: string,
+      TargetOriginId: string,
+      TrustedSigners?: {
+        Enabled: boolean,
+        Quantity: number,
+        Items?: string[]
+      },
+      TrustedKeyGroups?: {
+        Enabled: boolean,
+        Quantity: number,
+        Items?: string[]
+      },
+      ViewerProtocolPolicy: string,
+      AllowedMethods?: {
+        Quantity: number,
+        Items: string[],
+        CachedMethods?: {
+          Quantity: number,
+          Items: string[]
+        }
+      },
+      SmoothStreaming?: boolean,
+      Compress?: boolean,
+      LambdaFunctionAssociations?: {
+        Quantity: number,
+        Items?: {
+          LambdaFunctionARN: string,
+          EventType: string,
+          IncludeBody?: boolean
+        }[]
+      },
+      FunctionAssociations?: {
+        Quantity: number,
+        Items?: {
+          FunctionARN: string,
+          EventType: string
+        }[]
+      },
+      FieldLevelEncryptionId?: string,
+      RealtimeLogConfigArn?: string,
+      CachePolicyId?: string,
+      OriginRequestPolicyId?: string,
+      ResponseHeadersPolicyId?: string,
+      GrpcConfig?: {
+        Enabled: boolean
+      },
+      ForwardedValues?: {
+        QueryString: boolean,
+        Cookies: {
+          Forward: string,
+          WhitelistedNames?: {
+            Quantity: number,
+            Items?: string[]
+          }
+        },
+        Headers?: {
+          Quantity: number,
+          Items?: string[]
+        },
+        QueryStringCacheKeys?: {
+          Quantity: number,
+          Items?: string[]
+        }
+      },
+      MinTTL?: number,
+      DefaultTTL?: number,
+      MaxTTL?: number
+    }[]
+  },
+  CustomErrorResponses?: {
+    Quantity: number,
+    Items?: {
+      ErrorCode: number,
+      ResponsePagePath?: string,
+      ResponseCode?: string,
+      ErrorCachingMinTTL?: number
+    }[]
+  },
+  Comment: string,
+  Logging?: {
+    Enabled?: boolean,
+    IncludeCookies?: boolean,
+    Bucket?: string,
+    Prefix?: string
+  },
+  PriceClass?: string,
+  Enabled: boolean,
+  ViewerCertificate?: {
+    CloudFrontDefaultCertificate?: boolean,
+    IAMCertificateId?: string,
+    ACMCertificateArn?: string,
+    SSLSupportMethod?: string,
+    MinimumProtocolVersion?: string,
+    Certificate?: string,
+    CertificateSource?: string
+  },
+  Restrictions?: {
+    GeoRestriction: {
+      RestrictionType: string,
+      Quantity: number,
+      Items?: string[]
+    }
+  },
+  WebACLId?: string,
+  HttpVersion?: string,
+  IsIPV6Enabled?: boolean,
+  ContinuousDeploymentPolicyId?: string,
+  Staging?: boolean,
+  AnycastIpListId?: string,
+  TenantConfig?: {
+    ParameterDefinitions?: {
+      Name: string,
+      Definition: {
+        StringSchema?: {
+          Comment?: string,
+          DefaultValue?: string,
+          Required: boolean
+        }
+      }
+    }[]
+  },
+  ConnectionMode?: string,
+  ViewerMtlsConfig?: {
+    Mode?: string,
+    TrustStoreConfig?: {
+      TrustStoreId: string,
+      AdvertiseTrustStoreCaNames?: boolean,
+      IgnoreCertificateExpiry?: boolean
+    }
+  },
+  ConnectionFunctionAssociation?: {
+    Id: string
+  },
+  CacheTagConfig?: {
+    HeaderName: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Distribution` | `object \| null` | No | The distribution's information. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new distribution resource just created. |
+| `ETag` | `string \| null` | No | The current version of the distribution created. |
+
+<AccordionGroup>
+<Accordion title="Distribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  InProgressInvalidationBatches?: number | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  ActiveTrustedKeyGroups?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        KeyGroupId?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  DistributionConfig?: {
+    CallerReference?: string | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    DefaultRootObject?: string | null,
+    Origins?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          DomainName?: string | null,
+          OriginPath?: string | null,
+          CustomHeaders?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                HeaderName?: string | null,
+                HeaderValue?: string | null
+              } | null
+            )[] | null
+          } | null,
+          S3OriginConfig?: {
+            OriginAccessIdentity?: string | null,
+            OriginReadTimeout?: number | null
+          } | null,
+          CustomOriginConfig?: {
+            HTTPPort?: number | null,
+            HTTPSPort?: number | null,
+            OriginProtocolPolicy?: string | null,
+            OriginSslProtocols?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            IpAddressType?: string | null,
+            OriginMtlsConfig?: {
+              ClientCertificateArn?: string | null
+            } | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          VpcOriginConfig?: {
+            VpcOriginId?: string | null,
+            OwnerAccountId?: string | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          ConnectionAttempts?: number | null,
+          ConnectionTimeout?: number | null,
+          ResponseCompletionTimeout?: number | null,
+          OriginShield?: {
+            Enabled?: boolean | null,
+            OriginShieldRegion?: string | null
+          } | null,
+          OriginAccessControlId?: string | null
+        } | null
+      )[] | null
+    } | null,
+    OriginGroups?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          FailoverCriteria?: {
+            StatusCodes?: {
+              Quantity?: number | null,
+              Items?: (number | null)[] | null
+            } | null
+          } | null,
+          Members?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                OriginId?: string | null
+              } | null
+            )[] | null
+          } | null,
+          SelectionCriteria?: string | null
+        } | null
+      )[] | null
+    } | null,
+    DefaultCacheBehavior?: {
+      TargetOriginId?: string | null,
+      TrustedSigners?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      TrustedKeyGroups?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      ViewerProtocolPolicy?: string | null,
+      AllowedMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null,
+        CachedMethods?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      SmoothStreaming?: boolean | null,
+      Compress?: boolean | null,
+      LambdaFunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            LambdaFunctionARN?: string | null,
+            EventType?: string | null,
+            IncludeBody?: boolean | null
+          } | null
+        )[] | null
+      } | null,
+      FunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            FunctionARN?: string | null,
+            EventType?: string | null
+          } | null
+        )[] | null
+      } | null,
+      FieldLevelEncryptionId?: string | null,
+      RealtimeLogConfigArn?: string | null,
+      CachePolicyId?: string | null,
+      OriginRequestPolicyId?: string | null,
+      ResponseHeadersPolicyId?: string | null,
+      GrpcConfig?: {
+        Enabled?: boolean | null
+      } | null,
+      ForwardedValues?: {
+        QueryString?: boolean | null,
+        Cookies?: {
+          Forward?: string | null,
+          WhitelistedNames?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        QueryStringCacheKeys?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      MinTTL?: number | null,
+      DefaultTTL?: number | null,
+      MaxTTL?: number | null
+    } | null,
+    CacheBehaviors?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PathPattern?: string | null,
+          TargetOriginId?: string | null,
+          TrustedSigners?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          TrustedKeyGroups?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          ViewerProtocolPolicy?: string | null,
+          AllowedMethods?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null,
+            CachedMethods?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          SmoothStreaming?: boolean | null,
+          Compress?: boolean | null,
+          LambdaFunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                LambdaFunctionARN?: string | null,
+                EventType?: string | null,
+                IncludeBody?: boolean | null
+              } | null
+            )[] | null
+          } | null,
+          FunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                FunctionARN?: string | null,
+                EventType?: string | null
+              } | null
+            )[] | null
+          } | null,
+          FieldLevelEncryptionId?: string | null,
+          RealtimeLogConfigArn?: string | null,
+          CachePolicyId?: string | null,
+          OriginRequestPolicyId?: string | null,
+          ResponseHeadersPolicyId?: string | null,
+          GrpcConfig?: {
+            Enabled?: boolean | null
+          } | null,
+          ForwardedValues?: {
+            QueryString?: boolean | null,
+            Cookies?: {
+              Forward?: string | null,
+              WhitelistedNames?: {
+                Quantity?: number | null,
+                Items?: (string | null)[] | null
+              } | null
+            } | null,
+            Headers?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            QueryStringCacheKeys?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          MinTTL?: number | null,
+          DefaultTTL?: number | null,
+          MaxTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    CustomErrorResponses?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          ErrorCode?: number | null,
+          ResponsePagePath?: string | null,
+          ResponseCode?: string | null,
+          ErrorCachingMinTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      IncludeCookies?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null,
+    ViewerCertificate?: {
+      CloudFrontDefaultCertificate?: boolean | null,
+      IAMCertificateId?: string | null,
+      ACMCertificateArn?: string | null,
+      SSLSupportMethod?: string | null,
+      MinimumProtocolVersion?: string | null,
+      Certificate?: string | null,
+      CertificateSource?: string | null
+    } | null,
+    Restrictions?: {
+      GeoRestriction?: {
+        RestrictionType?: string | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    WebACLId?: string | null,
+    HttpVersion?: string | null,
+    IsIPV6Enabled?: boolean | null,
+    ContinuousDeploymentPolicyId?: string | null,
+    Staging?: boolean | null,
+    AnycastIpListId?: string | null,
+    TenantConfig?: {
+      ParameterDefinitions?: (
+        {
+          Name?: string | null,
+          Definition?: {
+            StringSchema?: {
+              Comment?: string | null,
+              DefaultValue?: string | null,
+              Required?: boolean | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ConnectionMode?: string | null,
+    ViewerMtlsConfig?: {
+      Mode?: string | null,
+      TrustStoreConfig?: {
+        TrustStoreId?: string | null,
+        AdvertiseTrustStoreCaNames?: boolean | null,
+        IgnoreCertificateExpiry?: boolean | null
+      } | null
+    } | null,
+    ConnectionFunctionAssociation?: {
+      Id?: string | null
+    } | null,
+    CacheTagConfig?: {
+      HeaderName?: string | null
+    } | null
+  } | null,
+  AliasICPRecordals?: (
+    {
+      CNAME?: string | null,
+      ICPRecordalStatus?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDistributionTenant
+
+`cloudfront.createDistributionTenant`
+
+Creates a distribution tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createDistributionTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The ID of the multi-tenant distribution to use for creating the distribution tenant. |
+| `Name` | `string` | Yes | The name of the distribution tenant. Enter a friendly identifier that is unique within your Amazon Web Services account. |
+| `Domains` | `object[]` | Yes | The domains associated with the distribution tenant. You must specify at least one domain in the request. |
+| `Tags` | `object` | No | — |
+| `Customizations` | `object` | No | Customizations for the distribution tenant. For each distribution tenant, you can specify the geographic restrictions, and the Amazon Resource Names (… |
+| `Parameters` | `object[]` | No | A list of parameter values to add to the resource. A parameter is specified as a key-value pair. |
+| `ConnectionGroupId` | `string` | No | The ID of the connection group to associate with the distribution tenant. |
+| `ManagedCertificateRequest` | `object` | No | The configuration for the CloudFront managed ACM certificate request. |
+| `Enabled` | `boolean` | No | Indicates whether the distribution tenant should be enabled when created. |
+| `OnDomainTakeover` | `string` | No | Specifies whether CloudFront moves a domain in this request to this distribution tenant when the domain is already associated with another standard di… One of: allow, reject. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Domains full type">
+
+```text
+{
+  Domain: string,
+  ServeOn?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="Customizations full type">
+
+```text
+{
+  WebAcl?: {
+    Action: string,
+    Arn?: string
+  },
+  Certificate?: {
+    Arn: string
+  },
+  GeoRestrictions?: {
+    RestrictionType: string,
+    Locations?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Parameters full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ManagedCertificateRequest full type">
+
+```text
+{
+  ValidationTokenHost: string,
+  PrimaryDomainName?: string,
+  CertificateTransparencyLoggingPreference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionTenant` | `object \| null` | No | The distribution tenant that you created. |
+| `ETag` | `string \| null` | No | The current version of the distribution tenant. |
+
+<AccordionGroup>
+<Accordion title="DistributionTenant full type">
+
+```text
+{
+  Id?: string | null,
+  DistributionId?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  Domains?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      ServeOn?: string | null
+    } | null
+  )[] | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Customizations?: {
+    WebAcl?: {
+      Action?: string | null,
+      Arn?: string | null
+    } | null,
+    Certificate?: {
+      Arn?: string | null
+    } | null,
+    GeoRestrictions?: {
+      RestrictionType?: string | null,
+      Locations?: (string | null)[] | null
+    } | null
+  } | null,
+  Parameters?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ConnectionGroupId?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Enabled?: boolean | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDistributionWithTags
+
+`cloudfront.createDistributionWithTags`
+
+Create a new distribution with tags. This API operation requires the following IAM permissions: CreateDistribution TagResource
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createDistributionWithTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionConfigWithTags` | `object` | Yes | The distribution's configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DistributionConfigWithTags full type">
+
+```text
+{
+  DistributionConfig: {
+    CallerReference: string,
+    Aliases?: {
+      Quantity: number,
+      Items?: string[]
+    },
+    DefaultRootObject?: string,
+    Origins: {
+      Quantity: number,
+      Items: {
+        Id: string,
+        DomainName: string,
+        OriginPath?: string,
+        CustomHeaders?: {
+          Quantity: number,
+          Items?: {
+            HeaderName: string,
+            HeaderValue: string
+          }[]
+        },
+        S3OriginConfig?: {
+          OriginAccessIdentity?: string,
+          OriginReadTimeout?: number
+        },
+        CustomOriginConfig?: {
+          HTTPPort: number,
+          HTTPSPort: number,
+          OriginProtocolPolicy: string,
+          OriginSslProtocols?: {
+            Quantity: number,
+            Items: string[]
+          },
+          OriginReadTimeout?: number,
+          OriginKeepaliveTimeout?: number,
+          IpAddressType?: string,
+          OriginMtlsConfig?: {
+            ClientCertificateArn: string
+          },
+          OriginHttpVersion?: string
+        },
+        VpcOriginConfig?: {
+          VpcOriginId: string,
+          OwnerAccountId?: string,
+          OriginReadTimeout?: number,
+          OriginKeepaliveTimeout?: number,
+          OriginHttpVersion?: string
+        },
+        ConnectionAttempts?: number,
+        ConnectionTimeout?: number,
+        ResponseCompletionTimeout?: number,
+        OriginShield?: {
+          Enabled: boolean,
+          OriginShieldRegion?: string
+        },
+        OriginAccessControlId?: string
+      }[]
+    },
+    OriginGroups?: {
+      Quantity: number,
+      Items?: {
+        Id: string,
+        FailoverCriteria: {
+          StatusCodes: {
+            Quantity: number,
+            Items: number[]
+          }
+        },
+        Members: {
+          Quantity: number,
+          Items: {
+            OriginId: string
+          }[]
+        },
+        SelectionCriteria?: string
+      }[]
+    },
+    DefaultCacheBehavior: {
+      TargetOriginId: string,
+      TrustedSigners?: {
+        Enabled: boolean,
+        Quantity: number,
+        Items?: string[]
+      },
+      TrustedKeyGroups?: {
+        Enabled: boolean,
+        Quantity: number,
+        Items?: string[]
+      },
+      ViewerProtocolPolicy: string,
+      AllowedMethods?: {
+        Quantity: number,
+        Items: string[],
+        CachedMethods?: {
+          Quantity: number,
+          Items: string[]
+        }
+      },
+      SmoothStreaming?: boolean,
+      Compress?: boolean,
+      LambdaFunctionAssociations?: {
+        Quantity: number,
+        Items?: {
+          LambdaFunctionARN: string,
+          EventType: string,
+          IncludeBody?: boolean
+        }[]
+      },
+      FunctionAssociations?: {
+        Quantity: number,
+        Items?: {
+          FunctionARN: string,
+          EventType: string
+        }[]
+      },
+      FieldLevelEncryptionId?: string,
+      RealtimeLogConfigArn?: string,
+      CachePolicyId?: string,
+      OriginRequestPolicyId?: string,
+      ResponseHeadersPolicyId?: string,
+      GrpcConfig?: {
+        Enabled: boolean
+      },
+      ForwardedValues?: {
+        QueryString: boolean,
+        Cookies: {
+          Forward: string,
+          WhitelistedNames?: {
+            Quantity: number,
+            Items?: string[]
+          }
+        },
+        Headers?: {
+          Quantity: number,
+          Items?: string[]
+        },
+        QueryStringCacheKeys?: {
+          Quantity: number,
+          Items?: string[]
+        }
+      },
+      MinTTL?: number,
+      DefaultTTL?: number,
+      MaxTTL?: number
+    },
+    CacheBehaviors?: {
+      Quantity: number,
+      Items?: {
+        PathPattern: string,
+        TargetOriginId: string,
+        TrustedSigners?: {
+          Enabled: boolean,
+          Quantity: number,
+          Items?: string[]
+        },
+        TrustedKeyGroups?: {
+          Enabled: boolean,
+          Quantity: number,
+          Items?: string[]
+        },
+        ViewerProtocolPolicy: string,
+        AllowedMethods?: {
+          Quantity: number,
+          Items: string[],
+          CachedMethods?: {
+            Quantity: number,
+            Items: string[]
+          }
+        },
+        SmoothStreaming?: boolean,
+        Compress?: boolean,
+        LambdaFunctionAssociations?: {
+          Quantity: number,
+          Items?: {
+            LambdaFunctionARN: string,
+            EventType: string,
+            IncludeBody?: boolean
+          }[]
+        },
+        FunctionAssociations?: {
+          Quantity: number,
+          Items?: {
+            FunctionARN: string,
+            EventType: string
+          }[]
+        },
+        FieldLevelEncryptionId?: string,
+        RealtimeLogConfigArn?: string,
+        CachePolicyId?: string,
+        OriginRequestPolicyId?: string,
+        ResponseHeadersPolicyId?: string,
+        GrpcConfig?: {
+          Enabled: boolean
+        },
+        ForwardedValues?: {
+          QueryString: boolean,
+          Cookies: {
+            Forward: string,
+            WhitelistedNames?: {
+              Quantity: number,
+              Items?: string[]
+            }
+          },
+          Headers?: {
+            Quantity: number,
+            Items?: string[]
+          },
+          QueryStringCacheKeys?: {
+            Quantity: number,
+            Items?: string[]
+          }
+        },
+        MinTTL?: number,
+        DefaultTTL?: number,
+        MaxTTL?: number
+      }[]
+    },
+    CustomErrorResponses?: {
+      Quantity: number,
+      Items?: {
+        ErrorCode: number,
+        ResponsePagePath?: string,
+        ResponseCode?: string,
+        ErrorCachingMinTTL?: number
+      }[]
+    },
+    Comment: string,
+    Logging?: {
+      Enabled?: boolean,
+      IncludeCookies?: boolean,
+      Bucket?: string,
+      Prefix?: string
+    },
+    PriceClass?: string,
+    Enabled: boolean,
+    ViewerCertificate?: {
+      CloudFrontDefaultCertificate?: boolean,
+      IAMCertificateId?: string,
+      ACMCertificateArn?: string,
+      SSLSupportMethod?: string,
+      MinimumProtocolVersion?: string,
+      Certificate?: string,
+      CertificateSource?: string
+    },
+    Restrictions?: {
+      GeoRestriction: {
+        RestrictionType: string,
+        Quantity: number,
+        Items?: string[]
+      }
+    },
+    WebACLId?: string,
+    HttpVersion?: string,
+    IsIPV6Enabled?: boolean,
+    ContinuousDeploymentPolicyId?: string,
+    Staging?: boolean,
+    AnycastIpListId?: string,
+    TenantConfig?: {
+      ParameterDefinitions?: {
+        Name: string,
+        Definition: {
+          StringSchema?: {
+            Comment?: string,
+            DefaultValue?: string,
+            Required: boolean
+          }
+        }
+      }[]
+    },
+    ConnectionMode?: string,
+    ViewerMtlsConfig?: {
+      Mode?: string,
+      TrustStoreConfig?: {
+        TrustStoreId: string,
+        AdvertiseTrustStoreCaNames?: boolean,
+        IgnoreCertificateExpiry?: boolean
+      }
+    },
+    ConnectionFunctionAssociation?: {
+      Id: string
+    },
+    CacheTagConfig?: {
+      HeaderName: string
+    }
+  },
+  Tags: {
+    Items?: {
+      Key: string,
+      Value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Distribution` | `object \| null` | No | The distribution's information. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new distribution resource just created. |
+| `ETag` | `string \| null` | No | The current version of the distribution created. |
+
+<AccordionGroup>
+<Accordion title="Distribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  InProgressInvalidationBatches?: number | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  ActiveTrustedKeyGroups?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        KeyGroupId?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  DistributionConfig?: {
+    CallerReference?: string | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    DefaultRootObject?: string | null,
+    Origins?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          DomainName?: string | null,
+          OriginPath?: string | null,
+          CustomHeaders?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                HeaderName?: string | null,
+                HeaderValue?: string | null
+              } | null
+            )[] | null
+          } | null,
+          S3OriginConfig?: {
+            OriginAccessIdentity?: string | null,
+            OriginReadTimeout?: number | null
+          } | null,
+          CustomOriginConfig?: {
+            HTTPPort?: number | null,
+            HTTPSPort?: number | null,
+            OriginProtocolPolicy?: string | null,
+            OriginSslProtocols?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            IpAddressType?: string | null,
+            OriginMtlsConfig?: {
+              ClientCertificateArn?: string | null
+            } | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          VpcOriginConfig?: {
+            VpcOriginId?: string | null,
+            OwnerAccountId?: string | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          ConnectionAttempts?: number | null,
+          ConnectionTimeout?: number | null,
+          ResponseCompletionTimeout?: number | null,
+          OriginShield?: {
+            Enabled?: boolean | null,
+            OriginShieldRegion?: string | null
+          } | null,
+          OriginAccessControlId?: string | null
+        } | null
+      )[] | null
+    } | null,
+    OriginGroups?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          FailoverCriteria?: {
+            StatusCodes?: {
+              Quantity?: number | null,
+              Items?: (number | null)[] | null
+            } | null
+          } | null,
+          Members?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                OriginId?: string | null
+              } | null
+            )[] | null
+          } | null,
+          SelectionCriteria?: string | null
+        } | null
+      )[] | null
+    } | null,
+    DefaultCacheBehavior?: {
+      TargetOriginId?: string | null,
+      TrustedSigners?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      TrustedKeyGroups?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      ViewerProtocolPolicy?: string | null,
+      AllowedMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null,
+        CachedMethods?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      SmoothStreaming?: boolean | null,
+      Compress?: boolean | null,
+      LambdaFunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            LambdaFunctionARN?: string | null,
+            EventType?: string | null,
+            IncludeBody?: boolean | null
+          } | null
+        )[] | null
+      } | null,
+      FunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            FunctionARN?: string | null,
+            EventType?: string | null
+          } | null
+        )[] | null
+      } | null,
+      FieldLevelEncryptionId?: string | null,
+      RealtimeLogConfigArn?: string | null,
+      CachePolicyId?: string | null,
+      OriginRequestPolicyId?: string | null,
+      ResponseHeadersPolicyId?: string | null,
+      GrpcConfig?: {
+        Enabled?: boolean | null
+      } | null,
+      ForwardedValues?: {
+        QueryString?: boolean | null,
+        Cookies?: {
+          Forward?: string | null,
+          WhitelistedNames?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        QueryStringCacheKeys?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      MinTTL?: number | null,
+      DefaultTTL?: number | null,
+      MaxTTL?: number | null
+    } | null,
+    CacheBehaviors?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PathPattern?: string | null,
+          TargetOriginId?: string | null,
+          TrustedSigners?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          TrustedKeyGroups?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          ViewerProtocolPolicy?: string | null,
+          AllowedMethods?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null,
+            CachedMethods?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          SmoothStreaming?: boolean | null,
+          Compress?: boolean | null,
+          LambdaFunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                LambdaFunctionARN?: string | null,
+                EventType?: string | null,
+                IncludeBody?: boolean | null
+              } | null
+            )[] | null
+          } | null,
+          FunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                FunctionARN?: string | null,
+                EventType?: string | null
+              } | null
+            )[] | null
+          } | null,
+          FieldLevelEncryptionId?: string | null,
+          RealtimeLogConfigArn?: string | null,
+          CachePolicyId?: string | null,
+          OriginRequestPolicyId?: string | null,
+          ResponseHeadersPolicyId?: string | null,
+          GrpcConfig?: {
+            Enabled?: boolean | null
+          } | null,
+          ForwardedValues?: {
+            QueryString?: boolean | null,
+            Cookies?: {
+              Forward?: string | null,
+              WhitelistedNames?: {
+                Quantity?: number | null,
+                Items?: (string | null)[] | null
+              } | null
+            } | null,
+            Headers?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            QueryStringCacheKeys?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          MinTTL?: number | null,
+          DefaultTTL?: number | null,
+          MaxTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    CustomErrorResponses?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          ErrorCode?: number | null,
+          ResponsePagePath?: string | null,
+          ResponseCode?: string | null,
+          ErrorCachingMinTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      IncludeCookies?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null,
+    ViewerCertificate?: {
+      CloudFrontDefaultCertificate?: boolean | null,
+      IAMCertificateId?: string | null,
+      ACMCertificateArn?: string | null,
+      SSLSupportMethod?: string | null,
+      MinimumProtocolVersion?: string | null,
+      Certificate?: string | null,
+      CertificateSource?: string | null
+    } | null,
+    Restrictions?: {
+      GeoRestriction?: {
+        RestrictionType?: string | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    WebACLId?: string | null,
+    HttpVersion?: string | null,
+    IsIPV6Enabled?: boolean | null,
+    ContinuousDeploymentPolicyId?: string | null,
+    Staging?: boolean | null,
+    AnycastIpListId?: string | null,
+    TenantConfig?: {
+      ParameterDefinitions?: (
+        {
+          Name?: string | null,
+          Definition?: {
+            StringSchema?: {
+              Comment?: string | null,
+              DefaultValue?: string | null,
+              Required?: boolean | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ConnectionMode?: string | null,
+    ViewerMtlsConfig?: {
+      Mode?: string | null,
+      TrustStoreConfig?: {
+        TrustStoreId?: string | null,
+        AdvertiseTrustStoreCaNames?: boolean | null,
+        IgnoreCertificateExpiry?: boolean | null
+      } | null
+    } | null,
+    ConnectionFunctionAssociation?: {
+      Id?: string | null
+    } | null,
+    CacheTagConfig?: {
+      HeaderName?: string | null
+    } | null
+  } | null,
+  AliasICPRecordals?: (
+    {
+      CNAME?: string | null,
+      ICPRecordalStatus?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFieldLevelEncryptionConfig
+
+`cloudfront.createFieldLevelEncryptionConfig`
+
+Create a new field-level encryption configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createFieldLevelEncryptionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionConfig` | `object` | Yes | The request to create a new field-level encryption configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionConfig full type">
+
+```text
+{
+  CallerReference: string,
+  Comment?: string,
+  QueryArgProfileConfig?: {
+    ForwardWhenQueryArgProfileIsUnknown: boolean,
+    QueryArgProfiles?: {
+      Quantity: number,
+      Items?: {
+        QueryArg: string,
+        ProfileId: string
+      }[]
+    }
+  },
+  ContentTypeProfileConfig?: {
+    ForwardWhenContentTypeIsUnknown: boolean,
+    ContentTypeProfiles?: {
+      Quantity: number,
+      Items?: {
+        Format: string,
+        ProfileId?: string,
+        ContentType: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryption` | `object \| null` | No | Returned when you create a new field-level encryption configuration. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new configuration resource just created. |
+| `ETag` | `string \| null` | No | The current version of the field level encryption configuration. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryption full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  FieldLevelEncryptionConfig?: {
+    CallerReference?: string | null,
+    Comment?: string | null,
+    QueryArgProfileConfig?: {
+      ForwardWhenQueryArgProfileIsUnknown?: boolean | null,
+      QueryArgProfiles?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            QueryArg?: string | null,
+            ProfileId?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    ContentTypeProfileConfig?: {
+      ForwardWhenContentTypeIsUnknown?: boolean | null,
+      ContentTypeProfiles?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            Format?: string | null,
+            ProfileId?: string | null,
+            ContentType?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFieldLevelEncryptionProfile
+
+`cloudfront.createFieldLevelEncryptionProfile`
+
+Create a field-level encryption profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createFieldLevelEncryptionProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionProfileConfig` | `object` | Yes | The request to create a field-level encryption profile. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionProfileConfig full type">
+
+```text
+{
+  Name: string,
+  CallerReference: string,
+  Comment?: string,
+  EncryptionEntities: {
+    Quantity: number,
+    Items?: {
+      PublicKeyId: string,
+      ProviderId: string,
+      FieldPatterns: {
+        Quantity: number,
+        Items?: string[]
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionProfile` | `object \| null` | No | Returned when you create a new field-level encryption profile. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new profile resource just created. |
+| `ETag` | `string \| null` | No | The current version of the field level encryption profile. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionProfile full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  FieldLevelEncryptionProfileConfig?: {
+    Name?: string | null,
+    CallerReference?: string | null,
+    Comment?: string | null,
+    EncryptionEntities?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PublicKeyId?: string | null,
+          ProviderId?: string | null,
+          FieldPatterns?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFunction
+
+`cloudfront.createFunction`
+
+Creates a CloudFront function. To create a function, you provide the function code and some configuration information about the function. The response contains an Amazon Resource Name (ARN) that uniquely identifies the function. When you create a function, it's in the DEVELOPMENT stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | A name to identify the function. |
+| `FunctionConfig` | `object` | Yes | Configuration information about the function, including an optional comment and the function's runtime. |
+| `FunctionCode` | `string \| object \| custom` | Yes | The function code. For more information about writing a CloudFront function, see Writing function code for CloudFront Functions in the Amazon CloudFro… Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `Tags` | `object` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="FunctionConfig full type">
+
+```text
+{
+  Comment: string,
+  Runtime: string,
+  KeyValueStoreAssociations?: {
+    Quantity: number,
+    Items?: {
+      KeyValueStoreARN: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="FunctionCode full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionSummary` | `object \| null` | No | Contains configuration information and metadata about a CloudFront function. |
+| `Location` | `string \| null` | No | The URL of the CloudFront function. Use the URL to manage the function with the CloudFront API. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the CloudFront function. |
+
+<AccordionGroup>
+<Accordion title="FunctionSummary full type">
+
+```text
+{
+  Name?: string | null,
+  Status?: string | null,
+  FunctionConfig?: {
+    Comment?: string | null,
+    Runtime?: string | null,
+    KeyValueStoreAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          KeyValueStoreARN?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  FunctionMetadata?: {
+    FunctionARN?: string | null,
+    Stage?: string | null,
+    CreatedTime?: string | null,
+    LastModifiedTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInvalidation
+
+`cloudfront.createInvalidation`
+
+Create a new invalidation. For more information, see Invalidating files in the Amazon CloudFront Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createInvalidation({
+	DistributionId: 'E0123456789ABC',
+	InvalidationBatch: {
+		CallerReference: 'deploy-2026-12-02',
+		Paths: {
+			Quantity: 1,
+			Items: ['/*'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The distribution's id. |
+| `InvalidationBatch` | `object` | Yes | The batch information for the invalidation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InvalidationBatch full type">
+
+```text
+{
+  Paths: {
+    Quantity: number,
+    Items?: string[]
+  },
+  CallerReference: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Location` | `string \| null` | No | The fully qualified URI of the distribution and invalidation batch request, including the Invalidation ID. |
+| `Invalidation` | `object \| null` | No | The invalidation's information. |
+
+<AccordionGroup>
+<Accordion title="Invalidation full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  CreateTime?: string | null,
+  InvalidationBatch?: {
+    Paths?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    CallerReference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInvalidationForDistributionTenant
+
+`cloudfront.createInvalidationForDistributionTenant`
+
+Creates an invalidation for a distribution tenant. For more information, see Invalidating files in the Amazon CloudFront Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createInvalidationForDistributionTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution tenant. |
+| `InvalidationBatch` | `object` | Yes | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InvalidationBatch full type">
+
+```text
+{
+  Paths: {
+    Quantity: number,
+    Items?: string[]
+  },
+  CallerReference: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Location` | `string \| null` | No | The location for the invalidation. |
+| `Invalidation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Invalidation full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  CreateTime?: string | null,
+  InvalidationBatch?: {
+    Paths?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    CallerReference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createKeyGroup
+
+`cloudfront.createKeyGroup`
+
+Creates a key group that you can use with CloudFront signed URLs and signed cookies. To create a key group, you must specify at least one public key for the key group. After you create a key group, you can reference it from one or more cache behaviors.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createKeyGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyGroupConfig` | `object` | Yes | A key group configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="KeyGroupConfig full type">
+
+```text
+{
+  Name: string,
+  Items: string[],
+  Comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyGroup` | `object \| null` | No | The key group that was just created. |
+| `Location` | `string \| null` | No | The URL of the key group. |
+| `ETag` | `string \| null` | No | The identifier for this version of the key group. |
+
+<AccordionGroup>
+<Accordion title="KeyGroup full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  KeyGroupConfig?: {
+    Name?: string | null,
+    Items?: (string | null)[] | null,
+    Comment?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createKeyValueStore
+
+`cloudfront.createKeyValueStore`
+
+Specifies the key value store resource to add to your account. In your account, the key value store names must be unique. You can also import key value store data in JSON format from an S3 bucket by providing a valid ImportSource that you own.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createKeyValueStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the key value store. The minimum length is 1 character and the maximum length is 64 characters. |
+| `Comment` | `string` | No | The comment of the key value store. |
+| `ImportSource` | `object` | No | The S3 bucket that provides the source for the import. The source must be in a valid JSON format. |
+| `Tags` | `object` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ImportSource full type">
+
+```text
+{
+  SourceType: string,
+  SourceARN: string
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyValueStore` | `object \| null` | No | The resulting key value store. |
+| `ETag` | `string \| null` | No | The ETag in the resulting key value store. |
+| `Location` | `string \| null` | No | The location of the resulting key value store. |
+
+<AccordionGroup>
+<Accordion title="KeyValueStore full type">
+
+```text
+{
+  Name?: string | null,
+  Id?: string | null,
+  Comment?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMonitoringSubscription
+
+`cloudfront.createMonitoringSubscription`
+
+Enables or disables additional Amazon CloudWatch metrics for the specified CloudFront distribution. The additional metrics incur an additional cost. For more information, see Viewing additional CloudFront distribution metrics in the Amazon CloudFront Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createMonitoringSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The ID of the distribution that you are enabling metrics for. |
+| `MonitoringSubscription` | `object` | Yes | A monitoring subscription. This structure contains information about whether additional CloudWatch metrics are enabled for a given CloudFront distribu… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MonitoringSubscription full type">
+
+```text
+{
+  RealtimeMetricsSubscriptionConfig?: {
+    RealtimeMetricsSubscriptionStatus: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MonitoringSubscription` | `object \| null` | No | A monitoring subscription. This structure contains information about whether additional CloudWatch metrics are enabled for a given CloudFront distribu… |
+
+<AccordionGroup>
+<Accordion title="MonitoringSubscription full type">
+
+```text
+{
+  RealtimeMetricsSubscriptionConfig?: {
+    RealtimeMetricsSubscriptionStatus?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOriginAccessControl
+
+`cloudfront.createOriginAccessControl`
+
+Creates a new origin access control in CloudFront. After you create an origin access control, you can add it to an origin in a CloudFront distribution so that CloudFront sends authenticated (signed) requests to the origin.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createOriginAccessControl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginAccessControlConfig` | `object` | Yes | Contains the origin access control. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OriginAccessControlConfig full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  SigningProtocol: string,
+  SigningBehavior: string,
+  OriginAccessControlOriginType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginAccessControl` | `object \| null` | No | Contains an origin access control. |
+| `Location` | `string \| null` | No | The URL of the origin access control. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the origin access control. |
+
+<AccordionGroup>
+<Accordion title="OriginAccessControl full type">
+
+```text
+{
+  Id?: string | null,
+  OriginAccessControlConfig?: {
+    Name?: string | null,
+    Description?: string | null,
+    SigningProtocol?: string | null,
+    SigningBehavior?: string | null,
+    OriginAccessControlOriginType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOriginRequestPolicy
+
+`cloudfront.createOriginRequestPolicy`
+
+Creates an origin request policy. After you create an origin request policy, you can attach it to one or more cache behaviors. When it's attached to a cache behavior, the origin request policy determines the values that CloudFront includes in requests that it sends to the origin.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createOriginRequestPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginRequestPolicyConfig` | `object` | Yes | An origin request policy configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OriginRequestPolicyConfig full type">
+
+```text
+{
+  Comment?: string,
+  Name: string,
+  HeadersConfig: {
+    HeaderBehavior: string,
+    Headers?: {
+      Quantity: number,
+      Items?: string[]
+    }
+  },
+  CookiesConfig: {
+    CookieBehavior: string,
+    Cookies?: {
+      Quantity: number,
+      Items?: string[]
+    }
+  },
+  QueryStringsConfig: {
+    QueryStringBehavior: string,
+    QueryStrings?: {
+      Quantity: number,
+      Items?: string[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginRequestPolicy` | `object \| null` | No | An origin request policy. |
+| `Location` | `string \| null` | No | The fully qualified URI of the origin request policy just created. |
+| `ETag` | `string \| null` | No | The current version of the origin request policy. |
+
+<AccordionGroup>
+<Accordion title="OriginRequestPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  OriginRequestPolicyConfig?: {
+    Comment?: string | null,
+    Name?: string | null,
+    HeadersConfig?: {
+      HeaderBehavior?: string | null,
+      Headers?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    CookiesConfig?: {
+      CookieBehavior?: string | null,
+      Cookies?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    QueryStringsConfig?: {
+      QueryStringBehavior?: string | null,
+      QueryStrings?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPublicKey
+
+`cloudfront.createPublicKey`
+
+Uploads a public key to CloudFront that you can use with signed URLs and signed cookies, or with field-level encryption.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicKeyConfig` | `object` | Yes | A CloudFront public key configuration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PublicKeyConfig full type">
+
+```text
+{
+  CallerReference: string,
+  Name: string,
+  EncodedKey: string,
+  Comment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PublicKey` | `object \| null` | No | The public key. |
+| `Location` | `string \| null` | No | The URL of the public key. |
+| `ETag` | `string \| null` | No | The identifier for this version of the public key. |
+
+<AccordionGroup>
+<Accordion title="PublicKey full type">
+
+```text
+{
+  Id?: string | null,
+  CreatedTime?: string | null,
+  PublicKeyConfig?: {
+    CallerReference?: string | null,
+    Name?: string | null,
+    EncodedKey?: string | null,
+    Comment?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRealtimeLogConfig
+
+`cloudfront.createRealtimeLogConfig`
+
+Creates a real-time log configuration. After you create a real-time log configuration, you can attach it to one or more cache behaviors to send real-time log data to the specified Amazon Kinesis data stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createRealtimeLogConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EndPoints` | `object[]` | Yes | Contains information about the Amazon Kinesis data stream where you are sending real-time log data. |
+| `Fields` | `string[]` | Yes | A list of fields to include in each real-time log record. For more information about fields, see Real-time log configuration fields in the Amazon Clou… |
+| `Name` | `string` | Yes | A unique name to identify this real-time log configuration. |
+| `SamplingRate` | `number` | Yes | The sampling rate for this real-time log configuration. You can specify a whole number between 1 and 100 (inclusive) to determine the percentage of vi… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="EndPoints full type">
+
+```text
+{
+  StreamType: string,
+  KinesisStreamConfig?: {
+    RoleARN: string,
+    StreamARN: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RealtimeLogConfig` | `object \| null` | No | A real-time log configuration. |
+
+<AccordionGroup>
+<Accordion title="RealtimeLogConfig full type">
+
+```text
+{
+  ARN?: string | null,
+  Name?: string | null,
+  SamplingRate?: number | null,
+  EndPoints?: (
+    {
+      StreamType?: string | null,
+      KinesisStreamConfig?: {
+        RoleARN?: string | null,
+        StreamARN?: string | null
+      } | null
+    } | null
+  )[] | null,
+  Fields?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createResponseHeadersPolicy
+
+`cloudfront.createResponseHeadersPolicy`
+
+Creates a response headers policy. A response headers policy contains information about a set of HTTP headers. To create a response headers policy, you provide some metadata about the policy and a set of configurations that specify the headers.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createResponseHeadersPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResponseHeadersPolicyConfig` | `object` | Yes | Contains metadata about the response headers policy, and a set of configurations that specify the HTTP headers. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ResponseHeadersPolicyConfig full type">
+
+```text
+{
+  Comment?: string,
+  Name: string,
+  CorsConfig?: {
+    AccessControlAllowOrigins: {
+      Quantity: number,
+      Items: string[]
+    },
+    AccessControlAllowHeaders: {
+      Quantity: number,
+      Items: string[]
+    },
+    AccessControlAllowMethods: {
+      Quantity: number,
+      Items: string[]
+    },
+    AccessControlAllowCredentials: boolean,
+    AccessControlExposeHeaders?: {
+      Quantity: number,
+      Items?: string[]
+    },
+    AccessControlMaxAgeSec?: number,
+    OriginOverride: boolean
+  },
+  SecurityHeadersConfig?: {
+    XSSProtection?: {
+      Override: boolean,
+      Protection: boolean,
+      ModeBlock?: boolean,
+      ReportUri?: string
+    },
+    FrameOptions?: {
+      Override: boolean,
+      FrameOption: string
+    },
+    ReferrerPolicy?: {
+      Override: boolean,
+      ReferrerPolicy: string
+    },
+    ContentSecurityPolicy?: {
+      Override: boolean,
+      ContentSecurityPolicy: string
+    },
+    ContentTypeOptions?: {
+      Override: boolean
+    },
+    StrictTransportSecurity?: {
+      Override: boolean,
+      IncludeSubdomains?: boolean,
+      Preload?: boolean,
+      AccessControlMaxAgeSec: number
+    }
+  },
+  ServerTimingHeadersConfig?: {
+    Enabled: boolean,
+    SamplingRate?: number
+  },
+  CustomHeadersConfig?: {
+    Quantity: number,
+    Items?: {
+      Header: string,
+      Value: string,
+      Override: boolean
+    }[]
+  },
+  RemoveHeadersConfig?: {
+    Quantity: number,
+    Items?: {
+      Header: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResponseHeadersPolicy` | `object \| null` | No | Contains a response headers policy. |
+| `Location` | `string \| null` | No | The URL of the response headers policy. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the response headers policy. |
+
+<AccordionGroup>
+<Accordion title="ResponseHeadersPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  ResponseHeadersPolicyConfig?: {
+    Comment?: string | null,
+    Name?: string | null,
+    CorsConfig?: {
+      AccessControlAllowOrigins?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      AccessControlAllowHeaders?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      AccessControlAllowMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      AccessControlAllowCredentials?: boolean | null,
+      AccessControlExposeHeaders?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      AccessControlMaxAgeSec?: number | null,
+      OriginOverride?: boolean | null
+    } | null,
+    SecurityHeadersConfig?: {
+      XSSProtection?: {
+        Override?: boolean | null,
+        Protection?: boolean | null,
+        ModeBlock?: boolean | null,
+        ReportUri?: string | null
+      } | null,
+      FrameOptions?: {
+        Override?: boolean | null,
+        FrameOption?: string | null
+      } | null,
+      ReferrerPolicy?: {
+        Override?: boolean | null,
+        ReferrerPolicy?: string | null
+      } | null,
+      ContentSecurityPolicy?: {
+        Override?: boolean | null,
+        ContentSecurityPolicy?: string | null
+      } | null,
+      ContentTypeOptions?: {
+        Override?: boolean | null
+      } | null,
+      StrictTransportSecurity?: {
+        Override?: boolean | null,
+        IncludeSubdomains?: boolean | null,
+        Preload?: boolean | null,
+        AccessControlMaxAgeSec?: number | null
+      } | null
+    } | null,
+    ServerTimingHeadersConfig?: {
+      Enabled?: boolean | null,
+      SamplingRate?: number | null
+    } | null,
+    CustomHeadersConfig?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Header?: string | null,
+          Value?: string | null,
+          Override?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    RemoveHeadersConfig?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Header?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStreamingDistribution
+
+`cloudfront.createStreamingDistribution`
+
+This API is deprecated. Amazon CloudFront is deprecating real-time messaging protocol (RTMP) distributions on December 31, 2020. For more information, read the announcement on the Amazon CloudFront discussion forum.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createStreamingDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StreamingDistributionConfig` | `object` | Yes | The streaming distribution's configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="StreamingDistributionConfig full type">
+
+```text
+{
+  CallerReference: string,
+  S3Origin: {
+    DomainName: string,
+    OriginAccessIdentity: string
+  },
+  Aliases?: {
+    Quantity: number,
+    Items?: string[]
+  },
+  Comment: string,
+  Logging?: {
+    Enabled: boolean,
+    Bucket: string,
+    Prefix: string
+  },
+  TrustedSigners: {
+    Enabled: boolean,
+    Quantity: number,
+    Items?: string[]
+  },
+  PriceClass?: string,
+  Enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StreamingDistribution` | `object \| null` | No | The streaming distribution's information. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new streaming distribution resource just created. |
+| `ETag` | `string \| null` | No | The current version of the streaming distribution created. |
+
+<AccordionGroup>
+<Accordion title="StreamingDistribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  StreamingDistributionConfig?: {
+    CallerReference?: string | null,
+    S3Origin?: {
+      DomainName?: string | null,
+      OriginAccessIdentity?: string | null
+    } | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    TrustedSigners?: {
+      Enabled?: boolean | null,
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStreamingDistributionWithTags
+
+`cloudfront.createStreamingDistributionWithTags`
+
+This API is deprecated. Amazon CloudFront is deprecating real-time messaging protocol (RTMP) distributions on December 31, 2020. For more information, read the announcement on the Amazon CloudFront discussion forum.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createStreamingDistributionWithTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StreamingDistributionConfigWithTags` | `object` | Yes | The streaming distribution's configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="StreamingDistributionConfigWithTags full type">
+
+```text
+{
+  StreamingDistributionConfig: {
+    CallerReference: string,
+    S3Origin: {
+      DomainName: string,
+      OriginAccessIdentity: string
+    },
+    Aliases?: {
+      Quantity: number,
+      Items?: string[]
+    },
+    Comment: string,
+    Logging?: {
+      Enabled: boolean,
+      Bucket: string,
+      Prefix: string
+    },
+    TrustedSigners: {
+      Enabled: boolean,
+      Quantity: number,
+      Items?: string[]
+    },
+    PriceClass?: string,
+    Enabled: boolean
+  },
+  Tags: {
+    Items?: {
+      Key: string,
+      Value?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StreamingDistribution` | `object \| null` | No | The streaming distribution's information. |
+| `Location` | `string \| null` | No | The fully qualified URI of the new streaming distribution resource just created. |
+| `ETag` | `string \| null` | No | The current version of the distribution created. |
+
+<AccordionGroup>
+<Accordion title="StreamingDistribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  StreamingDistributionConfig?: {
+    CallerReference?: string | null,
+    S3Origin?: {
+      DomainName?: string | null,
+      OriginAccessIdentity?: string | null
+    } | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    TrustedSigners?: {
+      Enabled?: boolean | null,
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrustStore
+
+`cloudfront.createTrustStore`
+
+Creates a trust store.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createTrustStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | A name for the trust store. |
+| `CaCertificatesBundleSource` | `object` | Yes | The CA certificates bundle source for the trust store. Exactly one of: CaCertificatesBundleS3Location. |
+| `UseClientCertificateOCSPEndpoint` | `boolean` | No | A Boolean that determines whether to use the CA certificate's OCSP endpoint to check certificate revocation status. |
+| `Tags` | `object` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CaCertificatesBundleSource full type">
+
+```text
+{
+  CaCertificatesBundleS3Location?: {
+    Bucket: string,
+    Key: string,
+    Region: string,
+    Version?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrustStore` | `object \| null` | No | The trust store. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the trust store. |
+
+<AccordionGroup>
+<Accordion title="TrustStore full type">
+
+```text
+{
+  Id?: string | null,
+  Arn?: string | null,
+  Name?: string | null,
+  Status?: string | null,
+  NumberOfCaCertificates?: number | null,
+  LastModifiedTime?: string | null,
+  Reason?: string | null,
+  UseClientCertificateOCSPEndpoint?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVpcOrigin
+
+`cloudfront.createVpcOrigin`
+
+Create an Amazon CloudFront VPC origin.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudfront.createVpcOrigin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VpcOriginEndpointConfig` | `object` | Yes | The VPC origin endpoint configuration. |
+| `Tags` | `object` | No | — |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="VpcOriginEndpointConfig full type">
+
+```text
+{
+  Name: string,
+  Arn: string,
+  HTTPPort: number,
+  HTTPSPort: number,
+  OriginProtocolPolicy: string,
+  OriginSslProtocols?: {
+    Quantity: number,
+    Items: string[]
+  },
+  IpAddressType?: string
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Items?: {
+    Key: string,
+    Value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VpcOrigin` | `object \| null` | No | The VPC origin. |
+| `Location` | `string \| null` | No | The VPC origin location. |
+| `ETag` | `string \| null` | No | The VPC origin ETag. |
+
+<AccordionGroup>
+<Accordion title="VpcOrigin full type">
+
+```text
+{
+  Id?: string | null,
+  Arn?: string | null,
+  AccountId?: string | null,
+  Status?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  VpcOriginEndpointConfig?: {
+    Name?: string | null,
+    Arn?: string | null,
+    HTTPPort?: number | null,
+    HTTPSPort?: number | null,
+    OriginProtocolPolicy?: string | null,
+    OriginSslProtocols?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    IpAddressType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAnycastIpList
+
+`cloudfront.deleteAnycastIpList`
+
+Deletes an Anycast static IP list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteAnycastIpList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the Anycast static IP list. |
+| `IfMatch` | `string` | Yes | The current version (ETag value) of the Anycast static IP list that you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteCachePolicy
+
+`cloudfront.deleteCachePolicy`
+
+Deletes a cache policy. You cannot delete a cache policy if it's attached to a cache behavior. First update your distributions to remove the cache policy from all cache behaviors, then delete the cache policy. To delete a cache policy, you must provide the policy's identifier and version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteCachePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier for the cache policy that you are deleting. To get the identifier, you can use ListCachePolicies. |
+| `IfMatch` | `string` | No | The version of the cache policy that you are deleting. The version is the cache policy's ETag value, which you can get using ListCachePolicies, GetCac… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteCloudFrontOriginAccessIdentity
+
+`cloudfront.deleteCloudFrontOriginAccessIdentity`
+
+Delete an origin access identity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteCloudFrontOriginAccessIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The origin access identity's ID. |
+| `IfMatch` | `string` | No | The value of the ETag header you received from a previous GET or PUT request. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteConnectionFunction
+
+`cloudfront.deleteConnectionFunction`
+
+Deletes a connection function.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteConnectionFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The connection function's ID. |
+| `IfMatch` | `string` | Yes | The current version (ETag value) of the connection function you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteConnectionGroup
+
+`cloudfront.deleteConnectionGroup`
+
+Deletes a connection group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteConnectionGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the connection group to delete. |
+| `IfMatch` | `string` | Yes | The value of the ETag header that you received when retrieving the connection group to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteContinuousDeploymentPolicy
+
+`cloudfront.deleteContinuousDeploymentPolicy`
+
+Deletes a continuous deployment policy. You cannot delete a continuous deployment policy that's attached to a primary distribution. First update your distribution to remove the continuous deployment policy, then you can delete the policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteContinuousDeploymentPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the continuous deployment policy that you are deleting. |
+| `IfMatch` | `string` | No | The current version (ETag value) of the continuous deployment policy that you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDistribution
+
+`cloudfront.deleteDistribution`
+
+Delete a distribution. Before you can delete a distribution, you must disable it, which requires permission to update the distribution. Once deleted, a distribution cannot be recovered.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The distribution ID. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when you disabled the distribution. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDistributionTenant
+
+`cloudfront.deleteDistributionTenant`
+
+Deletes a distribution tenant. If you use this API operation to delete a distribution tenant that is currently enabled, the request will fail. To delete a distribution tenant, you must first disable the distribution tenant by using the UpdateDistributionTenant API operation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteDistributionTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution tenant to delete. |
+| `IfMatch` | `string` | Yes | The value of the ETag header that you received when retrieving the distribution tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteFieldLevelEncryptionConfig
+
+`cloudfront.deleteFieldLevelEncryptionConfig`
+
+Remove a field-level encryption configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteFieldLevelEncryptionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the configuration you want to delete from CloudFront. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when retrieving the configuration identity to delete. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteFieldLevelEncryptionProfile
+
+`cloudfront.deleteFieldLevelEncryptionProfile`
+
+Remove a field-level encryption profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteFieldLevelEncryptionProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Request the ID of the profile you want to delete from CloudFront. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when retrieving the profile to delete. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteFunction
+
+`cloudfront.deleteFunction`
+
+Deletes a CloudFront function. You cannot delete a function if it's associated with a cache behavior. First, update your distributions to remove the function association from all cache behaviors, then delete the function.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the function that you are deleting. |
+| `IfMatch` | `string` | Yes | The current version (ETag value) of the function that you are deleting, which you can get using DescribeFunction. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteKeyGroup
+
+`cloudfront.deleteKeyGroup`
+
+Deletes a key group. You cannot delete a key group that is referenced in a cache behavior. First update your distributions to remove the key group from all cache behaviors, then delete the key group. To delete a key group, you must provide the key group's identifier and version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteKeyGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the key group that you are deleting. To get the identifier, use ListKeyGroups. |
+| `IfMatch` | `string` | No | The version of the key group that you are deleting. The version is the key group's ETag value. To get the ETag, use GetKeyGroup or GetKeyGroupConfig. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteKeyValueStore
+
+`cloudfront.deleteKeyValueStore`
+
+Specifies the key value store to delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteKeyValueStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the key value store. |
+| `IfMatch` | `string` | Yes | The key value store to delete, if a match occurs. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMonitoringSubscription
+
+`cloudfront.deleteMonitoringSubscription`
+
+Disables additional CloudWatch metrics for the specified CloudFront distribution.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteMonitoringSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The ID of the distribution that you are disabling metrics for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOriginAccessControl
+
+`cloudfront.deleteOriginAccessControl`
+
+Deletes a CloudFront origin access control. You cannot delete an origin access control if it's in use. First, update all distributions to remove the origin access control from all origins, then delete the origin access control.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteOriginAccessControl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier of the origin access control that you are deleting. |
+| `IfMatch` | `string` | No | The current version (ETag value) of the origin access control that you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOriginRequestPolicy
+
+`cloudfront.deleteOriginRequestPolicy`
+
+Deletes an origin request policy. You cannot delete an origin request policy if it's attached to any cache behaviors. First update your distributions to remove the origin request policy from all cache behaviors, then delete the origin request policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteOriginRequestPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier for the origin request policy that you are deleting. To get the identifier, you can use ListOriginRequestPolicies. |
+| `IfMatch` | `string` | No | The version of the origin request policy that you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deletePublicKey
+
+`cloudfront.deletePublicKey`
+
+Remove a public key you previously added to CloudFront.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deletePublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the public key you want to remove from CloudFront. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when retrieving the public key identity to delete. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRealtimeLogConfig
+
+`cloudfront.deleteRealtimeLogConfig`
+
+Deletes a real-time log configuration. You cannot delete a real-time log configuration if it's attached to a cache behavior. First update your distributions to remove the real-time log configuration from all cache behaviors, then delete the real-time log configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteRealtimeLogConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | The name of the real-time log configuration to delete. |
+| `ARN` | `string` | No | The Amazon Resource Name (ARN) of the real-time log configuration to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteResourcePolicy
+
+`cloudfront.deleteResourcePolicy`
+
+Deletes the resource policy attached to the CloudFront resource.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the CloudFront resource for which the resource policy should be deleted. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteResponseHeadersPolicy
+
+`cloudfront.deleteResponseHeadersPolicy`
+
+Deletes a response headers policy. You cannot delete a response headers policy if it's attached to a cache behavior. First update your distributions to remove the response headers policy from all cache behaviors, then delete the response headers policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteResponseHeadersPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier for the response headers policy that you are deleting. To get the identifier, you can use ListResponseHeadersPolicies. |
+| `IfMatch` | `string` | No | The version of the response headers policy that you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteStreamingDistribution
+
+`cloudfront.deleteStreamingDistribution`
+
+Delete a streaming distribution. To delete an RTMP distribution using the CloudFront API, perform the following steps. To delete an RTMP distribution using the CloudFront API : Disable the RTMP distribution.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteStreamingDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The distribution ID. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when you disabled the streaming distribution. For example: E2QWRUHAPOMQZL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTrustStore
+
+`cloudfront.deleteTrustStore`
+
+Deletes a trust store.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteTrustStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The trust store's ID. |
+| `IfMatch` | `string` | Yes | The current version (ETag value) of the trust store you are deleting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteVpcOrigin
+
+`cloudfront.deleteVpcOrigin`
+
+Delete an Amazon CloudFront VPC origin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudfront.deleteVpcOrigin({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The VPC origin ID. |
+| `IfMatch` | `string` | Yes | The version identifier of the VPC origin to delete. This is the ETag value returned in the response to GetVpcOrigin . |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VpcOrigin` | `object \| null` | No | The VPC origin. |
+| `ETag` | `string \| null` | No | The VPC origin ETag. |
+
+<AccordionGroup>
+<Accordion title="VpcOrigin full type">
+
+```text
+{
+  Id?: string | null,
+  Arn?: string | null,
+  AccountId?: string | null,
+  Status?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  VpcOriginEndpointConfig?: {
+    Name?: string | null,
+    Arn?: string | null,
+    HTTPPort?: number | null,
+    HTTPSPort?: number | null,
+    OriginProtocolPolicy?: string | null,
+    OriginSslProtocols?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    IpAddressType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeConnectionFunction
+
+`cloudfront.describeConnectionFunction`
+
+Describes a connection function.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.describeConnectionFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Identifier` | `string` | Yes | The connection function's identifier. |
+| `Stage` | `string` | No | The connection function's stage. One of: DEVELOPMENT, LIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionFunctionSummary` | `object \| null` | No | The connection function's summary. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the connection function. |
+
+<AccordionGroup>
+<Accordion title="ConnectionFunctionSummary full type">
+
+```text
+{
+  Name?: string | null,
+  Id?: string | null,
+  ConnectionFunctionConfig?: {
+    Comment?: string | null,
+    Runtime?: string | null,
+    KeyValueStoreAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          KeyValueStoreARN?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  ConnectionFunctionArn?: string | null,
+  Status?: string | null,
+  Stage?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeFunction
+
+`cloudfront.describeFunction`
+
+Gets configuration information and metadata about a CloudFront function, but not the function's code. To get a function's code, use GetFunction. To get configuration information and metadata about a function, you must provide the function's name and stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.describeFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the function that you are getting information about. |
+| `Stage` | `string` | No | The function's stage, either DEVELOPMENT or LIVE. One of: DEVELOPMENT, LIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionSummary` | `object \| null` | No | Contains configuration information and metadata about a CloudFront function. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the CloudFront function. |
+
+<AccordionGroup>
+<Accordion title="FunctionSummary full type">
+
+```text
+{
+  Name?: string | null,
+  Status?: string | null,
+  FunctionConfig?: {
+    Comment?: string | null,
+    Runtime?: string | null,
+    KeyValueStoreAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          KeyValueStoreARN?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  FunctionMetadata?: {
+    FunctionARN?: string | null,
+    Stage?: string | null,
+    CreatedTime?: string | null,
+    LastModifiedTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeKeyValueStore
+
+`cloudfront.describeKeyValueStore`
+
+Specifies the key value store and its configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.describeKeyValueStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the key value store. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyValueStore` | `object \| null` | No | The resulting key value store. |
+| `ETag` | `string \| null` | No | The ETag of the resulting key value store. |
+
+<AccordionGroup>
+<Accordion title="KeyValueStore full type">
+
+```text
+{
+  Name?: string | null,
+  Id?: string | null,
+  Comment?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateDistributionTenantWebACL
+
+`cloudfront.disassociateDistributionTenantWebACL`
+
+Disassociates a distribution tenant from the WAF web ACL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudfront.disassociateDistributionTenantWebACL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution tenant. |
+| `IfMatch` | `string` | No | The current version of the distribution tenant that you're disassociating from the WAF web ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the distribution tenant. |
+| `ETag` | `string \| null` | No | The current version of the distribution tenant. |
+
+
+
+---
+
+## disassociateDistributionWebACL
+
+`cloudfront.disassociateDistributionWebACL`
+
+Disassociates a distribution from the WAF web ACL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudfront.disassociateDistributionWebACL({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the distribution. |
+| `IfMatch` | `string` | No | The value of the ETag header that you received when retrieving the distribution that you're disassociating from the WAF web ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the distribution. |
+| `ETag` | `string \| null` | No | The current version of the distribution. |
+
+
+
+---
+
+## getAnycastIpList
+
+`cloudfront.getAnycastIpList`
+
+Gets an Anycast static IP list.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getAnycastIpList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the Anycast static IP list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnycastIpList` | `object \| null` | No | The Anycast static IP list details. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the Anycast static IP list. |
+
+<AccordionGroup>
+<Accordion title="AnycastIpList full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Status?: string | null,
+  Arn?: string | null,
+  IpAddressType?: string | null,
+  IpamConfig?: {
+    Quantity?: number | null,
+    IpamCidrConfigs?: (
+      {
+        Cidr?: string | null,
+        IpamPoolArn?: string | null,
+        AnycastIp?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null
+  } | null,
+  AnycastIps?: (string | null)[] | null,
+  IpCount?: number | null,
+  LastModifiedTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCachePolicy
+
+`cloudfront.getCachePolicy`
+
+Gets a cache policy, including the following metadata: The policy's identifier. The date and time when the policy was last modified. To get a cache policy, you must provide the policy's identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getCachePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier for the cache policy. If the cache policy is attached to a distribution's cache behavior, you can get the policy's identifier us… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CachePolicy` | `object \| null` | No | The cache policy. |
+| `ETag` | `string \| null` | No | The current version of the cache policy. |
+
+<AccordionGroup>
+<Accordion title="CachePolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  CachePolicyConfig?: {
+    Comment?: string | null,
+    Name?: string | null,
+    DefaultTTL?: number | null,
+    MaxTTL?: number | null,
+    MinTTL?: number | null,
+    ParametersInCacheKeyAndForwardedToOrigin?: {
+      EnableAcceptEncodingGzip?: boolean | null,
+      EnableAcceptEncodingBrotli?: boolean | null,
+      HeadersConfig?: {
+        HeaderBehavior?: string | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      CookiesConfig?: {
+        CookieBehavior?: string | null,
+        Cookies?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      QueryStringsConfig?: {
+        QueryStringBehavior?: string | null,
+        QueryStrings?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCachePolicyConfig
+
+`cloudfront.getCachePolicyConfig`
+
+Gets a cache policy configuration. To get a cache policy configuration, you must provide the policy's identifier. If the cache policy is attached to a distribution's cache behavior, you can get the policy's identifier using ListDistributions or GetDistribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getCachePolicyConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier for the cache policy. If the cache policy is attached to a distribution's cache behavior, you can get the policy's identifier us… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CachePolicyConfig` | `object \| null` | No | The cache policy configuration. |
+| `ETag` | `string \| null` | No | The current version of the cache policy. |
+
+<AccordionGroup>
+<Accordion title="CachePolicyConfig full type">
+
+```text
+{
+  Comment?: string | null,
+  Name?: string | null,
+  DefaultTTL?: number | null,
+  MaxTTL?: number | null,
+  MinTTL?: number | null,
+  ParametersInCacheKeyAndForwardedToOrigin?: {
+    EnableAcceptEncodingGzip?: boolean | null,
+    EnableAcceptEncodingBrotli?: boolean | null,
+    HeadersConfig?: {
+      HeaderBehavior?: string | null,
+      Headers?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    CookiesConfig?: {
+      CookieBehavior?: string | null,
+      Cookies?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    QueryStringsConfig?: {
+      QueryStringBehavior?: string | null,
+      QueryStrings?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCloudFrontOriginAccessIdentity
+
+`cloudfront.getCloudFrontOriginAccessIdentity`
+
+Get the information about an origin access identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getCloudFrontOriginAccessIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identity's ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudFrontOriginAccessIdentity` | `object \| null` | No | The origin access identity's information. |
+| `ETag` | `string \| null` | No | The current version of the origin access identity's information. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="CloudFrontOriginAccessIdentity full type">
+
+```text
+{
+  Id?: string | null,
+  S3CanonicalUserId?: string | null,
+  CloudFrontOriginAccessIdentityConfig?: {
+    CallerReference?: string | null,
+    Comment?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCloudFrontOriginAccessIdentityConfig
+
+`cloudfront.getCloudFrontOriginAccessIdentityConfig`
+
+Get the configuration information about an origin access identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getCloudFrontOriginAccessIdentityConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identity's ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudFrontOriginAccessIdentityConfig` | `object \| null` | No | The origin access identity's configuration information. |
+| `ETag` | `string \| null` | No | The current version of the configuration. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="CloudFrontOriginAccessIdentityConfig full type">
+
+```text
+{
+  CallerReference?: string | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionFunction
+
+`cloudfront.getConnectionFunction`
+
+Gets a connection function.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getConnectionFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Identifier` | `string` | Yes | The connection function's identifier. |
+| `Stage` | `string` | No | The connection function's stage. One of: DEVELOPMENT, LIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionFunctionCode` | `object \| null` | No | The connection function's code. The bytes, base64-encoded. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the connection function. |
+| `ContentType` | `string \| null` | No | The connection function's content type. |
+
+<AccordionGroup>
+<Accordion title="ConnectionFunctionCode full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionGroup
+
+`cloudfront.getConnectionGroup`
+
+Gets information about a connection group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getConnectionGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Identifier` | `string` | Yes | The ID, name, or Amazon Resource Name (ARN) of the connection group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionGroup` | `object \| null` | No | The connection group that you retrieved. |
+| `ETag` | `string \| null` | No | The current version of the connection group. |
+
+<AccordionGroup>
+<Accordion title="ConnectionGroup full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Ipv6Enabled?: boolean | null,
+  RoutingEndpoint?: string | null,
+  AnycastIpListId?: string | null,
+  Status?: string | null,
+  Enabled?: boolean | null,
+  IsDefault?: boolean | null,
+  ViewerFallback?: {
+    DistributionId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionGroupByRoutingEndpoint
+
+`cloudfront.getConnectionGroupByRoutingEndpoint`
+
+Gets information about a connection group by using the endpoint that you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getConnectionGroupByRoutingEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RoutingEndpoint` | `string` | Yes | The routing endpoint for the target connection group, such as d111111abcdef8.cloudfront.net. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConnectionGroup` | `object \| null` | No | — |
+| `ETag` | `string \| null` | No | The current version of the connection group. |
+
+<AccordionGroup>
+<Accordion title="ConnectionGroup full type">
+
+```text
+{
+  Id?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Ipv6Enabled?: boolean | null,
+  RoutingEndpoint?: string | null,
+  AnycastIpListId?: string | null,
+  Status?: string | null,
+  Enabled?: boolean | null,
+  IsDefault?: boolean | null,
+  ViewerFallback?: {
+    DistributionId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContinuousDeploymentPolicy
+
+`cloudfront.getContinuousDeploymentPolicy`
+
+Gets a continuous deployment policy, including metadata (the policy's identifier and the date and time when the policy was last modified).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getContinuousDeploymentPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the continuous deployment policy that you are getting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinuousDeploymentPolicy` | `object \| null` | No | A continuous deployment policy. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the continuous deployment policy. |
+
+<AccordionGroup>
+<Accordion title="ContinuousDeploymentPolicy full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  ContinuousDeploymentPolicyConfig?: {
+    StagingDistributionDnsNames?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    Enabled?: boolean | null,
+    TrafficConfig?: {
+      SingleWeightConfig?: {
+        Weight?: number | null,
+        SessionStickinessConfig?: {
+          IdleTTL?: number | null,
+          MaximumTTL?: number | null
+        } | null
+      } | null,
+      SingleHeaderConfig?: {
+        Header?: string | null,
+        Value?: string | null
+      } | null,
+      Type?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContinuousDeploymentPolicyConfig
+
+`cloudfront.getContinuousDeploymentPolicyConfig`
+
+Gets configuration information about a continuous deployment policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getContinuousDeploymentPolicyConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the continuous deployment policy whose configuration you are getting. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContinuousDeploymentPolicyConfig` | `object \| null` | No | — |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the continuous deployment policy. |
+
+<AccordionGroup>
+<Accordion title="ContinuousDeploymentPolicyConfig full type">
+
+```text
+{
+  StagingDistributionDnsNames?: {
+    Quantity?: number | null,
+    Items?: (string | null)[] | null
+  } | null,
+  Enabled?: boolean | null,
+  TrafficConfig?: {
+    SingleWeightConfig?: {
+      Weight?: number | null,
+      SessionStickinessConfig?: {
+        IdleTTL?: number | null,
+        MaximumTTL?: number | null
+      } | null
+    } | null,
+    SingleHeaderConfig?: {
+      Header?: string | null,
+      Value?: string | null
+    } | null,
+    Type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistribution
+
+`cloudfront.getDistribution`
+
+Get the information about a distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getDistribution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The distribution's ID. If the ID is empty, an empty distribution configuration is returned. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Distribution` | `object \| null` | No | The distribution's information. |
+| `ETag` | `string \| null` | No | The current version of the distribution's information. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="Distribution full type">
+
+```text
+{
+  Id?: string | null,
+  ARN?: string | null,
+  Status?: string | null,
+  LastModifiedTime?: string | null,
+  InProgressInvalidationBatches?: number | null,
+  DomainName?: string | null,
+  ActiveTrustedSigners?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        AwsAccountNumber?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  ActiveTrustedKeyGroups?: {
+    Enabled?: boolean | null,
+    Quantity?: number | null,
+    Items?: (
+      {
+        KeyGroupId?: string | null,
+        KeyPairIds?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  DistributionConfig?: {
+    CallerReference?: string | null,
+    Aliases?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    DefaultRootObject?: string | null,
+    Origins?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          DomainName?: string | null,
+          OriginPath?: string | null,
+          CustomHeaders?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                HeaderName?: string | null,
+                HeaderValue?: string | null
+              } | null
+            )[] | null
+          } | null,
+          S3OriginConfig?: {
+            OriginAccessIdentity?: string | null,
+            OriginReadTimeout?: number | null
+          } | null,
+          CustomOriginConfig?: {
+            HTTPPort?: number | null,
+            HTTPSPort?: number | null,
+            OriginProtocolPolicy?: string | null,
+            OriginSslProtocols?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            IpAddressType?: string | null,
+            OriginMtlsConfig?: {
+              ClientCertificateArn?: string | null
+            } | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          VpcOriginConfig?: {
+            VpcOriginId?: string | null,
+            OwnerAccountId?: string | null,
+            OriginReadTimeout?: number | null,
+            OriginKeepaliveTimeout?: number | null,
+            OriginHttpVersion?: string | null
+          } | null,
+          ConnectionAttempts?: number | null,
+          ConnectionTimeout?: number | null,
+          ResponseCompletionTimeout?: number | null,
+          OriginShield?: {
+            Enabled?: boolean | null,
+            OriginShieldRegion?: string | null
+          } | null,
+          OriginAccessControlId?: string | null
+        } | null
+      )[] | null
+    } | null,
+    OriginGroups?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Id?: string | null,
+          FailoverCriteria?: {
+            StatusCodes?: {
+              Quantity?: number | null,
+              Items?: (number | null)[] | null
+            } | null
+          } | null,
+          Members?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                OriginId?: string | null
+              } | null
+            )[] | null
+          } | null,
+          SelectionCriteria?: string | null
+        } | null
+      )[] | null
+    } | null,
+    DefaultCacheBehavior?: {
+      TargetOriginId?: string | null,
+      TrustedSigners?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      TrustedKeyGroups?: {
+        Enabled?: boolean | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      ViewerProtocolPolicy?: string | null,
+      AllowedMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null,
+        CachedMethods?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      SmoothStreaming?: boolean | null,
+      Compress?: boolean | null,
+      LambdaFunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            LambdaFunctionARN?: string | null,
+            EventType?: string | null,
+            IncludeBody?: boolean | null
+          } | null
+        )[] | null
+      } | null,
+      FunctionAssociations?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            FunctionARN?: string | null,
+            EventType?: string | null
+          } | null
+        )[] | null
+      } | null,
+      FieldLevelEncryptionId?: string | null,
+      RealtimeLogConfigArn?: string | null,
+      CachePolicyId?: string | null,
+      OriginRequestPolicyId?: string | null,
+      ResponseHeadersPolicyId?: string | null,
+      GrpcConfig?: {
+        Enabled?: boolean | null
+      } | null,
+      ForwardedValues?: {
+        QueryString?: boolean | null,
+        Cookies?: {
+          Forward?: string | null,
+          WhitelistedNames?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        Headers?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        QueryStringCacheKeys?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      MinTTL?: number | null,
+      DefaultTTL?: number | null,
+      MaxTTL?: number | null
+    } | null,
+    CacheBehaviors?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PathPattern?: string | null,
+          TargetOriginId?: string | null,
+          TrustedSigners?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          TrustedKeyGroups?: {
+            Enabled?: boolean | null,
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          ViewerProtocolPolicy?: string | null,
+          AllowedMethods?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null,
+            CachedMethods?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          SmoothStreaming?: boolean | null,
+          Compress?: boolean | null,
+          LambdaFunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                LambdaFunctionARN?: string | null,
+                EventType?: string | null,
+                IncludeBody?: boolean | null
+              } | null
+            )[] | null
+          } | null,
+          FunctionAssociations?: {
+            Quantity?: number | null,
+            Items?: (
+              {
+                FunctionARN?: string | null,
+                EventType?: string | null
+              } | null
+            )[] | null
+          } | null,
+          FieldLevelEncryptionId?: string | null,
+          RealtimeLogConfigArn?: string | null,
+          CachePolicyId?: string | null,
+          OriginRequestPolicyId?: string | null,
+          ResponseHeadersPolicyId?: string | null,
+          GrpcConfig?: {
+            Enabled?: boolean | null
+          } | null,
+          ForwardedValues?: {
+            QueryString?: boolean | null,
+            Cookies?: {
+              Forward?: string | null,
+              WhitelistedNames?: {
+                Quantity?: number | null,
+                Items?: (string | null)[] | null
+              } | null
+            } | null,
+            Headers?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null,
+            QueryStringCacheKeys?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          MinTTL?: number | null,
+          DefaultTTL?: number | null,
+          MaxTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    CustomErrorResponses?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          ErrorCode?: number | null,
+          ResponsePagePath?: string | null,
+          ResponseCode?: string | null,
+          ErrorCachingMinTTL?: number | null
+        } | null
+      )[] | null
+    } | null,
+    Comment?: string | null,
+    Logging?: {
+      Enabled?: boolean | null,
+      IncludeCookies?: boolean | null,
+      Bucket?: string | null,
+      Prefix?: string | null
+    } | null,
+    PriceClass?: string | null,
+    Enabled?: boolean | null,
+    ViewerCertificate?: {
+      CloudFrontDefaultCertificate?: boolean | null,
+      IAMCertificateId?: string | null,
+      ACMCertificateArn?: string | null,
+      SSLSupportMethod?: string | null,
+      MinimumProtocolVersion?: string | null,
+      Certificate?: string | null,
+      CertificateSource?: string | null
+    } | null,
+    Restrictions?: {
+      GeoRestriction?: {
+        RestrictionType?: string | null,
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    WebACLId?: string | null,
+    HttpVersion?: string | null,
+    IsIPV6Enabled?: boolean | null,
+    ContinuousDeploymentPolicyId?: string | null,
+    Staging?: boolean | null,
+    AnycastIpListId?: string | null,
+    TenantConfig?: {
+      ParameterDefinitions?: (
+        {
+          Name?: string | null,
+          Definition?: {
+            StringSchema?: {
+              Comment?: string | null,
+              DefaultValue?: string | null,
+              Required?: boolean | null
+            } | null
+          } | null
+        } | null
+      )[] | null
+    } | null,
+    ConnectionMode?: string | null,
+    ViewerMtlsConfig?: {
+      Mode?: string | null,
+      TrustStoreConfig?: {
+        TrustStoreId?: string | null,
+        AdvertiseTrustStoreCaNames?: boolean | null,
+        IgnoreCertificateExpiry?: boolean | null
+      } | null
+    } | null,
+    ConnectionFunctionAssociation?: {
+      Id?: string | null
+    } | null,
+    CacheTagConfig?: {
+      HeaderName?: string | null
+    } | null
+  } | null,
+  AliasICPRecordals?: (
+    {
+      CNAME?: string | null,
+      ICPRecordalStatus?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistributionConfig
+
+`cloudfront.getDistributionConfig`
+
+Get the configuration information about a distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getDistributionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The distribution's ID. If the ID is empty, an empty distribution configuration is returned. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionConfig` | `object \| null` | No | The distribution's configuration information. |
+| `ETag` | `string \| null` | No | The current version of the configuration. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="DistributionConfig full type">
+
+```text
+{
+  CallerReference?: string | null,
+  Aliases?: {
+    Quantity?: number | null,
+    Items?: (string | null)[] | null
+  } | null,
+  DefaultRootObject?: string | null,
+  Origins?: {
+    Quantity?: number | null,
+    Items?: (
+      {
+        Id?: string | null,
+        DomainName?: string | null,
+        OriginPath?: string | null,
+        CustomHeaders?: {
+          Quantity?: number | null,
+          Items?: (
+            {
+              HeaderName?: string | null,
+              HeaderValue?: string | null
+            } | null
+          )[] | null
+        } | null,
+        S3OriginConfig?: {
+          OriginAccessIdentity?: string | null,
+          OriginReadTimeout?: number | null
+        } | null,
+        CustomOriginConfig?: {
+          HTTPPort?: number | null,
+          HTTPSPort?: number | null,
+          OriginProtocolPolicy?: string | null,
+          OriginSslProtocols?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          OriginReadTimeout?: number | null,
+          OriginKeepaliveTimeout?: number | null,
+          IpAddressType?: string | null,
+          OriginMtlsConfig?: {
+            ClientCertificateArn?: string | null
+          } | null,
+          OriginHttpVersion?: string | null
+        } | null,
+        VpcOriginConfig?: {
+          VpcOriginId?: string | null,
+          OwnerAccountId?: string | null,
+          OriginReadTimeout?: number | null,
+          OriginKeepaliveTimeout?: number | null,
+          OriginHttpVersion?: string | null
+        } | null,
+        ConnectionAttempts?: number | null,
+        ConnectionTimeout?: number | null,
+        ResponseCompletionTimeout?: number | null,
+        OriginShield?: {
+          Enabled?: boolean | null,
+          OriginShieldRegion?: string | null
+        } | null,
+        OriginAccessControlId?: string | null
+      } | null
+    )[] | null
+  } | null,
+  OriginGroups?: {
+    Quantity?: number | null,
+    Items?: (
+      {
+        Id?: string | null,
+        FailoverCriteria?: {
+          StatusCodes?: {
+            Quantity?: number | null,
+            Items?: (number | null)[] | null
+          } | null
+        } | null,
+        Members?: {
+          Quantity?: number | null,
+          Items?: (
+            {
+              OriginId?: string | null
+            } | null
+          )[] | null
+        } | null,
+        SelectionCriteria?: string | null
+      } | null
+    )[] | null
+  } | null,
+  DefaultCacheBehavior?: {
+    TargetOriginId?: string | null,
+    TrustedSigners?: {
+      Enabled?: boolean | null,
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    TrustedKeyGroups?: {
+      Enabled?: boolean | null,
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    ViewerProtocolPolicy?: string | null,
+    AllowedMethods?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null,
+      CachedMethods?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    SmoothStreaming?: boolean | null,
+    Compress?: boolean | null,
+    LambdaFunctionAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          LambdaFunctionARN?: string | null,
+          EventType?: string | null,
+          IncludeBody?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    FunctionAssociations?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          FunctionARN?: string | null,
+          EventType?: string | null
+        } | null
+      )[] | null
+    } | null,
+    FieldLevelEncryptionId?: string | null,
+    RealtimeLogConfigArn?: string | null,
+    CachePolicyId?: string | null,
+    OriginRequestPolicyId?: string | null,
+    ResponseHeadersPolicyId?: string | null,
+    GrpcConfig?: {
+      Enabled?: boolean | null
+    } | null,
+    ForwardedValues?: {
+      QueryString?: boolean | null,
+      Cookies?: {
+        Forward?: string | null,
+        WhitelistedNames?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null,
+      Headers?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null,
+      QueryStringCacheKeys?: {
+        Quantity?: number | null,
+        Items?: (string | null)[] | null
+      } | null
+    } | null,
+    MinTTL?: number | null,
+    DefaultTTL?: number | null,
+    MaxTTL?: number | null
+  } | null,
+  CacheBehaviors?: {
+    Quantity?: number | null,
+    Items?: (
+      {
+        PathPattern?: string | null,
+        TargetOriginId?: string | null,
+        TrustedSigners?: {
+          Enabled?: boolean | null,
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        TrustedKeyGroups?: {
+          Enabled?: boolean | null,
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null,
+        ViewerProtocolPolicy?: string | null,
+        AllowedMethods?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null,
+          CachedMethods?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        SmoothStreaming?: boolean | null,
+        Compress?: boolean | null,
+        LambdaFunctionAssociations?: {
+          Quantity?: number | null,
+          Items?: (
+            {
+              LambdaFunctionARN?: string | null,
+              EventType?: string | null,
+              IncludeBody?: boolean | null
+            } | null
+          )[] | null
+        } | null,
+        FunctionAssociations?: {
+          Quantity?: number | null,
+          Items?: (
+            {
+              FunctionARN?: string | null,
+              EventType?: string | null
+            } | null
+          )[] | null
+        } | null,
+        FieldLevelEncryptionId?: string | null,
+        RealtimeLogConfigArn?: string | null,
+        CachePolicyId?: string | null,
+        OriginRequestPolicyId?: string | null,
+        ResponseHeadersPolicyId?: string | null,
+        GrpcConfig?: {
+          Enabled?: boolean | null
+        } | null,
+        ForwardedValues?: {
+          QueryString?: boolean | null,
+          Cookies?: {
+            Forward?: string | null,
+            WhitelistedNames?: {
+              Quantity?: number | null,
+              Items?: (string | null)[] | null
+            } | null
+          } | null,
+          Headers?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null,
+          QueryStringCacheKeys?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null,
+        MinTTL?: number | null,
+        DefaultTTL?: number | null,
+        MaxTTL?: number | null
+      } | null
+    )[] | null
+  } | null,
+  CustomErrorResponses?: {
+    Quantity?: number | null,
+    Items?: (
+      {
+        ErrorCode?: number | null,
+        ResponsePagePath?: string | null,
+        ResponseCode?: string | null,
+        ErrorCachingMinTTL?: number | null
+      } | null
+    )[] | null
+  } | null,
+  Comment?: string | null,
+  Logging?: {
+    Enabled?: boolean | null,
+    IncludeCookies?: boolean | null,
+    Bucket?: string | null,
+    Prefix?: string | null
+  } | null,
+  PriceClass?: string | null,
+  Enabled?: boolean | null,
+  ViewerCertificate?: {
+    CloudFrontDefaultCertificate?: boolean | null,
+    IAMCertificateId?: string | null,
+    ACMCertificateArn?: string | null,
+    SSLSupportMethod?: string | null,
+    MinimumProtocolVersion?: string | null,
+    Certificate?: string | null,
+    CertificateSource?: string | null
+  } | null,
+  Restrictions?: {
+    GeoRestriction?: {
+      RestrictionType?: string | null,
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null
+  } | null,
+  WebACLId?: string | null,
+  HttpVersion?: string | null,
+  IsIPV6Enabled?: boolean | null,
+  ContinuousDeploymentPolicyId?: string | null,
+  Staging?: boolean | null,
+  AnycastIpListId?: string | null,
+  TenantConfig?: {
+    ParameterDefinitions?: (
+      {
+        Name?: string | null,
+        Definition?: {
+          StringSchema?: {
+            Comment?: string | null,
+            DefaultValue?: string | null,
+            Required?: boolean | null
+          } | null
+        } | null
+      } | null
+    )[] | null
+  } | null,
+  ConnectionMode?: string | null,
+  ViewerMtlsConfig?: {
+    Mode?: string | null,
+    TrustStoreConfig?: {
+      TrustStoreId?: string | null,
+      AdvertiseTrustStoreCaNames?: boolean | null,
+      IgnoreCertificateExpiry?: boolean | null
+    } | null
+  } | null,
+  ConnectionFunctionAssociation?: {
+    Id?: string | null
+  } | null,
+  CacheTagConfig?: {
+    HeaderName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistributionTenant
+
+`cloudfront.getDistributionTenant`
+
+Gets information about a distribution tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getDistributionTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Identifier` | `string` | Yes | The identifier of the distribution tenant. You can specify the ARN, ID, or name of the distribution tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionTenant` | `object \| null` | No | The distribution tenant that you retrieved. |
+| `ETag` | `string \| null` | No | The current version of the distribution tenant. |
+
+<AccordionGroup>
+<Accordion title="DistributionTenant full type">
+
+```text
+{
+  Id?: string | null,
+  DistributionId?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  Domains?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      ServeOn?: string | null
+    } | null
+  )[] | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Customizations?: {
+    WebAcl?: {
+      Action?: string | null,
+      Arn?: string | null
+    } | null,
+    Certificate?: {
+      Arn?: string | null
+    } | null,
+    GeoRestrictions?: {
+      RestrictionType?: string | null,
+      Locations?: (string | null)[] | null
+    } | null
+  } | null,
+  Parameters?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ConnectionGroupId?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Enabled?: boolean | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistributionTenantByDomain
+
+`cloudfront.getDistributionTenantByDomain`
+
+Gets information about a distribution tenant by the associated domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getDistributionTenantByDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Domain` | `string` | Yes | A domain name associated with the target distribution tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionTenant` | `object \| null` | No | — |
+| `ETag` | `string \| null` | No | The current version of the distribution tenant. |
+
+<AccordionGroup>
+<Accordion title="DistributionTenant full type">
+
+```text
+{
+  Id?: string | null,
+  DistributionId?: string | null,
+  Name?: string | null,
+  Arn?: string | null,
+  Domains?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      ServeOn?: string | null
+    } | null
+  )[] | null,
+  Tags?: {
+    Items?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Customizations?: {
+    WebAcl?: {
+      Action?: string | null,
+      Arn?: string | null
+    } | null,
+    Certificate?: {
+      Arn?: string | null
+    } | null,
+    GeoRestrictions?: {
+      RestrictionType?: string | null,
+      Locations?: (string | null)[] | null
+    } | null
+  } | null,
+  Parameters?: (
+    {
+      Name?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ConnectionGroupId?: string | null,
+  CreatedTime?: string | null,
+  LastModifiedTime?: string | null,
+  Enabled?: boolean | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldLevelEncryption
+
+`cloudfront.getFieldLevelEncryption`
+
+Get the field-level encryption configuration information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getFieldLevelEncryption({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Request the ID for the field-level encryption configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryption` | `object \| null` | No | Return the field-level encryption configuration information. |
+| `ETag` | `string \| null` | No | The current version of the field level encryption configuration. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryption full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  FieldLevelEncryptionConfig?: {
+    CallerReference?: string | null,
+    Comment?: string | null,
+    QueryArgProfileConfig?: {
+      ForwardWhenQueryArgProfileIsUnknown?: boolean | null,
+      QueryArgProfiles?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            QueryArg?: string | null,
+            ProfileId?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    ContentTypeProfileConfig?: {
+      ForwardWhenContentTypeIsUnknown?: boolean | null,
+      ContentTypeProfiles?: {
+        Quantity?: number | null,
+        Items?: (
+          {
+            Format?: string | null,
+            ProfileId?: string | null,
+            ContentType?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldLevelEncryptionConfig
+
+`cloudfront.getFieldLevelEncryptionConfig`
+
+Get the field-level encryption configuration information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getFieldLevelEncryptionConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Request the ID for the field-level encryption configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionConfig` | `object \| null` | No | Return the field-level encryption configuration information. |
+| `ETag` | `string \| null` | No | The current version of the field level encryption configuration. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionConfig full type">
+
+```text
+{
+  CallerReference?: string | null,
+  Comment?: string | null,
+  QueryArgProfileConfig?: {
+    ForwardWhenQueryArgProfileIsUnknown?: boolean | null,
+    QueryArgProfiles?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          QueryArg?: string | null,
+          ProfileId?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  ContentTypeProfileConfig?: {
+    ForwardWhenContentTypeIsUnknown?: boolean | null,
+    ContentTypeProfiles?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          Format?: string | null,
+          ProfileId?: string | null,
+          ContentType?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldLevelEncryptionProfile
+
+`cloudfront.getFieldLevelEncryptionProfile`
+
+Get the field-level encryption profile information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getFieldLevelEncryptionProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Get the ID for the field-level encryption profile information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionProfile` | `object \| null` | No | Return the field-level encryption profile information. |
+| `ETag` | `string \| null` | No | The current version of the field level encryption profile. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionProfile full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  FieldLevelEncryptionProfileConfig?: {
+    Name?: string | null,
+    CallerReference?: string | null,
+    Comment?: string | null,
+    EncryptionEntities?: {
+      Quantity?: number | null,
+      Items?: (
+        {
+          PublicKeyId?: string | null,
+          ProviderId?: string | null,
+          FieldPatterns?: {
+            Quantity?: number | null,
+            Items?: (string | null)[] | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldLevelEncryptionProfileConfig
+
+`cloudfront.getFieldLevelEncryptionProfileConfig`
+
+Get the field-level encryption profile configuration information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getFieldLevelEncryptionProfileConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | Get the ID for the field-level encryption profile configuration information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FieldLevelEncryptionProfileConfig` | `object \| null` | No | Return the field-level encryption profile configuration information. |
+| `ETag` | `string \| null` | No | The current version of the field-level encryption profile configuration result. For example: E2QWRUHAPOMQZL. |
+
+<AccordionGroup>
+<Accordion title="FieldLevelEncryptionProfileConfig full type">
+
+```text
+{
+  Name?: string | null,
+  CallerReference?: string | null,
+  Comment?: string | null,
+  EncryptionEntities?: {
+    Quantity?: number | null,
+    Items?: (
+      {
+        PublicKeyId?: string | null,
+        ProviderId?: string | null,
+        FieldPatterns?: {
+          Quantity?: number | null,
+          Items?: (string | null)[] | null
+        } | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFunction
+
+`cloudfront.getFunction`
+
+Gets the code of a CloudFront function. To get configuration information and metadata about a function, use DescribeFunction. To get a function's code, you must provide the function's name and stage. To get these values, you can use ListFunctions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getFunction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the function whose code you are getting. |
+| `Stage` | `string` | No | The function's stage, either DEVELOPMENT or LIVE. One of: DEVELOPMENT, LIVE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FunctionCode` | `object \| null` | No | The function code of a CloudFront function. The bytes, base64-encoded. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the CloudFront function. |
+| `ContentType` | `string \| null` | No | The content type (media type) of the response. |
+
+<AccordionGroup>
+<Accordion title="FunctionCode full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvalidation
+
+`cloudfront.getInvalidation`
+
+Get the information about an invalidation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getInvalidation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The distribution's ID. |
+| `Id` | `string` | Yes | The identifier for the invalidation request, for example, IDFDVBD632BHDS5. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Invalidation` | `object \| null` | No | The invalidation's information. For more information, see Invalidation Complex Type. |
+
+<AccordionGroup>
+<Accordion title="Invalidation full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  CreateTime?: string | null,
+  InvalidationBatch?: {
+    Paths?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    CallerReference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvalidationForDistributionTenant
+
+`cloudfront.getInvalidationForDistributionTenant`
+
+Gets information about a specific invalidation for a distribution tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getInvalidationForDistributionTenant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionTenantId` | `string` | Yes | The ID of the distribution tenant. |
+| `Id` | `string` | Yes | The ID of the invalidation to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Invalidation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Invalidation full type">
+
+```text
+{
+  Id?: string | null,
+  Status?: string | null,
+  CreateTime?: string | null,
+  InvalidationBatch?: {
+    Paths?: {
+      Quantity?: number | null,
+      Items?: (string | null)[] | null
+    } | null,
+    CallerReference?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyGroup
+
+`cloudfront.getKeyGroup`
+
+Gets a key group, including the date and time when the key group was last modified. To get a key group, you must provide the key group's identifier. If the key group is referenced in a distribution's cache behavior, you can get the key group's identifier using ListDistributions or GetDistribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getKeyGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the key group that you are getting. To get the identifier, use ListKeyGroups. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyGroup` | `object \| null` | No | The key group. |
+| `ETag` | `string \| null` | No | The identifier for this version of the key group. |
+
+<AccordionGroup>
+<Accordion title="KeyGroup full type">
+
+```text
+{
+  Id?: string | null,
+  LastModifiedTime?: string | null,
+  KeyGroupConfig?: {
+    Name?: string | null,
+    Items?: (string | null)[] | null,
+    Comment?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyGroupConfig
+
+`cloudfront.getKeyGroupConfig`
+
+Gets a key group configuration. To get a key group configuration, you must provide the key group's identifier. If the key group is referenced in a distribution's cache behavior, you can get the key group's identifier using ListDistributions or GetDistribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getKeyGroupConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The identifier of the key group whose configuration you are getting. To get the identifier, use ListKeyGroups. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyGroupConfig` | `object \| null` | No | The key group configuration. |
+| `ETag` | `string \| null` | No | The identifier for this version of the key group. |
+
+<AccordionGroup>
+<Accordion title="KeyGroupConfig full type">
+
+```text
+{
+  Name?: string | null,
+  Items?: (string | null)[] | null,
+  Comment?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getManagedCertificateDetails
+
+`cloudfront.getManagedCertificateDetails`
+
+Gets details about the CloudFront managed ACM certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getManagedCertificateDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Identifier` | `string` | Yes | The identifier of the distribution tenant. You can specify the ARN, ID, or name of the distribution tenant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ManagedCertificateDetails` | `object \| null` | No | Contains details about the CloudFront managed ACM certificate. |
+
+<AccordionGroup>
+<Accordion title="ManagedCertificateDetails full type">
+
+```text
+{
+  CertificateArn?: string | null,
+  CertificateStatus?: string | null,
+  ValidationTokenHost?: string | null,
+  ValidationTokenDetails?: (
+    {
+      Domain?: string | null,
+      RedirectTo?: string | null,
+      RedirectFrom?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMonitoringSubscription
+
+`cloudfront.getMonitoringSubscription`
+
+Gets information about whether additional CloudWatch metrics are enabled for the specified CloudFront distribution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getMonitoringSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DistributionId` | `string` | Yes | The ID of the distribution that you are getting metrics information for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MonitoringSubscription` | `object \| null` | No | A monitoring subscription. This structure contains information about whether additional CloudWatch metrics are enabled for a given CloudFront distribu… |
+
+<AccordionGroup>
+<Accordion title="MonitoringSubscription full type">
+
+```text
+{
+  RealtimeMetricsSubscriptionConfig?: {
+    RealtimeMetricsSubscriptionStatus?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOriginAccessControl
+
+`cloudfront.getOriginAccessControl`
+
+Gets a CloudFront origin access control, including its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getOriginAccessControl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier of the origin access control. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginAccessControl` | `object \| null` | No | Contains an origin access control, including its unique identifier. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the origin access control. |
+
+<AccordionGroup>
+<Accordion title="OriginAccessControl full type">
+
+```text
+{
+  Id?: string | null,
+  OriginAccessControlConfig?: {
+    Name?: string | null,
+    Description?: string | null,
+    SigningProtocol?: string | null,
+    SigningBehavior?: string | null,
+    OriginAccessControlOriginType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOriginAccessControlConfig
+
+`cloudfront.getOriginAccessControlConfig`
+
+Gets a CloudFront origin access control configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudfront.getOriginAccessControlConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The unique identifier of the origin access control. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OriginAccessControlConfig` | `object \| null` | No | Contains an origin access control configuration. |
+| `ETag` | `string \| null` | No | The version identifier for the current version of the origin access control. |
+
+<AccordionGroup>
+<Accordion title="OriginAccessControlConfig full type">
+
+```text
+{
+  Name?: string | null,
+  Description?: string | null,
+  SigningProtocol?: string | null,
+  SigningBehavior?: string | null,
+  OriginAccessControlOriginType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

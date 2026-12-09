@@ -1,0 +1,4119 @@
+---
+title: "Statsig API: Experiments, part 2 of 2"
+sidebarTitle: "Experiments (2/2)"
+description: "Statsig API reference for Experiments, part 2 of 2: 22 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `experiments.qualifyingEvents.delete` to `experiments.versions.list`. Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## qualifyingEvents.delete
+
+`experiments.qualifyingEvents.delete`
+
+Delete Qualifying Event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.experiments.qualifyingEvents.delete({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  message?: string | null,
+  data?: {
+    review_id?: string | null,
+    status?: string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## qualifyingEvents.get
+
+`experiments.qualifyingEvents.get`
+
+Read Qualifying Event.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.qualifyingEvents.get({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## qualifyingEvents.list
+
+`experiments.qualifyingEvents.list`
+
+List qualifying event.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.qualifyingEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## qualifyingEvents.replace
+
+`experiments.qualifyingEvents.replace`
+
+Update Qualifying Event.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.qualifyingEvents.replace({
+	name: 'checkout_redesign',
+	sql: 'SELECT user_id, event_name, event_timestamp FROM checkout_events',
+	timestampColumn: 'event_timestamp',
+	idTypeMapping: [{ statsigUnitID: 'userID', column: 'user_id' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | name |
+| `description` | `string` | No | An optional updated description for the source, providing additional context or changes. |
+| `tags` | `string[]` | No | Optional array of tags for categorizing the source, allowing for updates to its categorization. |
+| `sql` | `string` | Yes | The SQL query or statement used to extract data from the source. |
+| `timestampColumn` | `string` | Yes | The name of the column containing timestamp data for the source. |
+| `timestampAsDay` | `boolean` | No | Indicates whether the timestamp should be treated as a day-level granularity. |
+| `idTypeMapping` | `object[]` | Yes | Array defining the mapping between Statsig unit IDs and their respective source columns. |
+| `sourceType` | `table \| query` | No | The type of source, indicating whether it is a database table or a custom query. |
+| `tableName` | `string` | No | The name of the database table if the source type is "table". |
+| `datePartitionColumn` | `string` | No | The name of the date partition column if the source type is "table". Can be undefined. |
+| `customFieldMapping` | `object[]` | No | Optional array defining mappings for custom fields using specific formulas. |
+| `isReadOnly` | `boolean` | No | Specifies if the source can only be edited via the Console API. |
+| `isVerified` | `boolean` | No | Marks the metric source as verified, indicating trustworthiness within the organization. |
+| `disableCURE` | `boolean` | No | Disable CURE for all metrics built from this metric source |
+| `owner` | `object \| null` | No | Schema for owner data including ID, type, name. |
+| `team` | `string \| null` | No | Optional field indicating the team name responsible for the metric source, aiding in accountability and management. |
+| `teamID` | `string \| null` | No | Optional field indicating the team ID responsible for the metric source, aiding in accountability and management. |
+| `dryRun` | `boolean` | No | Skips persisting updates to the source (used to validate that inputs are correct) |
+| `skip_validation` | `boolean` | No | Skips running SQL validation for the source. Requires all_columns and column_types when true. Availability is gated. |
+| `all_columns` | `string[]` | No | Column names to persist when skip_validation is true. Optional otherwise. |
+| `column_types` | `string[]` | No | Column types aligned with all_columns when skip_validation is true. Optional otherwise. |
+
+<AccordionGroup>
+<Accordion title="idTypeMapping full type">
+
+```text
+{
+  statsigUnitID: string,
+  column: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFieldMapping full type">
+
+```text
+{
+  key: string,
+  formula: string
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  ownerID?: string,
+  ownerType?: string,
+  ownerName?: string,
+  ownerEmail?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  sql?: string | null,
+  timestampColumn?: string | null,
+  timestampAsDay?: boolean | null,
+  idTypeMapping?: {
+    statsigUnitID?: string | null,
+    column?: string | null
+  }[] | null,
+  sourceType?: string | null,
+  tableName?: string | null,
+  datePartitionColumn?: string | null,
+  customFieldMapping?: {
+    key?: string | null,
+    formula?: string | null
+  }[] | null,
+  isReadOnly?: boolean | null,
+  isVerified?: boolean | null,
+  disableCURE?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`experiments.replace`
+
+Fully Update Experiment.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.replace({
+	id: 'checkout_redesign',
+	description: 'Controls the checkout redesign.',
+	idType: 'userID',
+	hypothesis: 'The shorter checkout flow increases completed purchases.',
+	groups: [{
+		name: 'checkout_redesign',
+		size: 1,
+		parameterValues: {},
+	}],
+	allocation: 1,
+	targetingGateID: 'my_targeting_gate',
+	bonferroniCorrection: true,
+	defaultConfidenceInterval: '80',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `qualifyingEvent` | `object \| null` | No | Filters Warehouse Native experiment exposures by a qualifying event source and criteria. Omit to preserve the association on update. Send `null` to clear it. Reads return `null` when no association is set. |
+| `name` | `string` | No | The display name of the experiment |
+| `description` | `string` | Yes | A helpful summary of what this experiment does |
+| `idType` | `string` | Yes | The type of ID which the experiment is based on |
+| `secondaryIDType` | `string \| null` | No | The secondary ID type for the experiment used in WHN for ID resolution |
+| `identifierMappingMode` | `strictOneToOne \| firstTouchOneToMany \| lastTouchOneToMany` | No | The identifier mapping mode for the experiment used in WHN for ID resolution |
+| `identityResolutionSource` | `string \| null` | No | The identity resolution entity property source for the experiment used in WHN for ID resolution |
+| `hypothesis` | `string` | Yes | A statement that will be tested by this experiment |
+| `links` | `object[]` | No | Links to relevant documentation or resources |
+| `externalEvents` | `object[]` | No | — |
+| `groups` | `object[]` | Yes | The test groups for your experiment |
+| `controlGroupID` | `string` | No | Optional control group ID |
+| `allocation` | `number` | Yes | Percent of layer allocated to this experiment |
+| `userBuckets` | `number[]` | No | — |
+| `primaryMetricTags` | `string[]` | No | Primary metric tags for the experiment |
+| `secondaryMetricTags` | `string[]` | No | Secondary metric tags for the experiment |
+| `primaryMetrics` | `object[]` | No | Main metrics needed to evaluate your hypothesis |
+| `secondaryMetrics` | `object[]` | No | Additional metrics to monitor that might impact the analysis or final decision of the experiment |
+| `otherMetrics` | `object[]` | No | Additional metrics you want to investigate or learn from. The usual corrections applied to Primary and Secondary metrics are not applied to these. |
+| `targetApps` | `string \| string[]` | No | Target apps assigned to this experiment |
+| `tags` | `string[]` | No | Tags associated with the experiment |
+| `duration` | `number` | No | Expected length of the experiment in days. Create and update accept `duration` or `targetExposures`, not both. On update, sending `duration` clears a stored `targetExposures`. Omit the field to keep the stored value. `null` is not accepted. |
+| `targetExposures` | `number` | No | Exposure count that ends the experiment. On update, sending `targetExposures` clears a stored `duration`. Omit the field to keep the stored value. `null` is not accepted. |
+| `targetingGateID` | `string \| null` | Yes | Restrict your experiment to users passing the selected feature gate |
+| `inlineTargetingRules` | `object[]` | No | Replaces inline targeting with these rules. Conditions in a rule use AND; rules use ordered evaluation. Set to `[]` to remove targeting. Omit on update to keep existing targeting. Providing this field switches from gate to inline targeting; you can't also set a nonempty `targetingGateID`. Use `passes_segment`, `fails_segment`, `passes_gate`, or `fails_gate` with the segment or gate name ID as `targetValue`. |
+| `sequentialTesting` | `boolean` | No | Apply sequential testing? |
+| `bonferroniCorrection` | `boolean` | Yes | Is Bonferroni correction applied per variant? |
+| `bonferroniCorrectionPerMetric` | `boolean` | No | Is Bonferroni correction applied per metric? |
+| `benjaminiHochbergPerVariant` | `boolean` | No | Is Benjamini-Hochberg procedure applied per variant? |
+| `benjaminiHochbergPerMetric` | `boolean` | No | Is Benjamini-Hochberg procedure applied per metric? |
+| `benjaminiPrimaryMetricsOnly` | `boolean` | No | Is Benjamini-Hochberg procedure applied for primary metrics only? |
+| `defaultConfidenceInterval` | `80 \| 90 \| 95 \| 98 \| 99` | Yes | Default error margin used for results |
+| `defaultRollupWindow` | `number` | No | Default rollup window in days for experiment results. Use -1 for cumulative. Only -1, 1, and 7 allowed for cloud experiments. |
+| `defaultChanceToBeatThreshold` | `number` | No | Default chance-to-beat threshold used for Bayesian results. |
+| `bayesianPriors` | `object[]` | No | Bayesian prior settings by metric. |
+| `manualQualityScores` | `object[]` | No | Up to 10 manually set quality scores for an experiment. The scores and weights will be added to the existing weights and scores, and then weights will be renormalized to 100. This can be set via the Statsig Console API. If targeting a default check, the weight of the check will be updated, but not the status or description. A default score can be removed by setting the weight to 0. The default score identifiers are one of: HYPOTHESIS_LENGTH, BALANCED_EXPOSURE, PRIMARY_METRICS_LENGTH, COMPARISON_CORRECTION, GUARDRAIL_METRIC_TAGS, SUFFICIENT_SAMPLE, POWER_ANALYSIS, SEQUENTIAL_TESTING |
+| `status` | `active \| setup \| decision_made \| abandoned \| archived \| experiment_stopped \| assignment_stopped` | Yes | The current status of the experiment |
+| `launchedGroupID` | `string \| null` | No | ID of the launched group, null otherwise |
+| `assignmentSourceName` | `string` | No | Source name of the assignment |
+| `assignmentSourceExperimentName` | `string` | No | Name of the source experiment for assignment |
+| `creatorID` | `string \| null` | No | The Statsig ID of the creator of this experiment |
+| `creatorEmail` | `string \| null` | No | The email of the creator of this experiment |
+| `isAnalysisOnly` | `boolean \| null` | No | For Warehouse Native |
+| `team` | `string \| null` | No | The team name associated with the experiment, Enterprise only. |
+| `teamID` | `string \| null` | No | The team ID associated with the experiment, Enterprise only. |
+| `allocationDuration` | `number \| null` | No | Warehouse Native Only - Allocation duration in days |
+| `cohortedAnalysisDuration` | `number` | No | Warehouse Native Only - Cohorted analysis duration in days |
+| `cohortedMetricsMatureAfterEnd` | `boolean` | No | Warehouse Native Only - Allow cohort metrics to mature after experiment end |
+| `cohortWaitUntilEndToInclude` | `boolean` | No | Warehouse Native Only - Whether to filter to units whose experiment cohort analysis duration is complete, if cohortedAnalysisDuration exists |
+| `fixedAnalysisDuration` | `number` | No | Fixed analysis duration in days |
+| `scheduledReloadHour` | `number \| null` | No | Warehouse Native: UTC hour (0-23) for scheduled reloads. Null turns them off. |
+| `scheduledReloadType` | `full \| incremental` | No | Scheduled reload type. |
+| `scheduledReloadDays` | `number[] \| null` | No | Days to reload, 0-6 (0 = Sunday). Null means every day. |
+| `turboMode` | `boolean` | No | Run scheduled reloads in Turbo mode. |
+| `autoLoadToplineImpact` | `boolean` | No | Warehouse Native only - whether to automatically run topline and projected launch impact calculations when reloading experiments. |
+| `analysisEndTime` | `string` | No | Warehouse Native only - end time for analysis only experiments |
+| `assignmentSourceFilters` | `object[]` | No | Array of criteria for filtering assignment sources. |
+| `analyticsType` | `frequentist \| bayesian \| sprt` | No | The mode of analysis for the experiment, e.g frequentist, bayesian, sprt |
+| `defaultSPRTPowerParam` | `number` | No | SPRT power parameter percentage used as the default for experiment analysis. |
+| `defaultSPRTMDE` | `number` | No | Default MDE value for every metric if one isn't provided. Only used in manual mode. |
+| `sprtBaselineMode` | `manual \| in_experiment_control` | No | In manual mode, mde/mean/stdDev must be provided for every metric in the experiment. In in_experiment_control, only the mde is needed for every metric, or the defaultSPRTMDE field must be passed. |
+| `sprtMDESettings` | `object[]` | No | The SPRT values for use in the experiment. |
+| `isSidecar` | `boolean` | No | Whether this is a Statsig Sidecar experiment. `sidecarEditorURL`, `sidecarURLFilters`, `sidecarDisableAutoRun`, and `sidecarPrerunScript` are saved only when this is `true`. |
+| `sidecarEditorURL` | `string` | No | Sidecar (Visual Editor) only: the URL of the page being modified. The Visual Editor cannot open without it, and it must be an `http` or `https` URL. |
+| `sidecarURLFilters` | `object[]` | No | Sidecar (Visual Editor) only: filters on the current URL used to determine whether the experiment should be applied. Each entry looks like `{ "type": "contains", "value": "/pricing" }`, where `type` is `contains`, `equals`, `regex`, or `path`. Put `type` inside each filter object, not alongside the array. |
+| `sidecarDisableAutoRun` | `boolean` | No | Sidecar (Visual Editor) only: whether to disable auto-running the experiment on page load. By default the experiment auto runs. |
+| `sidecarPrerunScript` | `string \| null` | No | Sidecar (Visual Editor) only: a script to run before the experiment starts. Send `null` to clear it. |
+| `decisionReason` | `string` | No | Experiment notes reported after experiment completes |
+| `preComputedUserDimensions` | `object[]` | No | User dimensions that will be computed for every metric in WHN |
+| `cureCovariates` | `object[]` | No | CURE Covariates to use in this experiment |
+| `stratifiedSampling` | `object \| null` | No | The stratified sampling settings for the experiment |
+| `enabledNonProdEnvironments` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="qualifyingEvent full type">
+
+```text
+{
+  qualifyingEventID: string,
+  filters: (
+    {
+      type: value | metadata | user | user_custom,
+      key?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values: string[], id?: string, null_vacuous_override?: boolean}
+  )[],
+  withinTime?: {
+    units: minutes | days,
+    value: number
+  },
+  isExclusion?: boolean,
+  useQualifyingEventTimestamp?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  url: string,
+  title?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="externalEvents full type">
+
+```text
+{
+  name: string,
+  timestamp: number
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name: string,
+  id?: string | null,
+  size: number,
+  parameterValues: Record<string, any>,
+  disabled?: boolean,
+  description?: string,
+  foreignGroupID?: string,
+  highlighted?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="primaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="secondaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="otherMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="inlineTargetingRules full type">
+
+```text
+{
+  name: string,
+  passPercentage: number,
+  conditions: {
+    targetValue?: string[] | number[] | string | number | null,
+    operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+    field?: string | null,
+    customID?: string | null,
+    type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+  }[],
+  environments?: string[] | null,
+  id?: string,
+  baseID?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bayesianPriors full type">
+
+```text
+{
+  metric: {
+    name: string,
+    type: string
+  },
+  priorMean: number,
+  priorStdDev: number
+}[]
+```
+</Accordion>
+
+<Accordion title="manualQualityScores full type">
+
+```text
+{
+  criteriaName: HYPOTHESIS_LENGTH | BALANCED_EXPOSURE | PRIMARY_METRICS_LENGTH | SECONDARY_METRICS_LENGTH | COMPARISON_CORRECTION | GUARDRAIL_METRIC_TAGS | SUFFICIENT_SAMPLE | POWER_ANALYSIS | SEQUENTIAL_TESTING | string,
+  status: PASSED | FAILED | WARNING,
+  criteriaDescription: string,
+  score: number,
+  weight: number
+}[]
+```
+</Accordion>
+
+<Accordion title="assignmentSourceFilters full type">
+
+```text
+(
+  {
+    column?: string,
+    condition: in | not_in | = |
+  > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[]}
+)[]
+```
+</Accordion>
+
+<Accordion title="sprtMDESettings full type">
+
+```text
+{
+  metricKey: string,
+  groupSettings: {
+    groupKey: string,
+    mde: number,
+    mean?: number,
+    stdDev?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sidecarURLFilters full type">
+
+```text
+{
+  type: contains | equals | regex | path,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preComputedUserDimensions full type">
+
+```text
+{
+  propertySource?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cureCovariates full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stratifiedSampling full type">
+
+```text
+{
+  status: pending | success | error,
+  metric?: {
+    name: string,
+    type?: string,
+    startDate: string,
+    endDate: string
+  },
+  entityPropertySource?: {
+    propertySourceName: string,
+    column: string
+  },
+  csv?: {
+    original: string,
+    identifier: string
+  },
+  useStratifiedSalt?: boolean,
+  useUnits?: boolean,
+  deltaReduction?: number,
+  spreadReduction?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`experiments.reset`
+
+Reset Experiment (PUT /console/v1/experiments/&#123;id&#125;/reset).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.experiments.reset({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## restartAsNew.create
+
+`experiments.restartAsNew.create`
+
+Restart As New Experiment.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.restartAsNew.create({ id: 'checkout_redesign', name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `name` | `string` | Yes | The experiment display name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.create
+
+`experiments.reviews.create`
+
+Create Experiment Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.reviews.create({ id: 'checkout_redesign', type: 'start' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `start \| stop \| pause \| restart \| abandon \| archive \| delete \| make_decision \| rollout \| schedule_rollout \| reallocate \| change_enabled_groups \| unarchive \| update_owners \| update_team \| update_settings \| update_overrides \| update_target_applications \| update_allowed_reviewers \| update_default_impact_multiplier \| scheduled_start \| scheduled_start_edit \| scheduled_stop \| scheduled_stop_edit \| disable_reviews_locally` | Yes | The kind of experiment change the review proposes. |
+| `description` | `string` | No | Human-readable description of the proposed change. Optional; recorded empty when omitted (e.g. `update_owners`, mirroring the console owner-edit flow, which collects no description). |
+| `reviewer_ids` | `string[]` | No | User IDs to request review from. |
+| `reviewer_group_ids` | `string[]` | No | Reviewer group IDs to request review from. |
+| `reason` | `string` | No | Optional reason recorded with the change, applied when committed (e.g. stop / pause / abandon / decision reason). |
+| `winning_group_id` | `string` | No | For `make_decision`: the group to ship. Required. |
+| `remove_targeting` | `boolean` | No | For `make_decision`: drop targeting on ship (default false). |
+| `remove_overrides` | `boolean` | No | For `make_decision`: drop overrides on ship (default false). |
+| `start_date` | `string` | No | For `start`: optional scheduled start date. |
+| `stop_time` | `number \| null` | No | Epoch-ms time to stop the experiment. Required with `stop_action_type` for `scheduled_stop`. For `start`: optional, and must be sent together with `stop_action_type`. For `scheduled_stop_edit`: the new stop time, or `null` to cancel the pending stop (its action is left unchanged). |
+| `stop_action_type` | `pause \| stop` | No | What the scheduled stop does: `pause` stops new assignments (Stop New Assignments); `stop` concludes the experiment and defers the decision (Conclude & Defer Decision). Required with `stop_time` for `scheduled_stop`; sent with `stop_time` for `start`. For `scheduled_stop_edit`: the new action; omit to keep the pending action. |
+| `group_id` | `string` | No | For `rollout` / `schedule_rollout`: the group to roll out. Required. |
+| `rollout_percentage` | `number` | No | For `rollout`: the pass percentage to roll the group out to. Required. |
+| `clear_phases` | `boolean` | No | For `rollout`: clear any scheduled rollout phases (default false). |
+| `rollout_phases` | `object[]` | No | For `schedule_rollout`: the ordered rollout phases to schedule. Required. |
+| `enabled_group_names` | `string[]` | No | For `change_enabled_groups`: group names to enable. |
+| `disabled_group_names` | `string[]` | No | For `change_enabled_groups`: group names to disable. |
+| `owners` | `object[]` | No | For `update_owners`: the replacement owner set. Required. |
+| `team_id` | `string \| null` | No | For `update_team`: the team to assign, or `null` to clear it. |
+| `default_impact_multiplier` | `number` | No | For `update_default_impact_multiplier`: the new multiplier. Required. |
+| `target_app_ids` | `string[]` | No | For `update_target_applications`: the full set of target application IDs. Required. |
+| `allowed_reviewer_user_ids` | `string[]` | No | For `update_allowed_reviewers`: the full set of allowed reviewer user IDs. |
+| `allowed_reviewer_group_ids` | `string[]` | No | For `update_allowed_reviewers`: the full set of allowed reviewer group IDs. |
+| `start_time` | `number` | No | For `scheduled_start`: epoch-ms time to schedule the start. Required. |
+| `new_time` | `number` | No | For `scheduled_start_edit`: epoch-ms time to reschedule the start to. Required. |
+| `overrides` | `object[]` | No | For `update_overrides`: the full set of gate/segment overrides. Omit to preserve the experiment’s current overrides; send `[]` to clear them. |
+| `id_overrides` | `object[]` | No | For `update_overrides`: the full set of ID overrides. Omit to preserve the experiment’s current ID overrides; send `[]` to clear them. |
+| `allow_overrides_in_pulse` | `boolean` | No | For `update_overrides`: whether overridden units are included in Pulse. Omit to preserve the current setting. |
+| `settings` | `object` | No | For `update_settings`: the experiment settings to change, matching the `PATCH /console/v1/experiments/:id` body. Required for `update_settings`. Fields omitted from the payload keep the experiment’s current values. A group sent by name, without `size` or `parameterValues`, keeps that group’s current size and parameters. Reviews can’t change scheduled reload fields (`scheduledReloadHour`, `scheduledReloadDays`, `scheduledReloadType` and `turboMode`): a value that differs from the experiment’s returns a 400, and an unchanged value is ignored. Change them with `PATCH /console/v1/experiments/:id` instead. |
+
+<AccordionGroup>
+<Accordion title="rollout_phases full type">
+
+```text
+{
+  percentage: number,
+  time?: number,
+  time_string?: string,
+  is_complete?: boolean,
+  phase_duration_ms?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  owner_id: string,
+  owner_type?: user | sdk_key
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  type: gate | segment,
+  group_id: string,
+  name: string,
+  environment?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="id_overrides full type">
+
+```text
+{
+  ids: string[],
+  group_id: string,
+  environment?: string | null,
+  unit_type?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  qualifyingEvent?: {
+    qualifyingEventID: string,
+    filters: (
+      {
+        type: value | metadata | user | user_custom,
+        key?: string,
+        condition: in | not_in | = |
+      > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values: string[], id?: string, null_vacuous_override?: boolean}
+    )[],
+    withinTime?: {
+      units: minutes | days,
+      value: number
+    },
+    isExclusion?: boolean,
+    useQualifyingEventTimestamp?: boolean
+  } | null,
+  name?: string,
+  description?: string,
+  idType?: string,
+  secondaryIDType?: string | null,
+  identifierMappingMode?: strictOneToOne | firstTouchOneToMany | lastTouchOneToMany,
+  identityResolutionSource?: string | null,
+  hypothesis?: string,
+  links?: {
+    url: string,
+    title?: string
+  }[],
+  externalEvents?: {
+    name: string,
+    timestamp: number
+  }[],
+  controlGroupID?: string,
+  allocation?: number,
+  userBuckets?: number[],
+  primaryMetricTags?: string[],
+  secondaryMetricTags?: string[],
+  primaryMetrics?: {
+    name: string,
+    type: string,
+    direction?: increase | decrease,
+    hypothesizedValue?: number
+  }[],
+  secondaryMetrics?: {
+    name: string,
+    type: string,
+    direction?: increase | decrease,
+    hypothesizedValue?: number
+  }[],
+  otherMetrics?: {
+    name: string,
+    type: string,
+    direction?: increase | decrease,
+    hypothesizedValue?: number
+  }[],
+  targetApps?: string | string[],
+  tags?: string[],
+  duration?: number,
+  targetExposures?: number,
+  targetingGateID?: string | null,
+  inlineTargetingRules?: {
+    name: string,
+    passPercentage: number,
+    conditions: {
+      targetValue?: string[] | number[] | string | number | null,
+      operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+      field?: string | null,
+      customID?: string | null,
+      type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+    }[],
+    environments?: string[] | null,
+    id?: string,
+    baseID?: string
+  }[],
+  sequentialTesting?: boolean,
+  bonferroniCorrection?: boolean,
+  bonferroniCorrectionPerMetric?: boolean,
+  benjaminiHochbergPerVariant?: boolean,
+  benjaminiHochbergPerMetric?: boolean,
+  benjaminiPrimaryMetricsOnly?: boolean,
+  defaultConfidenceInterval?: 80 | 90 | 95 | 98 | 99,
+  defaultRollupWindow?: number,
+  defaultChanceToBeatThreshold?: number,
+  bayesianPriors?: {
+    metric: {
+      name: string,
+      type: string
+    },
+    priorMean: number,
+    priorStdDev: number
+  }[],
+  manualQualityScores?: {
+    criteriaName: HYPOTHESIS_LENGTH | BALANCED_EXPOSURE | PRIMARY_METRICS_LENGTH | SECONDARY_METRICS_LENGTH | COMPARISON_CORRECTION | GUARDRAIL_METRIC_TAGS | SUFFICIENT_SAMPLE | POWER_ANALYSIS | SEQUENTIAL_TESTING | string,
+    status: PASSED | FAILED | WARNING,
+    criteriaDescription: string,
+    score: number,
+    weight: number
+  }[],
+  status?: active | setup | decision_made | abandoned | archived | experiment_stopped | assignment_stopped,
+  launchedGroupID?: string | null,
+  assignmentSourceName?: string,
+  assignmentSourceExperimentName?: string,
+  creatorID?: string | null,
+  creatorEmail?: string | null,
+  isAnalysisOnly?: boolean | null,
+  team?: string | null,
+  teamID?: string | null,
+  allocationDuration?: number | null,
+  cohortedAnalysisDuration?: number,
+  cohortedMetricsMatureAfterEnd?: boolean,
+  cohortWaitUntilEndToInclude?: boolean,
+  fixedAnalysisDuration?: number,
+  scheduledReloadHour?: number | null,
+  scheduledReloadType?: full | incremental,
+  scheduledReloadDays?: number[] | null,
+  turboMode?: boolean,
+  autoLoadToplineImpact?: boolean,
+  analysisEndTime?: string,
+  assignmentSourceFilters?: (
+    {
+      column?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[]}
+  )[],
+  analyticsType?: frequentist | bayesian | sprt,
+  defaultSPRTPowerParam?: number,
+  defaultSPRTMDE?: number,
+  sprtBaselineMode?: manual | in_experiment_control,
+  sprtMDESettings?: {
+    metricKey: string,
+    groupSettings: {
+      groupKey: string,
+      mde: number,
+      mean?: number,
+      stdDev?: number
+    }[]
+  }[],
+  isSidecar?: boolean,
+  sidecarEditorURL?: string,
+  sidecarURLFilters?: {
+    type: contains | equals | regex | path,
+    value: string
+  }[],
+  sidecarDisableAutoRun?: boolean,
+  sidecarPrerunScript?: string | null,
+  decisionReason?: string,
+  preComputedUserDimensions?: {
+    propertySource?: string,
+    name: string
+  }[],
+  cureCovariates?: {
+    name: string,
+    type: string
+  }[],
+  stratifiedSampling?: {
+    status: pending | success | error,
+    metric?: {
+      name: string,
+      type?: string,
+      startDate: string,
+      endDate: string
+    },
+    entityPropertySource?: {
+      propertySourceName: string,
+      column: string
+    },
+    csv?: {
+      original: string,
+      identifier: string
+    },
+    useStratifiedSalt?: boolean,
+    useUnits?: boolean,
+    deltaReduction?: number,
+    spreadReduction?: number
+  } | null,
+  enabledNonProdEnvironments?: string[],
+  groups?: {
+    name: string,
+    id?: string | null,
+    size?: number,
+    parameterValues?: Record<string, any>,
+    disabled?: boolean,
+    description?: string,
+    foreignGroupID?: string,
+    highlighted?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.delete
+
+`experiments.reviews.delete`
+
+Cancel Experiment Review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.experiments.reviews.delete({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reviews.get
+
+`experiments.reviews.get`
+
+Get Experiment Review.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.reviews.get({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.list
+
+`experiments.reviews.list`
+
+List Experiment Reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.reviews.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews.replace
+
+`experiments.reviews.replace`
+
+Edit Experiment Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.reviews.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `description` | `string` | No | New description. Omit to keep the current value. |
+| `reviewer_ids` | `string[]` | No | Replacement reviewer user IDs. Omit to keep the current set. |
+| `reviewer_group_ids` | `string[]` | No | Replacement reviewer group IDs. Omit to keep the current set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsApprove.replace
+
+`experiments.reviewsApprove.replace`
+
+Approve Experiment Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.reviewsApprove.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | No | Optional comment recorded with the approval. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviewsCommit.replace
+
+`experiments.reviewsCommit.replace`
+
+Commit Experiment Review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.experiments.reviewsCommit.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `bypass_webhook` | `boolean` | No | Skip the configured pre-commit webhook and apply the reviewed change immediately. Personal keys require the `bypass_precommit_webhook` permission. An omitted value bypasses automatically for ownerless `omni_read_write` Console API keys; set to `false` to run the configured webhook workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Current review status after the commit attempt. A non-final webhook status means the reviewed change was not applied. |
+
+
+
+---
+
+## reviewsReject.replace
+
+`experiments.reviewsReject.replace`
+
+Reject Experiment Review.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.reviewsReject.replace({ id: 'checkout_redesign', reviewID: 'review_01HXYZ', reason: 'Roll out the validated checkout change.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reviewID` | `string` | Yes | — |
+| `reason` | `string` | Yes | Required reason for rejecting the review. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  review_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  author?: {
+    id?: string | null,
+    email?: string | null | null
+  } | null,
+  reviewers?: {
+    id?: string | null,
+    kind?: string | null
+  }[] | null,
+  description?: string | null,
+  created_at?: string | null,
+  content?: {
+    type?: string | null,
+    current?: Record<string, any> | null,
+    proposed?: Record<string, any> | null,
+    unavailable_reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleStart.create
+
+`experiments.scheduleStart.create`
+
+Schedule Experiment Start.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.scheduleStart.create({ id: 'checkout_redesign', scheduledTime: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `scheduledTime` | `number` | Yes | Unix timestamp (in milliseconds) to schedule the experiment to start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## scheduleStop.create
+
+`experiments.scheduleStop.create`
+
+Schedule Experiment Stop.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.scheduleStop.create({ id: 'checkout_redesign', scheduledTime: 1, actionType: 'pause' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `scheduledTime` | `number` | Yes | Unix timestamp (in milliseconds) at which to stop the experiment |
+| `actionType` | `pause \| stop` | Yes | `pause` stops new assignments (Stop New Assignments). `stop` concludes the experiment and defers the decision (Conclude & Defer Decision). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`experiments.start`
+
+Start Experiment (PUT /console/v1/experiments/&#123;id&#125;/start).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.start({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `analysisStartTime` | `string` | No | For Warehouse Native analysis-only experiments; start time of experiment analysis. |
+| `analysisEndTime` | `string` | No | For Warehouse Native analysis-only experiments; end time of experiment analysis. |
+| `turboMode` | `boolean` | No | For Warehouse Native analysis-only experiments; whether to run the initial analysis in turbo mode |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## summaryCharts.get
+
+`experiments.summaryCharts.get`
+
+Retrieve Experiment Summary Charts (Beta).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.summaryCharts.get({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `control` | `string` | No | Optional override control group ID |
+| `test` | `string` | No | Optional override test group ID. Use "*" to query against all test groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  experimentID?: string | null,
+  sections?: {
+    sectionLabel?: string | null,
+    charts?: {
+      chartSource?: string | null,
+      message?: string | null,
+      control?: string | null,
+      test?: string | null,
+      display?: string | null,
+      cuped?: boolean | null,
+      sequentialTesting?: boolean | null,
+      metrics?: {
+        metricID?: string | null,
+        metricName?: string | null,
+        directionality?: string | null,
+        error?: string | string | null | null,
+        warnings?: string[] | null,
+        absoluteChange?: number | null,
+        confidenceIntervalDelta?: number | null,
+        confidenceInterval?: {
+          lower?: number | null,
+          upper?: number | null
+        } | null,
+        percentChange?: number | null,
+        sequentialTestingConfidenceIntervalDelta?: number | null,
+        sequentialTestingConfidenceInterval?: {
+          lower?: number | null,
+          upper?: number | null
+        } | null,
+        percentConfidenceIntervalDelta?: number | null,
+        percentConfidenceInterval?: {
+          lower?: number | null,
+          upper?: number | null
+        } | null,
+        percentSequentialTestingConfidenceIntervalDelta?: number | null,
+        percentSequentialTestingConfidenceInterval?: {
+          lower?: number | null,
+          upper?: number | null
+        } | null,
+        testMean?: number | null,
+        controlMean?: number | null,
+        testStd?: number | null,
+        controlStd?: number | null,
+        testUnits?: number | null,
+        controlUnits?: number | null,
+        pValue?: number | null,
+        sequentialTestingPValue?: number | null | null,
+        adjustedAlpha?: number | null,
+        reversePower?: number | null,
+        percentCredibleInterval?: {
+          lower?: number | null,
+          upper?: number | null
+        } | null,
+        expectedLoss?: number | null,
+        chanceToBeat?: number | null,
+        sequentialTestingLikelihoodRatio?: number | null,
+        sequentialTestingLogLikelihoodRatio?: number | null,
+        sprtLowerLimit?: number | null,
+        sprtUpperLimit?: number | null,
+        sprtLogLowerLimit?: number | null,
+        sprtLogUpperLimit?: number | null,
+        sprtDecision?: string | null,
+        isSprtSignificant?: boolean | null,
+        sprtStatsigness?: string | null,
+        absoluteToplineImpact?: number | null,
+        absoluteToplineImpactDelta?: number | null,
+        relativeToplineImpact?: number | null,
+        relativeToplineImpactDelta?: number | null,
+        projectedAbsoluteToplineImpact?: number | null,
+        projectedAbsoluteToplineImpactDelta?: number | null,
+        projectedRelativeToplineImpact?: number | null,
+        projectedRelativeToplineImpactDelta?: number | null,
+        dimensionBreakdown?: {
+          metricID?: string | null,
+          metricName?: string | null,
+          directionality?: string | null,
+          error?: string | string | null | null,
+          warnings?: string[] | null,
+          absoluteChange?: number | null,
+          confidenceIntervalDelta?: number | null,
+          confidenceInterval?: {
+            lower?: number | null,
+            upper?: number | null
+          } | null,
+          percentChange?: number | null,
+          sequentialTestingConfidenceIntervalDelta?: number | null,
+          sequentialTestingConfidenceInterval?: {
+            lower?: number | null,
+            upper?: number | null
+          } | null,
+          percentConfidenceIntervalDelta?: number | null,
+          percentConfidenceInterval?: {
+            lower?: number | null,
+            upper?: number | null
+          } | null,
+          percentSequentialTestingConfidenceIntervalDelta?: number | null,
+          percentSequentialTestingConfidenceInterval?: {
+            lower?: number | null,
+            upper?: number | null
+          } | null,
+          testMean?: number | null,
+          controlMean?: number | null,
+          testStd?: number | null,
+          controlStd?: number | null,
+          testUnits?: number | null,
+          controlUnits?: number | null,
+          pValue?: number | null,
+          sequentialTestingPValue?: number | null | null,
+          adjustedAlpha?: number | null,
+          reversePower?: number | null,
+          percentCredibleInterval?: {
+            lower?: number | null,
+            upper?: number | null
+          } | null,
+          expectedLoss?: number | null,
+          chanceToBeat?: number | null,
+          sequentialTestingLikelihoodRatio?: number | null,
+          sequentialTestingLogLikelihoodRatio?: number | null,
+          sprtLowerLimit?: number | null,
+          sprtUpperLimit?: number | null,
+          sprtLogLowerLimit?: number | null,
+          sprtLogUpperLimit?: number | null,
+          sprtDecision?: string | null,
+          isSprtSignificant?: boolean | null,
+          sprtStatsigness?: string | null,
+          absoluteToplineImpact?: number | null,
+          absoluteToplineImpactDelta?: number | null,
+          relativeToplineImpact?: number | null,
+          relativeToplineImpactDelta?: number | null,
+          projectedAbsoluteToplineImpact?: number | null,
+          projectedAbsoluteToplineImpactDelta?: number | null,
+          projectedRelativeToplineImpact?: number | null,
+          projectedRelativeToplineImpactDelta?: number | null,
+          dimensionKey?: string | null,
+          dimensionType?: string | null,
+          dimensionValue?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive.replace
+
+`experiments.unarchive.replace`
+
+Unarchive Experiment.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.unarchive.replace({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`experiments.update`
+
+Partially Update Experiment.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.experiments.update({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `qualifyingEvent` | `object \| null` | No | Filters Warehouse Native experiment exposures by a qualifying event source and criteria. Omit to preserve the association on update. Send `null` to clear it. Reads return `null` when no association is set. |
+| `name` | `string` | No | The display name of the experiment |
+| `description` | `string` | No | A helpful summary of what this experiment does |
+| `idType` | `string` | No | The type of ID which the experiment is based on |
+| `secondaryIDType` | `string \| null` | No | The secondary ID type for the experiment used in WHN for ID resolution |
+| `identifierMappingMode` | `strictOneToOne \| firstTouchOneToMany \| lastTouchOneToMany` | No | The identifier mapping mode for the experiment used in WHN for ID resolution |
+| `identityResolutionSource` | `string \| null` | No | The identity resolution entity property source for the experiment used in WHN for ID resolution |
+| `hypothesis` | `string` | No | A statement that will be tested by this experiment |
+| `links` | `object[]` | No | Links to relevant documentation or resources |
+| `externalEvents` | `object[]` | No | — |
+| `groups` | `object[]` | No | The test groups for your experiment |
+| `controlGroupID` | `string` | No | Optional control group ID |
+| `allocation` | `number` | No | Percent of layer allocated to this experiment |
+| `userBuckets` | `number[]` | No | — |
+| `primaryMetricTags` | `string[]` | No | Primary metric tags for the experiment |
+| `secondaryMetricTags` | `string[]` | No | Secondary metric tags for the experiment |
+| `primaryMetrics` | `object[]` | No | Main metrics needed to evaluate your hypothesis |
+| `secondaryMetrics` | `object[]` | No | Additional metrics to monitor that might impact the analysis or final decision of the experiment |
+| `otherMetrics` | `object[]` | No | Additional metrics you want to investigate or learn from. The usual corrections applied to Primary and Secondary metrics are not applied to these. |
+| `targetApps` | `string \| string[]` | No | Target apps assigned to this experiment |
+| `tags` | `string[]` | No | Tags associated with the experiment |
+| `duration` | `number` | No | Expected length of the experiment in days. Create and update accept `duration` or `targetExposures`, not both. On update, sending `duration` clears a stored `targetExposures`. Omit the field to keep the stored value. `null` is not accepted. |
+| `targetExposures` | `number` | No | Exposure count that ends the experiment. On update, sending `targetExposures` clears a stored `duration`. Omit the field to keep the stored value. `null` is not accepted. |
+| `targetingGateID` | `string \| null` | No | Restrict your experiment to users passing the selected feature gate |
+| `inlineTargetingRules` | `object[]` | No | Replaces inline targeting with these rules. Conditions in a rule use AND; rules use ordered evaluation. Set to `[]` to remove targeting. Omit on update to keep existing targeting. Providing this field switches from gate to inline targeting; you can't also set a nonempty `targetingGateID`. Use `passes_segment`, `fails_segment`, `passes_gate`, or `fails_gate` with the segment or gate name ID as `targetValue`. |
+| `sequentialTesting` | `boolean` | No | Apply sequential testing? |
+| `bonferroniCorrection` | `boolean` | No | Is Bonferroni correction applied per variant? |
+| `bonferroniCorrectionPerMetric` | `boolean` | No | Is Bonferroni correction applied per metric? |
+| `benjaminiHochbergPerVariant` | `boolean` | No | Is Benjamini-Hochberg procedure applied per variant? |
+| `benjaminiHochbergPerMetric` | `boolean` | No | Is Benjamini-Hochberg procedure applied per metric? |
+| `benjaminiPrimaryMetricsOnly` | `boolean` | No | Is Benjamini-Hochberg procedure applied for primary metrics only? |
+| `defaultConfidenceInterval` | `80 \| 90 \| 95 \| 98 \| 99` | No | Default error margin used for results |
+| `defaultRollupWindow` | `number` | No | Default rollup window in days for experiment results. Use -1 for cumulative. Only -1, 1, and 7 allowed for cloud experiments. |
+| `defaultChanceToBeatThreshold` | `number` | No | Default chance-to-beat threshold used for Bayesian results. |
+| `bayesianPriors` | `object[]` | No | Bayesian prior settings by metric. |
+| `manualQualityScores` | `object[]` | No | Up to 10 manually set quality scores for an experiment. The scores and weights will be added to the existing weights and scores, and then weights will be renormalized to 100. This can be set via the Statsig Console API. If targeting a default check, the weight of the check will be updated, but not the status or description. A default score can be removed by setting the weight to 0. The default score identifiers are one of: HYPOTHESIS_LENGTH, BALANCED_EXPOSURE, PRIMARY_METRICS_LENGTH, COMPARISON_CORRECTION, GUARDRAIL_METRIC_TAGS, SUFFICIENT_SAMPLE, POWER_ANALYSIS, SEQUENTIAL_TESTING |
+| `status` | `active \| setup \| decision_made \| abandoned \| archived \| experiment_stopped \| assignment_stopped` | No | The current status of the experiment |
+| `launchedGroupID` | `string \| null` | No | ID of the launched group, null otherwise |
+| `assignmentSourceName` | `string` | No | Source name of the assignment |
+| `assignmentSourceExperimentName` | `string` | No | Name of the source experiment for assignment |
+| `creatorID` | `string \| null` | No | The Statsig ID of the creator of this experiment |
+| `creatorEmail` | `string \| null` | No | The email of the creator of this experiment |
+| `isAnalysisOnly` | `boolean \| null` | No | For Warehouse Native |
+| `team` | `string \| null` | No | The team name associated with the experiment, Enterprise only. |
+| `teamID` | `string \| null` | No | The team ID associated with the experiment, Enterprise only. |
+| `allocationDuration` | `number \| null` | No | Warehouse Native Only - Allocation duration in days |
+| `cohortedAnalysisDuration` | `number` | No | Warehouse Native Only - Cohorted analysis duration in days |
+| `cohortedMetricsMatureAfterEnd` | `boolean` | No | Warehouse Native Only - Allow cohort metrics to mature after experiment end |
+| `cohortWaitUntilEndToInclude` | `boolean` | No | Warehouse Native Only - Whether to filter to units whose experiment cohort analysis duration is complete, if cohortedAnalysisDuration exists |
+| `fixedAnalysisDuration` | `number` | No | Fixed analysis duration in days |
+| `scheduledReloadHour` | `number \| null` | No | Warehouse Native: UTC hour (0-23) for scheduled reloads. Null turns them off. |
+| `scheduledReloadType` | `full \| incremental` | No | Scheduled reload type. |
+| `scheduledReloadDays` | `number[] \| null` | No | Days to reload, 0-6 (0 = Sunday). Null means every day. |
+| `turboMode` | `boolean` | No | Run scheduled reloads in Turbo mode. |
+| `autoLoadToplineImpact` | `boolean` | No | Warehouse Native only - whether to automatically run topline and projected launch impact calculations when reloading experiments. |
+| `analysisEndTime` | `string` | No | Warehouse Native only - end time for analysis only experiments |
+| `assignmentSourceFilters` | `object[]` | No | Array of criteria for filtering assignment sources. |
+| `analyticsType` | `frequentist \| bayesian \| sprt` | No | The mode of analysis for the experiment, e.g frequentist, bayesian, sprt |
+| `defaultSPRTPowerParam` | `number` | No | SPRT power parameter percentage used as the default for experiment analysis. |
+| `defaultSPRTMDE` | `number` | No | Default MDE value for every metric if one isn't provided. Only used in manual mode. |
+| `sprtBaselineMode` | `manual \| in_experiment_control` | No | In manual mode, mde/mean/stdDev must be provided for every metric in the experiment. In in_experiment_control, only the mde is needed for every metric, or the defaultSPRTMDE field must be passed. |
+| `sprtMDESettings` | `object[]` | No | The SPRT values for use in the experiment. |
+| `isSidecar` | `boolean` | No | Whether this is a Statsig Sidecar experiment. `sidecarEditorURL`, `sidecarURLFilters`, `sidecarDisableAutoRun`, and `sidecarPrerunScript` are saved only when this is `true`. |
+| `sidecarEditorURL` | `string` | No | Sidecar (Visual Editor) only: the URL of the page being modified. The Visual Editor cannot open without it, and it must be an `http` or `https` URL. |
+| `sidecarURLFilters` | `object[]` | No | Sidecar (Visual Editor) only: filters on the current URL used to determine whether the experiment should be applied. Each entry looks like `{ "type": "contains", "value": "/pricing" }`, where `type` is `contains`, `equals`, `regex`, or `path`. Put `type` inside each filter object, not alongside the array. |
+| `sidecarDisableAutoRun` | `boolean` | No | Sidecar (Visual Editor) only: whether to disable auto-running the experiment on page load. By default the experiment auto runs. |
+| `sidecarPrerunScript` | `string \| null` | No | Sidecar (Visual Editor) only: a script to run before the experiment starts. Send `null` to clear it. |
+| `decisionReason` | `string` | No | Experiment notes reported after experiment completes |
+| `preComputedUserDimensions` | `object[]` | No | User dimensions that will be computed for every metric in WHN |
+| `cureCovariates` | `object[]` | No | CURE Covariates to use in this experiment |
+| `stratifiedSampling` | `object \| null` | No | The stratified sampling settings for the experiment |
+| `enabledNonProdEnvironments` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="qualifyingEvent full type">
+
+```text
+{
+  qualifyingEventID: string,
+  filters: (
+    {
+      type: value | metadata | user | user_custom,
+      key?: string,
+      condition: in | not_in | = |
+    > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values: string[], id?: string, null_vacuous_override?: boolean}
+  )[],
+  withinTime?: {
+    units: minutes | days,
+    value: number
+  },
+  isExclusion?: boolean,
+  useQualifyingEventTimestamp?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  url: string,
+  title?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="externalEvents full type">
+
+```text
+{
+  name: string,
+  timestamp: number
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name: string,
+  id?: string | null,
+  size: number,
+  parameterValues: Record<string, any>,
+  disabled?: boolean,
+  description?: string,
+  foreignGroupID?: string,
+  highlighted?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="primaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="secondaryMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="otherMetrics full type">
+
+```text
+{
+  name: string,
+  type: string,
+  direction?: increase | decrease,
+  hypothesizedValue?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="inlineTargetingRules full type">
+
+```text
+{
+  name: string,
+  passPercentage: number,
+  conditions: {
+    targetValue?: string[] | number[] | string | number | null,
+    operator?: any | none | any_case_sensitive | none_case_sensitive | str_contains_any | str_contains_none | gt | lt | lte | gte | version_gt | version_lt | version_gte | version_lte | version_eq | after | before | on | is_null | is_not_null | str_matches | encoded_any | array_contains_any | array_contains_none | array_contains_all | not_array_contains_all,
+    field?: string | null,
+    customID?: string | null,
+    type: app_version | browser_name | browser_version | country | custom_field | email | environment_tier | fails_gate | fails_segment | ip_address | locale | os_name | os_version | passes_gate | passes_segment | public | time | unit_id | user_id | user_agent | url | javascript | device_model | target_app | experiment_group
+  }[],
+  environments?: string[] | null,
+  id?: string,
+  baseID?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bayesianPriors full type">
+
+```text
+{
+  metric: {
+    name: string,
+    type: string
+  },
+  priorMean: number,
+  priorStdDev: number
+}[]
+```
+</Accordion>
+
+<Accordion title="manualQualityScores full type">
+
+```text
+{
+  criteriaName: HYPOTHESIS_LENGTH | BALANCED_EXPOSURE | PRIMARY_METRICS_LENGTH | SECONDARY_METRICS_LENGTH | COMPARISON_CORRECTION | GUARDRAIL_METRIC_TAGS | SUFFICIENT_SAMPLE | POWER_ANALYSIS | SEQUENTIAL_TESTING | string,
+  status: PASSED | FAILED | WARNING,
+  criteriaDescription: string,
+  score: number,
+  weight: number
+}[]
+```
+</Accordion>
+
+<Accordion title="assignmentSourceFilters full type">
+
+```text
+(
+  {
+    column?: string,
+    condition: in | not_in | = |
+  > | < |>= | <= | is_null | non_null | contains | not_contains | sql_filter | starts_with | ends_with | after_exposure | before_exposure | is_true | is_false, values?: string[]}
+)[]
+```
+</Accordion>
+
+<Accordion title="sprtMDESettings full type">
+
+```text
+{
+  metricKey: string,
+  groupSettings: {
+    groupKey: string,
+    mde: number,
+    mean?: number,
+    stdDev?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="sidecarURLFilters full type">
+
+```text
+{
+  type: contains | equals | regex | path,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="preComputedUserDimensions full type">
+
+```text
+{
+  propertySource?: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cureCovariates full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="stratifiedSampling full type">
+
+```text
+{
+  status: pending | success | error,
+  metric?: {
+    name: string,
+    type?: string,
+    startDate: string,
+    endDate: string
+  },
+  entityPropertySource?: {
+    propertySourceName: string,
+    column: string
+  },
+  csv?: {
+    original: string,
+    identifier: string
+  },
+  useStratifiedSalt?: boolean,
+  useUnits?: boolean,
+  deltaReduction?: number,
+  spreadReduction?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.list
+
+`experiments.versions.list`
+
+List Experiment Versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.experiments.versions.list({ id: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `startDate` | `string` | No | Only return versions last modified on or after this date. Expected valid date in the form of YYYY-MM-DD |
+| `endDate` | `string` | No | Only return versions last modified on or before this date, inclusive. Expected valid date in the form of YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reviewSettings?: {
+    requiredReview?: boolean | null,
+    allowedReviewers?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null
+    }[] | null | null
+  } | null,
+  activeReview?: {
+    reviewID?: string | null,
+    reviewStatus?: string | null,
+    description?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  idType?: string | null,
+  description?: string | null,
+  lastModifierID?: string | null | null,
+  lastModifiedTime?: number | null | null,
+  lastModifierEmail?: string | null | null,
+  lastModifierName?: string | null | null,
+  creatorID?: string | null | null,
+  createdTime?: number | null,
+  creatorName?: string | null | null,
+  creatorEmail?: string | null | null,
+  tags?: string[] | null,
+  targetApps?: string | string[] | null,
+  holdoutIDs?: string[] | null,
+  team?: string | null | null,
+  teamID?: string | null | null,
+  version?: number | null,
+  qualifyingEvent?: {
+    qualifyingEventID?: string | null,
+    filters?: {
+      type?: string | null,
+      key?: string | null,
+      condition?: string | null,
+      values?: string[] | null,
+      id?: string | null,
+      null_vacuous_override?: boolean | null
+    }[] | null,
+    withinTime?: {
+      units?: string | null,
+      value?: number | null
+    } | null,
+    isExclusion?: boolean | null,
+    useQualifyingEventTimestamp?: boolean | null
+  } | null | null,
+  secondaryIDType?: string | null | null,
+  identifierMappingMode?: string | null,
+  identityResolutionSource?: string | null | null,
+  hypothesis?: string | null,
+  links?: {
+    url?: string | null,
+    title?: string | null
+  }[] | null,
+  externalEvents?: {
+    name?: string | null,
+    timestamp?: number | null
+  }[] | null,
+  groups?: {
+    name?: string | null,
+    id?: string | null | null,
+    size?: number | null,
+    parameterValues?: Record<string, any> | null,
+    disabled?: boolean | null,
+    description?: string | null,
+    foreignGroupID?: string | null,
+    highlighted?: boolean | null,
+    isControl?: boolean | null,
+    shipped?: boolean | null,
+    images?: string[] | null,
+    foreignGroupIDVerified?: boolean | null | null
+  }[] | null,
+  controlGroupID?: string | null,
+  allocation?: number | null,
+  userBuckets?: number[] | null,
+  primaryMetricTags?: string[] | null,
+  secondaryMetricTags?: string[] | null,
+  primaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  secondaryMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  otherMetrics?: {
+    name?: string | null,
+    type?: string | null,
+    direction?: string | null,
+    hypothesizedValue?: number | null
+  }[] | null,
+  duration?: number | null,
+  targetExposures?: number | null,
+  targetingGateID?: string | null | null,
+  sequentialTesting?: boolean | null,
+  bonferroniCorrection?: boolean | null,
+  bonferroniCorrectionPerMetric?: boolean | null,
+  benjaminiHochbergPerVariant?: boolean | null,
+  benjaminiHochbergPerMetric?: boolean | null,
+  benjaminiPrimaryMetricsOnly?: boolean | null,
+  defaultConfidenceInterval?: string | null,
+  defaultRollupWindow?: number | null,
+  defaultChanceToBeatThreshold?: number | null,
+  bayesianPriors?: {
+    metric?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    priorMean?: number | null,
+    priorStdDev?: number | null
+  }[] | null,
+  manualQualityScores?: {
+    criteriaName?: string | string | null,
+    status?: string | null,
+    criteriaDescription?: string | null,
+    score?: number | null,
+    weight?: number | null
+  }[] | null,
+  status?: string | null,
+  launchedGroupID?: string | null | null,
+  assignmentSourceName?: string | null,
+  assignmentSourceExperimentName?: string | null,
+  isAnalysisOnly?: boolean | null,
+  allocationDuration?: number | null | null,
+  cohortedAnalysisDuration?: number | null,
+  cohortedMetricsMatureAfterEnd?: boolean | null,
+  cohortWaitUntilEndToInclude?: boolean | null,
+  fixedAnalysisDuration?: number | null,
+  scheduledReloadHour?: number | null | null,
+  scheduledReloadType?: string | null,
+  scheduledReloadDays?: number[] | null | null,
+  turboMode?: boolean | null,
+  autoLoadToplineImpact?: boolean | null,
+  analysisEndTime?: string | null,
+  assignmentSourceFilters?: {
+    column?: string | null,
+    condition?: string | null,
+    values?: string[] | null
+  }[] | null,
+  analyticsType?: string | null | null,
+  defaultSPRTPowerParam?: number | null,
+  defaultSPRTMDE?: number | null,
+  sprtBaselineMode?: string | null,
+  sprtMDESettings?: {
+    metricKey?: string | null,
+    groupSettings?: {
+      groupKey?: string | null,
+      mde?: number | null,
+      mean?: number | null,
+      stdDev?: number | null
+    }[] | null
+  }[] | null,
+  isSidecar?: boolean | null,
+  sidecarEditorURL?: string | null,
+  sidecarURLFilters?: {
+    type?: string | null,
+    value?: string | null
+  }[] | null,
+  sidecarDisableAutoRun?: boolean | null,
+  sidecarPrerunScript?: string | null | null,
+  decisionReason?: string | null | null,
+  preComputedUserDimensions?: {
+    propertySource?: string | null,
+    name?: string | null
+  }[] | null,
+  cureCovariates?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  stratifiedSampling?: {
+    status?: string | null,
+    metric?: {
+      name?: string | null,
+      type?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    entityPropertySource?: {
+      propertySourceName?: string | null,
+      column?: string | null
+    } | null,
+    csv?: {
+      original?: string | null,
+      identifier?: string | null
+    } | null,
+    useStratifiedSalt?: boolean | null,
+    useUnits?: boolean | null,
+    deltaReduction?: number | null,
+    spreadReduction?: number | null
+  } | null | null,
+  enabledNonProdEnvironments?: string[] | null,
+  subtype?: string | null,
+  externalExperimentName?: string | null,
+  rolloutPhaseData?: {
+    percentage?: number | null,
+    time?: number | null,
+    timeString?: string | null,
+    isComplete?: boolean | null,
+    phaseDurationMs?: number | null
+  }[] | null,
+  rolloutGroupID?: string | null,
+  rolloutPercentage?: number | null,
+  preRolloutSnapshotID?: string | null,
+  salt?: string | null,
+  scheduledStartTime?: number | null,
+  scheduledStopTime?: number | null,
+  scheduledStopActionType?: string | null,
+  restartReason?: string | null | null,
+  originalTargetDuration?: number | null | null,
+  wasAutoDisabled?: boolean | null,
+  isPromptExperiment?: boolean | null,
+  isTemplate?: boolean | null,
+  subscribers?: (
+    {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }
+  )[] | null,
+  allowOverridesInPulse?: boolean | null,
+  excludePausedExposuresAndEvents?: boolean | null,
+  defaultImpactMultiplier?: number | null,
+  bonferroniPrimaryMetricWeight?: number | null,
+  defaultSPRTTestDelta?: number | null,
+  defaultSPRTControlDelta?: number | null,
+  isImpactBankEnabled?: boolean | null,
+  originalTargetExposures?: number | null | null,
+  reviewsRequiredLocally?: boolean | null,
+  isHistoricalCloudExperiment?: boolean | null,
+  originalScheduledReloadHour?: number | null | null,
+  layerID?: string | null | null,
+  startTime?: number | null | null,
+  endTime?: number | null | null,
+  decisionTime?: number | null | null,
+  healthChecks?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    metadata?: {
+      type?: string | null,
+      lastPulseLoadTime?: number | null,
+      crossoverPercent?: number | null,
+      p_value?: number | null,
+      assignmentSourceID?: string | null,
+      assignmentSourceName?: string | null,
+      foreignExperimentID?: string | null,
+      deduplication_rate?: number | null,
+      deduplication_rates?: {
+        group_id?: string | null,
+        rate?: number | null,
+        group_name?: string | null
+      }[] | null,
+      primary_id_type?: string | null,
+      secondary_id_type?: string | null,
+      missingMetrics?: string[] | null,
+      metrics?: {
+        metric_name?: string | null,
+        earliest_date?: string | null | null,
+        latest_date?: string | null | null
+      }[] | null,
+      lastUpdatedDs?: string | null,
+      groups?: {
+        groupID?: string | null,
+        groupName?: string | null,
+        status?: string | null,
+        metrics?: {
+          metricKey?: string | null,
+          metricTitle?: string | null,
+          status?: string | null
+        }[] | null
+      }[] | null,
+      groupBucketInfo?: {
+        groupID?: string | null,
+        averageBucketSize?: number | null
+      }[] | null
+    } | null,
+    type?: string | null
+  }[] | null,
+  healthCheckStatus?: string | null,
+  experimentType?: string | null,
+  isStale?: boolean | null,
+  owner?: {
+    ownerID?: string | null,
+    ownerType?: string | null,
+    ownerName?: string | null,
+    ownerEmail?: string | null
+  } | null | null,
+  inlineTargetingRulesJSON?: string | null | null,
+  inlineTargetingRules?: {
+    name?: string | null,
+    passPercentage?: number | null,
+    conditions?: {
+      targetValue?: string[] | number[] | string | number | null | null,
+      operator?: string | null,
+      field?: string | null | null,
+      customID?: string | null | null,
+      type?: string | null
+    }[] | null,
+    environments?: string[] | null | null,
+    id?: string | null,
+    baseID?: string | null,
+    returnValue?: Record<string, any> | null,
+    completedAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    pendingAutomatedRollouts?: {
+      time?: number | null,
+      passPercent?: number | null,
+      phaseDurationMs?: number | null
+    }[] | null,
+    safeguard?: {
+      alertAction?: string | null,
+      guardrailAlerts?: string[] | null,
+      toplineAlerts?: string[] | null | null,
+      toplineEvaluationPeriodInMs?: number | null | number | null,
+      manualEvaluationRenewalTimeInMs?: number | null | null
+    } | null | null
+  }[] | null,
+  qualityScore?: {
+    score?: number | null,
+    breakdown?: {
+      criterion?: string | null,
+      status?: string | null | null,
+      passingDescription?: string | null,
+      score?: number | null,
+      weight?: number | null
+    }[] | null
+  } | null | null,
+  summarySections?: {
+    name?: string | null,
+    content?: string | null | null
+  }[] | null | null,
+  permalink?: string | null,
+  shipWithHoldout?: {
+    holdoutPercent?: number | null,
+    shippedGroupID?: string | null,
+    shippedGroupName?: string | null,
+    shippedWithHoldoutTime?: number | null,
+    expectedDuration?: number | null
+  } | null,
+  powerAnalyses?: {
+    id?: string | null,
+    name?: string | null | null,
+    status?: string | null,
+    isPrimary?: boolean | null
+  }[] | null,
+  geotestData?: {
+    geoIDType?: string | null,
+    treatmentStartDS?: string | null,
+    treatmentEndDS?: string | null,
+    preTreatmentDuration?: number | null | null,
+    expectedEffectSize?: number | null,
+    oneSidedDirection?: string | null,
+    alpha?: number | null,
+    model?: string | null | null,
+    method?: string | null | null,
+    budgeting?: {
+      totalBudget?: number | null,
+      incrementalCost?: number | null
+    } | null,
+    conformalGridSize?: number | null | null,
+    includeFixedEffects?: boolean | null | null,
+    conformalType?: string | null | null,
+    iidResamples?: number | null | null,
+    domainSet?: string[] | null,
+    designStartDS?: string | null | null,
+    designEndDS?: string | null | null,
+    groups?: {
+      name?: string | null,
+      includedInTreatment?: string[] | null,
+      excludedFromTreatment?: string[] | null
+    }[] | null,
+    treatmentGeoNumMin?: number | null | null,
+    treatmentGeoNumMax?: number | null | null,
+    rollingLookbackWindows?: number | null | null,
+    includeCorrelations?: boolean | null | null,
+    dynamicTimeWarping?: number | null | null,
+    controlShareBounds?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null | null,
+    finalGroups?: {
+      name?: string | null,
+      geos?: string[] | null
+    }[] | null | null
+  } | null,
+  geotestDesignSets?: {
+    id?: string | null,
+    name?: string | null,
+    state?: string | null,
+    creatorName?: string | null,
+    createdTime?: number | null,
+    parameters?: {
+      geoIDType?: string | null,
+      treatmentStartDS?: string | null,
+      treatmentEndDS?: string | null,
+      preTreatmentDuration?: number | null | null,
+      expectedEffectSize?: number | null,
+      oneSidedDirection?: string | null,
+      alpha?: number | null,
+      model?: string | null | null,
+      method?: string | null | null,
+      budgeting?: {
+        totalBudget?: number | null,
+        incrementalCost?: number | null
+      } | null,
+      conformalGridSize?: number | null | null,
+      includeFixedEffects?: boolean | null | null,
+      conformalType?: string | null | null,
+      iidResamples?: number | null | null,
+      domainSet?: string[] | null,
+      designStartDS?: string | null | null,
+      designEndDS?: string | null | null,
+      groups?: {
+        name?: string | null,
+        includedInTreatment?: string[] | null,
+        excludedFromTreatment?: string[] | null
+      }[] | null,
+      treatmentGeoNumMin?: number | null | null,
+      treatmentGeoNumMax?: number | null | null,
+      rollingLookbackWindows?: number | null | null,
+      includeCorrelations?: boolean | null | null,
+      dynamicTimeWarping?: number | null | null,
+      controlShareBounds?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null | null,
+      finalGroups?: {
+        name?: string | null,
+        geos?: string[] | null
+      }[] | null | null
+    } | null,
+    designOptions?: {
+      power?: number | null,
+      cost?: number | null,
+      percentPerGroup?: number[] | null,
+      geosInGroup?: string[][] | null,
+      unusedGeos?: string[] | null,
+      duration?: number | null,
+      effect_size?: number | null,
+      avg_scaled_l2_imbalance?: number | null,
+      avg_att?: number | null,
+      average_mde?: number | null,
+      abs_lift_in_zero?: number | null,
+      proportion_total_Y?: number | null,
+      holdout?: number | null,
+      rank?: number | null,
+      correlation?: number | null | null
+    }[] | null
+  }[] | null,
+  gridSearchData?: {
+    desiredTargetGroups?: number | null,
+    parameters?: {
+      name?: string | null,
+      type?: string | null,
+      baseline?: string | null,
+      values?: string[] | null
+    }[] | null,
+    exclusions?: Record<string, string>[] | null,
+    bucketMapping?: Record<string, number[]> | null,
+    dropMapping?: Record<string, {
+      drop_time?: number | null,
+      drop_ds?: string | null
+    }> | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

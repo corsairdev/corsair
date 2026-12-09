@@ -1,0 +1,3932 @@
+---
+title: "Google Classroom API: Courses, part 2 of 2"
+sidebarTitle: "Courses (2/2)"
+description: "Google Classroom API reference for Courses, part 2 of 2: 40 `googleclassroom.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `courses.courseWorkMaterials.get` to `courses.updateGradingPeriodSettings`. Part of the [Google Classroom API reference](/plugins/googleclassroom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## courseWorkMaterials.get
+
+`courses.courseWorkMaterials.get`
+
+Returns a course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or course work material, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or course work material does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.courseWorkMaterials.get({ pathParams: {"id":"id-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledTime` | `string` | No | Optional timestamp when this course work material is scheduled to be published. |
+| `state` | `COURSEWORK_MATERIAL_STATE_UNSPECIFIED \| PUBLISHED \| DRAFT \| DELETED \| string` | No | Status of this course work material. If unspecified, the default state is `DRAFT`. |
+| `materials` | `object[]` | No | Additional materials. A course work material must have no more than 20 material items. |
+| `alternateLink` | `string` | No | Absolute link to this course work material in the Classroom web UI. This is only populated if `state` is `PUBLISHED`. Read-only. |
+| `creatorUserId` | `string` | No | Identifier for the user that created the course work material. Read-only. |
+| `updateTime` | `string` | No | Timestamp of the most recent change to this course work material. Read-only. |
+| `individualStudentsOptions` | `object` | No | Identifiers of students with access to the course work material. This field is set only if `assigneeMode` is `INDIVIDUAL_STUDENTS`. If the `assigneeMode` is `INDIVIDUAL_STUDENTS`, then only students specified in this field can see the course work material. |
+| `description` | `string` | No | Optional description of this course work material. The text must be a valid UTF-8 string containing no more than 30,000 characters. |
+| `topicId` | `string` | No | Identifier for the topic that this course work material is associated with. Must match an existing topic in the course. |
+| `creationTime` | `string` | No | Timestamp when this course work material was created. Read-only. |
+| `assigneeMode` | `ASSIGNEE_MODE_UNSPECIFIED \| ALL_STUDENTS \| INDIVIDUAL_STUDENTS \| string` | No | Assignee mode of the course work material. If unspecified, the default value is `ALL_STUDENTS`. |
+| `title` | `string` | No | Title of this course work material. The title must be a valid UTF-8 string containing between 1 and 3000 characters. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+| `id` | `string` | No | Classroom-assigned identifier of this course work material, unique per course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="materials full type">
+
+```text
+{
+  gem?: {
+    id?: string,
+    url?: string,
+    title?: string
+  },
+  youtubeVideo?: {
+    id?: string,
+    title?: string,
+    alternateLink?: string,
+    thumbnailUrl?: string
+  },
+  form?: {
+    title?: string,
+    formUrl?: string,
+    responseUrl?: string,
+    thumbnailUrl?: string
+  },
+  driveFile?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    shareMode?: UNKNOWN_SHARE_MODE | VIEW | EDIT | STUDENT_COPY | string
+  },
+  notebook?: {
+    url?: string,
+    id?: string,
+    title?: string
+  },
+  link?: {
+    url?: string,
+    thumbnailUrl?: string,
+    title?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="individualStudentsOptions full type">
+
+```text
+{
+  studentIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## courseWorkMaterials.getAddOnContext
+
+`courses.courseWorkMaterials.getAddOnContext`
+
+Gets metadata for Classroom add-ons in the context of a specific post. To maintain the integrity of its own data and permissions model, an add-on should call this to validate query parameters and the requesting user's role whenever the add-on is opened in an [iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/iframes-overview). This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.courseWorkMaterials.getAddOnContext({ pathParams: {"itemId":"itemId-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+attachmentId is optional only for the Attachment Discovery iframe. addOnToken is required when the add-on has no attachment on the post and the calling project differs from the post's creating project; Google enforces this.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  itemId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  addOnToken?: string,
+  postId?: string,
+  attachmentId?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supportsStudentWork` | `boolean` | No | Optional. Whether the post allows the teacher to see student work and passback grades. |
+| `teacherContext` | `object` | No | Add-on context corresponding to the requesting user's role as a teacher. Its presence implies that the requesting user is a teacher in the course. |
+| `studentContext` | `object` | No | Add-on context corresponding to the requesting user's role as a student. Its presence implies that the requesting user is a student in the course. |
+| `courseId` | `string` | No | Immutable. Identifier of the course. |
+| `postId` | `string` | No | Immutable. Deprecated, use `item_id` instead. |
+| `itemId` | `string` | No | Immutable. Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. |
+
+<AccordionGroup>
+<Accordion title="teacherContext full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="studentContext full type">
+
+```text
+{
+  submissionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## courseWorkMaterials.list
+
+`courses.courseWorkMaterials.list`
+
+Returns a list of course work material that the requester is permitted to view. Course students may only view `PUBLISHED` course work material. Course teachers and domain administrators may view all course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.courseWorkMaterials.list({ pathParams: {"courseId":"courseId-123"}, query: {"materialDriveId":"drive-file-123","pageSize":1,"orderBy":"updateTime desc","materialLink":"https://drive.google.com","courseWorkMaterialStates":["PUBLISHED"]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  materialLink?: string,
+  orderBy?: string,
+  materialDriveId?: string,
+  pageToken?: string,
+  pageSize?: number,
+  courseWorkMaterialStates?: (COURSEWORK_MATERIAL_STATE_UNSPECIFIED | PUBLISHED | DRAFT | DELETED)[],
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseWorkMaterial` | `object[]` | No | Course work material items that match the request. |
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+
+<AccordionGroup>
+<Accordion title="courseWorkMaterial full type">
+
+```text
+{
+  scheduledTime?: string,
+  state?: COURSEWORK_MATERIAL_STATE_UNSPECIFIED | PUBLISHED | DRAFT | DELETED | string,
+  materials?: {
+    gem?: {
+      id?: string,
+      url?: string,
+      title?: string
+    },
+    youtubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    },
+    driveFile?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      shareMode?: UNKNOWN_SHARE_MODE | VIEW | EDIT | STUDENT_COPY | string
+    },
+    notebook?: {
+      url?: string,
+      id?: string,
+      title?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    }
+  }[],
+  alternateLink?: string,
+  creatorUserId?: string,
+  updateTime?: string,
+  individualStudentsOptions?: {
+    studentIds?: string[]
+  },
+  description?: string,
+  topicId?: string,
+  creationTime?: string,
+  assigneeMode?: ASSIGNEE_MODE_UNSPECIFIED | ALL_STUDENTS | INDIVIDUAL_STUDENTS | string,
+  title?: string,
+  courseId?: string,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## courseWorkMaterials.patch
+
+`courses.courseWorkMaterials.patch`
+
+Updates one or more fields of a course work material. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `FAILED_PRECONDITION` if the requested course work material has already been deleted. * `NOT_FOUND` if the requested course or course work material does not exist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.courseWorkMaterials.patch({ pathParams: {"id":"id-123","courseId":"courseId-123"}, query: {"updateMask":"title"}, body: {"title":"Reading material"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  scheduledTime?: string,
+  state?: COURSEWORK_MATERIAL_STATE_UNSPECIFIED | PUBLISHED | DRAFT | DELETED,
+  materials?: {
+    gem?: {
+      id?: string,
+      url?: string,
+      title?: string
+    },
+    youtubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    },
+    driveFile?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      shareMode?: UNKNOWN_SHARE_MODE | VIEW | EDIT | STUDENT_COPY
+    },
+    notebook?: {
+      url?: string,
+      id?: string,
+      title?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    }
+  }[],
+  alternateLink?: string,
+  creatorUserId?: string,
+  updateTime?: string,
+  individualStudentsOptions?: {
+    studentIds?: string[]
+  },
+  description?: string,
+  topicId?: string,
+  creationTime?: string,
+  assigneeMode?: ASSIGNEE_MODE_UNSPECIFIED | ALL_STUDENTS | INDIVIDUAL_STUDENTS,
+  title?: string,
+  courseId?: string,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduledTime` | `string` | No | Optional timestamp when this course work material is scheduled to be published. |
+| `state` | `COURSEWORK_MATERIAL_STATE_UNSPECIFIED \| PUBLISHED \| DRAFT \| DELETED \| string` | No | Status of this course work material. If unspecified, the default state is `DRAFT`. |
+| `materials` | `object[]` | No | Additional materials. A course work material must have no more than 20 material items. |
+| `alternateLink` | `string` | No | Absolute link to this course work material in the Classroom web UI. This is only populated if `state` is `PUBLISHED`. Read-only. |
+| `creatorUserId` | `string` | No | Identifier for the user that created the course work material. Read-only. |
+| `updateTime` | `string` | No | Timestamp of the most recent change to this course work material. Read-only. |
+| `individualStudentsOptions` | `object` | No | Identifiers of students with access to the course work material. This field is set only if `assigneeMode` is `INDIVIDUAL_STUDENTS`. If the `assigneeMode` is `INDIVIDUAL_STUDENTS`, then only students specified in this field can see the course work material. |
+| `description` | `string` | No | Optional description of this course work material. The text must be a valid UTF-8 string containing no more than 30,000 characters. |
+| `topicId` | `string` | No | Identifier for the topic that this course work material is associated with. Must match an existing topic in the course. |
+| `creationTime` | `string` | No | Timestamp when this course work material was created. Read-only. |
+| `assigneeMode` | `ASSIGNEE_MODE_UNSPECIFIED \| ALL_STUDENTS \| INDIVIDUAL_STUDENTS \| string` | No | Assignee mode of the course work material. If unspecified, the default value is `ALL_STUDENTS`. |
+| `title` | `string` | No | Title of this course work material. The title must be a valid UTF-8 string containing between 1 and 3000 characters. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+| `id` | `string` | No | Classroom-assigned identifier of this course work material, unique per course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="materials full type">
+
+```text
+{
+  gem?: {
+    id?: string,
+    url?: string,
+    title?: string
+  },
+  youtubeVideo?: {
+    id?: string,
+    title?: string,
+    alternateLink?: string,
+    thumbnailUrl?: string
+  },
+  form?: {
+    title?: string,
+    formUrl?: string,
+    responseUrl?: string,
+    thumbnailUrl?: string
+  },
+  driveFile?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    shareMode?: UNKNOWN_SHARE_MODE | VIEW | EDIT | STUDENT_COPY | string
+  },
+  notebook?: {
+    url?: string,
+    id?: string,
+    title?: string
+  },
+  link?: {
+    url?: string,
+    thumbnailUrl?: string,
+    title?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="individualStudentsOptions full type">
+
+```text
+{
+  studentIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`courses.create`
+
+Creates a course. The user specified in `ownerId` is the owner of the created course and added as a teacher. A non-admin requesting user can only create a course with themselves as the owner. Domain admins can create courses owned by any user within their domain. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create courses or for access errors. * `NOT_FOUND` if the primary teacher is not a valid user. * `FAILED_PRECONDITION` if the course owner's account is disabled or for the following request errors: * UserCannotOwnCourse * UserGroupsMembershipLimitReached * CourseTitleCannotContainUrl * `ALREADY_EXISTS` if an alias was specified in the `id` and already exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.create({ pathParams: {}, query: {}, body: {"name":"Biology","ownerId":"me"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  courseState?: COURSE_STATE_UNSPECIFIED | ACTIVE | ARCHIVED | PROVISIONED | DECLINED | SUSPENDED,
+  descriptionHeading?: string,
+  guardiansEnabled?: boolean,
+  alternateLink?: string,
+  room?: string,
+  ownerId: string,
+  id?: string,
+  teacherGroupEmail?: string,
+  enrollmentCode?: string,
+  teacherFolder?: {
+    title?: string,
+    alternateLink?: string,
+    id?: string
+  },
+  name: string,
+  updateTime?: string,
+  levels?: string,
+  section?: string,
+  gradebookSettings?: {
+    gradeCategories?: {
+      defaultGradeDenominator?: number,
+      id?: string,
+      weight?: number,
+      name?: string
+    }[],
+    calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES,
+    displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY
+  },
+  calendarId?: string,
+  subject?: string,
+  description?: string,
+  courseGroupEmail?: string,
+  creationTime?: string,
+  courseMaterialSets?: {
+    title?: string,
+    materials?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      youTubeVideo?: {
+        id?: string,
+        title?: string,
+        alternateLink?: string,
+        thumbnailUrl?: string
+      },
+      link?: {
+        url?: string,
+        thumbnailUrl?: string,
+        title?: string
+      },
+      form?: {
+        title?: string,
+        formUrl?: string,
+        responseUrl?: string,
+        thumbnailUrl?: string
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseState` | `COURSE_STATE_UNSPECIFIED \| ACTIVE \| ARCHIVED \| PROVISIONED \| DECLINED \| SUSPENDED \| string` | No | State of the course. If unspecified, the default state is `PROVISIONED`. |
+| `descriptionHeading` | `string` | No | Optional heading for the description. For example, "Welcome to 10th Grade Biology." If set, this field must be a valid UTF-8 string and no longer than 3600 characters. |
+| `guardiansEnabled` | `boolean` | No | Whether or not guardian notifications are enabled for this course. Read-only. |
+| `alternateLink` | `string` | No | Absolute link to this course in the Classroom web UI. Read-only. |
+| `room` | `string` | No | Optional room location. For example, "301". If set, this field must be a valid UTF-8 string and no longer than 650 characters. |
+| `ownerId` | `string` | No | The identifier of the owner of a course. When specified as a parameter of a create course request, this field is required. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user This must be set in a create request. Admins can also specify this field in a patch course request to transfer ownership. In other contexts, it is read-only. |
+| `id` | `string` | No | Identifier for this course assigned by Classroom. When creating a course, you may optionally set this identifier to an alias string in the request to create a corresponding alias. The `id` is still assigned by Classroom and cannot be updated after the course is created. Specifying this field in a course update mask results in an error. |
+| `teacherGroupEmail` | `string` | No | The email address of a Google group containing all teachers of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `enrollmentCode` | `string` | No | Enrollment code to use when joining this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `teacherFolder` | `object` | No | Information about a Drive Folder that is shared with all teachers of the course. This field will only be set for teachers of the course and domain administrators. Read-only. |
+| `name` | `string` | No | Name of the course. For example, "10th Grade Biology". The name is required. It must be between 1 and 750 characters and a valid UTF-8 string. |
+| `updateTime` | `string` | No | Time of the most recent update to this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `levels` | `string` | No | Optional. Levels for the course. Examples: "9th grade", "Middle school", "4th - 5th", "K-2", "3000". If set, this field must be a valid UTF-8 string and fewer than 1000 characters. This field can only be cleared using the `PatchCourse` method. |
+| `section` | `string` | No | Section of the course. For example, "Period 2". If set, this field must be a valid UTF-8 string and no longer than 2800 characters. |
+| `gradebookSettings` | `object` | No | The gradebook settings that specify how a student's overall grade for the course will be calculated and who it will be displayed to. Read-only. |
+| `calendarId` | `string` | No | The Calendar ID for a calendar that all course members can see, to which Classroom adds events for course work and announcements in the course. The Calendar for a course is created asynchronously when the course is set to `CourseState.ACTIVE` for the first time (at creation time or when it is updated to `ACTIVE` through the UI or the API). The Calendar ID will not be populated until the creation process is completed. Read-only. |
+| `subject` | `string` | No | Optional. The subject of the course. |
+| `description` | `string` | No | Optional description. For example, "We'll be learning about the structure of living creatures from a combination of textbooks, guest lectures, and lab work. Expect to be excited!" If set, this field must be a valid UTF-8 string and no longer than 30,000 characters. |
+| `courseGroupEmail` | `string` | No | The email address of a Google group containing all members of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `creationTime` | `string` | No | Creation time of the course. Specifying this field in a course update mask results in an error. Read-only. |
+| `courseMaterialSets` | `object[]` | No | Sets of materials that appear on the "about" page of this course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="teacherFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gradebookSettings full type">
+
+```text
+{
+  gradeCategories?: {
+    defaultGradeDenominator?: number,
+    id?: string,
+    weight?: number,
+    name?: string
+  }[],
+  calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES | string,
+  displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY | string
+}
+```
+</Accordion>
+
+<Accordion title="courseMaterialSets full type">
+
+```text
+{
+  title?: string,
+  materials?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    youTubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`courses.delete`
+
+Deletes a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.delete({ pathParams: {"id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`courses.get`
+
+Returns a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.get({ pathParams: {"id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseState` | `COURSE_STATE_UNSPECIFIED \| ACTIVE \| ARCHIVED \| PROVISIONED \| DECLINED \| SUSPENDED \| string` | No | State of the course. If unspecified, the default state is `PROVISIONED`. |
+| `descriptionHeading` | `string` | No | Optional heading for the description. For example, "Welcome to 10th Grade Biology." If set, this field must be a valid UTF-8 string and no longer than 3600 characters. |
+| `guardiansEnabled` | `boolean` | No | Whether or not guardian notifications are enabled for this course. Read-only. |
+| `alternateLink` | `string` | No | Absolute link to this course in the Classroom web UI. Read-only. |
+| `room` | `string` | No | Optional room location. For example, "301". If set, this field must be a valid UTF-8 string and no longer than 650 characters. |
+| `ownerId` | `string` | No | The identifier of the owner of a course. When specified as a parameter of a create course request, this field is required. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user This must be set in a create request. Admins can also specify this field in a patch course request to transfer ownership. In other contexts, it is read-only. |
+| `id` | `string` | No | Identifier for this course assigned by Classroom. When creating a course, you may optionally set this identifier to an alias string in the request to create a corresponding alias. The `id` is still assigned by Classroom and cannot be updated after the course is created. Specifying this field in a course update mask results in an error. |
+| `teacherGroupEmail` | `string` | No | The email address of a Google group containing all teachers of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `enrollmentCode` | `string` | No | Enrollment code to use when joining this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `teacherFolder` | `object` | No | Information about a Drive Folder that is shared with all teachers of the course. This field will only be set for teachers of the course and domain administrators. Read-only. |
+| `name` | `string` | No | Name of the course. For example, "10th Grade Biology". The name is required. It must be between 1 and 750 characters and a valid UTF-8 string. |
+| `updateTime` | `string` | No | Time of the most recent update to this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `levels` | `string` | No | Optional. Levels for the course. Examples: "9th grade", "Middle school", "4th - 5th", "K-2", "3000". If set, this field must be a valid UTF-8 string and fewer than 1000 characters. This field can only be cleared using the `PatchCourse` method. |
+| `section` | `string` | No | Section of the course. For example, "Period 2". If set, this field must be a valid UTF-8 string and no longer than 2800 characters. |
+| `gradebookSettings` | `object` | No | The gradebook settings that specify how a student's overall grade for the course will be calculated and who it will be displayed to. Read-only. |
+| `calendarId` | `string` | No | The Calendar ID for a calendar that all course members can see, to which Classroom adds events for course work and announcements in the course. The Calendar for a course is created asynchronously when the course is set to `CourseState.ACTIVE` for the first time (at creation time or when it is updated to `ACTIVE` through the UI or the API). The Calendar ID will not be populated until the creation process is completed. Read-only. |
+| `subject` | `string` | No | Optional. The subject of the course. |
+| `description` | `string` | No | Optional description. For example, "We'll be learning about the structure of living creatures from a combination of textbooks, guest lectures, and lab work. Expect to be excited!" If set, this field must be a valid UTF-8 string and no longer than 30,000 characters. |
+| `courseGroupEmail` | `string` | No | The email address of a Google group containing all members of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `creationTime` | `string` | No | Creation time of the course. Specifying this field in a course update mask results in an error. Read-only. |
+| `courseMaterialSets` | `object[]` | No | Sets of materials that appear on the "about" page of this course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="teacherFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gradebookSettings full type">
+
+```text
+{
+  gradeCategories?: {
+    defaultGradeDenominator?: number,
+    id?: string,
+    weight?: number,
+    name?: string
+  }[],
+  calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES | string,
+  displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY | string
+}
+```
+</Accordion>
+
+<Accordion title="courseMaterialSets full type">
+
+```text
+{
+  title?: string,
+  materials?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    youTubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGradingPeriodSettings
+
+`courses.getGradingPeriodSettings`
+
+Returns the grading period settings in a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user isn't permitted to access the grading period settings in the requested course or for access errors. * `NOT_FOUND` if the requested course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.getGradingPeriodSettings({ pathParams: {"courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gradingPeriods` | `object[]` | No | The list of grading periods in a specific course. Grading periods must not have overlapping date ranges and must be listed in chronological order. Each grading period must have a unique title within a course. |
+| `applyToExistingCoursework` | `boolean` | No | Supports toggling the application of grading periods on existing stream items. Once set, this value is persisted meaning that it does not need to be set in every request to update `GradingPeriodSettings`. If not previously set, the default is False. |
+
+<AccordionGroup>
+<Accordion title="gradingPeriods full type">
+
+```text
+{
+  endDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  title?: string,
+  startDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`courses.list`
+
+Returns a list of courses that the requesting user is permitted to view, restricted to those that match the request. Returned courses are ordered by creation time, with the most recently created coming first. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the query argument is malformed. * `NOT_FOUND` if any users specified in the query arguments do not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.list({ pathParams: {}, query: {"courseStates":["ACTIVE"],"pageSize":1,"teacherId":"me"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  teacherId?: string,
+  pageToken?: string,
+  courseStates?: (COURSE_STATE_UNSPECIFIED | ACTIVE | ARCHIVED | PROVISIONED | DECLINED | SUSPENDED)[],
+  pageSize?: number,
+  studentId?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+| `courses` | `object[]` | No | Courses that match the list request. |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  courseState?: COURSE_STATE_UNSPECIFIED | ACTIVE | ARCHIVED | PROVISIONED | DECLINED | SUSPENDED | string,
+  descriptionHeading?: string,
+  guardiansEnabled?: boolean,
+  alternateLink?: string,
+  room?: string,
+  ownerId?: string,
+  id?: string,
+  teacherGroupEmail?: string,
+  enrollmentCode?: string,
+  teacherFolder?: {
+    title?: string,
+    alternateLink?: string,
+    id?: string
+  },
+  name?: string,
+  updateTime?: string,
+  levels?: string,
+  section?: string,
+  gradebookSettings?: {
+    gradeCategories?: {
+      defaultGradeDenominator?: number,
+      id?: string,
+      weight?: number,
+      name?: string
+    }[],
+    calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES | string,
+    displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY | string
+  },
+  calendarId?: string,
+  subject?: string,
+  description?: string,
+  courseGroupEmail?: string,
+  creationTime?: string,
+  courseMaterialSets?: {
+    title?: string,
+    materials?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      youTubeVideo?: {
+        id?: string,
+        title?: string,
+        alternateLink?: string,
+        thumbnailUrl?: string
+      },
+      link?: {
+        url?: string,
+        thumbnailUrl?: string,
+        title?: string
+      },
+      form?: {
+        title?: string,
+        formUrl?: string,
+        responseUrl?: string,
+        thumbnailUrl?: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`courses.patch`
+
+Updates one or more fields in a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID. * `INVALID_ARGUMENT` if invalid fields are specified in the update mask or if no update mask is supplied. * `FAILED_PRECONDITION` for the following request errors: * CourseNotModifiable * InactiveCourseOwner * IneligibleOwner * CourseTitleCannotContainUrl
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.patch({ pathParams: {"id":"id-123"}, query: {"updateMask":"name"}, body: {"name":"Biology"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  courseState?: COURSE_STATE_UNSPECIFIED | ACTIVE | ARCHIVED | PROVISIONED | DECLINED | SUSPENDED,
+  descriptionHeading?: string,
+  guardiansEnabled?: boolean,
+  alternateLink?: string,
+  room?: string,
+  ownerId?: string,
+  id?: string,
+  teacherGroupEmail?: string,
+  enrollmentCode?: string,
+  teacherFolder?: {
+    title?: string,
+    alternateLink?: string,
+    id?: string
+  },
+  name?: string,
+  updateTime?: string,
+  levels?: string,
+  section?: string,
+  gradebookSettings?: {
+    gradeCategories?: {
+      defaultGradeDenominator?: number,
+      id?: string,
+      weight?: number,
+      name?: string
+    }[],
+    calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES,
+    displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY
+  },
+  calendarId?: string,
+  subject?: string,
+  description?: string,
+  courseGroupEmail?: string,
+  creationTime?: string,
+  courseMaterialSets?: {
+    title?: string,
+    materials?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      youTubeVideo?: {
+        id?: string,
+        title?: string,
+        alternateLink?: string,
+        thumbnailUrl?: string
+      },
+      link?: {
+        url?: string,
+        thumbnailUrl?: string,
+        title?: string
+      },
+      form?: {
+        title?: string,
+        formUrl?: string,
+        responseUrl?: string,
+        thumbnailUrl?: string
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseState` | `COURSE_STATE_UNSPECIFIED \| ACTIVE \| ARCHIVED \| PROVISIONED \| DECLINED \| SUSPENDED \| string` | No | State of the course. If unspecified, the default state is `PROVISIONED`. |
+| `descriptionHeading` | `string` | No | Optional heading for the description. For example, "Welcome to 10th Grade Biology." If set, this field must be a valid UTF-8 string and no longer than 3600 characters. |
+| `guardiansEnabled` | `boolean` | No | Whether or not guardian notifications are enabled for this course. Read-only. |
+| `alternateLink` | `string` | No | Absolute link to this course in the Classroom web UI. Read-only. |
+| `room` | `string` | No | Optional room location. For example, "301". If set, this field must be a valid UTF-8 string and no longer than 650 characters. |
+| `ownerId` | `string` | No | The identifier of the owner of a course. When specified as a parameter of a create course request, this field is required. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user This must be set in a create request. Admins can also specify this field in a patch course request to transfer ownership. In other contexts, it is read-only. |
+| `id` | `string` | No | Identifier for this course assigned by Classroom. When creating a course, you may optionally set this identifier to an alias string in the request to create a corresponding alias. The `id` is still assigned by Classroom and cannot be updated after the course is created. Specifying this field in a course update mask results in an error. |
+| `teacherGroupEmail` | `string` | No | The email address of a Google group containing all teachers of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `enrollmentCode` | `string` | No | Enrollment code to use when joining this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `teacherFolder` | `object` | No | Information about a Drive Folder that is shared with all teachers of the course. This field will only be set for teachers of the course and domain administrators. Read-only. |
+| `name` | `string` | No | Name of the course. For example, "10th Grade Biology". The name is required. It must be between 1 and 750 characters and a valid UTF-8 string. |
+| `updateTime` | `string` | No | Time of the most recent update to this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `levels` | `string` | No | Optional. Levels for the course. Examples: "9th grade", "Middle school", "4th - 5th", "K-2", "3000". If set, this field must be a valid UTF-8 string and fewer than 1000 characters. This field can only be cleared using the `PatchCourse` method. |
+| `section` | `string` | No | Section of the course. For example, "Period 2". If set, this field must be a valid UTF-8 string and no longer than 2800 characters. |
+| `gradebookSettings` | `object` | No | The gradebook settings that specify how a student's overall grade for the course will be calculated and who it will be displayed to. Read-only. |
+| `calendarId` | `string` | No | The Calendar ID for a calendar that all course members can see, to which Classroom adds events for course work and announcements in the course. The Calendar for a course is created asynchronously when the course is set to `CourseState.ACTIVE` for the first time (at creation time or when it is updated to `ACTIVE` through the UI or the API). The Calendar ID will not be populated until the creation process is completed. Read-only. |
+| `subject` | `string` | No | Optional. The subject of the course. |
+| `description` | `string` | No | Optional description. For example, "We'll be learning about the structure of living creatures from a combination of textbooks, guest lectures, and lab work. Expect to be excited!" If set, this field must be a valid UTF-8 string and no longer than 30,000 characters. |
+| `courseGroupEmail` | `string` | No | The email address of a Google group containing all members of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `creationTime` | `string` | No | Creation time of the course. Specifying this field in a course update mask results in an error. Read-only. |
+| `courseMaterialSets` | `object[]` | No | Sets of materials that appear on the "about" page of this course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="teacherFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gradebookSettings full type">
+
+```text
+{
+  gradeCategories?: {
+    defaultGradeDenominator?: number,
+    id?: string,
+    weight?: number,
+    name?: string
+  }[],
+  calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES | string,
+  displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY | string
+}
+```
+</Accordion>
+
+<Accordion title="courseMaterialSets full type">
+
+```text
+{
+  title?: string,
+  materials?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    youTubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.addOnAttachments.create
+
+`courses.posts.addOnAttachments.create`
+
+Creates an add-on attachment under a post. Requires the add-on to have permission to create new attachments on the post. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.create({ pathParams: {"postId":"postId-123","courseId":"courseId-123"}, query: {"itemId":"item-123"}, body: {"title":"Learning activity","teacherViewUri":{"uri":"https://corsair.dev/classroom"},"studentViewUri":{"uri":"https://corsair.dev/classroom"}} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Deprecated posts-based route retained for compatibility; use the matching resource-specific add-on method. addOnToken may be omitted for partner-first creation when the creating project matches the project that created the parent post. Google enforces the project and authorization conditions.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  postId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  addOnToken?: string,
+  itemId: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  dueTime?: {
+    hours?: number,
+    minutes?: number,
+    seconds?: number,
+    nanos?: number
+  },
+  copyHistory?: {
+    courseId?: string,
+    postId?: string,
+    itemId?: string,
+    attachmentId?: string
+  }[],
+  gradeSyncEnabled?: boolean,
+  title: string,
+  studentViewUri: {
+    uri: string
+  },
+  itemId?: string,
+  dueDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  studentWorkReviewUri?: {
+    uri: string
+  },
+  postId?: string,
+  teacherViewUri: {
+    uri: string
+  },
+  maxPoints?: number,
+  id?: string,
+  courseId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dueTime` | `object` | No | Time of day, in UTC, that work on this attachment is due. This must be specified if `due_date` is specified. |
+| `copyHistory` | `object[]` | No | Output only. Identifiers of attachments that were previous copies of this attachment. If the attachment was previously copied by virtue of its parent post being copied, this enumerates the identifiers of attachments that were its previous copies in ascending chronological order of copy. |
+| `gradeSyncEnabled` | `boolean` | No | Output only. Whether changes to `pointsEarned` values on this attachment's student submissions will be copied to the `pointsEarned` field on the students' CourseWork submissions. This field can be `true` for at most one add-on attachment per stream item. |
+| `title` | `string` | No | Required. Title of this attachment. The title must be between 1 and 1000 characters. |
+| `studentViewUri` | `object` | No | Required. URI to show the student view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `itemId` | `string` | No | Immutable. Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. Unique per course. |
+| `dueDate` | `object` | No | Date, in UTC, that work on this attachment is due. This must be specified if `due_time` is specified. |
+| `studentWorkReviewUri` | `object` | No | URI for the teacher to see student work on the attachment, if applicable. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, `attachmentId`, and `submissionId` query parameters set. This is the same `submissionId` returned in the [`AddOnContext.studentContext`](https://developers.google.com/workspace/classroom/reference/rest/v1/AddOnContext#StudentContext) field when a student views the attachment. If the URI is omitted or removed, `max_points` will also be discarded. |
+| `postId` | `string` | No | Immutable. Deprecated, use `item_id` instead. |
+| `teacherViewUri` | `object` | No | Required. URI to show the teacher view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `maxPoints` | `number` | No | Maximum grade for this attachment. Can only be set if `studentWorkReviewUri` is set. Set to a non-zero value to indicate that the attachment supports grade passback. If set, this must be a non-negative integer value. When set to zero, the attachment will not support grade passback. |
+| `id` | `string` | No | Immutable. Classroom-assigned identifier for this attachment, unique per post. |
+| `courseId` | `string` | No | Immutable. Identifier of the course. |
+
+<AccordionGroup>
+<Accordion title="dueTime full type">
+
+```text
+{
+  hours?: number,
+  minutes?: number,
+  seconds?: number,
+  nanos?: number
+}
+```
+</Accordion>
+
+<Accordion title="copyHistory full type">
+
+```text
+{
+  courseId?: string,
+  postId?: string,
+  itemId?: string,
+  attachmentId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="studentViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="dueDate full type">
+
+```text
+{
+  year?: number,
+  month?: number,
+  day?: number
+}
+```
+</Accordion>
+
+<Accordion title="studentWorkReviewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="teacherViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.addOnAttachments.delete
+
+`courses.posts.addOnAttachments.delete`
+
+Deletes an add-on attachment. Requires the add-on to have been the original creator of the attachment. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.delete({ pathParams: {"courseId":"courseId-123","postId":"postId-123","attachmentId":"attachmentId-123"}, query: {"itemId":"item-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching announcement, courseWork, or courseWorkMaterial add-on resource method instead.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  attachmentId: string,
+  postId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  itemId: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## posts.addOnAttachments.get
+
+`courses.posts.addOnAttachments.get`
+
+Returns an add-on attachment. Requires the add-on requesting the attachment to be the original creator of the attachment. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.get({ pathParams: {"courseId":"courseId-123","postId":"postId-123","attachmentId":"attachmentId-123"}, query: {"itemId":"item-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching announcement, courseWork, or courseWorkMaterial add-on resource method instead.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  postId: string,
+  attachmentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  itemId: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dueTime` | `object` | No | Time of day, in UTC, that work on this attachment is due. This must be specified if `due_date` is specified. |
+| `copyHistory` | `object[]` | No | Output only. Identifiers of attachments that were previous copies of this attachment. If the attachment was previously copied by virtue of its parent post being copied, this enumerates the identifiers of attachments that were its previous copies in ascending chronological order of copy. |
+| `gradeSyncEnabled` | `boolean` | No | Output only. Whether changes to `pointsEarned` values on this attachment's student submissions will be copied to the `pointsEarned` field on the students' CourseWork submissions. This field can be `true` for at most one add-on attachment per stream item. |
+| `title` | `string` | No | Required. Title of this attachment. The title must be between 1 and 1000 characters. |
+| `studentViewUri` | `object` | No | Required. URI to show the student view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `itemId` | `string` | No | Immutable. Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. Unique per course. |
+| `dueDate` | `object` | No | Date, in UTC, that work on this attachment is due. This must be specified if `due_time` is specified. |
+| `studentWorkReviewUri` | `object` | No | URI for the teacher to see student work on the attachment, if applicable. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, `attachmentId`, and `submissionId` query parameters set. This is the same `submissionId` returned in the [`AddOnContext.studentContext`](https://developers.google.com/workspace/classroom/reference/rest/v1/AddOnContext#StudentContext) field when a student views the attachment. If the URI is omitted or removed, `max_points` will also be discarded. |
+| `postId` | `string` | No | Immutable. Deprecated, use `item_id` instead. |
+| `teacherViewUri` | `object` | No | Required. URI to show the teacher view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `maxPoints` | `number` | No | Maximum grade for this attachment. Can only be set if `studentWorkReviewUri` is set. Set to a non-zero value to indicate that the attachment supports grade passback. If set, this must be a non-negative integer value. When set to zero, the attachment will not support grade passback. |
+| `id` | `string` | No | Immutable. Classroom-assigned identifier for this attachment, unique per post. |
+| `courseId` | `string` | No | Immutable. Identifier of the course. |
+
+<AccordionGroup>
+<Accordion title="dueTime full type">
+
+```text
+{
+  hours?: number,
+  minutes?: number,
+  seconds?: number,
+  nanos?: number
+}
+```
+</Accordion>
+
+<Accordion title="copyHistory full type">
+
+```text
+{
+  courseId?: string,
+  postId?: string,
+  itemId?: string,
+  attachmentId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="studentViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="dueDate full type">
+
+```text
+{
+  year?: number,
+  month?: number,
+  day?: number
+}
+```
+</Accordion>
+
+<Accordion title="studentWorkReviewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="teacherViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.addOnAttachments.list
+
+`courses.posts.addOnAttachments.list`
+
+Returns all attachments created by an add-on under the post. Requires the add-on to have active attachments on the post or have permission to create new attachments on the post. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.list({ pathParams: {"postId":"postId-123","courseId":"courseId-123"}, query: {"pageSize":1,"itemId":"item-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching announcement, courseWork, or courseWorkMaterial add-on resource method instead.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  postId: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  itemId: string,
+  pageToken?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addOnAttachments` | `object[]` | No | Attachments under the given post. |
+| `nextPageToken` | `string` | No | A token, which can be sent as `pageToken` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+
+<AccordionGroup>
+<Accordion title="addOnAttachments full type">
+
+```text
+{
+  dueTime?: {
+    hours?: number,
+    minutes?: number,
+    seconds?: number,
+    nanos?: number
+  },
+  copyHistory?: {
+    courseId?: string,
+    postId?: string,
+    itemId?: string,
+    attachmentId?: string
+  }[],
+  gradeSyncEnabled?: boolean,
+  title?: string,
+  studentViewUri?: {
+    uri?: string
+  },
+  itemId?: string,
+  dueDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  studentWorkReviewUri?: {
+    uri?: string
+  },
+  postId?: string,
+  teacherViewUri?: {
+    uri?: string
+  },
+  maxPoints?: number,
+  id?: string,
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.addOnAttachments.patch
+
+`courses.posts.addOnAttachments.patch`
+
+Updates an add-on attachment. Requires the add-on to have been the original creator of the attachment. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.patch({ pathParams: {"postId":"postId-123","courseId":"courseId-123","attachmentId":"attachmentId-123"}, query: {"updateMask":"title"}, body: {"title":"Learning activity"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching announcement, courseWork, or courseWorkMaterial add-on resource method instead.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  postId: string,
+  attachmentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  itemId?: string,
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  dueTime?: {
+    hours?: number,
+    minutes?: number,
+    seconds?: number,
+    nanos?: number
+  },
+  copyHistory?: {
+    courseId?: string,
+    postId?: string,
+    itemId?: string,
+    attachmentId?: string
+  }[],
+  gradeSyncEnabled?: boolean,
+  title?: string,
+  studentViewUri?: {
+    uri: string
+  },
+  itemId?: string,
+  dueDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  studentWorkReviewUri?: {
+    uri: string
+  },
+  postId?: string,
+  teacherViewUri?: {
+    uri: string
+  },
+  maxPoints?: number,
+  id?: string,
+  courseId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dueTime` | `object` | No | Time of day, in UTC, that work on this attachment is due. This must be specified if `due_date` is specified. |
+| `copyHistory` | `object[]` | No | Output only. Identifiers of attachments that were previous copies of this attachment. If the attachment was previously copied by virtue of its parent post being copied, this enumerates the identifiers of attachments that were its previous copies in ascending chronological order of copy. |
+| `gradeSyncEnabled` | `boolean` | No | Output only. Whether changes to `pointsEarned` values on this attachment's student submissions will be copied to the `pointsEarned` field on the students' CourseWork submissions. This field can be `true` for at most one add-on attachment per stream item. |
+| `title` | `string` | No | Required. Title of this attachment. The title must be between 1 and 1000 characters. |
+| `studentViewUri` | `object` | No | Required. URI to show the student view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `itemId` | `string` | No | Immutable. Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. Unique per course. |
+| `dueDate` | `object` | No | Date, in UTC, that work on this attachment is due. This must be specified if `due_time` is specified. |
+| `studentWorkReviewUri` | `object` | No | URI for the teacher to see student work on the attachment, if applicable. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, `attachmentId`, and `submissionId` query parameters set. This is the same `submissionId` returned in the [`AddOnContext.studentContext`](https://developers.google.com/workspace/classroom/reference/rest/v1/AddOnContext#StudentContext) field when a student views the attachment. If the URI is omitted or removed, `max_points` will also be discarded. |
+| `postId` | `string` | No | Immutable. Deprecated, use `item_id` instead. |
+| `teacherViewUri` | `object` | No | Required. URI to show the teacher view of the attachment. The URI will be opened in an iframe with the `courseId`, `itemId`, `itemType`, and `attachmentId` query parameters set. |
+| `maxPoints` | `number` | No | Maximum grade for this attachment. Can only be set if `studentWorkReviewUri` is set. Set to a non-zero value to indicate that the attachment supports grade passback. If set, this must be a non-negative integer value. When set to zero, the attachment will not support grade passback. |
+| `id` | `string` | No | Immutable. Classroom-assigned identifier for this attachment, unique per post. |
+| `courseId` | `string` | No | Immutable. Identifier of the course. |
+
+<AccordionGroup>
+<Accordion title="dueTime full type">
+
+```text
+{
+  hours?: number,
+  minutes?: number,
+  seconds?: number,
+  nanos?: number
+}
+```
+</Accordion>
+
+<Accordion title="copyHistory full type">
+
+```text
+{
+  courseId?: string,
+  postId?: string,
+  itemId?: string,
+  attachmentId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="studentViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="dueDate full type">
+
+```text
+{
+  year?: number,
+  month?: number,
+  day?: number
+}
+```
+</Accordion>
+
+<Accordion title="studentWorkReviewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+
+<Accordion title="teacherViewUri full type">
+
+```text
+{
+  uri?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## posts.addOnAttachments.studentSubmissions.get
+
+`courses.posts.addOnAttachments.studentSubmissions.get`
+
+Returns a student submission for an add-on attachment. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.studentSubmissions.get({ pathParams: {"courseId":"courseId-123","submissionId":"submissionId-123","postId":"postId-123","attachmentId":"attachmentId-123"}, query: {"itemId":"item-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching resource-specific add-on studentSubmissions method instead.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  attachmentId: string,
+  submissionId: string,
+  postId: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  itemId: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postSubmissionState` | `SUBMISSION_STATE_UNSPECIFIED \| NEW \| CREATED \| TURNED_IN \| RETURNED \| RECLAIMED_BY_STUDENT \| string` | No | Submission state of add-on attachment's parent post (i.e. assignment). |
+| `pointsEarned` | `number` | No | Student grade on this attachment. If unset, no grade was set. |
+| `courseWorkSubmissionId` | `string` | No | Output only. Identifier of the course work submission under which this attachment submission was made. |
+| `userId` | `string` | No | Identifier for the student that owns this submission. Requires the user to be a teacher in the course and have permission to read student submissions. See [`courseWork.studentSubmissions.get`](https://developers.google.com/workspace/classroom/reference/rest/v1/courses.courseWork.studentSubmissions/get#authorization-scopes) for the list of acceptable OAuth scopes for this field. Read-only. |
+| `id` | `string` | No | Output only. Classroom-assigned identifier for this student submission. This is unique among submissions for the relevant course work and add-on attachment combination. |
+
+
+
+---
+
+## posts.addOnAttachments.studentSubmissions.patch
+
+`courses.posts.addOnAttachments.studentSubmissions.patch`
+
+Updates data associated with an add-on attachment submission. Requires the add-on to have been the original creator of the attachment and the attachment to have a positive `max_points` value set. This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.addOnAttachments.studentSubmissions.patch({ pathParams: {"submissionId":"submissionId-123","courseId":"courseId-123","attachmentId":"attachmentId-123","postId":"postId-123"}, query: {"updateMask":"pointsEarned","itemId":"itemId-123"}, body: {"pointsEarned":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Deprecated posts-based route retained for compatibility. Use the matching resource-specific add-on studentSubmissions method instead. To clear a passback grade, include pointsEarned in updateMask and omit pointsEarned from the request body.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  submissionId: string,
+  postId: string,
+  attachmentId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  itemId: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  pointsEarned?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postSubmissionState` | `SUBMISSION_STATE_UNSPECIFIED \| NEW \| CREATED \| TURNED_IN \| RETURNED \| RECLAIMED_BY_STUDENT \| string` | No | Submission state of add-on attachment's parent post (i.e. assignment). |
+| `pointsEarned` | `number` | No | Student grade on this attachment. If unset, no grade was set. |
+| `courseWorkSubmissionId` | `string` | No | Output only. Identifier of the course work submission under which this attachment submission was made. |
+| `userId` | `string` | No | Identifier for the student that owns this submission. Requires the user to be a teacher in the course and have permission to read student submissions. See [`courseWork.studentSubmissions.get`](https://developers.google.com/workspace/classroom/reference/rest/v1/courses.courseWork.studentSubmissions/get#authorization-scopes) for the list of acceptable OAuth scopes for this field. Read-only. |
+| `id` | `string` | No | Output only. Classroom-assigned identifier for this student submission. This is unique among submissions for the relevant course work and add-on attachment combination. |
+
+
+
+---
+
+## posts.getAddOnContext
+
+`courses.posts.getAddOnContext`
+
+Gets metadata for Classroom add-ons in the context of a specific post. To maintain the integrity of its own data and permissions model, an add-on should call this to validate query parameters and the requesting user's role whenever the add-on is opened in an [iframe](https://developers.google.com/workspace/classroom/add-ons/get-started/iframes/iframes-overview). This method returns the following error codes: * `PERMISSION_DENIED` for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if one of the identified resources does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.posts.getAddOnContext({ pathParams: {"postId":"postId-123","courseId":"courseId-123"}, query: {"itemId":"item-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+Deprecated posts-based route retained for compatibility; prefer the matching resource-specific route. attachmentId is optional only for the Attachment Discovery iframe. addOnToken is required when the add-on has no attachment on the post and the calling project differs from the post's creating project; Google enforces this.
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  postId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  addOnToken?: string,
+  itemId: string,
+  attachmentId?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supportsStudentWork` | `boolean` | No | Optional. Whether the post allows the teacher to see student work and passback grades. |
+| `teacherContext` | `object` | No | Add-on context corresponding to the requesting user's role as a teacher. Its presence implies that the requesting user is a teacher in the course. |
+| `studentContext` | `object` | No | Add-on context corresponding to the requesting user's role as a student. Its presence implies that the requesting user is a student in the course. |
+| `courseId` | `string` | No | Immutable. Identifier of the course. |
+| `postId` | `string` | No | Immutable. Deprecated, use `item_id` instead. |
+| `itemId` | `string` | No | Immutable. Identifier of the `Announcement`, `CourseWork`, or `CourseWorkMaterial` under which the attachment is attached. |
+
+<AccordionGroup>
+<Accordion title="teacherContext full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="studentContext full type">
+
+```text
+{
+  submissionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studentGroups.create
+
+`courses.studentGroups.create`
+
+Creates a student group for a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create the student group or for access errors. * `NOT_FOUND` if the course does not exist or the requesting user doesn't have access to the course. * `FAILED_PRECONDITION` if creating the student group would exceed the maximum number of student groups per course.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.create({ pathParams: {"courseId":"courseId-123"}, query: {}, body: {"title":"Study group"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | The title of the student group. |
+| `id` | `string` | No | The identifier of the student group. |
+| `courseId` | `string` | No | The identifier of the course. |
+
+
+
+---
+
+## studentGroups.delete
+
+`courses.studentGroups.delete`
+
+Deletes a student group. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested student group or for access errors. * `NOT_FOUND` if the student group does not exist or the user does not have access to the student group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.delete({ pathParams: {"courseId":"courseId-123","id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## studentGroups.list
+
+`courses.studentGroups.list`
+
+Returns a list of groups in a course. This method returns the following error codes: * `NOT_FOUND` if the course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.list({ pathParams: {"courseId":"courseId-123"}, query: {"pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageToken?: string,
+  pageSize?: number,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentGroups` | `object[]` | No | The student groups. |
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+
+<AccordionGroup>
+<Accordion title="studentGroups full type">
+
+```text
+{
+  title?: string,
+  id?: string,
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## studentGroups.patch
+
+`courses.studentGroups.patch`
+
+Updates one or more fields in a student group. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the requested student group or for access errors. * `NOT_FOUND` if the student group does not exist or the user does not have access to the student group. * `INVALID_ARGUMENT` if invalid fields are specified in the update mask or if no update mask is supplied.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.patch({ pathParams: {"id":"id-123","courseId":"courseId-123"}, query: {"updateMask":"title"}, body: {"title":"Study group"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  id?: string,
+  courseId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | The title of the student group. |
+| `id` | `string` | No | The identifier of the student group. |
+| `courseId` | `string` | No | The identifier of the course. |
+
+
+
+---
+
+## studentGroups.studentGroupMembers.create
+
+`courses.studentGroups.studentGroupMembers.create`
+
+Creates a student group member for a student group. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create the student group or member for access errors. * `NOT_FOUND` if the student group does not exist or the user does not have access to the student group. * `ALREADY_EXISTS` if the student group member already exists. * `FAILED_PRECONDITION` if attempting to add a member to a student group that has reached its member limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.studentGroupMembers.create({ pathParams: {"courseId":"courseId-123","studentGroupId":"studentGroupId-123"}, query: {}, body: {"userId":"student-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentGroupId: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseId` | `string` | No | The identifier of the course. |
+| `userId` | `string` | No | Identifier of the student. |
+| `studentGroupId` | `string` | No | The identifier of the student group. |
+
+
+
+---
+
+## studentGroups.studentGroupMembers.delete
+
+`courses.studentGroups.studentGroupMembers.delete`
+
+Deletes a student group member. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete the requested student group member or for access errors. * `NOT_FOUND` if the student group member does not exist or the user does not have access to the student group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.studentGroupMembers.delete({ pathParams: {"studentGroupId":"studentGroupId-123","courseId":"courseId-123","userId":"userId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  studentGroupId: string,
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## studentGroups.studentGroupMembers.list
+
+`courses.studentGroups.studentGroupMembers.list`
+
+Returns a list of students in a group. This method returns the following error codes: * `NOT_FOUND` if the course or student group does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.studentGroups.studentGroupMembers.list({ pathParams: {"studentGroupId":"studentGroupId-123","courseId":"courseId-123"}, query: {"pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  studentGroupId: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  pageToken?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+| `studentGroupMembers` | `object[]` | No | The student group members. |
+
+<AccordionGroup>
+<Accordion title="studentGroupMembers full type">
+
+```text
+{
+  courseId?: string,
+  userId?: string,
+  studentGroupId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## students.create
+
+`courses.students.create`
+
+Adds a user as a student of a course. Domain administrators are permitted to [directly add](https://developers.google.com/workspace/classroom/guides/manage-users) users within their domain as students to courses within their domain. Students are permitted to add themselves to a course using an enrollment code. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create students in this course or for access errors. * `NOT_FOUND` if the requested course ID does not exist. * `FAILED_PRECONDITION` if the requested user's account is disabled, for the following request errors: * CourseMemberLimitReached * CourseNotModifiable * UserGroupsMembershipLimitReached * InactiveCourseOwner * `ALREADY_EXISTS` if the user is already a student or teacher in the course.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.students.create({ pathParams: {"courseId":"courseId-123"}, query: {}, body: {"userId":"student-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  enrollmentCode?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentWorkFolder` | `object` | No | Information about a Drive Folder for this student's work in this course. Only visible to the student and domain administrators. Read-only. |
+| `userId` | `string` | No | Identifier of the user. When specified as a parameter of a request, this identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `profile` | `object` | No | Global user information for the student. Read-only. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="studentWorkFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  name?: {
+    fullName?: string,
+    familyName?: string,
+    givenName?: string
+  },
+  id?: string,
+  photoUrl?: string,
+  permissions?: {
+    permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+  }[],
+  emailAddress?: string,
+  verifiedTeacher?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## students.delete
+
+`courses.students.delete`
+
+Deletes a student of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete students of this course or for access errors. * `NOT_FOUND` if no student of this course has the requested ID or if the course does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.students.delete({ pathParams: {"userId":"userId-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## students.get
+
+`courses.students.get`
+
+Returns a student of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view students of this course or for access errors. * `NOT_FOUND` if no student of this course has the requested ID or if the course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.students.get({ pathParams: {"courseId":"courseId-123","userId":"userId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studentWorkFolder` | `object` | No | Information about a Drive Folder for this student's work in this course. Only visible to the student and domain administrators. Read-only. |
+| `userId` | `string` | No | Identifier of the user. When specified as a parameter of a request, this identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `profile` | `object` | No | Global user information for the student. Read-only. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="studentWorkFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="profile full type">
+
+```text
+{
+  name?: {
+    fullName?: string,
+    familyName?: string,
+    givenName?: string
+  },
+  id?: string,
+  photoUrl?: string,
+  permissions?: {
+    permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+  }[],
+  emailAddress?: string,
+  verifiedTeacher?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## students.list
+
+`courses.students.list`
+
+Returns a list of students of this course that the requester is permitted to view. This method returns the following error codes: * `NOT_FOUND` if the course does not exist. * `PERMISSION_DENIED` for access errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.students.list({ pathParams: {"courseId":"courseId-123"}, query: {"pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  pageToken?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `students` | `object[]` | No | Students who match the list request. |
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+
+<AccordionGroup>
+<Accordion title="students full type">
+
+```text
+{
+  studentWorkFolder?: {
+    title?: string,
+    alternateLink?: string,
+    id?: string
+  },
+  userId?: string,
+  profile?: {
+    name?: {
+      fullName?: string,
+      familyName?: string,
+      givenName?: string
+    },
+    id?: string,
+    photoUrl?: string,
+    permissions?: {
+      permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+    }[],
+    emailAddress?: string,
+    verifiedTeacher?: boolean
+  },
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teachers.create
+
+`courses.teachers.create`
+
+Creates a teacher of a course. Domain administrators are permitted to [directly add](https://developers.google.com/workspace/classroom/guides/manage-users) users within their domain as teachers to courses within their domain. Non-admin users should send an Invitation instead. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to create teachers in this course or for access errors. * `NOT_FOUND` if the requested course ID does not exist. * `FAILED_PRECONDITION` if the requested user's account is disabled, for the following request errors: * CourseMemberLimitReached * CourseNotModifiable * CourseTeacherLimitReached * UserGroupsMembershipLimitReached * InactiveCourseOwner * `ALREADY_EXISTS` if the user is already a teacher or student in the course.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.teachers.create({ pathParams: {"courseId":"courseId-123"}, query: {}, body: {"userId":"teacher-123"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  userId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object` | No | Global user information for the teacher. Read-only. |
+| `userId` | `string` | No | Identifier of the user. When specified as a parameter of a request, this identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  name?: {
+    fullName?: string,
+    familyName?: string,
+    givenName?: string
+  },
+  id?: string,
+  photoUrl?: string,
+  permissions?: {
+    permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+  }[],
+  emailAddress?: string,
+  verifiedTeacher?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teachers.delete
+
+`courses.teachers.delete`
+
+Removes the specified teacher from the specified course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to delete teachers of this course or for access errors. * `NOT_FOUND` if no teacher of this course has the requested ID or if the course does not exist. * `FAILED_PRECONDITION` if the requested ID belongs to the primary teacher of this course. * `FAILED_PRECONDITION` if the requested ID belongs to the owner of the course Drive folder. * `FAILED_PRECONDITION` if the course no longer has an active owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.teachers.delete({ pathParams: {"userId":"userId-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  userId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## teachers.get
+
+`courses.teachers.get`
+
+Returns a teacher of a course. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to view teachers of this course or for access errors. * `NOT_FOUND` if no teacher of this course has the requested ID or if the course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.teachers.get({ pathParams: {"userId":"userId-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  userId: string,
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object` | No | Global user information for the teacher. Read-only. |
+| `userId` | `string` | No | Identifier of the user. When specified as a parameter of a request, this identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  name?: {
+    fullName?: string,
+    familyName?: string,
+    givenName?: string
+  },
+  id?: string,
+  photoUrl?: string,
+  permissions?: {
+    permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+  }[],
+  emailAddress?: string,
+  verifiedTeacher?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## teachers.list
+
+`courses.teachers.list`
+
+Returns a list of teachers of this course that the requester is permitted to view. This method returns the following error codes: * `NOT_FOUND` if the course does not exist. * `PERMISSION_DENIED` for access errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.teachers.list({ pathParams: {"courseId":"courseId-123"}, query: {"pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageSize?: number,
+  pageToken?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teachers` | `object[]` | No | Teachers who match the list request. |
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+
+<AccordionGroup>
+<Accordion title="teachers full type">
+
+```text
+{
+  profile?: {
+    name?: {
+      fullName?: string,
+      familyName?: string,
+      givenName?: string
+    },
+    id?: string,
+    photoUrl?: string,
+    permissions?: {
+      permission?: PERMISSION_UNSPECIFIED | CREATE_COURSE | string
+    }[],
+    emailAddress?: string,
+    verifiedTeacher?: boolean
+  },
+  userId?: string,
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topics.create
+
+`courses.topics.create`
+
+Creates a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course, create a topic in the requested course, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `ALREADY_EXISTS` if there exists a topic in the course with the same name. * `FAILED_PRECONDITION` for the following request error: * CourseTopicLimitReached * `NOT_FOUND` if the requested course does not exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.topics.create({ pathParams: {"courseId":"courseId-123"}, query: {}, body: {"name":"Unit 1"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | No | Unique identifier for the topic. Read-only. |
+| `updateTime` | `string` | No | The time the topic was last updated by the system. Read-only. |
+| `name` | `string` | No | The name of the topic, generated by the user. Leading and trailing whitespaces, if any, are trimmed. Also, multiple consecutive whitespaces are collapsed into one inside the name. The result must be a non-empty string. Topic names are case sensitive, and must be no longer than 100 characters. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+
+
+---
+
+## topics.delete
+
+`courses.topics.delete`
+
+Deletes a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not allowed to delete the requested topic or for access errors. * `FAILED_PRECONDITION` if the requested topic has already been deleted. * `NOT_FOUND` if no course or topic exists with the requested ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.topics.delete({ pathParams: {"courseId":"courseId-123","id":"id-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## topics.get
+
+`courses.topics.get`
+
+Returns a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or topic, or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course or topic does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.topics.get({ pathParams: {"id":"id-123","courseId":"courseId-123"}, query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | No | Unique identifier for the topic. Read-only. |
+| `updateTime` | `string` | No | The time the topic was last updated by the system. Read-only. |
+| `name` | `string` | No | The name of the topic, generated by the user. Leading and trailing whitespaces, if any, are trimmed. Also, multiple consecutive whitespaces are collapsed into one inside the name. The result must be a non-empty string. Topic names are case sensitive, and must be no longer than 100 characters. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+
+
+---
+
+## topics.list
+
+`courses.topics.list`
+
+Returns the list of topics that the requester is permitted to view. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to access the requested course or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.googleclassroom.api.courses.topics.list({ pathParams: {"courseId":"courseId-123"}, query: {"pageSize":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `never` | No | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  pageToken?: string,
+  pageSize?: number,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string` | No | Token identifying the next page of results to return. If empty, no further results are available. |
+| `topic` | `object[]` | No | Topic items that match the request. |
+
+<AccordionGroup>
+<Accordion title="topic full type">
+
+```text
+{
+  topicId?: string,
+  updateTime?: string,
+  name?: string,
+  courseId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topics.patch
+
+`courses.topics.patch`
+
+Updates one or more fields of a topic. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting developer project did not create the corresponding topic or for access errors. * `INVALID_ARGUMENT` if the request is malformed. * `FAILED_PRECONDITION` if there exists a topic in the course with the same name. * `NOT_FOUND` if the requested course or topic does not exist
+
+**Risk:** `write`
+
+```ts
+await corsair.googleclassroom.api.courses.topics.patch({ pathParams: {"courseId":"courseId-123","id":"id-123"}, query: {"updateMask":"name"}, body: {"name":"Unit 1"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  topicId?: string,
+  updateTime?: string,
+  name?: string,
+  courseId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicId` | `string` | No | Unique identifier for the topic. Read-only. |
+| `updateTime` | `string` | No | The time the topic was last updated by the system. Read-only. |
+| `name` | `string` | No | The name of the topic, generated by the user. Leading and trailing whitespaces, if any, are trimmed. Also, multiple consecutive whitespaces are collapsed into one inside the name. The result must be a non-empty string. Topic names are case sensitive, and must be no longer than 100 characters. |
+| `courseId` | `string` | No | Identifier of the course. Read-only. |
+
+
+
+---
+
+## update
+
+`courses.update`
+
+Updates a course. Note: Unlike other fields, `levels` is not cleared if omitted from the request. The `UpdateCourse` method only modifies `levels` if it is explicitly provided; otherwise, the existing value is preserved. Use the `PatchCourse` method to clear the `levels` field. This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the requested course or for access errors. * `NOT_FOUND` if no course exists with the requested ID. * `FAILED_PRECONDITION` for the following request errors: * CourseNotModifiable * CourseTitleCannotContainUrl
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.update({ pathParams: {"id":"id-123"}, query: {}, body: {"name":"Biology","ownerId":"me"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  courseState?: COURSE_STATE_UNSPECIFIED | ACTIVE | ARCHIVED | PROVISIONED | DECLINED | SUSPENDED,
+  descriptionHeading?: string,
+  guardiansEnabled?: boolean,
+  alternateLink?: string,
+  room?: string,
+  ownerId: string,
+  id?: string,
+  teacherGroupEmail?: string,
+  enrollmentCode?: string,
+  teacherFolder?: {
+    title?: string,
+    alternateLink?: string,
+    id?: string
+  },
+  name: string,
+  updateTime?: string,
+  levels?: string,
+  section?: string,
+  gradebookSettings?: {
+    gradeCategories?: {
+      defaultGradeDenominator?: number,
+      id?: string,
+      weight?: number,
+      name?: string
+    }[],
+    calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES,
+    displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY
+  },
+  calendarId?: string,
+  subject?: string,
+  description?: string,
+  courseGroupEmail?: string,
+  creationTime?: string,
+  courseMaterialSets?: {
+    title?: string,
+    materials?: {
+      driveFile?: {
+        thumbnailUrl?: string,
+        alternateLink?: string,
+        id?: string,
+        title?: string
+      },
+      youTubeVideo?: {
+        id?: string,
+        title?: string,
+        alternateLink?: string,
+        thumbnailUrl?: string
+      },
+      link?: {
+        url?: string,
+        thumbnailUrl?: string,
+        title?: string
+      },
+      form?: {
+        title?: string,
+        formUrl?: string,
+        responseUrl?: string,
+        thumbnailUrl?: string
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseState` | `COURSE_STATE_UNSPECIFIED \| ACTIVE \| ARCHIVED \| PROVISIONED \| DECLINED \| SUSPENDED \| string` | No | State of the course. If unspecified, the default state is `PROVISIONED`. |
+| `descriptionHeading` | `string` | No | Optional heading for the description. For example, "Welcome to 10th Grade Biology." If set, this field must be a valid UTF-8 string and no longer than 3600 characters. |
+| `guardiansEnabled` | `boolean` | No | Whether or not guardian notifications are enabled for this course. Read-only. |
+| `alternateLink` | `string` | No | Absolute link to this course in the Classroom web UI. Read-only. |
+| `room` | `string` | No | Optional room location. For example, "301". If set, this field must be a valid UTF-8 string and no longer than 650 characters. |
+| `ownerId` | `string` | No | The identifier of the owner of a course. When specified as a parameter of a create course request, this field is required. The identifier can be one of the following: * the numeric identifier for the user * the email address of the user * the string literal `"me"`, indicating the requesting user This must be set in a create request. Admins can also specify this field in a patch course request to transfer ownership. In other contexts, it is read-only. |
+| `id` | `string` | No | Identifier for this course assigned by Classroom. When creating a course, you may optionally set this identifier to an alias string in the request to create a corresponding alias. The `id` is still assigned by Classroom and cannot be updated after the course is created. Specifying this field in a course update mask results in an error. |
+| `teacherGroupEmail` | `string` | No | The email address of a Google group containing all teachers of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `enrollmentCode` | `string` | No | Enrollment code to use when joining this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `teacherFolder` | `object` | No | Information about a Drive Folder that is shared with all teachers of the course. This field will only be set for teachers of the course and domain administrators. Read-only. |
+| `name` | `string` | No | Name of the course. For example, "10th Grade Biology". The name is required. It must be between 1 and 750 characters and a valid UTF-8 string. |
+| `updateTime` | `string` | No | Time of the most recent update to this course. Specifying this field in a course update mask results in an error. Read-only. |
+| `levels` | `string` | No | Optional. Levels for the course. Examples: "9th grade", "Middle school", "4th - 5th", "K-2", "3000". If set, this field must be a valid UTF-8 string and fewer than 1000 characters. This field can only be cleared using the `PatchCourse` method. |
+| `section` | `string` | No | Section of the course. For example, "Period 2". If set, this field must be a valid UTF-8 string and no longer than 2800 characters. |
+| `gradebookSettings` | `object` | No | The gradebook settings that specify how a student's overall grade for the course will be calculated and who it will be displayed to. Read-only. |
+| `calendarId` | `string` | No | The Calendar ID for a calendar that all course members can see, to which Classroom adds events for course work and announcements in the course. The Calendar for a course is created asynchronously when the course is set to `CourseState.ACTIVE` for the first time (at creation time or when it is updated to `ACTIVE` through the UI or the API). The Calendar ID will not be populated until the creation process is completed. Read-only. |
+| `subject` | `string` | No | Optional. The subject of the course. |
+| `description` | `string` | No | Optional description. For example, "We'll be learning about the structure of living creatures from a combination of textbooks, guest lectures, and lab work. Expect to be excited!" If set, this field must be a valid UTF-8 string and no longer than 30,000 characters. |
+| `courseGroupEmail` | `string` | No | The email address of a Google group containing all members of the course. This group does not accept email and can only be used for permissions. Read-only. |
+| `creationTime` | `string` | No | Creation time of the course. Specifying this field in a course update mask results in an error. Read-only. |
+| `courseMaterialSets` | `object[]` | No | Sets of materials that appear on the "about" page of this course. Read-only. |
+
+<AccordionGroup>
+<Accordion title="teacherFolder full type">
+
+```text
+{
+  title?: string,
+  alternateLink?: string,
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gradebookSettings full type">
+
+```text
+{
+  gradeCategories?: {
+    defaultGradeDenominator?: number,
+    id?: string,
+    weight?: number,
+    name?: string
+  }[],
+  calculationType?: CALCULATION_TYPE_UNSPECIFIED | TOTAL_POINTS | WEIGHTED_CATEGORIES | string,
+  displaySetting?: DISPLAY_SETTING_UNSPECIFIED | SHOW_OVERALL_GRADE | HIDE_OVERALL_GRADE | SHOW_TEACHERS_ONLY | string
+}
+```
+</Accordion>
+
+<Accordion title="courseMaterialSets full type">
+
+```text
+{
+  title?: string,
+  materials?: {
+    driveFile?: {
+      thumbnailUrl?: string,
+      alternateLink?: string,
+      id?: string,
+      title?: string
+    },
+    youTubeVideo?: {
+      id?: string,
+      title?: string,
+      alternateLink?: string,
+      thumbnailUrl?: string
+    },
+    link?: {
+      url?: string,
+      thumbnailUrl?: string,
+      title?: string
+    },
+    form?: {
+      title?: string,
+      formUrl?: string,
+      responseUrl?: string,
+      thumbnailUrl?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGradingPeriodSettings
+
+`courses.updateGradingPeriodSettings`
+
+Updates grading period settings of a course. Individual grading periods can be added, removed, or modified using this method. The requesting user and course owner must be eligible to modify Grading Periods. For details, see [licensing requirements](https://developers.google.com/workspace/classroom/grading-periods/manage-grading-periods#licensing_requirements). This method returns the following error codes: * `PERMISSION_DENIED` if the requesting user is not permitted to modify the grading period settings in a course or for access errors: * UserIneligibleToUpdateGradingPeriodSettings * `INVALID_ARGUMENT` if the request is malformed. * `NOT_FOUND` if the requested course does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googleclassroom.api.courses.updateGradingPeriodSettings({ pathParams: {"courseId":"courseId-123"}, query: {"updateMask":"gradingPeriods"}, body: {"gradingPeriods":[]} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathParams` | `object` | Yes | — |
+| `query` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pathParams full type">
+
+```text
+{
+  courseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  updateMask?: string,
+  fields?: string,
+  prettyPrint?: boolean,
+  quotaUser?: string,
+  alt?: json
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  gradingPeriods?: {
+    endDate: {
+      year?: number,
+      month?: number,
+      day?: number
+    },
+    title: string,
+    startDate: {
+      year?: number,
+      month?: number,
+      day?: number
+    },
+    id?: string
+  }[],
+  applyToExistingCoursework?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gradingPeriods` | `object[]` | No | The list of grading periods in a specific course. Grading periods must not have overlapping date ranges and must be listed in chronological order. Each grading period must have a unique title within a course. |
+| `applyToExistingCoursework` | `boolean` | No | Supports toggling the application of grading periods on existing stream items. Once set, this value is persisted meaning that it does not need to be set in every request to update `GradingPeriodSettings`. If not previously set, the default is False. |
+
+<AccordionGroup>
+<Accordion title="gradingPeriods full type">
+
+```text
+{
+  endDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  title?: string,
+  startDate?: {
+    year?: number,
+    month?: number,
+    day?: number
+  },
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1536 @@
+---
+title: "Polymarket API: Data"
+sidebarTitle: "Data"
+description: "Polymarket API reference for Data: 22 `polymarket.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polymarket API reference](/plugins/polymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity.combos
+
+`data.activity.combos`
+
+List combo activity
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.activity.combos({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | Required; the feed is user-anchored. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+| `condition` | `string \| null` | No | Combo condition id(s), comma-separated (at most 20 distinct values). `condition_id` / `conditionId` are accepted aliases. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount_usdc?: number | null | null,
+  block_number?: number | null,
+  combo_condition_id?: string | null,
+  combo_position_id?: string | null,
+  id?: string | null,
+  legs?: {
+    leg_condition_id?: string | null,
+    leg_current_price?: number | null,
+    leg_index?: number | null,
+    leg_outcome_index?: number | null,
+    leg_outcome_label?: string | null,
+    leg_position_id?: string | null,
+    leg_resolved_at?: string | null | null,
+    leg_status?: string | null,
+    market?: {
+      category?: string | null,
+      end_date?: string | null,
+      event?: {
+        event_id?: string | null,
+        event_image?: string | null,
+        event_slug?: string | null,
+        event_title?: string | null
+      } | null,
+      group_item_title?: string | null,
+      icon_url?: string | null,
+      image_url?: string | null,
+      line?: number | null | null,
+      market_id?: string | null,
+      outcome?: string | null,
+      outcomes?: string[] | null,
+      question?: string | null,
+      slug?: string | null,
+      sports_market_type?: string | null,
+      subcategory?: string | null,
+      tags?: string[] | null,
+      title?: string | null
+    } | null
+  }[] | null,
+  payout_usdc?: number | null | null,
+  proxy_wallet?: string | null,
+  timestamp?: number | null,
+  transaction_hash?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## activity.list
+
+`data.activity.list`
+
+List account activity
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.activity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | Required; the feed is user-anchored. |
+| `limit` | `number \| null` | No | Page size; default 100, max 1000, past-cap rejected. |
+| `cursor` | `string \| null` | No | Opaque cursor from a prior response's `next_cursor`; binds the sort direction it was minted under. |
+| `type` | `string \| null` | No | Activity type(s), comma-separated. Accepted values: `TRADE`, `SPLIT`, `MERGE`, `REDEEM` (automatic redemptions included), `CONVERSION`, `MIGRATION`, `REWARD`, `YIELD`, `MAKER_REBATE`, `TAKER_REBATE`, `REFERRAL_REWARD`, `DEPOSIT`, `WITHDRAWAL`, `DIRECTIONAL_SPLIT`, `DIRECTIONAL_MERGE`, `THRESHOLD_COMPOSE`, `THRESHOLD_DECOMPOSE`, `TIP`. Any other value is rejected with `400`. Omitted, the feed returns every type except `TIP`. `DEPOSIT` and `WITHDRAWAL` rows are returned only with `exclude_deposits_withdrawals=false`. Under its default (`true`) they are dropped even when named here, so `type=DEPOSIT` or `type=WITHDRAWAL` alone returns an empty page. `DIRECTIONAL_SPLIT`, `DIRECTIONAL_MERGE`, `THRESHOLD_COMPOSE` and `THRESHOLD_DECOMPOSE` are operations on range events, whose outcomes are value buckets and whose lines are ABOVE / BELOW positions over those buckets. A directional split turns collateral plus the buckets between two lines into ABOVE the lower line and BELOW the higher one; a directional merge reverses it. Both are rows of the whole event, so a `condition` filter never returns them. A threshold compose turns buckets into one line position and a threshold decompose turns it back; these rows carry the line's market and side. Split, merge, redeem and conversion on a range event keep `SPLIT`, `MERGE`, `REDEEM` and `CONVERSION`. `TIP` is **opt-in**: it is never in the default set, so it is only returned when you name it here. A tip is a user↔user pUSD transfer that is not a trade-settlement leg; `size` is the amount and `side` carries the direction (`IN` received / `OUT` sent). |
+| `condition` | `string \| null` | No | Condition id(s), comma-separated (at most 20 distinct values). `condition_id` / `conditionId` are accepted aliases. |
+| `event_id` | `string \| null` | No | Gamma event id(s), comma-separated (at most 20 distinct values); resolves to the events' markets. Mutually exclusive with `condition`. |
+| `side` | `string \| null` | No | BUY or SELL. |
+| `start` | `number \| null` | No | Window start on `block_timestamp`, epoch seconds (inclusive). Omitted or `0` floors to three years back; pass `start=1` for full history. |
+| `end` | `number \| null` | No | Window end, epoch seconds (inclusive); omitted or `0` means now plus one day. |
+| `sort_by` | `string \| null` | No | Only `TIMESTAMP` is supported (v2 pages by keyset). |
+| `sort_direction` | `string \| null` | No | `ASC` or `DESC` (default). The keyset seeks in the chosen direction; the minted cursor binds it, so pass it consistently when paging. |
+| `exclude_deposits_withdrawals` | `boolean \| null` | No | Defaults to `true`, which drops `DEPOSIT` and `WITHDRAWAL` rows from the page, including when `type` names them. Pass `false` to include them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bio?: string | null,
+  condition_id?: string | null,
+  event_slug?: string | null,
+  icon?: string | null,
+  is_combo?: boolean | null,
+  name?: string | null,
+  outcome?: string | null,
+  outcome_index?: number | null,
+  price?: number | null,
+  profile_image?: string | null,
+  profile_image_optimized?: string | null,
+  proxy_wallet?: string | null,
+  pseudonym?: string | null,
+  side?: string | null,
+  size?: number | null,
+  slug?: string | null,
+  timestamp?: number | null,
+  title?: string | null,
+  token_id?: string | null,
+  transaction_hash?: string | null,
+  type?: string | null,
+  usdc_size?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approvals
+
+`data.approvals`
+
+Get wallet approvals
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.approvals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The proxy wallet whose approval state to return. Required EVM address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Non-paginated approval snapshot for one Polygon proxy wallet. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: string | null,
+  chain_id?: number | null,
+  checked_at?: string | null,
+  contracts?: {
+    amount?: string | null | null,
+    approved?: boolean | null,
+    feature?: string | null,
+    id?: string | null,
+    spender?: string | null,
+    standard?: string | null,
+    token?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## biggestWinners
+
+`data.biggestWinners`
+
+List the biggest wins
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.biggestWinners({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_period` | `string \| null` | No | Window on `resolved_at`: `day` \| `week` \| `month` \| `all`. Defaults to `day`. |
+| `category` | `string \| null` | No | `overall` (default), a Gamma market category (e.g. `sports`), or a synthetic category: `combos` (combinatorial wins get their own full top-500 per window) or `esports` (promoted subcategory). |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  condition_id?: string | null,
+  event_id?: number | null,
+  event_slug?: string | null,
+  event_title?: string | null,
+  final_value?: number | null,
+  initial_value?: number | null,
+  kind?: string | null,
+  pnl?: number | null,
+  position_id?: string | null,
+  profile_image?: string | null,
+  resolved_at?: number | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  win_rank?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builders.leaderboard
+
+`data.builders.leaderboard`
+
+Get the builders leaderboard
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.builders.leaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_period` | `string \| null` | No | Window: `day` \| `week` \| `month` \| `all`. Defaults to `day`. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active_users?: number | null,
+  builder_code?: string | null,
+  builder_name?: string | null,
+  profile_image?: string | null,
+  rank?: number | null,
+  verified?: boolean | null,
+  volume?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## builders.volume
+
+`data.builders.volume`
+
+Get builder volume over time
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.builders.volume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interval` | `string \| null` | No | Bucket width: `day` \| `week` \| `month` \| `all`. Defaults to `day`. `timePeriod` and `time_period` are accepted aliases. |
+| `limit` | `number \| null` | No | How many of the most recent buckets to return. Defaults to 30, capped at 90; a lower ceiling than the rest of the surface, because only ~308 daily buckets exist and the family maximum would return the whole series. Bounds BUCKETS, not rows: a row limit would cut a bucket in half and leave a partial period in the series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active_users?: number | null,
+  builder_code?: string | null,
+  builder_name?: string | null,
+  date?: string | null,
+  profile_image?: string | null,
+  rank?: number | null,
+  verified?: boolean | null,
+  volume?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## holders
+
+`data.holders`
+
+List a market's top holders
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.holders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `condition` | `string \| null` | No | Comma-separated `condition_id`s (at most 20 distinct values; exactly one with `include_pnl=true`). Required. `condition` is the unified key across v2 (same as the feeds and `/v2/oi`); `condition_id` / `conditionId` are accepted aliases. |
+| `limit` | `number \| null` | No | Rows per outcome token; defaults to 100, maximum 1000 (100 with `include_pnl=true`). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`; carries the per-token `(limit, offset)` window and overrides `limit`. Paging past the first page is cursor-only. |
+| `min_balance` | `number \| null` | No | Minimum net balance in shares (default 0), applied post-netting. With `include_pnl=true` it applies to the served per-side gross amount instead. |
+| `include_pnl` | `boolean \| null` | No | Opt into per-holder position economics (default `false`; `includePnl` is an accepted alias). Adds `avg_price`, `entry_cost_usdc`, `current_price`, `current_value`, `realized_pnl`, `unrealized_pnl` and `total_pnl` to every holder row, and switches the served amounts to per-side gross balances: a wallet holding both outcomes appears under both tokens with per-side sizes and that side's economics, matching `/v2/positions` for the same wallet and token. This mode serves one market's table at a time: exactly one `condition`, `limit` at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  holders?: {
+    amount?: number | null,
+    avg_price?: number | null | null,
+    bio?: string | null,
+    current_price?: number | null | null,
+    current_value?: number | null | null,
+    display_username_public?: boolean | null,
+    entry_cost_usdc?: number | null | null,
+    name?: string | null,
+    outcome_index?: number | null,
+    profile_image?: string | null,
+    profile_image_optimized?: string | null,
+    proxy_wallet?: string | null,
+    pseudonym?: string | null,
+    realized_pnl?: number | null | null,
+    token_id?: string | null,
+    total_pnl?: number | null | null,
+    unrealized_pnl?: number | null | null,
+    verified?: boolean | null
+  }[] | null,
+  token_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leaderboard
+
+`data.leaderboard`
+
+Get the trader leaderboard
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.leaderboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_period` | `string \| null` | No | Window: `day` \| `week` \| `month` \| `all`. Defaults to `day`. |
+| `category` | `string \| null` | No | `overall` (default), a Gamma market category (e.g. `sports`), or a synthetic category: `combos` (combinatorial positions; PNL boards only; the volume board has no combos rows) or `esports` (promoted subcategory). |
+| `sort_by` | `string \| null` | No | Which board: `PNL` (default) or `VOLUME`. |
+| `user` | `string \| null` | No | Look up one wallet's standing instead of reading the board. Returns a single object carrying both ranks, not a page. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied. |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    pnl?: number | null,
+    profile_image?: string | null,
+    rank?: number | null,
+    user_id?: string | null,
+    user_name?: string | null,
+    verified?: boolean | null,
+    volume?: number | null,
+    x_username?: string | null
+  }[] | null,
+  pagination?: {
+    has_more?: boolean | null,
+    limit?: number | null,
+    next_cursor?: string | null | null,
+    offset?: number | null
+  } | null
+} | {
+  data?: {
+    pnl?: number | null,
+    profile_image?: string | null,
+    rank_pnl?: number | null | null,
+    rank_volume?: number | null | null,
+    user_id?: string | null,
+    user_name?: string | null,
+    verified?: boolean | null,
+    volume?: number | null,
+    x_username?: string | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## liveVolume
+
+`data.liveVolume`
+
+Get live volume for an event
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.liveVolume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | Event id(s), comma-separated (at most 20 distinct values). Required. `event_id` is the unified key across v2 (same as the feeds); `id` and `eventId` are accepted aliases. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | `/v2/live-volume`: one entry per market in the requested event(s), ordered by `taker_volume` descending, plus `taker_volume_total`; their sum. Events that resolve to no markets serve `{ taker_volume_total: 0.0, conditions: [] }`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  conditions?: {
+    condition_id?: string | null,
+    taker_volume?: number | null
+  }[] | null,
+  taker_volume_total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## openInterest
+
+`data.openInterest`
+
+Get open interest
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.openInterest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `condition` | `string \| null` | No | Condition id(s), comma-separated (at most 20 distinct values). `condition` is the unified key across v2 (same as the feeds); `condition_id` / `conditionId` are accepted aliases. Omit for global open interest. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  condition_id?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions.combos
+
+`data.positions.combos`
+
+List combo positions
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.positions.combos({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The wallet to anchor on. Required; combo positions are user-anchored. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied (the cursor's size wins). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+| `condition` | `string \| null` | No | Combo condition id(s), comma-separated (at most 20 distinct values). `condition_id` / `conditionId` are accepted aliases. |
+| `status` | `string \| null` | No | One of `OPEN`, `REDEEMABLE`, `PARTIAL`, `RESOLVED_WIN`, `RESOLVED_LOSS`, `RESOLVED_PARTIAL`; default (absent) is the held-visibility listing. Aligned with `/v2/positions`: `OPEN` is the superset; it includes still-held redeemable positions; and `REDEEMABLE` narrows to exactly the rows whose `redeemable` flag is `true`. `REDEEMABLE` must be the sole value; the other values may be combined comma-separated and keep per-value equality semantics. |
+| `sort_by` | `string \| null` | No | `FIRST_ENTRY` (default, except under `status=REDEEMABLE`, which defaults to `ENTRY_COST` so the largest claims lead) \| `ENTRY_COST` \| `CURRENT_VALUE` (alias of `ENTRY_COST`) \| `UPDATED`. `FIRST_ENTRY DESC` and `UPDATED ASC` page by keyset; every other combination pages by an offset-shaped cursor. The minted cursor binds sort + direction along with the `status`/`condition` cohort, so a page-2 request needs only `?user=` and `?cursor=`; restating a filter is allowed but must agree. |
+| `sort_direction` | `string \| null` | No | `ASC` or `DESC` (default `DESC`). |
+| `updated_after` | `number \| null` | No | Incremental-sync watermark: INCLUSIVE lower bound on `updated_at`, epoch seconds. Without a `status` filter, either watermark serves the sync view; every live row (mirror-complete), not only the held listing; a `status` filter keeps its own row visibility. The window's upper end is always capped by a short stability ceiling (about 90 seconds behind now), so a bound in the future cannot serve rows that may still move. |
+| `updated_before` | `number \| null` | No | Incremental-sync watermark: INCLUSIVE upper bound on `updated_at`, epoch seconds; must not precede `updated_after`. See `updated_after` for the sync-view and ceiling semantics. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  combo_condition_id?: string | null,
+  combo_position_id?: string | null,
+  current_size?: number | null,
+  entry_avg_price_usdc?: number | null,
+  entry_cost_usdc?: number | null,
+  entry_fees_usdc?: number | null,
+  first_entry_at?: string | null,
+  first_entry_at_micros?: number | null | null,
+  gross_entry_cost_usdc?: number | null,
+  legs?: {
+    leg_condition_id?: string | null,
+    leg_current_price?: number | null,
+    leg_index?: number | null,
+    leg_outcome_index?: number | null,
+    leg_outcome_label?: string | null,
+    leg_position_id?: string | null,
+    leg_resolved_at?: string | null | null,
+    leg_status?: string | null,
+    market?: {
+      category?: string | null,
+      end_date?: string | null,
+      event?: {
+        event_id?: string | null,
+        event_image?: string | null,
+        event_slug?: string | null,
+        event_title?: string | null
+      } | null,
+      group_item_title?: string | null,
+      icon_url?: string | null,
+      image_url?: string | null,
+      line?: number | null | null,
+      market_id?: string | null,
+      outcome?: string | null,
+      outcomes?: string[] | null,
+      question?: string | null,
+      slug?: string | null,
+      sports_market_type?: string | null,
+      subcategory?: string | null,
+      tags?: string[] | null,
+      title?: string | null
+    } | null
+  }[] | null,
+  legs_pending?: number | null,
+  legs_resolved?: number | null,
+  legs_total?: number | null,
+  outcome_index?: number | null,
+  outcome_label?: string | null,
+  proxy_wallet?: string | null,
+  realized_payout_usdc?: number | null,
+  redeemable?: boolean | null,
+  resolved_at?: string | null | null,
+  status?: string | null,
+  updated_at?: string | null,
+  updated_at_micros?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions.list
+
+`data.positions.list`
+
+List positions for a user or market
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.positions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The wallet to anchor on. At least one of `user`/`condition` is required. |
+| `condition` | `string \| null` | No | Condition id(s), comma-separated (at most 20 distinct values). With `user`, narrows that user's positions (all ids honoured). Without `user`, anchors on the market's holders; exactly one id is accepted there, and a multi-id list is rejected rather than silently truncated. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied (the cursor's size wins). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. It carries the page position, page size, and the status/sort/direction it was minted under. |
+| `status` | `string \| null` | No | One of `OPEN`, `REDEEMABLE`, `REDEEMABLE_LOST`, `MERGEABLE`, or `CLOSED`; defaults to `OPEN`. `REDEEMABLE_LOST` requires `user`, supports every sort but `AVG_PRICE`, and defaults to `CURRENT_VALUE`; it preserves row status `REDEEMABLE`. `MERGEABLE` is `OPEN` narrowed to live complementary pairs (conditions where the wallet holds &gt;= 2 servable-live tokens) and defaults to `TOKENS`; it is user-scoped, so a market-anchored request renders as `OPEN`. `OPEN` is the superset; it includes settled-but-unredeemed winners, which `REDEEMABLE` narrows to. `CLOSED` is exited positions. |
+| `event_id` | `string \| null` | No | Event id(s), comma-separated (at most 20 distinct values). User-anchored only. |
+| `title` | `string \| null` | No | Case-insensitive market-title substring filter, honoured on every anchor and status. SQL LIKE wildcards (`%`, `_`) keep their usual meaning; empty or whitespace-only is treated as absent; at most 200 characters. NOT carried by the cursor: re-send it on every page of a walk (like `condition` and the `start`/`end` window), or the cohort silently widens. |
+| `filter_type` | `string \| null` | No | `CASH` or `TOKENS`; defaults to `TOKENS` (the /v2/trades-homogenized filter pair, replacing the former `size_threshold`). |
+| `filter_amount` | `number \| null` | No | The filter floor. `TOKENS`: minimum CURRENT holding in shares (defaults to the 0.1 dust floor; applies to `OPEN`/`REDEEMABLE`; a user's `CLOSED` set is not narrowed by it, and on a market anchor it moves the OPEN/CLOSED boundary). `CASH`: minimum mark-to-market `current_value` in USDC, on top of the token dust floor. Invalid values fall back to the default. |
+| `include_archived` | `boolean \| null` | No | Also include positions on archived markets; defaults to `false`. `OPEN`/`REDEEMABLE`/`REDEEMABLE_LOST`/`MERGEABLE` only; combining it with `status=CLOSED` is rejected. Inactive markets remain excluded either way. |
+| `sort_by` | `string \| null` | No | One of `CURRENT_VALUE`, `PRICE`, `AVG_PRICE`, `TOKENS`, `UNREALIZED_PNL`, `REALIZED_PNL`, `TOTAL_PNL`, or `TIMESTAMP` (the row's `last_event_at`). `PRICE` ranks by the response's effective `current_price` on every supported anchor and status. `AVG_PRICE` ranks by the response's `avg_price` (the entry price); a user's `CLOSED` and `REDEEMABLE_LOST` positions reject it until they have an indexed path for it. On `REDEEMABLE`, the existing winners-first partition remains ahead of the requested price order. The default follows the status: `CURRENT_VALUE` for `OPEN`/`REDEEMABLE`, `REALIZED_PNL` for `CLOSED`. On a user's `CLOSED` positions, `TOKENS`, `CURRENT_VALUE`, `PRICE` and `UNREALIZED_PNL` describe a holding that no longer exists, so those pages are served in `REALIZED_PNL` order. |
+| `start` | `number \| null` | No | Inclusive lower bound on `last_event_at`, epoch seconds; omit or `0` for unbounded (the `/v2/activity` + `/v2/trades` vocabulary). |
+| `end` | `number \| null` | No | Inclusive upper bound on `last_event_at`, epoch seconds; omit or `0` for unbounded. A position with no native economics carries no `last_event_at` and is therefore **excluded by any bound**, in either direction; a window asks which positions moved inside it, and a row with no clock has no answer. Unbounded requests still serve those rows. |
+| `sort_direction` | `string \| null` | No | `ASC` or `DESC`; defaults to `DESC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived?: boolean | null,
+  avg_price?: number | null,
+  condition_id?: string | null,
+  current_price?: number | null,
+  current_size?: number | null,
+  current_value?: number | null,
+  end_date?: string | null,
+  entry_cost_usdc?: number | null,
+  entry_fees_usdc?: number | null,
+  event_id?: string | null,
+  event_slug?: string | null,
+  event_title?: string | null,
+  first_entry_at?: number | null,
+  group_item_title?: string | null,
+  icon?: string | null,
+  last_event_at?: number | null,
+  mergeable?: boolean | null,
+  name?: string | null,
+  negative_risk?: boolean | null,
+  opposite_outcome?: string | null,
+  opposite_token_id?: string | null,
+  outcome?: string | null,
+  outcome_index?: number | null,
+  percent_pnl?: number | null,
+  percent_realized_pnl?: number | null,
+  profile_image?: string | null,
+  proxy_wallet?: string | null,
+  realized_pnl?: number | null,
+  redeemable?: boolean | null,
+  slug?: string | null,
+  status?: string | null,
+  title?: string | null,
+  token_id?: string | null,
+  total_cost_usdc?: number | null,
+  total_pnl?: number | null,
+  total_size?: number | null,
+  unrealized_pnl?: number | null,
+  verified?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## positions.snapshot
+
+`data.positions.snapshot`
+
+Snapshot a wallet's positions at the end of a day
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.positions.snapshot({ user: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', date: '2026-11-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | Yes | Proxy wallet, `0x` followed by 40 hex digits. The `user_address` spelling is accepted as an alias. |
+| `date` | `string \| null` | Yes | The UTC day, `YYYY-MM-DD`: the positions held at its end, the cut being the next day at 00:00:00Z. It must be a closed, servable day; a day outside the servable range is a `400` that names the range. |
+| `limit` | `number \| null` | No | Page size, 0 to 1000 (default 100). Ignored when `cursor` is supplied (the cursor's size wins). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's positions, in the walk's stable order (not `asset` order). |
+| `pagination` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | The totals of every position of the day; on the first page only. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  asset?: string | null,
+  avg_price?: number | null,
+  condition_id?: string | null | null,
+  cost_basis?: number | null,
+  event_slug?: string | null | null,
+  module?: number | null,
+  outcome?: string | null | null,
+  price?: number | null,
+  price_source?: string | null,
+  size?: number | null,
+  slug?: string | null | null,
+  title?: string | null | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  closed_block?: number | null,
+  cost_basis?: number | null,
+  cut?: string | null,
+  date?: string | null,
+  positions?: number | null,
+  value?: number | null,
+  value_by_source?: {
+    basis?: number | null,
+    mark?: number | null,
+    settlement?: number | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pricesHistory
+
+`data.pricesHistory`
+
+Get a token's price history
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.pricesHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string \| null` | No | Outcome token id (the CLOB asset id the chart is keyed by). Required. `tokenId` is an accepted alias. |
+| `start` | `number \| null` | No | Window start, epoch seconds, INCLUSIVE. Alone it means "up to the present", and is capped at 15 days back from now. Pass `end` too when paging: a window that tracks the present keeps growing at the tip, and the 15-day cap is re-checked on every page, so a walk that starts near the cap can outlive it. |
+| `end` | `number \| null` | No | Window end, epoch seconds, EXCLUSIVE. Requires `start`; on its own it would ask for every point ever recorded up to `end`. |
+| `interval` | `string \| null` | No | Relative window INSTEAD of `start`/`end`: `max`, `all`, `1m`, `1w`, `1d`, `6h`, `1h`, matched case-sensitively. An empty `interval=` is a malformed value, not an absent one. `max`/`all` serve the market's WHOLE life (back to 2022 for the oldest markets) at 12-hour buckets by default; at `bucket_seconds` of 10800 or 43200 the window is unbounded, while finer widths keep a 30-day window. The other intervals take a width sized to their own span when `bucket_seconds` is omitted (`1h`/`6h`/`1d` 60, `1w` 300, `1m` 1800), and each still floors an explicit value: 600 for `max`/`all`/`1m`, 300 for `1w`. |
+| `bucket_seconds` | `number \| null` | No | Bucket width in SECONDS (60…86400). `bucketSeconds` is an accepted alias. OMIT it and the server sizes the width to the window: the finest tier grain (60, 300, 1800, 10800, 43200) that keeps the series under ~2,500 points, except that an explicit window wider than 12 hours never defaults to the 60s grain (send `bucket_seconds=60` when you want second-by-minute detail over a longer window), and coarsened further if that grain no longer reaches the window's start. So a window up to 12 hours keeps 1-minute detail, half a day through a week defaults to 300, fifteen days to 1800; interval presets keep their own span-derived defaults (`1d` 60s, `1w` 300, `1m` 1800, and the unbounded `max`/`all` 43200). SEND it and it is served exactly as asked, which for a window older than that resolution's retention means an empty page rather than a silent substitution. An explicit value is also floored per interval: 600 for `max`/`all`/`1m`, 300 for `1w`. |
+| `as_of` | `number \| null` | No | Point-in-time read, epoch seconds, INCLUSIVE: the latest observation at or before this instant. Cannot be combined with a window. `asOf` is an accepted alias. |
+| `limit` | `number \| null` | No | First-page size; defaults to the cap (10,000). Ignored when `cursor` is supplied (the cursor's size wins). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  price?: number | null,
+  resolution_seconds?: number | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolutions
+
+`data.resolutions`
+
+Get resolution state
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.resolutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `string \| null` | No | One UMA question identifier (`0x` plus 64 hexadecimal characters). |
+| `condition` | `string \| null` | No | Comma-separated condition identifiers (at most 20 distinct values): the Gamma condition id, or the structural condition id that `/v2/activity` and `/v2/trades` serve before a market is listed. |
+| `event_id` | `string \| null` | No | Comma-separated positive Gamma event IDs (at most 20 distinct values). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  condition_id?: string | null | null,
+  expected_settlement_time?: string | null | null,
+  extended_review?: boolean | null,
+  last_update_timestamp?: string | null,
+  log_index?: string | null,
+  market_type?: string | null | null,
+  new_version_q?: boolean | null,
+  payouts?: number[] | null | null,
+  price?: string | null | null,
+  proposed_price?: string | null | null,
+  question_id?: string | null | null,
+  reporter?: string | null | null,
+  reproposed_price?: string | null | null,
+  resolution_source?: string | null | null,
+  resolved_at?: string | null | null,
+  resolved_block?: number | null | null,
+  settlement_time_basis?: string | null | null,
+  status?: string | null,
+  transaction_hash?: string | null,
+  was_arbitrated?: boolean | null | null,
+  was_disputed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`data.status`
+
+Get data freshness
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | `/v2/status` payload. Served from a snapshot refreshed in the background, never computed on the request. `computed_at`/`age_seconds` make that explicit rather than implicit: if the refresher wedges or its datastore goes away, the answer keeps being served with a growing age instead of turning into a 500; the right degraded mode for the endpoint you call when something is already wrong. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  age_seconds?: number | null,
+  computed_at?: string | null,
+  ingestion?: {
+    chain_id?: number | null,
+    cursors?: number | null,
+    lagging?: {
+      behind_max?: number | null,
+      block?: number | null,
+      source?: string | null
+    }[] | null,
+    max_synced_block?: number | null | null,
+    min_synced_block?: number | null | null,
+    most_lagged?: {
+      behind_max?: number | null,
+      block?: number | null,
+      source?: string | null
+    } | null | null,
+    network?: string | null | null
+  } | null,
+  serving?: {
+    lag_seconds?: number | null | null,
+    mechanisms?: {
+      age_seconds?: number | null,
+      blocks_behind?: number | null | null,
+      name?: string | null
+    }[] | null,
+    worst?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokens
+
+`data.tokens`
+
+Look up tokens
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.tokens({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `string \| null` | No | Token id(s), comma-separated (at most 50 distinct values): decimal ERC-1155 ids as they appear on receipts and on the `token_id` and `asset` fields of the other routes. Elements are trimmed, leading zeros stripped and duplicates collapsed to their first position. `token_ids` is an accepted alias. Exactly one of `token_id` and `condition` is required. |
+| `condition` | `string \| null` | No | Condition selector(s), comma-separated (at most 10 distinct values), each `0x` followed by 62 or 64 hex digits: a ConditionalTokens condition id (for a market carried over to polymarket-v2, its whole family), a neg-risk market id (every market of the structure), a polymarket-v2 condition id (that condition only), the 66-character condition id of a native polymarket-v2 market, or the on-chain event id of a polymarket-v2 neg-risk structure (every question of it). Elements are trimmed, lower-cased and duplicates collapsed to their first position. `condition_id` and `conditionId` are accepted aliases. Exactly one of `token_id` and `condition` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  clob_index?: number | null | null,
+  closed?: boolean | null | null,
+  condition_id?: string | null,
+  event_id?: number | null | null,
+  event_slug?: string | null | null,
+  final_price?: number | null | null,
+  market_slug?: string | null | null,
+  module?: string | null,
+  neg_risk?: boolean | null | null,
+  neg_risk_market_id?: string | null | null,
+  opposite_token_id?: string | null | null,
+  outcome?: string | null | null,
+  outcome_index?: number | null,
+  question_index?: number | null | null,
+  resolved?: boolean | null,
+  structural_condition_id?: string | null | null,
+  title?: string | null | null,
+  token_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`data.trades`
+
+List trades
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.trades({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | Address to filter by; omit for the market/event/global feed. |
+| `limit` | `number \| null` | No | First-page size. Ignored when `cursor` is supplied (the cursor's size wins). |
+| `cursor` | `string \| null` | No | Opaque pagination cursor from a prior response's `next_cursor`. |
+| `taker_only` | `boolean \| null` | No | Defaults to `true`: each fill is served once, on its taker side. `false` includes the maker rows too. |
+| `filter_type` | `string \| null` | No | CASH or TOKENS; defaults to TOKENS. |
+| `filter_amount` | `number \| null` | No | Minimum trade size; defaults to 0.01, and 0 means the same. |
+| `start` | `number \| null` | No | Window start on `block_timestamp`, epoch seconds (inclusive); honored on the `user` shape only. Omitted or `0` floors to three years back; `start=1` asks for full history. The `condition`/`event_id` shapes serve a fixed three-year window and the bare feed the rolling current-plus-previous month, ignoring both bounds. |
+| `end` | `number \| null` | No | Window end, epoch seconds (inclusive); honored on the `user` shape only; omitted or `0` means now plus one day. |
+| `condition` | `string \| null` | No | Condition id(s), comma-separated (at most 20 distinct values). `condition_id` / `conditionId` are accepted aliases. |
+| `event_id` | `string \| null` | No | Event id(s), comma-separated (at most 20 distinct values). |
+| `side` | `string \| null` | No | BUY or SELL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The page's rows. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bio?: string | null,
+  condition_id?: string | null,
+  event_slug?: string | null,
+  icon?: string | null,
+  name?: string | null,
+  outcome?: string | null,
+  outcome_index?: number | null,
+  price?: number | null,
+  profile_image?: string | null,
+  profile_image_optimized?: string | null,
+  proxy_wallet?: string | null,
+  pseudonym?: string | null,
+  side?: string | null,
+  size?: number | null,
+  slug?: string | null,
+  timestamp?: number | null,
+  title?: string | null,
+  token_id?: string | null,
+  transaction_hash?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.pnl
+
+`data.users.pnl`
+
+Get a user's PnL series
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.users.pnl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | Proxy wallet. The `user_address` spelling is accepted as an alias. |
+| `interval` | `string \| null` | No | Window: `max`, `all`, `1m`, `1w`, `1d`, `12h`, or `6h`. Defaults to `1d`. |
+| `fidelity` | `string \| null` | No | Output grid: `1d`, `18h`, `12h`, `3h`, or `1h`. Defaults to `1h`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Complete v2 user-PnL response data. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fidelity?: string | null,
+  interval?: string | null,
+  points?: {
+    cashflow_net?: number | null | null,
+    deposits?: number | null | null,
+    economic_pnl?: number | null | null,
+    fees?: number | null | null,
+    fees_paid?: number | null | null,
+    fees_refunded?: number | null | null,
+    maker_rebate?: number | null | null,
+    position_pnl?: number | null | null,
+    realized_combo_pnl?: number | null,
+    realized_lp_pnl?: number | null,
+    realized_market_pnl?: number | null,
+    realized_pnl?: number | null,
+    referral_income?: number | null | null,
+    reward_income?: number | null | null,
+    settled_pnl?: number | null | null,
+    source_block?: number | null,
+    sponsored_income?: number | null | null,
+    taker_rebate?: number | null | null,
+    timestamp?: number | null,
+    trade_count?: number | null,
+    trade_pnl?: number | null | null,
+    unrealized_pnl?: number | null | null,
+    volume?: number | null,
+    volume_usdc?: number | null,
+    wallet_income?: number | null | null,
+    withdrawals?: number | null | null,
+    yield_income?: number | null | null
+  }[] | null,
+  proxy_wallet?: string | null,
+  source_fidelity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.stats
+
+`data.users.stats`
+
+Get a user's profile stats
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.users.stats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The wallet whose profile stats to return. Required; `0x` followed by 40 hexadecimal characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The profile card for one wallet, plus its newest persisted all-time PnL observation. `join_date` is `null` when unknown, which is a real state rather than an error; a meaningful share of accounts have no recorded creation time. `biggest_win` is `0` when the wallet has no win over $1. `all_time_pnl` is `null` when the user is known but has no observation yet; a missing user is represented by the outer response `data: null` instead. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  all_time_pnl?: {
+    cashflow_net?: number | null | null,
+    deposits?: number | null | null,
+    economic_pnl?: number | null | null,
+    fees?: number | null | null,
+    fees_paid?: number | null | null,
+    fees_refunded?: number | null | null,
+    maker_rebate?: number | null | null,
+    position_pnl?: number | null | null,
+    realized_combo_pnl?: number | null,
+    realized_lp_pnl?: number | null,
+    realized_market_pnl?: number | null,
+    realized_pnl?: number | null,
+    referral_income?: number | null | null,
+    reward_income?: number | null | null,
+    settled_pnl?: number | null | null,
+    source_block?: number | null,
+    sponsored_income?: number | null | null,
+    taker_rebate?: number | null | null,
+    timestamp?: number | null,
+    trade_count?: number | null,
+    trade_pnl?: number | null | null,
+    unrealized_pnl?: number | null | null,
+    volume?: number | null,
+    volume_usdc?: number | null,
+    wallet_income?: number | null | null,
+    withdrawals?: number | null | null,
+    yield_income?: number | null | null
+  } | null | null,
+  biggest_win?: number | null,
+  join_date?: number | null | null,
+  proxy_wallet?: string | null,
+  trades?: number | null,
+  views?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.volume
+
+`data.users.volume`
+
+Get a user's trading volume
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.users.volume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The wallet whose volume to return. Required. |
+| `start` | `number \| null` | No | Window start, epoch seconds, inclusive. Omitted or `0` disables the bound (the feeds' convention). Volume is tracked in whole UTC days, so the bound is floored to its UTC day. |
+| `end` | `number \| null` | No | Window end, epoch seconds, inclusive, floored to its UTC day. Omitted or `0` disables the bound. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | `/v2/user-volume`: one wallet's trading volume over a whole-day window, in both units side by side. `volume` is both-sides SHARES; `volume_usdc` is the same measure in USD; the bare name is the natural unit and `_usdc` is the denomination, the same pairing as `current_size` / `entry_cost_usdc` on `/v2/positions`. `trade_count` is the number of trades in the window. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  trade_count?: number | null,
+  volume?: number | null,
+  volume_usdc?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## value
+
+`data.value`
+
+Get portfolio value
+
+**Risk:** `read`
+
+```ts
+await corsair.polymarket.api.data.value({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| null` | No | The wallet whose portfolio value to return. Required. |
+| `condition` | `string \| null` | No | Comma-separated `condition_id`s (at most 20 distinct values); omit for the full portfolio. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | `/v2/value`: the user's portfolio value; single-market holdings marked to market plus unresolved combo positions at cost basis, rounded to 4 decimals. Always exactly one row; a user with no positions returns `{ proxy_wallet, value: 0 }`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  proxy_wallet?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

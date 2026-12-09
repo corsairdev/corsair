@@ -1,0 +1,621 @@
+---
+title: "Pylon API: Feature Requests"
+sidebarTitle: "Feature Requests"
+description: "Pylon API reference for Feature Requests: 9 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEvidence
+
+`featureRequests.addEvidence`
+
+Link a customer account to a feature request. Creates a manual evidence record linking a customer account to a feature request. Repeated requests create separate evidence records. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.featureRequests.addEvidence({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b', account_id: '5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request. |
+| `account_id` | `string` | Yes | The ID of the customer account to link to the feature request. |
+| `summary` | `string` | No | A summary explaining why this account is linked. Defaults to "Account manually linked via API." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: string | null,
+  created_at?: string | null,
+  external_url?: string | null,
+  id?: string | null,
+  source_id?: string | null,
+  source_type?: string | null,
+  summary?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`featureRequests.create`
+
+Create a feature request. Creates a new feature request. When should_auto_fetch_evidence is true, supporting evidence is automatically gathered and used to generate the description. With `should_auto_fetch_evidence` Pylon AI gathers evidence from issues and writes the description in the background. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.featureRequests.create({ title: 'Scheduled CSV exports', description: 'Customers want a weekly CSV export of their usage report by email.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The description of the feature request. Ignored when should_auto_fetch_evidence is true, since the description is then generated from gathered evidence. |
+| `should_auto_fetch_evidence` | `boolean` | No | When true, asynchronously gathers supporting evidence and generates a description, mirroring the in-app experience. Defaults to false, which creates the feature request as-is. |
+| `title` | `string` | Yes | The title of the feature request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`featureRequests.delete`
+
+Delete a feature request. Permanently deletes a feature request and its associated evidence. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.featureRequests.delete({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`featureRequests.get`
+
+Get a feature request by ID. Returns a single feature request by ID. Optionally includes evidence items when fetch_evidence is true. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.featureRequests.get({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request to fetch. |
+| `fetch_evidence` | `boolean` | No | Whether to include evidence items in the response. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkExternalIssue
+
+`featureRequests.linkExternalIssue`
+
+Link or unlink an external issue to/from a feature request. By default, links the external issue and creates a backlink to the feature request in the source system. To unlink it, set the operation field to "unlink". Repeating the same link request is a successful no-op. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.featureRequests.linkExternalIssue({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b', source: 'linear', external_issue_id: 'ENG-1423' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request to link an external issue to. |
+| `external_issue_id` | `string` | Yes | The ID or human-readable key of the external issue in the source system. |
+| `operation` | `string` | No | Operation to perform. Use "link" to link the issue (default) or "unlink" to unlink it. |
+| `source` | `string` | Yes | The source system of the external issue (e.g., "linear", "asana", "jira", "github", "shortcut"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`featureRequests.merge`
+
+Merge feature requests. Merges one or more feature requests into a surviving feature request. Evidence and linked external issues are consolidated, and merged feature requests are archived. Merge requests that share a target should be sent serially. The merged feature requests are folded into the target; Pylon has no unmerge. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.featureRequests.merge({
+	merge_into_feature_request_id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b',
+	merge_feature_request_ids: ['e1b3f5a7-9c8d-4f0b-8d2e-6c8e0a2c4e6a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_feature_request_ids` | `string[]` | Yes | The IDs of the Feature Requests to merge into the surviving Feature Request. Must contain between 1 and 100 unique IDs. |
+| `merge_into_feature_request_id` | `string` | Yes | The ID of the Feature Request that will survive the merge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`featureRequests.search`
+
+Search or list feature requests. Returns feature requests matching the given criteria. Supports keyword search, status filtering, and pagination. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.featureRequests.search({
+	query: 'CSV export',
+	request_statuses: ['new', 'in_progress'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `string[]` | No | Filter by one or more account IDs. Returns only feature requests with evidence linked to any of the given accounts. |
+| `cursor` | `string` | No | The pagination cursor returned by the previous page. Reuse the same query and filters. |
+| `limit` | `number` | No | The maximum number of feature requests to return. Defaults to 100, max 1000. |
+| `query` | `string` | No | A search query string for keyword matching. Pagination covers the ranked search results when a query is provided. Omit the query to list all feature requests matching the filters. |
+| `request_statuses` | `string[]` | No | Filter by one or more request statuses. Each value can be a built-in status (new, in_progress, closed, archived) or a custom status slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_ids?: string[] | null | null,
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPortalVisibility
+
+`featureRequests.setPortalVisibility`
+
+Set portal visibility for a feature request. Toggles portal visibility for a set of accounts on a feature request. Idempotent — adding already-visible accounts or removing already-hidden accounts is a no-op. Note: visibility only takes effect when the Feature Requests tab is enabled in portal settings. It shows or hides the feature request in the customer portal. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.featureRequests.setPortalVisibility({
+	id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b',
+	account_ids: ['5c1e7f2a-3b9d-4e8a-a6f1-0d2c4b7e9a13'],
+	visible: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request. |
+| `account_ids` | `string[]` | Yes | The account IDs to add or remove portal visibility for. |
+| `visible` | `boolean` | Yes | Whether the specified accounts should be able to see this feature request in the portal. True to add visibility, false to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`featureRequests.update`
+
+Update a feature request. Updates an existing feature request. Only provided fields are modified. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.featureRequests.update({ id: 'f2c4a6b8-0d9e-4a1c-9e3f-7d9f1b3d5f7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the feature request to update. |
+| `custom_fields` | `object[]` | No | An array of custom fields to set. Only passed-in fields will be modified. |
+| `request_status` | `string` | No | The new request status. Can be a built-in status (new, in_progress, closed, archived) or a custom status slug. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  slug?: string,
+  value?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  custom_fields?: Record<string, {
+    slug?: string | null,
+    value?: string | null,
+    values?: string[] | null
+  }> | null | null,
+  description?: string | null,
+  evidence?: {
+    account_id?: string | null,
+    created_at?: string | null,
+    external_url?: string | null,
+    id?: string | null,
+    source_id?: string | null,
+    source_type?: string | null,
+    summary?: string | null
+  }[] | null,
+  evidence_count?: number | null,
+  external_issues?: {
+    external_id?: string | null,
+    key?: string | null,
+    link?: string | null,
+    source?: string | null,
+    state?: string | null
+  }[] | null,
+  id?: string | null,
+  portal_visible_to_account_ids?: string[] | null | null,
+  request_status?: string | null,
+  title?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

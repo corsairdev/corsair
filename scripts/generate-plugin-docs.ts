@@ -16,6 +16,7 @@ import {
 	mkdirSync,
 	readdirSync,
 	readFileSync,
+	rmdirSync,
 	unlinkSync,
 	writeFileSync,
 } from 'node:fs';
@@ -30,6 +31,22 @@ import type {
 } from '../packages/corsair/core/inspect/index.ts';
 import { introspectPluginForDocs } from '../packages/corsair/core/inspect/index.ts';
 import type { CorsairPlugin } from '../packages/corsair/core/plugins/index.ts';
+import type {
+	ApiDocSection,
+	ApiPageLimits,
+	DocsJson,
+	DocsNavEntry,
+} from './api-docs-split.ts';
+import {
+	API_PAGE_LIMITS,
+	capTypeBlock,
+	fitsOnePage,
+	navEntryPages,
+	pageAnchors,
+	planApiPages,
+	shortSummary,
+	syncPluginApiTab,
+} from './api-docs-split.ts';
 import {
 	fieldSchemaCheck,
 	topLevelUnionMembers,
@@ -1507,11 +1524,17 @@ function prettifyTypeBlock(type: string): string {
 	return out.trim();
 }
 
+/**
+ * The full type, collapsed. Fenced as `text`, not `ts`: Mintlify highlights a
+ * `ts` block with one colored span per token, which made these blocks ~78% of
+ * a big API page's HTML (github/api/issues: 9.6 MB of content, 3.0 MB as
+ * text). Googlebot reads only the first 2 MB of a page's HTML.
+ */
 function renderTypeAccordionItem(label: string, fullType: string): string {
 	return `<Accordion title="${escapeAttr(`${label} full type`)}">
 
-\`\`\`ts
-${prettifyTypeBlock(fullType)}
+\`\`\`text
+${capTypeBlock(prettifyTypeBlock(fullType))}
 \`\`\`
 </Accordion>`;
 }
@@ -1590,13 +1613,57 @@ function methodKey(shortPath: string): string {
 	return i === -1 ? shortPath : shortPath.slice(i + 1);
 }
 
+/** One operation's reference: heading, call, input and output. */
+function renderApiEndpoint(
+	pluginId: string,
+	ep: DocsApiEndpoint,
+	apiExamples: PluginDocsFile['apiExamples'],
+	apiNotes: PluginDocsFile['apiNotes'],
+	headingLevel: '##' | '###',
+): string {
+	const method = methodKey(ep.shortPath);
+	const risk =
+		ep.riskLevel !== undefined
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
+			: '';
+	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
+	const [, ...pathParts] = ep.path.split('.');
+	const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
+	const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
+	return [
+		`${headingLevel} ${method}`,
+		'',
+		`\`${ep.shortPath}\`${desc}${risk}`,
+		'',
+		'```ts',
+		`await ${callExpr}(${callArgs});`,
+		'```',
+		'',
+		formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
+		formatSchemaShape(ep.output, 'Output'),
+		'---',
+		'',
+	].join('\n');
+}
+
+const API_INTRO_INFO = `<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>`;
+
+/** `api.mdx`, plus `api/<slug>.mdx` pages when one page would be too big. */
+type ApiDocsOutput = {
+	index: string;
+	pages: { slug: string; mdx: string }[];
+};
+
 function buildApiMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes?: PluginDocsFile['apiNotes'],
-): string {
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+): ApiDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
 		const g = groupKey(ep.shortPath);
@@ -1604,38 +1671,8 @@ function buildApiMdx(
 		byGroup.get(g)!.push(ep);
 	}
 	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
-
-	const sections: string[] = [];
 	for (const g of groupNames) {
-		const endpoints = byGroup.get(g)!;
-		endpoints.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
-		sections.push(`## ${resourceTitle(g)}`);
-		sections.push('');
-		for (const ep of endpoints) {
-			const method = methodKey(ep.shortPath);
-			const risk =
-				ep.riskLevel !== undefined
-					? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
-					: '';
-			const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
-			sections.push(`### ${method}`);
-			sections.push('');
-			sections.push(`\`${ep.shortPath}\`${desc}${risk}`);
-			sections.push('');
-			const [, ...pathParts] = ep.path.split('.');
-			const callExpr = `corsair.${pluginId}.${pathParts.join('.')}`;
-			const callArgs = formatApiEndpointCallArgs(apiExamples?.[ep.shortPath]);
-			sections.push('```ts');
-			sections.push(`await ${callExpr}(${callArgs});`);
-			sections.push('```');
-			sections.push('');
-			sections.push(
-				formatSchemaShape(ep.input, 'Input', apiNotes?.[ep.shortPath]),
-			);
-			sections.push(formatSchemaShape(ep.output, 'Output'));
-			sections.push('---');
-			sections.push('');
-		}
+		byGroup.get(g)!.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
 	}
 
 	const apiDescriptionShort = `API reference for ${title}: every \`${pluginId}.api.*\` operation with input and output types.`;
@@ -1643,17 +1680,179 @@ function buildApiMdx(
 		`API reference for the ${title} plugin in Corsair: every \`${pluginId}.api.*\` operation with its input and output types, taken from the plugin's Zod schemas.`,
 		apiDescriptionShort,
 	);
-	return `---
+
+	const sections: string[] = [];
+	for (const g of groupNames) {
+		sections.push(`## ${resourceTitle(g)}`);
+		sections.push('');
+		for (const ep of byGroup.get(g)!) {
+			sections.push(
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###'),
+			);
+		}
+	}
+	const onePage = `---
 ${pageTitleFrontmatter(`${title} API reference`, 'API')}
 description: ${yamlDoubleQuotedScalar(apiDescription)}
 ---
 
-<Info>
-**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
-</Info>
+${API_INTRO_INFO}
 
 ${sections.join('\n')}
 `;
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page: an index that lists every operation, and a page per
+	// resource. Operations sit under `##` there, since the page is the resource.
+	const endpointByKey = new Map<string, DocsApiEndpoint>();
+	// The limits count operations only; leave room for each page's
+	// frontmatter and intro so the whole page stays under them.
+	const pageLimits: ApiPageLimits = {
+		maxLines: limits.maxLines - 100,
+		maxBytes: limits.maxBytes - 10_000,
+	};
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((ep) => {
+				endpointByKey.set(`${g}\u0000${methodKey(ep.shortPath)}`, ep);
+				return {
+					group: g,
+					method: methodKey(ep.shortPath),
+					text: renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '##'),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/api`;
+
+	const pages = plan.map((page) => {
+		const resource = resourceTitle(page.group);
+		const partNote =
+			page.parts > 1 ? `, part ${page.part} of ${page.parts}` : '';
+		const sidebar =
+			page.parts > 1 ? `${resource} (${page.part}/${page.parts})` : resource;
+		const count = page.sections.length;
+		const shortPathOf = (s: ApiDocSection) =>
+			endpointByKey.get(`${s.group}\u0000${s.method}`)!.shortPath;
+		const range =
+			page.parts > 1
+				? `This part has \`${shortPathOf(page.sections[0]!)}\` to \`${shortPathOf(page.sections.at(-1)!)}\`. `
+				: '';
+		const description = fitDescription(
+			`${title} API reference for ${resource}${partNote}: ${count} \`${pluginId}.api.*\` operation${count === 1 ? '' : 's'} with input and output types.`,
+			`${title} API: ${resource}${partNote}.`,
+		);
+		return {
+			slug: page.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} API reference](${base}), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+${page.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	// Every operation with a link to its section, and where it lives.
+	type IndexRow = { ep: DocsApiEndpoint; href: string };
+	const rowsByGroup = new Map<string, IndexRow[]>();
+	for (const page of plan) {
+		const anchors = pageAnchors(page.sections.map((s) => s.method));
+		const rows = rowsByGroup.get(page.group) ?? [];
+		page.sections.forEach((s, i) => {
+			rows.push({
+				ep: endpointByKey.get(`${s.group}\u0000${s.method}`)!,
+				href: `${base}/${page.slug}#${anchors[i]}`,
+			});
+		});
+		rowsByGroup.set(page.group, rows);
+	}
+	const resourceLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+
+	// The index has to fit the same limits. The fullest layout that fits wins:
+	// a table of every operation with its risk and summary, then every
+	// operation as a bare link, then one row per resource.
+	const layouts: { intro: string; body: () => string[] }[] = [
+		{
+			intro: 'The tables below list every operation and link to its reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					'| Operation | Risk | Summary |',
+					'|-----------|------|---------|',
+					...rowsByGroup.get(g)!.map(({ ep, href }) => {
+						const risk =
+							ep.riskLevel !== undefined
+								? `\`${ep.riskLevel}\`${ep.irreversible ? ' · irreversible' : ''}`
+								: '—';
+						const summary =
+							escapeCell(escapeMdxText(shortSummary(ep.description))) || '—';
+						return `| [\`${escapeCell(ep.shortPath)}\`](${href}) | ${risk} | ${summary} |`;
+					}),
+					'',
+				]),
+		},
+		{
+			intro:
+				'Each resource below lists its operations, linked to their reference.',
+			body: () =>
+				groupNames.flatMap((g) => [
+					`## ${resourceTitle(g)}`,
+					'',
+					`Reference: ${resourceLinks(g)}`,
+					'',
+					rowsByGroup
+						.get(g)!
+						.map(({ ep, href }) => `[\`${methodKey(ep.shortPath)}\`](${href})`)
+						.join(' · '),
+					'',
+				]),
+		},
+		{
+			intro: 'The table below links each resource’s reference page.',
+			body: () => [
+				'| Resource | Operations | Reference |',
+				'|----------|-----------:|-----------|',
+				...groupNames.map(
+					(g) =>
+						`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${rowsByGroup.get(g)!.length} | ${resourceLinks(g)} |`,
+				),
+				'',
+			],
+		},
+	];
+	const opCount = data.api.length;
+	const indexPage = (layout: (typeof layouts)[number]) => `---
+${pageTitleFrontmatter(`${title} API reference`, 'API')}
+description: ${yamlDoubleQuotedScalar(apiDescription)}
+---
+
+${API_INTRO_INFO}
+
+${title} has ${opCount.toLocaleString('en-US')} operations, too many for one page, so each resource has its own page. ${layout.intro}
+
+${layout.body().join('\n')}`;
+	const index =
+		layouts.map(indexPage).find((page) => fitsOnePage(page, limits)) ??
+		indexPage(layouts.at(-1)!);
+
+	return { index, pages };
 }
 
 function buildDbMdx(
@@ -1883,6 +2082,31 @@ ${blocks.join('\n')}
 `;
 }
 
+/**
+ * Writes `api/<slug>.mdx` for a split API reference and removes pages a
+ * previous run left there (a resource renamed or merged back, or the whole
+ * reference fitting on one page again).
+ */
+function writeApiSubpages(
+	apiDir: string,
+	pages: { slug: string; mdx: string }[],
+): void {
+	const keep = new Set(pages.map((p) => `${p.slug}.mdx`));
+	if (existsSync(apiDir)) {
+		for (const f of readdirSync(apiDir)) {
+			if (f.endsWith('.mdx') && !keep.has(f)) unlinkSync(join(apiDir, f));
+		}
+		if (pages.length === 0 && readdirSync(apiDir).length === 0) {
+			rmdirSync(apiDir);
+		}
+	}
+	if (pages.length === 0) return;
+	mkdirSync(apiDir, { recursive: true });
+	for (const p of pages) {
+		writeFileSync(join(apiDir, `${p.slug}.mdx`), p.mdx, 'utf8');
+	}
+}
+
 function pluginMdxExists(pluginDir: string, basename: string): boolean {
 	return existsSync(join(pluginDir, `${basename}.mdx`));
 }
@@ -1926,8 +2150,6 @@ function orderedPluginPageBasenames(pluginDir: string): string[] {
 	return out;
 }
 
-type DocsNavEntry = string | { group: string; pages: string[] };
-
 /** Sort key for plugin subgroups under navigation → Plugins → Plugins (display name). */
 function pluginNavGroupSortKey(entry: DocsNavEntry): string {
 	if (typeof entry === 'string') {
@@ -1943,14 +2165,7 @@ function pluginNavGroupSortKey(entry: DocsNavEntry): string {
 
 function pluginNavEntryMatches(entry: unknown, pluginId: string): boolean {
 	const prefix = `plugins/${pluginId}/`;
-	if (typeof entry === 'string') {
-		return entry.startsWith(prefix);
-	}
-	if (entry && typeof entry === 'object' && 'pages' in entry) {
-		const pages = (entry as { pages: string[] }).pages;
-		return Array.isArray(pages) && pages.some((p) => p.startsWith(prefix));
-	}
-	return false;
+	return navEntryPages(entry as DocsNavEntry).some((p) => p.startsWith(prefix));
 }
 
 /**
@@ -1958,11 +2173,15 @@ function pluginNavEntryMatches(entry: unknown, pluginId: string): boolean {
  * includes every page in Overview → Get credentials (if present) → API → Database → Webhooks → …
  * order, nested under the plugin display name. A new plugin goes in at its alphabetical place by
  * display name; other plugins' entries are left where they are.
+ *
+ * The pages of a split API reference (`apiSubpages`, the `api/<slug>` pages in order) go in a
+ * hidden tab of their own (`syncPluginApiTab`), not under the plugin's entry.
  */
 function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
+	apiSubpages: string[] = [],
 ): void {
 	const pluginDir = join(repoRoot, 'docs/plugins', pluginId);
 	if (!existsSync(pluginDir)) {
@@ -1985,14 +2204,7 @@ function syncPluginDocsJson(
 	}
 
 	const raw = readFileSync(docsJsonPath, 'utf8');
-	const doc = JSON.parse(raw) as {
-		navigation: {
-			tabs: {
-				tab: string;
-				groups: { group: string; pages: DocsNavEntry[] }[];
-			}[];
-		};
-	};
+	const doc = JSON.parse(raw) as DocsJson;
 
 	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
 	const pluginsGroup = pluginsTab?.groups.find((g) => g.group === 'Plugins');
@@ -2004,7 +2216,7 @@ function syncPluginDocsJson(
 	}
 
 	const { pages } = pluginsGroup;
-	const originalPluginPagesJson = JSON.stringify(pages);
+	const originalNavJson = JSON.stringify(doc.navigation);
 	const newEntry: DocsNavEntry =
 		pagePaths.length === 1
 			? pagePaths[0]!
@@ -2027,7 +2239,15 @@ function syncPluginDocsJson(
 		);
 	}
 
-	if (JSON.stringify(pages) === originalPluginPagesJson) {
+	syncPluginApiTab(
+		doc,
+		pluginId,
+		displayGroupTitle,
+		apiSubpages,
+		navInsertIndex,
+	);
+
+	if (JSON.stringify(doc.navigation) === originalNavJson) {
 		return;
 	}
 
@@ -2172,17 +2392,15 @@ async function generatePluginDocsForEntry(
 		);
 	}
 
-	writeFileSync(
-		join(outDir, 'api.mdx'),
-		buildApiMdx(
-			pluginId,
-			title,
-			docData,
-			docsConfig.apiExamples,
-			docsConfig.apiNotes,
-		),
-		'utf8',
+	const apiDocs = buildApiMdx(
+		pluginId,
+		title,
+		docData,
+		docsConfig.apiExamples,
+		docsConfig.apiNotes,
 	);
+	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
+	writeApiSubpages(join(outDir, 'api'), apiDocs.pages);
 	writeFileSync(
 		join(outDir, 'database.mdx'),
 		buildDbMdx(pluginId, title, docData),
@@ -2200,12 +2418,20 @@ async function generatePluginDocsForEntry(
 		unlinkSync(webhooksMdxPath);
 	}
 
-	syncPluginDocsJson(root, pluginId, title);
+	syncPluginDocsJson(
+		root,
+		pluginId,
+		title,
+		apiDocs.pages.map((p) => p.slug),
+	);
 
 	const logBits = [
 		`${outDir}`,
 		`${docData.api.length} API · ${docData.db.length} DB · ${docData.webhooks.length} webhooks`,
 	];
+	if (apiDocs.pages.length > 0) {
+		logBits.push(`API split into ${apiDocs.pages.length} pages`);
+	}
 	if (skipMain) logBits.push('overview.mdx not written (--skip-main)');
 	console.log(logBits.join(' — '));
 

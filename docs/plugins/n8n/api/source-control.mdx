@@ -1,0 +1,280 @@
+---
+title: "n8n API: Source Control"
+sidebarTitle: "Source Control"
+description: "n8n API reference for Source Control: 3 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`sourceControl.getStatus`
+
+Preview pending source control changes. Previews the pending changes between the instance and the connected Git branch in either the push or pull direction. Requires the sourceControl:read API key scope. Needs a licence with feat:sourceControl (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.sourceControl.getStatus({ direction: 'push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `push \| pull` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: string | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  location?: string | null,
+  conflict?: boolean | null,
+  updatedAt?: string | null,
+  pushed?: boolean | null,
+  isLocalPublished?: boolean | null,
+  isRemoteArchived?: boolean | null,
+  parentFolderId?: string | null | null,
+  folderPath?: string[] | null,
+  remoteFolderPath?: string[] | null,
+  owner?: {
+    type?: string | null,
+    projectId?: string | null,
+    projectName?: string | null
+  } | null,
+  publishingError?: string | null,
+  publishingErrorDetails?: {
+    reason?: string | null,
+    workflowReviewRequestId?: string | null,
+    versionId?: string | null
+  } | null,
+  contentImportPolicy?: {
+    violations?: {
+      kind?: string | null,
+      checkId?: string | null,
+      message?: string | null,
+      subject?: string | null,
+      subjectType?: string | null,
+      scope?: string | null,
+      matchedRuleId?: string | null,
+      projectId?: string | null,
+      optInAvailable?: boolean | null,
+      limit?: number | null,
+      usage?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    checkErrors?: {
+      checkId?: string | null,
+      correlationId?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pull
+
+`sourceControl.pull`
+
+Pull changes from the remote repository. Fetches changes from the connected Git branch into the instance. Requires the sourceControl:pull API key scope. Needs a licence with feat:sourceControl (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.sourceControl.pull({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `force` | `boolean` | No | Discard local changes and force the pull to complete. |
+| `autoPublish` | `none \| all \| published` | No | Controls automatic workflow publishing after import: - `none`: Keep workflows in their local published state (default) - `all`: Publish all imported workflows - `published`: Publish only workflows that were published locally before import |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file?: string | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  location?: string | null,
+  conflict?: boolean | null,
+  updatedAt?: string | null,
+  pushed?: boolean | null,
+  isLocalPublished?: boolean | null,
+  isRemoteArchived?: boolean | null,
+  parentFolderId?: string | null | null,
+  folderPath?: string[] | null,
+  remoteFolderPath?: string[] | null,
+  owner?: {
+    type?: string | null,
+    projectId?: string | null,
+    projectName?: string | null
+  } | null,
+  publishingError?: string | null,
+  publishingErrorDetails?: {
+    reason?: string | null,
+    workflowReviewRequestId?: string | null,
+    versionId?: string | null
+  } | null,
+  contentImportPolicy?: {
+    violations?: {
+      kind?: string | null,
+      checkId?: string | null,
+      message?: string | null,
+      subject?: string | null,
+      subjectType?: string | null,
+      scope?: string | null,
+      matchedRuleId?: string | null,
+      projectId?: string | null,
+      optInAvailable?: boolean | null,
+      limit?: number | null,
+      usage?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    checkErrors?: {
+      checkId?: string | null,
+      correlationId?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## push
+
+`sourceControl.push`
+
+Push local source control changes. Commits and pushes the selected files to the connected Git branch. Each entry in fileNames is resolved against a fresh preview of the pending changes. Requires the sourceControl:push API key scope. Needs a licence with feat:sourceControl (Business or Enterprise plans): without it n8n answers 403.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.sourceControl.push({
+	commitMessage: 'example',
+	fileNames: [{ id: 'doc_8f2k1x9q', type: 'credential' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `commitMessage` | `string` | Yes | — |
+| `fileNames` | `object[]` | Yes | — |
+| `force` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="fileNames full type">
+
+```text
+{
+  id: string,
+  type: credential | workflow | tags | variables | file | folders | project | datatable
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  file?: string | null,
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  location?: string | null,
+  conflict?: boolean | null,
+  updatedAt?: string | null,
+  pushed?: boolean | null,
+  isLocalPublished?: boolean | null,
+  isRemoteArchived?: boolean | null,
+  parentFolderId?: string | null | null,
+  folderPath?: string[] | null,
+  remoteFolderPath?: string[] | null,
+  owner?: {
+    type?: string | null,
+    projectId?: string | null,
+    projectName?: string | null
+  } | null,
+  publishingError?: string | null,
+  publishingErrorDetails?: {
+    reason?: string | null,
+    workflowReviewRequestId?: string | null,
+    versionId?: string | null
+  } | null,
+  contentImportPolicy?: {
+    violations?: {
+      kind?: string | null,
+      checkId?: string | null,
+      message?: string | null,
+      subject?: string | null,
+      subjectType?: string | null,
+      scope?: string | null,
+      matchedRuleId?: string | null,
+      projectId?: string | null,
+      optInAvailable?: boolean | null,
+      limit?: number | null,
+      usage?: number | null,
+      resetsAt?: string | null
+    }[] | null,
+    checkErrors?: {
+      checkId?: string | null,
+      correlationId?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

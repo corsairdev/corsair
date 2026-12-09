@@ -1,0 +1,4152 @@
+---
+title: "Google Cloud API: Compute, part 6 of 11"
+sidebarTitle: "Compute (6/11)"
+description: "Google Cloud API reference for Compute, part 6 of 11: 21 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `compute.instances.insert` to `compute.instances.setServiceAccount`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## instances.insert
+
+`compute.instances.insert`
+
+Creates an instance resource in the specified project using the data included in the request
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.insert({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	name: 'web-1',
+	machineType: 'projects/demo-project/zones/us-central1-a/machineTypes/e2-medium',
+	disks: [{
+		boot: true,
+		autoDelete: true,
+		initializeParams: { sourceImage: 'projects/debian-cloud/global/images/family/debian-12' },
+	}],
+	networkInterfaces: [{
+		network: 'global/networks/default',
+		accessConfigs: [{ type: 'ONE_TO_ONE_NAT', name: 'External NAT' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `sourceInstanceTemplate` | `string` | No | Specifies instance template to create the instance. This field is optional. It can be a full or partial URL. For example, the following are all valid URLs to an instance template: - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate - projects/project/global/instanceTemplates/instanceTemplate - global/instanceTemplates/instanceTemplate |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `sourceMachineImage` | `string` | No | Specifies the machine image to use to create the instance. This field is optional. It can be a full or partial URL. For example, the following are all valid URLs to a machine image: - https://www.googleapis.com/compute/v1/projects/project/global/global/machineImages/machineImage - projects/project/global/global/machineImages/machineImage - global/machineImages/machineImage |
+| `description` | `string` | No | An optional description of this resource. Provide this property when you create the resource. |
+| `networkInterfaces` | `object[]` | No | An array of network configurations for this instance. These specify how interfaces are configured to interact with other network services, such as connecting to the internet. Multiple interfaces are supported per instance. |
+| `hostname` | `string` | No | Specifies the hostname of the instance. The specified hostname must be RFC1035 compliant. If hostname is not specified, the default hostname is [INSTANCE_NAME].c.[PROJECT_ID].internal when using the global DNS, and [INSTANCE_NAME].[ZONE].c.[PROJECT_ID].internal when using zonal DNS. |
+| `reservationAffinity` | `object` | No | Specifies the reservations that this instance can consume from. |
+| `metadata` | `object` | No | A metadata key/value entry. |
+| `deletionProtection` | `boolean` | No | Whether the resource should be protected against deletion. |
+| `keyRevocationActionType` | `KEY_REVOCATION_ACTION_TYPE_UNSPECIFIED \| NONE \| STOP` | No | KeyRevocationActionType of the instance. Supported options are "STOP" and "NONE". The default value is "NONE" if it is not specified. |
+| `shieldedInstanceConfig` | `object` | No | A set of Shielded Instance options. |
+| `machineType` | `string` | No | Full or partial URL of the machine type resource to use for this instance, in the format:zones/zone/machineTypes/machine-type. This is provided by the client when the instance is created. For example, the following is a valid partial url to a predefined machine type: zones/us-central1-f/machineTypes/n1-standard-1 To create acustom machine type, provide a URL to a machine type in the following format, where CPUS is 1 or an even number up to 32 (2, 4, 6, ... 24, etc), and MEMORY is the total memory for this instance. Memory must be a multiple of 256 MB and must be supplied in MB (e.g. |
+| `advancedMachineFeatures` | `object` | No | Specifies options for controlling advanced machine features. Options that would traditionally be configured in a BIOS belong here. Features that require operating system support may have corresponding entries in the GuestOsFeatures of anImage (e.g., whether or not the OS in theImage supports nested virtualization being enabled or disabled). |
+| `tags` | `object` | No | A set of instance tags. |
+| `confidentialInstanceConfig` | `object` | No | A set of Confidential Instance options. |
+| `displayDevice` | `object` | No | A set of Display Device options |
+| `labels` | `Record<string, string>` | No | Labels to apply to this instance. These can be later modified by the setLabels method. |
+| `fingerprint` | `string` | No | Specifies a fingerprint for this resource, which is essentially a hash of the instance's contents and used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update the instance. You must always provide an up-to-date fingerprint hash in order to update the instance. To see the latest fingerprint, make get() request to the instance. (base64) |
+| `name` | `string` | No | The name of the resource, provided by the client when initially creating the resource. The resource name must be 1-63 characters long, and comply withRFC1035. Specifically, the name must be 1-63 characters long and match the regular expression `a-z?` which means the first character must be a lowercase letter, and all following characters must be a dash, lowercase letter, or digit, except the last character, which cannot be a dash. |
+| `resourcePolicies` | `string[]` | No | Resource policies applied to this instance. |
+| `serviceAccounts` | `object[]` | No | A list of service accounts, with their specified scopes, authorized for this instance. Only one service account per VM instance is supported. Service accounts generate access tokens that can be accessed through the metadata server and used to authenticate applications on the instance. SeeService Accounts for more information. |
+| `minCpuPlatform` | `string` | No | Specifies aminimum CPU platform for the VM instance. Applicable values are the friendly names of CPU platforms, such as minCpuPlatform: "Intel Haswell" or minCpuPlatform: "Intel Sandy Bridge". |
+| `instanceEncryptionKey` | `object` | No | — |
+| `scheduling` | `object` | No | Sets the scheduling options for an Instance. |
+| `canIpForward` | `boolean` | No | Allows this instance to send and receive packets with non-matching destination or source IPs. This is required if you plan to use this instance to forward routes. For more information, seeEnabling IP Forwarding. |
+| `workloadIdentityConfig` | `object` | No | — |
+| `body_sourceMachineImage` | `string` | No | Source machine image |
+| `sourceMachineImageEncryptionKey` | `object` | No | — |
+| `networkPerformanceConfig` | `object` | No | — |
+| `localSsdEncryptionMode` | `EPHEMERAL_KEY_ENCRYPTION \| LOCAL_SSD_ENCRYPTION_MODE_UNSPECIFIED \| STANDARD_ENCRYPTION` | No | Specifies which method should be used for encrypting the Local SSDs attached to the VM. |
+| `shieldedInstanceIntegrityPolicy` | `object` | No | The policy describes the baseline against which Instance boot integrity is measured. |
+| `disks` | `object[]` | No | Array of disks associated with this instance. Persistent disks must be created before you can assign them. |
+| `labelFingerprint` | `string` | No | A fingerprint for this request, which is essentially a hash of the label's contents and used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update labels. You must always provide an up-to-date fingerprint hash in order to update or change labels. To see the latest fingerprint, make get() request to the instance. (base64) |
+| `guestAccelerators` | `object[]` | No | A list of the type and count of accelerator cards attached to the instance. |
+| `params` | `object` | No | Additional instance params. |
+| `privateIpv6GoogleAccess` | `ENABLE_BIDIRECTIONAL_ACCESS_TO_GOOGLE \| ENABLE_OUTBOUND_VM_ACCESS_TO_GOOGLE \| INHERIT_FROM_SUBNETWORK` | No | The private IPv6 google access type for the VM. If not specified, use INHERIT_FROM_SUBNETWORK as default. |
+
+<AccordionGroup>
+<Accordion title="networkInterfaces full type">
+
+```text
+{
+  vlan?: number,
+  stackType?: IPV4_IPV6 | IPV4_ONLY | IPV6_ONLY,
+  nicType?: GVNIC | IDPF | IRDMA | MRDMA | UNSPECIFIED_NIC_TYPE | VIRTIO_NET,
+  serviceClassId?: string,
+  enableVpcScopedDns?: boolean,
+  igmpQuery?: IGMP_QUERY_DISABLED | IGMP_QUERY_V2,
+  name?: string,
+  aliasIpRanges?: {
+    subnetworkRangeName?: string,
+    ipCidrRange?: string
+  }[],
+  internalIpv6PrefixLength?: number,
+  subnetwork?: string,
+  fingerprint?: string,
+  queueCount?: number,
+  aliasIpv6Ranges?: {
+    subnetworkRangeName?: string,
+    ipCidrRange?: string
+  }[],
+  accessConfigs?: {
+    type?: DIRECT_IPV6 | ONE_TO_ONE_NAT,
+    securityPolicy?: string,
+    name?: string,
+    networkTier?: FIXED_STANDARD | PREMIUM | STANDARD | STANDARD_OVERRIDES_FIXED_STANDARD,
+    publicPtrDomainName?: string,
+    setPublicPtr?: boolean,
+    externalIpv6?: string,
+    natIP?: string,
+    externalIpv6PrefixLength?: number
+  }[],
+  networkAttachment?: string,
+  networkIP?: string,
+  ipv6Address?: string,
+  ipv6AccessConfigs?: {
+    type?: DIRECT_IPV6 | ONE_TO_ONE_NAT,
+    securityPolicy?: string,
+    name?: string,
+    networkTier?: FIXED_STANDARD | PREMIUM | STANDARD | STANDARD_OVERRIDES_FIXED_STANDARD,
+    publicPtrDomainName?: string,
+    setPublicPtr?: boolean,
+    externalIpv6?: string,
+    natIP?: string,
+    externalIpv6PrefixLength?: number
+  }[],
+  network?: string,
+  parentNicName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reservationAffinity full type">
+
+```text
+{
+  values?: string[],
+  key?: string,
+  consumeReservationType?: ANY_RESERVATION | NO_RESERVATION | SPECIFIC_RESERVATION | UNSPECIFIED
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  items?: {
+    key?: string,
+    value?: string
+  }[],
+  fingerprint?: string
+}
+```
+</Accordion>
+
+<Accordion title="shieldedInstanceConfig full type">
+
+```text
+{
+  enableSecureBoot?: boolean,
+  enableVtpm?: boolean,
+  enableIntegrityMonitoring?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="advancedMachineFeatures full type">
+
+```text
+{
+  threadsPerCore?: number,
+  turboMode?: string,
+  visibleCoreCount?: number,
+  enableUefiNetworking?: boolean,
+  performanceMonitoringUnit?: ARCHITECTURAL | ENHANCED | PERFORMANCE_MONITORING_UNIT_UNSPECIFIED | STANDARD,
+  enableNestedVirtualization?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  items?: string[],
+  fingerprint?: string
+}
+```
+</Accordion>
+
+<Accordion title="confidentialInstanceConfig full type">
+
+```text
+{
+  enableConfidentialCompute?: boolean,
+  confidentialInstanceType?: BMSAI | CCA | CONFIDENTIAL_INSTANCE_TYPE_UNSPECIFIED | SEV | SEV_SNP | TDX
+}
+```
+</Accordion>
+
+<Accordion title="displayDevice full type">
+
+```text
+{
+  enableDisplay?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="serviceAccounts full type">
+
+```text
+{
+  scopes?: string[],
+  email?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="instanceEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  hostErrorTimeoutSeconds?: number,
+  localSsdRecoveryTimeout?: {
+    nanos?: number,
+    seconds?: string | number
+  },
+  exposeHostTopology?: boolean,
+  preemptionNoticeDuration?: {
+    nanos?: number,
+    seconds?: string | number
+  },
+  skipGuestOsShutdown?: boolean,
+  availabilityDomain?: number,
+  automaticRestart?: boolean,
+  terminationTime?: string,
+  onInstanceStopAction?: {
+    discardLocalSsd?: boolean
+  },
+  locationHint?: string,
+  onHostMaintenance?: MIGRATE | TERMINATE,
+  maxRunDuration?: {
+    nanos?: number,
+    seconds?: string | number
+  },
+  nodeAffinities?: {
+    operator?: IN | NOT_IN | OPERATOR_UNSPECIFIED,
+    key?: string,
+    values?: string[]
+  }[],
+  provisioningModel?: FLEX_START | RESERVATION_BOUND | SPOT | STANDARD,
+  instanceTerminationAction?: DELETE | INSTANCE_TERMINATION_ACTION_UNSPECIFIED | STOP,
+  gracefulShutdown?: {
+    maxDuration?: {
+      nanos?: number,
+      seconds?: string | number
+    },
+    enabled?: boolean
+  },
+  preemptible?: boolean,
+  minNodeCpus?: number
+}
+```
+</Accordion>
+
+<Accordion title="workloadIdentityConfig full type">
+
+```text
+{
+  identityCertificateEnabled?: boolean,
+  identity?: string
+}
+```
+</Accordion>
+
+<Accordion title="sourceMachineImageEncryptionKey full type">
+
+```text
+{
+  rawKey?: string,
+  rsaEncryptedKey?: string,
+  kmsKeyName?: string,
+  sha256?: string,
+  kmsKeyServiceAccount?: string
+}
+```
+</Accordion>
+
+<Accordion title="networkPerformanceConfig full type">
+
+```text
+{
+  totalEgressBandwidthTier?: DEFAULT | TIER_1
+}
+```
+</Accordion>
+
+<Accordion title="shieldedInstanceIntegrityPolicy full type">
+
+```text
+{
+  updateAutoLearnPolicy?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="disks full type">
+
+```text
+{
+  forceAttach?: boolean,
+  deviceName?: string,
+  mode?: READ_ONLY | READ_WRITE,
+  source?: string,
+  initializeParams?: {
+    resourceManagerTags?: Record<string, string>,
+    licenses?: string[],
+    replicaZones?: string[],
+    provisionedThroughput?: string | number,
+    sourceSnapshotEncryptionKey?: {
+      rawKey?: string,
+      rsaEncryptedKey?: string,
+      kmsKeyName?: string,
+      sha256?: string,
+      kmsKeyServiceAccount?: string
+    },
+    sourceImageEncryptionKey?: {
+      rawKey?: string,
+      rsaEncryptedKey?: string,
+      kmsKeyName?: string,
+      sha256?: string,
+      kmsKeyServiceAccount?: string
+    },
+    sourceSnapshot?: string,
+    diskType?: string,
+    architecture?: ARCHITECTURE_UNSPECIFIED | ARM64 | X86_64,
+    diskName?: string,
+    provisionedIops?: string | number,
+    storagePool?: string,
+    diskSizeGb?: string | number,
+    description?: string,
+    sourceImage?: string,
+    onUpdateAction?: RECREATE_DISK | RECREATE_DISK_IF_SOURCE_CHANGED | USE_EXISTING_DISK,
+    labels?: Record<string, string>,
+    enableConfidentialCompute?: boolean,
+    resourcePolicies?: string[]
+  },
+  autoDelete?: boolean,
+  guestOsFeatures?: {
+    type?: BARE_METAL_LINUX_COMPATIBLE | BMSAI_CAPABLE | CCA_CAPABLE | FEATURE_TYPE_UNSPECIFIED | GVNIC | IDPF | MULTI_IP_SUBNET | SECURE_BOOT | SEV_CAPABLE | SEV_LIVE_MIGRATABLE | SEV_LIVE_MIGRATABLE_V2 | SEV_SNP_CAPABLE | SNP_SVSM_CAPABLE | SUSPEND_SAFE_FPR | TDX_CAPABLE | UEFI_COMPATIBLE | VIRTIO_SCSI_MULTIQUEUE | WINDOWS
+  }[],
+  type?: PERSISTENT | SCRATCH,
+  interface?: NVME | SCSI,
+  boot?: boolean,
+  diskEncryptionKey?: {
+    rawKey?: string,
+    rsaEncryptedKey?: string,
+    kmsKeyName?: string,
+    sha256?: string,
+    kmsKeyServiceAccount?: string
+  },
+  diskSizeGb?: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="guestAccelerators full type">
+
+```text
+{
+  acceleratorCount?: number,
+  acceleratorType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  resourceManagerTags?: Record<string, string>,
+  requestValidForDuration?: {
+    nanos?: number,
+    seconds?: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.list
+
+`compute.instances.list`
+
+Retrieves the list of instances contained within the specified zone (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.instances.list({ project: 'demo-project', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Always compute#instanceList for lists of Instance resources. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `items` | `object[] \| null` | No | A list of Instance resources. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description?: string | null,
+  networkInterfaces?: {
+    vlan?: number | null,
+    stackType?: string | null,
+    nicType?: string | null,
+    serviceClassId?: string | null,
+    enableVpcScopedDns?: boolean | null,
+    igmpQuery?: string | null,
+    kind?: string | null,
+    name?: string | null,
+    aliasIpRanges?: {
+      subnetworkRangeName?: string | null,
+      ipCidrRange?: string | null
+    }[] | null,
+    internalIpv6PrefixLength?: number | null,
+    subnetwork?: string | null,
+    fingerprint?: string | null,
+    queueCount?: number | null,
+    aliasIpv6Ranges?: {
+      subnetworkRangeName?: string | null,
+      ipCidrRange?: string | null
+    }[] | null,
+    accessConfigs?: {
+      type?: string | null,
+      securityPolicy?: string | null,
+      name?: string | null,
+      kind?: string | null,
+      networkTier?: string | null,
+      publicPtrDomainName?: string | null,
+      setPublicPtr?: boolean | null,
+      externalIpv6?: string | null,
+      natIP?: string | null,
+      externalIpv6PrefixLength?: number | null
+    }[] | null,
+    networkAttachment?: string | null,
+    networkIP?: string | null,
+    ipv6Address?: string | null,
+    ipv6AccessType?: string | null,
+    ipv6AccessConfigs?: {
+      type?: string | null,
+      securityPolicy?: string | null,
+      name?: string | null,
+      kind?: string | null,
+      networkTier?: string | null,
+      publicPtrDomainName?: string | null,
+      setPublicPtr?: boolean | null,
+      externalIpv6?: string | null,
+      natIP?: string | null,
+      externalIpv6PrefixLength?: number | null
+    }[] | null,
+    network?: string | null,
+    parentNicName?: string | null
+  }[] | null,
+  hostname?: string | null,
+  status?: string | null,
+  reservationAffinity?: {
+    values?: string[] | null,
+    key?: string | null,
+    consumeReservationType?: string | null
+  } | null,
+  metadata?: {
+    kind?: string | null,
+    items?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    fingerprint?: string | null
+  } | null,
+  deletionProtection?: boolean | null,
+  lastStartTimestamp?: string | null,
+  keyRevocationActionType?: string | null,
+  shieldedInstanceConfig?: {
+    enableSecureBoot?: boolean | null,
+    enableVtpm?: boolean | null,
+    enableIntegrityMonitoring?: boolean | null
+  } | null,
+  machineType?: string | null,
+  advancedMachineFeatures?: {
+    threadsPerCore?: number | null,
+    turboMode?: string | null,
+    visibleCoreCount?: number | null,
+    enableUefiNetworking?: boolean | null,
+    performanceMonitoringUnit?: string | null,
+    enableNestedVirtualization?: boolean | null
+  } | null,
+  tags?: {
+    items?: string[] | null,
+    fingerprint?: string | null
+  } | null,
+  startRestricted?: boolean | null,
+  lastSuspendedTimestamp?: string | null,
+  confidentialInstanceConfig?: {
+    enableConfidentialCompute?: boolean | null,
+    confidentialInstanceType?: string | null
+  } | null,
+  satisfiesPzi?: boolean | null,
+  displayDevice?: {
+    enableDisplay?: boolean | null
+  } | null,
+  cpuPlatform?: string | null,
+  labels?: Record<string, string> | null,
+  fingerprint?: string | null,
+  name?: string | null,
+  resourcePolicies?: string[] | null,
+  serviceAccounts?: {
+    scopes?: string[] | null,
+    email?: string | null
+  }[] | null,
+  minCpuPlatform?: string | null,
+  lastStopTimestamp?: string | null,
+  id?: string | number | null,
+  resourceStatus?: {
+    reservationConsumptionInfo?: {
+      consumedReservation?: string | null,
+      consumedReservationSubBlock?: string | null,
+      consumedReservationBlock?: string | null
+    } | null,
+    upcomingMaintenance?: {
+      type?: string | null,
+      windowStartTime?: string | null,
+      latestWindowStartTime?: string | null,
+      maintenanceOnShutdown?: boolean | null,
+      canReschedule?: boolean | null,
+      maintenanceReasons?: string[] | null,
+      maintenanceStatus?: string | null,
+      windowEndTime?: string | null
+    } | null,
+    physicalHostTopology?: {
+      subblock?: string | null,
+      additionalAttributes?: {
+        acceleratorTopologyIds?: Record<string, string> | null
+      } | null,
+      host?: string | null,
+      block?: string | null,
+      cluster?: string | null
+    } | null,
+    scheduling?: {
+      gracefulShutdownTimestamp?: string | null,
+      terminationTimestamp?: string | null,
+      availabilityDomain?: number | null
+    } | null,
+    shutdownDetails?: {
+      targetState?: string | null,
+      maxDuration?: {
+        nanos?: number | null,
+        seconds?: string | number | null
+      } | null,
+      requestTimestamp?: string | null,
+      stopState?: string | null
+    } | null,
+    physicalHost?: string | null,
+    effectiveInstanceMetadata?: {
+      vmDnsSettingMetadataValue?: string | null,
+      enableOsInventoryMetadataValue?: boolean | null,
+      enableOsloginMetadataValue?: boolean | null,
+      enableGuestAttributesMetadataValue?: boolean | null,
+      gceContainerDeclarationMetadataValue?: boolean | null,
+      blockProjectSshKeysMetadataValue?: boolean | null,
+      serialPortLoggingEnableMetadataValue?: boolean | null,
+      serialPortEnableMetadataValue?: boolean | null,
+      enableOsconfigMetadataValue?: boolean | null
+    } | null
+  } | null,
+  instanceEncryptionKey?: {
+    rawKey?: string | null,
+    rsaEncryptedKey?: string | null,
+    kmsKeyName?: string | null,
+    sha256?: string | null,
+    kmsKeyServiceAccount?: string | null
+  } | null,
+  creationTimestamp?: string | null,
+  scheduling?: {
+    hostErrorTimeoutSeconds?: number | null,
+    localSsdRecoveryTimeout?: {
+      nanos?: number | null,
+      seconds?: string | number | null
+    } | null,
+    exposeHostTopology?: boolean | null,
+    preemptionNoticeDuration?: {
+      nanos?: number | null,
+      seconds?: string | number | null
+    } | null,
+    skipGuestOsShutdown?: boolean | null,
+    availabilityDomain?: number | null,
+    automaticRestart?: boolean | null,
+    terminationTime?: string | null,
+    onInstanceStopAction?: {
+      discardLocalSsd?: boolean | null
+    } | null,
+    locationHint?: string | null,
+    onHostMaintenance?: string | null,
+    maxRunDuration?: {
+      nanos?: number | null,
+      seconds?: string | number | null
+    } | null,
+    nodeAffinities?: {
+      operator?: string | null,
+      key?: string | null,
+      values?: string[] | null
+    }[] | null,
+    provisioningModel?: string | null,
+    instanceTerminationAction?: string | null,
+    gracefulShutdown?: {
+      maxDuration?: {
+        nanos?: number | null,
+        seconds?: string | number | null
+      } | null,
+      enabled?: boolean | null
+    } | null,
+    preemptible?: boolean | null,
+    minNodeCpus?: number | null
+  } | null,
+  canIpForward?: boolean | null,
+  satisfiesPzs?: boolean | null,
+  zone?: string | null,
+  selfLink?: string | null,
+  workloadIdentityConfig?: {
+    identityCertificateEnabled?: boolean | null,
+    identity?: string | null
+  } | null,
+  sourceMachineImage?: string | null,
+  statusMessage?: string | null,
+  sourceMachineImageEncryptionKey?: {
+    rawKey?: string | null,
+    rsaEncryptedKey?: string | null,
+    kmsKeyName?: string | null,
+    sha256?: string | null,
+    kmsKeyServiceAccount?: string | null
+  } | null,
+  networkPerformanceConfig?: {
+    totalEgressBandwidthTier?: string | null
+  } | null,
+  kind?: string | null,
+  localSsdEncryptionMode?: string | null,
+  shieldedInstanceIntegrityPolicy?: {
+    updateAutoLearnPolicy?: boolean | null
+  } | null,
+  disks?: {
+    forceAttach?: boolean | null,
+    index?: number | null,
+    savedState?: string | null,
+    deviceName?: string | null,
+    mode?: string | null,
+    source?: string | null,
+    shieldedInstanceInitialState?: {
+      keks?: {
+        fileType?: string | null,
+        content?: string | null
+      }[] | null,
+      dbs?: {
+        fileType?: string | null,
+        content?: string | null
+      }[] | null,
+      dbxs?: {
+        fileType?: string | null,
+        content?: string | null
+      }[] | null,
+      pk?: {
+        fileType?: string | null,
+        content?: string | null
+      } | null
+    } | null,
+    licenses?: string[] | null,
+    architecture?: string | null,
+    initializeParams?: {
+      resourceManagerTags?: Record<string, string> | null,
+      licenses?: string[] | null,
+      replicaZones?: string[] | null,
+      provisionedThroughput?: string | number | null,
+      sourceSnapshotEncryptionKey?: {
+        rawKey?: string | null,
+        rsaEncryptedKey?: string | null,
+        kmsKeyName?: string | null,
+        sha256?: string | null,
+        kmsKeyServiceAccount?: string | null
+      } | null,
+      sourceImageEncryptionKey?: {
+        rawKey?: string | null,
+        rsaEncryptedKey?: string | null,
+        kmsKeyName?: string | null,
+        sha256?: string | null,
+        kmsKeyServiceAccount?: string | null
+      } | null,
+      sourceSnapshot?: string | null,
+      diskType?: string | null,
+      architecture?: string | null,
+      diskName?: string | null,
+      provisionedIops?: string | number | null,
+      storagePool?: string | null,
+      diskSizeGb?: string | number | null,
+      description?: string | null,
+      sourceImage?: string | null,
+      onUpdateAction?: string | null,
+      labels?: Record<string, string> | null,
+      enableConfidentialCompute?: boolean | null,
+      resourcePolicies?: string[] | null
+    } | null,
+    autoDelete?: boolean | null,
+    guestOsFeatures?: {
+      type?: string | null
+    }[] | null,
+    type?: string | null,
+    interface?: string | null,
+    kind?: string | null,
+    boot?: boolean | null,
+    diskEncryptionKey?: {
+      rawKey?: string | null,
+      rsaEncryptedKey?: string | null,
+      kmsKeyName?: string | null,
+      sha256?: string | null,
+      kmsKeyServiceAccount?: string | null
+    } | null,
+    diskSizeGb?: string | number | null
+  }[] | null,
+  labelFingerprint?: string | null,
+  guestAccelerators?: {
+    acceleratorCount?: number | null,
+    acceleratorType?: string | null
+  }[] | null,
+  params?: {
+    resourceManagerTags?: Record<string, string> | null,
+    requestValidForDuration?: {
+      nanos?: number | null,
+      seconds?: string | number | null
+    } | null
+  } | null,
+  privateIpv6GoogleAccess?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.listReferrers
+
+`compute.instances.listReferrers`
+
+Retrieves a list of resources that refer to the VM instance specified in the request. For example, if the VM instance is part of a managed or unmanaged instance group, the referrers list includes the instance group (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.compute.instances.listReferrers({ project: 'demo-project', instance: 'web-1', zone: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | The maximum number of results per page that should be returned. If the number of available results is larger than `maxResults`, Compute Engine returns a `nextPageToken` that can be used to get the next page of results in subsequent list requests. Acceptable values are `0` to `500`, inclusive. (Default: `500`) |
+| `filter` | `string` | No | A filter expression that filters resources listed in the response. Most Compute resources support two types of filter expressions: expressions that support regular expressions and expressions that follow API improvement proposal AIP-160. These two types of filter expressions cannot be mixed in one request. If you want to use AIP-160, your expression must specify the field name, an operator, and the value that you want to use for filtering. The value must be a string, a number, or a boolean. The operator must be either `=`, `!=`, `>`, `<`, `<=`, `>=` or `:`. |
+| `orderBy` | `string` | No | Sorts list results by a certain order. By default, results are returned in alphanumerical order based on the resource name. You can also sort results in descending order based on the creation timestamp using `orderBy="creationTimestamp desc"`. This sorts results based on the `creationTimestamp` field in reverse chronological order (newest result first). Use this to sort resources like operations so that the newest operation is returned first. Currently, only sorting by `name` or `creationTimestamp desc` is supported. |
+| `pageToken` | `string` | No | Specifies a page token to use. Set `pageToken` to the `nextPageToken` returned by a previous list request to get the next page of results. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Name of the target instance scoping this request, or '-' if the request should span over all instances in the container. Format: `-\|[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `returnPartialSuccess` | `boolean` | No | Opt-in for partial success behavior which provides partial results in case of failure. The default value is false. For example, when partial success behavior is enabled, aggregatedList for a single zone scope either returns all resources in the zone or no resources, with an error code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfLink` | `string \| null` | No | Output only. [Output Only] Server-defined URL for this resource. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of resource. Alwayscompute#instanceListReferrers for lists of Instance referrers. |
+| `items` | `object[] \| null` | No | A list of Reference resources. |
+| `nextPageToken` | `string \| null` | No | [Output Only] This token allows you to get the next page of results for list requests. If the number of results is larger thanmaxResults, use the nextPageToken as a value for the query parameter pageToken in the next list request. Subsequent list requests will have their own nextPageToken to continue paging through the results. |
+| `warning` | `object \| null` | No | [Output Only] Informational warning message. |
+| `id` | `string \| null` | No | [Output Only] Unique identifier for the resource; defined by the server. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  target?: string | null,
+  referrer?: string | null,
+  referenceType?: string | null,
+  kind?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warning full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.performMaintenance
+
+`compute.instances.performMaintenance`
+
+Perform a manual maintenance on the instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.instances.performMaintenance({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.removeResourcePolicies
+
+`compute.instances.removeResourcePolicies`
+
+Removes resource policies from an instance
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.compute.instances.removeResourcePolicies({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	instance: 'web-1',
+	resourcePolicies: ['projects/demo-project/regions/us-central1/resourcePolicies/night-off'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | The instance name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `resourcePolicies` | `string[]` | No | Resource policies to be removed from this instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.reportHostAsFaulty
+
+`compute.instances.reportHostAsFaulty`
+
+Mark the host as faulty and try to restart the instance on a new host
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.reportHostAsFaulty({
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	disruptionSchedule: 'IMMEDIATE',
+	faultReasons: [{ behavior: 'PERFORMANCE', description: 'Slow disk' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `faultReasons` | `object[]` | No | — |
+| `disruptionSchedule` | `DISRUPTION_SCHEDULE_UNSPECIFIED \| FUTURE \| IMMEDIATE` | No | The disruption schedule for the VM. Required field, only allows IMMEDIATE. |
+
+<AccordionGroup>
+<Accordion title="faultReasons full type">
+
+```text
+{
+  behavior?: BEHAVIOR_UNSPECIFIED | CHIP_ERROR | PERFORMANCE | SILENT_DATA_CORRUPTION | UNRECOVERABLE_GPU_ERROR,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.reset
+
+`compute.instances.reset`
+
+Performs a reset on the instance. This is a hard reset
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.instances.reset({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.resume
+
+`compute.instances.resume`
+
+Resumes an instance that was suspended using theinstances().suspend method
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.resume({ instance: 'web-1', zone: 'us-central1-a', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `instance` | `string` | Yes | Name of the instance resource to resume. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.sendDiagnosticInterrupt
+
+`compute.instances.sendDiagnosticInterrupt`
+
+Sends diagnostic interrupt to the instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.instances.sendDiagnosticInterrupt({ zone: 'us-central1-a', instance: 'web-1', project: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## instances.setDeletionProtection
+
+`compute.instances.setDeletionProtection`
+
+Sets deletion protection on the instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setDeletionProtection({ zone: 'us-central1-a', project: 'demo-project', resource: 'web-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `deletionProtection` | `boolean` | No | Whether the resource should be protected against deletion. |
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setDiskAutoDelete
+
+`compute.instances.setDiskAutoDelete`
+
+Sets the auto-delete flag for a disk attached to an instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setDiskAutoDelete({
+	autoDelete: true,
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	deviceName: 'data-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoDelete` | `boolean` | Yes | Whether to auto-delete the disk when the instance is deleted. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | The instance name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `deviceName` | `string` | Yes | The device name of the disk to modify. Make a get() request on the instance to view currently attached disks and device names. Format: `\\w[\\w.-]{0,254}`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setIamPolicy
+
+`compute.instances.setIamPolicy`
+
+Sets the access control policy on the specified resource. Replaces any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setIamPolicy({
+	zone: 'us-central1-a',
+	resource: 'web-1',
+	project: 'demo-project',
+	policy: {
+		bindings: [{
+			role: 'roles/compute.viewer',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `resource` | `string` | Yes | Name or id of the resource for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+| `bindings` | `object[]` | No | Flatten Policy to create a backwacd compatible wire-format. Deprecated. Use 'policy' to specify bindings. |
+| `etag` | `string` | No | Flatten Policy to create a backward compatible wire-format. Deprecated. Use 'policy' to specify the etag. (base64) |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  version?: number,
+  auditConfigs?: {
+    service?: string,
+    auditLogConfigs?: {
+      logType?: ADMIN_READ | DATA_READ | DATA_WRITE | LOG_TYPE_UNSPECIFIED,
+      exemptedMembers?: string[]
+    }[]
+  }[],
+  bindings?: {
+    role?: string,
+    members?: string[],
+    condition?: {
+      title?: string,
+      description?: string,
+      expression?: string,
+      location?: string
+    }
+  }[],
+  etag?: string
+}
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string,
+  members?: string[],
+  condition?: {
+    title?: string,
+    description?: string,
+    expression?: string,
+    location?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+
+<AccordionGroup>
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  service?: string | null,
+  auditLogConfigs?: {
+    logType?: string | null,
+    exemptedMembers?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bindings full type">
+
+```text
+{
+  role?: string | null,
+  members?: string[] | null,
+  condition?: {
+    title?: string | null,
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setLabels
+
+`compute.instances.setLabels`
+
+Sets labels on an instance. To learn more about labels, read theLabeling Resources documentation
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setLabels({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	instance: 'web-1',
+	labels: { env: 'prod' },
+	labelFingerprint: '42WmSpB8rSM=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `labels` | `Record<string, string>` | No | — |
+| `labelFingerprint` | `string` | No | Fingerprint of the previous set of labels for this resource, used to prevent conflicts. Provide the latest fingerprint value when making a request to add or change labels. (base64) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setMachineResources
+
+`compute.instances.setMachineResources`
+
+Changes the number and/or type of accelerator for a stopped instance to the values specified in the request
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setMachineResources({
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	guestAccelerators: [{ acceleratorType: 'projects/demo-project/zones/us-central1-a/acceleratorTypes/nvidia-l4', acceleratorCount: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `guestAccelerators` | `object[]` | No | A list of the type and count of accelerator cards attached to the instance. |
+
+<AccordionGroup>
+<Accordion title="guestAccelerators full type">
+
+```text
+{
+  acceleratorCount?: number,
+  acceleratorType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setMachineType
+
+`compute.instances.setMachineType`
+
+Changes the machine type for a stopped instance to the machine type specified in the request
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setMachineType({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	instance: 'web-1',
+	machineType: 'zones/us-central1-a/machineTypes/e2-standard-2',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `machineType` | `string` | No | Full or partial URL of the machine type resource. See Machine Types for a full list of machine types. For example:zones/us-central1-f/machineTypes/n1-standard-1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setMetadata
+
+`compute.instances.setMetadata`
+
+Sets metadata for the specified instance to the data included in the request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setMetadata({
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	fingerprint: '42WmSpB8rSM=',
+	items: [{ key: 'enable-oslogin', value: 'TRUE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `items` | `object[]` | No | Array of key/value pairs. The total size of all keys and values must be less than 512 KB. |
+| `fingerprint` | `string` | No | Specifies a fingerprint for this request, which is essentially a hash of the metadata's contents and used for optimistic locking. The fingerprint is initially generated by Compute Engine and changes after every request to modify or update metadata. You must always provide an up-to-date fingerprint hash in order to update or change metadata, otherwise the request will fail with error412 conditionNotMet. To see the latest fingerprint, make a get() request to retrieve the resource. (base64) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setMinCpuPlatform
+
+`compute.instances.setMinCpuPlatform`
+
+Changes the minimum CPU platform that this instance should use. This method can only be called on a stopped instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setMinCpuPlatform({
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	minCpuPlatform: 'Intel Ice Lake',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance` | `string` | Yes | Name of the instance scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `minCpuPlatform` | `string` | No | Minimum cpu/platform this instance should be started at. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setName
+
+`compute.instances.setName`
+
+Sets name of an instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setName({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	instance: 'web-1',
+	currentName: 'web-1',
+	name: 'web-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | The instance name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `currentName` | `string` | No | The current name of this resource, used to prevent conflicts. Provide the latest name when making a request to change name. |
+| `name` | `string` | No | The name to be applied to the instance. Needs to be RFC 1035 compliant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setScheduling
+
+`compute.instances.setScheduling`
+
+Sets an instance's scheduling options. You can only call this method on astopped instance, that is, a VM instance that is in a `TERMINATED` state
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setScheduling({
+	project: 'demo-project',
+	instance: 'web-1',
+	zone: 'us-central1-a',
+	automaticRestart: true,
+	onHostMaintenance: 'MIGRATE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Instance name for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `hostErrorTimeoutSeconds` | `number` | No | Specify the time in seconds for host error detection, the value must be within the range of [90, 330] with the increment of 30, if unset, the default behavior of host error recovery will be used. |
+| `localSsdRecoveryTimeout` | `object` | No | A Duration represents a fixed-length span of time represented as a count of seconds and fractions of seconds at nanosecond resolution. It is independent of any calendar and concepts like "day" or "month". Range is approximately 10,000 years. |
+| `exposeHostTopology` | `boolean` | No | This optional flag exposes the hashed physical host ID in the ResourceStatus resource of the VM. |
+| `preemptionNoticeDuration` | `object` | No | A Duration represents a fixed-length span of time represented as a count of seconds and fractions of seconds at nanosecond resolution. It is independent of any calendar and concepts like "day" or "month". Range is approximately 10,000 years. |
+| `skipGuestOsShutdown` | `boolean` | No | Defines whether GCE ACPI G2 Soft Off signal should be skipped during shutdown operation of VM. Default is false, meaning there will be 120 seconds between GCE ACPI G2 Soft Off and ACPI G3 Mechanical Off for Standard VMs and 30 seconds for Spot VMs. |
+| `availabilityDomain` | `number` | No | Specifies the availability domain to place the instance in. The value must be a number between 1 and the number of availability domains specified in the spread placement policy attached to the instance. |
+| `automaticRestart` | `boolean` | No | Specifies whether the instance should be automatically restarted if it is terminated by Compute Engine (not terminated by a user). You can only set the automatic restart option for standard instances.Preemptible instances cannot be automatically restarted. By default, this is set to true so an instance is automatically restarted if it is terminated by Compute Engine. |
+| `terminationTime` | `string` | No | Specifies the timestamp, when the instance will be terminated, inRFC3339 text format. If specified, the instance termination action will be performed at the termination time. |
+| `onInstanceStopAction` | `object` | No | Defines the behaviour for instances with the instance_termination_actionSTOP. |
+| `locationHint` | `string` | No | An opaque location hint used to place the instance close to other resources. This field is for use by internal tools that use the public API. |
+| `onHostMaintenance` | `MIGRATE \| TERMINATE` | No | Defines the maintenance behavior for this instance. For standard instances, the default behavior is MIGRATE. Forpreemptible instances, the default and only possible behavior is TERMINATE. For more information, see Set VM host maintenance policy. |
+| `maxRunDuration` | `object` | No | A Duration represents a fixed-length span of time represented as a count of seconds and fractions of seconds at nanosecond resolution. It is independent of any calendar and concepts like "day" or "month". Range is approximately 10,000 years. |
+| `nodeAffinities` | `object[]` | No | A set of node affinity and anti-affinity configurations. Refer toConfiguring node affinity for more information. Overrides reservationAffinity. |
+| `provisioningModel` | `FLEX_START \| RESERVATION_BOUND \| SPOT \| STANDARD` | No | Specifies the provisioning model of the instance. |
+| `instanceTerminationAction` | `DELETE \| INSTANCE_TERMINATION_ACTION_UNSPECIFIED \| STOP` | No | Specifies the termination action for the instance. |
+| `gracefulShutdown` | `object` | No | The configuration for gracefully shutting down the instance. |
+| `preemptible` | `boolean` | No | Defines whether the instance is preemptible. This can only be set during instance creation or while the instance isstopped and therefore, in a `TERMINATED` state. SeeInstance Life Cycle for more information on the possible instance states. |
+| `minNodeCpus` | `number` | No | The minimum number of virtual CPUs this instance will consume when running on a sole-tenant node. |
+
+<AccordionGroup>
+<Accordion title="localSsdRecoveryTimeout full type">
+
+```text
+{
+  nanos?: number,
+  seconds?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="preemptionNoticeDuration full type">
+
+```text
+{
+  nanos?: number,
+  seconds?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="onInstanceStopAction full type">
+
+```text
+{
+  discardLocalSsd?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="maxRunDuration full type">
+
+```text
+{
+  nanos?: number,
+  seconds?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="nodeAffinities full type">
+
+```text
+{
+  operator?: IN | NOT_IN | OPERATOR_UNSPECIFIED,
+  key?: string,
+  values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="gracefulShutdown full type">
+
+```text
+{
+  maxDuration?: {
+    nanos?: number,
+    seconds?: string | number
+  },
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setSecurityPolicy
+
+`compute.instances.setSecurityPolicy`
+
+Sets the Google Cloud Armor security policy for the specified instance. For more information, seeGoogle Cloud Armor Overview
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setSecurityPolicy({
+	project: 'demo-project',
+	zone: 'us-central1-a',
+	instance: 'web-1',
+	securityPolicy: 'projects/demo-project/regions/us-central1/securityPolicies/edge',
+	networkInterfaces: ['nic0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `zone` | `string` | Yes | Name of the zone scoping this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `instance` | `string` | Yes | Name of the Instance resource to which the security policy should be set. The name should conform to RFC1035. |
+| `networkInterfaces` | `string[]` | No | The network interfaces that the security policy will be applied to. Network interfaces use the nicN naming format. You can only set a security policy for network interfaces with an access config. |
+| `securityPolicy` | `string` | No | A full or partial URL to a security policy to add to this instance. If this field is set to an empty string it will remove the associated security policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## instances.setServiceAccount
+
+`compute.instances.setServiceAccount`
+
+Sets the service account on the instance. For more information, readChanging the service account and access scopes for an instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.compute.instances.setServiceAccount({
+	zone: 'us-central1-a',
+	project: 'demo-project',
+	instance: 'web-1',
+	email: 'deployer@demo-project.iam.gserviceaccount.com',
+	scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | The name of the zone for this request. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?`. |
+| `project` | `string` | Yes | Project ID for this request. Format: `(?:(?:[-a-z0-9]{1,63}\\.)*(?:[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?):)?(?:[0-9]{1,19}\|(?:[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?))`. |
+| `instance` | `string` | Yes | Name of the instance resource to start. Format: `[a-z](?:[-a-z0-9]{0,61}[a-z0-9])?\|[1-9][0-9]{0,19}`. |
+| `requestId` | `string` | No | An optional request ID to identify requests. Specify a unique request ID so that if you must retry your request, the server will know to ignore the request if it has already been completed. For example, consider a situation where you make an initial request and the request times out. If you make the request again with the same request ID, the server can check if original operation with the same request ID was received, and if so, will ignore the second request. This prevents clients from accidentally creating duplicate commitments. |
+| `scopes` | `string[]` | No | The list of scopes to be made available for this service account. |
+| `email` | `string` | No | Email address of the service account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientOperationId` | `string \| null` | No | [Output Only] The value of `requestId` if you provided it in the request. Not present otherwise. |
+| `operationType` | `string \| null` | No | [Output Only] The type of operation, such as `insert`, `update`, or `delete`, and so on. |
+| `operationGroupId` | `string \| null` | No | Output only. [Output Only] An ID that represents a group of operations, such as when a group of operations results from a `bulkInsert` API request. |
+| `getHealthOperationMetadata` | `object \| null` | No | Metadata for GetHealth operations. |
+| `kind` | `string \| null` | No | Output only. [Output Only] Type of the resource. Always `compute#operation` for Operation resources. |
+| `status` | `string \| null` | No | [Output Only] The status of the operation, which can be one of the following: `PENDING`, `RUNNING`, or `DONE`. |
+| `id` | `string \| number \| null` | No | [Output Only] The unique identifier for the operation. This identifier is defined by the server. |
+| `getVersionOperationMetadata` | `object \| null` | No | — |
+| `zone` | `string \| null` | No | [Output Only] The URL of the zone where the operation resides. Only applicable when performing per-zone operations. |
+| `httpErrorMessage` | `string \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error message that was returned, such as `NOT FOUND`. |
+| `error` | `object \| null` | No | [Output Only] If errors are generated during processing of the operation, this field will be populated. |
+| `setCommonInstanceMetadataOperationMetadata` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | [Output Only] If warning messages are generated during processing of the operation, this field will be populated. |
+| `endTime` | `string \| null` | No | [Output Only] The time that this operation was completed. This value is inRFC3339 text format. |
+| `name` | `string \| null` | No | [Output Only] Name of the operation. |
+| `statusMessage` | `string \| null` | No | [Output Only] An optional textual description of the current status of the operation. |
+| `insertTime` | `string \| null` | No | [Output Only] The time that this operation was requested. This value is inRFC3339 text format. |
+| `targetId` | `string \| number \| null` | No | [Output Only] The unique target ID, which identifies a specific incarnation of the target resource. |
+| `targetLink` | `string \| null` | No | [Output Only] The URL of the resource that the operation modifies. For operations related to creating a snapshot, this points to the disk that the snapshot was created from. |
+| `region` | `string \| null` | No | [Output Only] The URL of the region where the operation resides. Only applicable when performing regional operations. |
+| `user` | `string \| null` | No | [Output Only] User who requested the operation, for example: `user@example.com` or `alice_smith_identifier (global/workforcePools/example-com-us-employees)`. |
+| `httpErrorStatusCode` | `number \| null` | No | [Output Only] If the operation fails, this field contains the HTTP error status code that was returned. For example, a `404` means the resource was not found. |
+| `creationTimestamp` | `string \| null` | No | [Deprecated] This field is deprecated. |
+| `progress` | `number \| null` | No | [Output Only] An optional progress indicator that ranges from 0 to 100. There is no requirement that this be linear or support any granularity of operations. This should not be used to guess when the operation will be complete. This number should monotonically increase as the operation progresses. |
+| `startTime` | `string \| null` | No | [Output Only] The time that this operation was started by the server. This value is inRFC3339 text format. |
+| `description` | `string \| null` | No | [Output Only] A textual description of the operation, which is set when the operation is created. |
+| `instancesBulkInsertOperationMetadata` | `object \| null` | No | — |
+| `selfLink` | `string \| null` | No | [Output Only] Server-defined URL for the resource. |
+
+<AccordionGroup>
+<Accordion title="getHealthOperationMetadata full type">
+
+```text
+{
+  healthInfo?: {
+    healthStatus?: string | null,
+    unhealthyReason?: string | null,
+    availabilitySloStatus?: string | null,
+    repairCategory?: string | null,
+    updateTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="getVersionOperationMetadata full type">
+
+```text
+{
+  inlineSbomInfo?: {
+    targetComponentVersions?: Record<string, string> | null,
+    currentComponentVersions?: Record<string, string> | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  errors?: {
+    location?: string | null,
+    code?: string | null,
+    message?: string | null,
+    errorDetails?: {
+      errorInfo?: {
+        domain?: string | null,
+        metadatas?: Record<string, string> | null,
+        reason?: string | null
+      } | null,
+      localizedMessage?: {
+        locale?: string | null,
+        message?: string | null
+      } | null,
+      help?: {
+        links?: {
+          description?: string | null,
+          url?: string | null
+        }[] | null
+      } | null,
+      quotaInfo?: {
+        rolloutStatus?: string | null,
+        dimensions?: Record<string, string> | null,
+        limit?: number | null,
+        metricName?: string | null,
+        futureLimit?: number | null,
+        limitName?: string | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="setCommonInstanceMetadataOperationMetadata full type">
+
+```text
+{
+  clientOperationId?: string | null,
+  perLocationOperations?: Record<string, {
+    state?: string | null,
+    error?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null,
+  data?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="instancesBulkInsertOperationMetadata full type">
+
+```text
+{
+  perLocationStatus?: Record<string, {
+    createdVmCount?: number | null,
+    deletedVmCount?: number | null,
+    failedToCreateVmCount?: number | null,
+    targetVmCount?: number | null,
+    status?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

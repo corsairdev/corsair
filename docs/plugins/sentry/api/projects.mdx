@@ -1,0 +1,960 @@
+---
+title: "Sentry API: Projects"
+sidebarTitle: "Projects"
+description: "Sentry API reference for Projects: 11 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTeam
+
+`projects.addTeam`
+
+Add a Team to a Project. Give a team access to a project. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.projects.addTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stats` | `((number \| null)[] \| null)[] \| object \| null` | No | Counts of non-transaction events per interval over the requested stats period, as [timestamp, count] pairs. Only included when a stats period is requested |
+| `transactionStats` | `((number \| null)[] \| null)[] \| null` | No | Counts of transactions per interval over the requested stats period, as [timestamp, count] pairs. Only included when transaction stats are requested |
+| `sessionStats` | `object \| null` | No | Crash-free session rates for the current and previous stats period. Only included when session stats are requested |
+| `id` | `string \| null` | No | ID of the project |
+| `slug` | `string \| null` | No | Slug of the project |
+| `name` | `string \| null` | No | Name of the project |
+| `platform` | `string \| null \| null` | No | Platform of the project |
+| `dateCreated` | `string \| null` | No | When the project was created (ISO 8601) |
+| `isBookmarked` | `boolean \| null` | No | Whether the requesting user bookmarked the project |
+| `isMember` | `boolean \| null` | No | Whether the requesting user is a member of a team with access to the project |
+| `features` | `(string \| null)[] \| null` | No | Features enabled for the project |
+| `firstEvent` | `string \| null \| null` | No | When the project received its first event (ISO 8601) |
+| `firstTransactionEvent` | `boolean \| null` | No | Whether the project has sent transactions |
+| `access` | `(string \| null)[] \| null` | No | Scopes the requesting user has on the project through team membership and organization role |
+| `hasAccess` | `boolean \| null` | No | Whether the requesting user has access to the project |
+| `hasFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback |
+| `hasFlags` | `boolean \| null` | No | Whether the project has sent feature flags |
+| `hasMinifiedStackTrace` | `boolean \| null` | No | Whether the project has sent an event with a minified stack trace |
+| `hasMonitors` | `boolean \| null` | No | Whether the project has cron monitors |
+| `hasNewFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback from the user feedback widget |
+| `hasProfiles` | `boolean \| null` | No | Whether the project has sent profiles |
+| `hasReplays` | `boolean \| null` | No | Whether the project has sent replays |
+| `hasSessions` | `boolean \| null` | No | Whether the project has sent sessions |
+| `hasInsightsHttp` | `boolean \| null` | No | Whether the project has sent HTTP request spans used by Insights |
+| `hasInsightsDb` | `boolean \| null` | No | Whether the project has sent database spans used by Insights |
+| `hasInsightsAssets` | `boolean \| null` | No | Whether the project has sent asset spans used by Insights |
+| `hasInsightsAppStart` | `boolean \| null` | No | Whether the project has sent app start spans used by Insights |
+| `hasInsightsScreenLoad` | `boolean \| null` | No | Whether the project has sent screen load spans used by Insights |
+| `hasInsightsVitals` | `boolean \| null` | No | Whether the project has sent web vitals spans used by Insights |
+| `hasInsightsCaches` | `boolean \| null` | No | Whether the project has sent cache spans used by Insights |
+| `hasInsightsQueues` | `boolean \| null` | No | Whether the project has sent queue spans used by Insights |
+| `hasInsightsAgentMonitoring` | `boolean \| null` | No | Whether the project has sent AI agent spans used by Insights |
+| `hasInsightsMCP` | `boolean \| null` | No | Whether the project has sent MCP spans used by Insights |
+| `hasLogs` | `boolean \| null` | No | Whether the project has sent logs. Always true outside sentry.io |
+| `hasTraceMetrics` | `boolean \| null` | No | Whether the project has sent trace metrics. Always true outside sentry.io |
+| `isInternal` | `boolean \| null` | No | Whether this is the Sentry install's own internal project |
+| `isPublic` | `boolean \| null` | No | Whether the project is public |
+| `avatar` | `object \| null` | No | Avatar of the project. Always a letter avatar |
+| `color` | `string \| null` | No | Hex color code for the project, derived from its slug unless set explicitly |
+| `status` | `string \| null` | No | Status of the project: active, deleted, or unknown |
+| `team` | `object \| null` | No | First team with access to the project; use teams instead |
+| `teams` | `object[] \| null` | No | Teams with access to the project |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+((number | null)[] | null)[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="sessionStats full type">
+
+```text
+{
+  currentCrashFreeRate?: number | null | null,
+  previousCrashFreeRate?: number | null | null,
+  hasHealthData?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType?: letter_avatar | upload | gravatar | string | null,
+  avatarUuid?: string | null | null,
+  avatarUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a new project
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.projects.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `teamSlug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+| `platform` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `platform` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isBookmarked` | `boolean \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  dateCreated?: string | null,
+  status?: {
+    id: string,
+    name: string
+  } | null,
+  isEarlyAdopter?: boolean | null,
+  require2FA?: boolean | null,
+  avatar?: {
+    avatarType: string,
+    avatarUuid?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInOrganization
+
+`projects.createInOrganization`
+
+Create a Project for an Organization. Create a new project for an organization. A personal team (`team-{username}`) is automatically created for the caller with Team Admin role, and the project is bound to it. If the org has member project creation disabled (`disable_member_project_creation`), `org:write` scope is required. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.projects.createInOrganization({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `name` | `string` | Yes | The name for the project. |
+| `slug` | `string \| null` | No | Uniquely identifies a project and is used for the interface. If not provided, it is automatically generated from the name. |
+| `platform` | `string \| null` | No | The platform for the project. |
+| `default_rules` | `boolean` | No | Defaults to true where the behavior is to alert the user on every new issue. Setting this to false will turn this off and the user must create their own alerts to be notified of new issues. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latestDeploys` | `object \| null` | No | Latest deploy for each environment, keyed by environment name, with its release version and finish time. Omitted when collapsed |
+| `options` | `object \| null` | No | Requested project options, keyed by option name. Only included when options are requested |
+| `stats` | `((number \| null)[] \| null)[] \| object \| null` | No | Counts of non-transaction events per interval over the requested stats period, as [timestamp, count] pairs. Only included when a stats period is requested |
+| `transactionStats` | `((number \| null)[] \| null)[] \| null` | No | Counts of transactions per interval over the requested stats period, as [timestamp, count] pairs. Only included when transaction stats are requested |
+| `sessionStats` | `object \| null` | No | Crash-free session rates for the current and previous stats period. Only included when session stats are requested |
+| `id` | `string \| null` | No | ID of the project |
+| `slug` | `string \| null` | No | Slug of the project |
+| `name` | `string \| null` | No | Name of the project |
+| `platform` | `string \| null \| null` | No | Platform of the project |
+| `dateCreated` | `string \| null` | No | When the project was created (ISO 8601) |
+| `isBookmarked` | `boolean \| null` | No | Whether the requesting user bookmarked the project |
+| `isMember` | `boolean \| null` | No | Whether the requesting user is a member of a team with access to the project |
+| `features` | `(string \| null)[] \| null` | No | Features enabled for the project |
+| `firstEvent` | `string \| null \| null` | No | When the project received its first event (ISO 8601) |
+| `firstTransactionEvent` | `boolean \| null` | No | Whether the project has sent transactions |
+| `access` | `(string \| null)[] \| null` | No | Scopes the requesting user has on the project through team membership and organization role |
+| `hasAccess` | `boolean \| null` | No | Whether the requesting user has access to the project |
+| `hasFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback |
+| `hasFlags` | `boolean \| null` | No | Whether the project has sent feature flags |
+| `hasMinifiedStackTrace` | `boolean \| null` | No | Whether the project has sent an event with a minified stack trace |
+| `hasMonitors` | `boolean \| null` | No | Whether the project has cron monitors |
+| `hasNewFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback from the user feedback widget |
+| `hasProfiles` | `boolean \| null` | No | Whether the project has sent profiles |
+| `hasReplays` | `boolean \| null` | No | Whether the project has sent replays |
+| `hasSessions` | `boolean \| null` | No | Whether the project has sent sessions |
+| `hasInsightsHttp` | `boolean \| null` | No | Whether the project has sent HTTP request spans used by Insights |
+| `hasInsightsDb` | `boolean \| null` | No | Whether the project has sent database spans used by Insights |
+| `hasInsightsAssets` | `boolean \| null` | No | Whether the project has sent asset spans used by Insights |
+| `hasInsightsAppStart` | `boolean \| null` | No | Whether the project has sent app start spans used by Insights |
+| `hasInsightsScreenLoad` | `boolean \| null` | No | Whether the project has sent screen load spans used by Insights |
+| `hasInsightsVitals` | `boolean \| null` | No | Whether the project has sent web vitals spans used by Insights |
+| `hasInsightsCaches` | `boolean \| null` | No | Whether the project has sent cache spans used by Insights |
+| `hasInsightsQueues` | `boolean \| null` | No | Whether the project has sent queue spans used by Insights |
+| `hasInsightsAgentMonitoring` | `boolean \| null` | No | Whether the project has sent AI agent spans used by Insights |
+| `hasInsightsMCP` | `boolean \| null` | No | Whether the project has sent MCP spans used by Insights |
+| `hasLogs` | `boolean \| null` | No | Whether the project has sent logs. Always true outside sentry.io |
+| `hasTraceMetrics` | `boolean \| null` | No | Whether the project has sent trace metrics. Always true outside sentry.io |
+| `team` | `object \| null` | No | First team with access to the project; use teams instead |
+| `teams` | `object[] \| null` | No | Teams with access to the project |
+| `platforms` | `(string \| null)[] \| null` | No | Platforms seen in the project's events |
+| `hasUserReports` | `boolean \| null` | No | Whether the project has received user reports |
+| `environments` | `(string \| null)[] \| null` | No | Environments seen in the project's events |
+| `latestRelease` | `object \| null` | No | Latest release of the project |
+
+<AccordionGroup>
+<Accordion title="latestDeploys full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+((number | null)[] | null)[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="sessionStats full type">
+
+```text
+{
+  currentCrashFreeRate?: number | null | null,
+  previousCrashFreeRate?: number | null | null,
+  hasHealthData?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="latestRelease full type">
+
+```text
+{
+  version?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Permanently delete a project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.projects.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`projects.get`
+
+Get a project by slug
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.projects.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `platform` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isBookmarked` | `boolean \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  dateCreated?: string | null,
+  status?: {
+    id: string,
+    name: string
+  } | null,
+  isEarlyAdopter?: boolean | null,
+  require2FA?: boolean | null,
+  avatar?: {
+    avatarType: string,
+    avatarUuid?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects for an organization
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  platform?: string | null,
+  dateCreated?: string | null,
+  isBookmarked?: boolean | null,
+  isMember?: boolean | null,
+  hasAccess?: boolean | null,
+  organization?: {
+    id: string,
+    slug: string,
+    name: string,
+    dateCreated?: string | null,
+    status?: {
+      id: string,
+      name: string
+    } | null,
+    isEarlyAdopter?: boolean | null,
+    require2FA?: boolean | null,
+    avatar?: {
+      avatarType: string,
+      avatarUuid?: string | null
+    } | null
+  } | null,
+  team?: {
+    id: string,
+    slug: string,
+    name: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`projects.listMembers`
+
+List a Project's Organization Members. Returns a list of active organization members that belong to any team assigned to the project. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.projects.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    externalUsers?: (
+      {
+        externalId?: string | null,
+        userId?: string | null,
+        teamId?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        externalName?: string | null,
+        integrationId?: string | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    user?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    orgRole?: string | null,
+    pending?: boolean | null,
+    expired?: boolean | null,
+    flags?: {
+      idp:provisioned?: boolean | null,
+      idp:role-restricted?: boolean | null,
+      sso:linked?: boolean | null,
+      sso:invalid?: boolean | null,
+      member-limit:restricted?: boolean | null,
+      partnership:restricted?: boolean | null
+    } | null,
+    dateCreated?: string | null,
+    inviteStatus?: approved | requested_to_be_invited | requested_to_join | string | null | null | null,
+    inviterName?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTeams
+
+`projects.listTeams`
+
+List a Project's Teams. Return a list of teams that have access to this project. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.projects.listTeams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    slug?: string | null,
+    name?: string | null,
+    dateCreated?: string | null | null,
+    isMember?: boolean | null,
+    teamRole?: string | null | null,
+    flags?: {
+    } | null,
+    access?: (string | null)[] | null,
+    hasAccess?: boolean | null,
+    isPending?: boolean | null,
+    memberCount?: number | null,
+    avatar?: {
+      avatarType?: letter_avatar | upload | gravatar | string | null,
+      avatarUuid?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`projects.listUsers`
+
+List a Project's Users. Return a list of users seen within this project. Token scopes (any one): project:admin, project:read, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.projects.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `query` | `string` | No | Limit results to users matching the given query. Prefixes should be used to suggest the field to match on: `id`, `email`, `username`, `ip`. For example, `query=email:foo@example.com`. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null | null,
+    tagValue?: string | null | null,
+    identifier?: number | string | null | null,
+    username?: string | null | null,
+    email?: string | null | null,
+    name?: string | null | null,
+    ipAddress?: string | null | null,
+    avatarUrl?: string | null,
+    hash?: string | null | null,
+    dateCreated?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTeam
+
+`projects.removeTeam`
+
+Delete a Team from a Project. Revoke a team's access to a project. Note that Team Admins can only revoke access to teams they are admins of. Token scopes (any one): project:admin, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.projects.removeTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stats` | `((number \| null)[] \| null)[] \| object \| null` | No | Counts of non-transaction events per interval over the requested stats period, as [timestamp, count] pairs. Only included when a stats period is requested |
+| `transactionStats` | `((number \| null)[] \| null)[] \| null` | No | Counts of transactions per interval over the requested stats period, as [timestamp, count] pairs. Only included when transaction stats are requested |
+| `sessionStats` | `object \| null` | No | Crash-free session rates for the current and previous stats period. Only included when session stats are requested |
+| `id` | `string \| null` | No | ID of the project |
+| `slug` | `string \| null` | No | Slug of the project |
+| `name` | `string \| null` | No | Name of the project |
+| `platform` | `string \| null \| null` | No | Platform of the project |
+| `dateCreated` | `string \| null` | No | When the project was created (ISO 8601) |
+| `isBookmarked` | `boolean \| null` | No | Whether the requesting user bookmarked the project |
+| `isMember` | `boolean \| null` | No | Whether the requesting user is a member of a team with access to the project |
+| `features` | `(string \| null)[] \| null` | No | Features enabled for the project |
+| `firstEvent` | `string \| null \| null` | No | When the project received its first event (ISO 8601) |
+| `firstTransactionEvent` | `boolean \| null` | No | Whether the project has sent transactions |
+| `access` | `(string \| null)[] \| null` | No | Scopes the requesting user has on the project through team membership and organization role |
+| `hasAccess` | `boolean \| null` | No | Whether the requesting user has access to the project |
+| `hasFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback |
+| `hasFlags` | `boolean \| null` | No | Whether the project has sent feature flags |
+| `hasMinifiedStackTrace` | `boolean \| null` | No | Whether the project has sent an event with a minified stack trace |
+| `hasMonitors` | `boolean \| null` | No | Whether the project has cron monitors |
+| `hasNewFeedbacks` | `boolean \| null` | No | Whether the project has sent user feedback from the user feedback widget |
+| `hasProfiles` | `boolean \| null` | No | Whether the project has sent profiles |
+| `hasReplays` | `boolean \| null` | No | Whether the project has sent replays |
+| `hasSessions` | `boolean \| null` | No | Whether the project has sent sessions |
+| `hasInsightsHttp` | `boolean \| null` | No | Whether the project has sent HTTP request spans used by Insights |
+| `hasInsightsDb` | `boolean \| null` | No | Whether the project has sent database spans used by Insights |
+| `hasInsightsAssets` | `boolean \| null` | No | Whether the project has sent asset spans used by Insights |
+| `hasInsightsAppStart` | `boolean \| null` | No | Whether the project has sent app start spans used by Insights |
+| `hasInsightsScreenLoad` | `boolean \| null` | No | Whether the project has sent screen load spans used by Insights |
+| `hasInsightsVitals` | `boolean \| null` | No | Whether the project has sent web vitals spans used by Insights |
+| `hasInsightsCaches` | `boolean \| null` | No | Whether the project has sent cache spans used by Insights |
+| `hasInsightsQueues` | `boolean \| null` | No | Whether the project has sent queue spans used by Insights |
+| `hasInsightsAgentMonitoring` | `boolean \| null` | No | Whether the project has sent AI agent spans used by Insights |
+| `hasInsightsMCP` | `boolean \| null` | No | Whether the project has sent MCP spans used by Insights |
+| `hasLogs` | `boolean \| null` | No | Whether the project has sent logs. Always true outside sentry.io |
+| `hasTraceMetrics` | `boolean \| null` | No | Whether the project has sent trace metrics. Always true outside sentry.io |
+| `isInternal` | `boolean \| null` | No | Whether this is the Sentry install's own internal project |
+| `isPublic` | `boolean \| null` | No | Whether the project is public |
+| `avatar` | `object \| null` | No | Avatar of the project. Always a letter avatar |
+| `color` | `string \| null` | No | Hex color code for the project, derived from its slug unless set explicitly |
+| `status` | `string \| null` | No | Status of the project: active, deleted, or unknown |
+| `team` | `object \| null` | No | First team with access to the project; use teams instead |
+| `teams` | `object[] \| null` | No | Teams with access to the project |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+((number | null)[] | null)[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="sessionStats full type">
+
+```text
+{
+  currentCrashFreeRate?: number | null | null,
+  previousCrashFreeRate?: number | null | null,
+  hasHealthData?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType?: letter_avatar | upload | gravatar | string | null,
+  avatarUuid?: string | null | null,
+  avatarUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.projects.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `projectSlug` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `platform` | `string` | No | — |
+| `isBookmarked` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `platform` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `isBookmarked` | `boolean \| null` | No | — |
+| `isMember` | `boolean \| null` | No | — |
+| `hasAccess` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string,
+  dateCreated?: string | null,
+  status?: {
+    id: string,
+    name: string
+  } | null,
+  isEarlyAdopter?: boolean | null,
+  require2FA?: boolean | null,
+  avatar?: {
+    avatarType: string,
+    avatarUuid?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id: string,
+  slug: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

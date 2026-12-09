@@ -1,0 +1,751 @@
+---
+title: "Elasticsearch API: Security, part 3 of 3"
+sidebarTitle: "Security (3/3)"
+description: "Elasticsearch API reference for Security, part 3 of 3: 11 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `security.user.disable` to `security.userProfileData.update`. Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## user.disable
+
+`security.user.disable`
+
+Disable users (PUT /_security/user/&#123;username&#125;/_disable).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.security.user.disable({ username: 'checkout_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `refresh` | `true \| false \| wait_for` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## user.enable
+
+`security.user.enable`
+
+Enable users (PUT /_security/user/&#123;username&#125;/_enable).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.security.user.enable({ username: 'checkout_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `refresh` | `true \| false \| wait_for` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## user.get
+
+`security.user.get`
+
+Get users (GET /_security/user/&#123;username&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.security.user.get({ username: 'checkout_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| string[]` | Yes | An identifier for the user. You can specify multiple usernames as a comma-separated list. If you omit this parameter, the API retrieves information about all users. |
+| `with_profile_uid` | `boolean` | No | Determines whether to retrieve the user profile UID, if it exists, for the users. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | string | null | null,
+  full_name?: string | string | null | null,
+  metadata?: Record<string, {
+  }> | null,
+  roles?: string[] | null,
+  username?: string | null,
+  enabled?: boolean | null,
+  profile_uid?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## user.query
+
+`security.user.query`
+
+Find users with a query.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.security.user.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_profile_uid` | `boolean` | No | Determines whether to retrieve the user profile UID, if it exists, for the users. |
+| `query` | `object` | No | A query to filter which users to return. If the query parameter is missing, it is equivalent to a `match_all` query. The query supports a subset of query types, including `match_all`, `bool`, `term`, `terms`, `match`, `ids`, `prefix`, `wildcard`, `exists`, `range`, and `simple_query_string`. You can query the following information associated with user: `username`, `roles`, `enabled`, `full_name`, and `email`. |
+| `from` | `number` | No | The starting document offset. It must not be negative. By default, you cannot page through more than 10,000 hits using the `from` and `size` parameters. To page through more hits, use the `search_after` parameter. |
+| `sort` | `any` | No | The sort definition. Fields eligible for sorting are: `username`, `roles`, `enabled`. In addition, sort can also be applied to the `_doc` field to sort by index order. |
+| `size` | `number` | No | The number of hits to return. It must not be negative. By default, you cannot page through more than 10,000 hits using the `from` and `size` parameters. To page through more hits, use the `search_after` parameter. |
+| `search_after` | `(number \| number \| string \| boolean \| string \| null)[]` | No | The search after definition |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  ids?: {
+    boost?: number,
+    _name?: string
+  }& {
+    values?: string | string[]
+  },
+  bool?: any,
+  exists?: {
+    boost?: number,
+    _name?: string
+  }& {
+    field: string
+  },
+  match?: Record<string, {
+    boost?: number,
+    _name?: string
+  }& {
+    analyzer?: string,
+    auto_generate_synonyms_phrase_query?: boolean,
+    cutoff_frequency?: number,
+    fuzziness?: string | number,
+    fuzzy_rewrite?: string,
+    fuzzy_transpositions?: boolean,
+    lenient?: boolean,
+    max_expansions?: number,
+    minimum_should_match?: number | string,
+    operator?: and | AND | or | OR,
+    prefix_length?: number,
+    query: string | number | boolean,
+    zero_terms_query?: all | none
+  }>,
+  match_all?: {
+    boost?: number,
+    _name?: string
+  }& {
+  },
+  prefix?: Record<string, {
+    boost?: number,
+    _name?: string
+  }& {
+    rewrite?: string,
+    value: string,
+    case_insensitive?: boolean
+  }>,
+  range?: Record<string, (
+    {
+      boost?: number,
+      _name?: string
+    }& {
+      relation?: within | contains | intersects,
+      gt?: {
+      },
+      gte?: {
+      },
+      lt?: {
+      },
+      lte?: {
+      }
+    }
+  )& {
+    format?: string,
+    time_zone?: string
+  } | (
+    {
+      boost?: number,
+      _name?: string
+    }& {
+      relation?: within | contains | intersects,
+      gt?: string,
+      gte?: string,
+      lt?: string,
+      lte?: string
+    }
+  )& {
+    format?: string,
+    time_zone?: string
+  } | (
+    {
+      boost?: number,
+      _name?: string
+    }& {
+      relation?: within | contains | intersects,
+      gt?: number,
+      gte?: number,
+      lt?: number,
+      lte?: number
+    }
+  )& {
+  } | (
+    {
+      boost?: number,
+      _name?: string
+    }& {
+      relation?: within | contains | intersects,
+      gt?: number,
+      gte?: number,
+      lt?: number,
+      lte?: number
+    }
+  )& {
+  } | (
+    {
+      boost?: number,
+      _name?: string
+    }& {
+      relation?: within | contains | intersects,
+      gt?: string,
+      gte?: string,
+      lt?: string,
+      lte?: string
+    }
+  )& {
+  }>,
+  simple_query_string?: {
+    boost?: number,
+    _name?: string
+  }& {
+    analyzer?: string,
+    analyze_wildcard?: boolean,
+    auto_generate_synonyms_phrase_query?: boolean,
+    default_operator?: and | AND | or | OR,
+    fields?: string[],
+    flags?: NONE | AND | NOT | OR | PREFIX | PHRASE | PRECEDENCE | ESCAPE | WHITESPACE | FUZZY | NEAR | SLOP | ALL | string,
+    fuzzy_max_expansions?: number,
+    fuzzy_prefix_length?: number,
+    fuzzy_transpositions?: boolean,
+    lenient?: boolean,
+    minimum_should_match?: number | string,
+    query: string,
+    quote_field_suffix?: string
+  },
+  term?: Record<string, {
+    boost?: number,
+    _name?: string
+  }& {
+    value: number | number | string | boolean | string | null,
+    case_insensitive?: boolean
+  }>,
+  terms?: {
+    boost?: number,
+    _name?: string
+  }& {
+  },
+  wildcard?: Record<string, {
+    boost?: number,
+    _name?: string
+  }& {
+    case_insensitive?: boolean,
+    rewrite?: string,
+    value?: string,
+    wildcard?: string
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The total number of users found. |
+| `count` | `number \| null` | No | The number of users returned in the response. |
+| `users` | `object[] \| null` | No | A list of users that match the query. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+(
+  {
+    email?: string | string | null | null,
+    full_name?: string | string | null | null,
+    metadata?: Record<string, {
+    }> | null,
+    roles?: string[] | null,
+    username?: string | null,
+    enabled?: boolean | null,
+    profile_uid?: string | null
+  }& {
+    _sort?: (number | number | string | boolean | string | null)[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## user.replace
+
+`security.user.replace`
+
+Create or update users.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.security.user.replace({ username: 'checkout_reader' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `refresh` | `true \| false \| wait_for` | No | Valid values are `true`, `false`, and `wait_for`. These values have the same meaning as in the index API, but the default value for this API is true. |
+| `email` | `string \| string \| null` | No | The email of the user. |
+| `full_name` | `string \| string \| null` | No | The full name of the user. |
+| `metadata` | `object` | No | Arbitrary metadata that you want to associate with the user. |
+| `password` | `string` | No | The user's password. Passwords must be at least 6 characters long. When adding a user, one of `password` or `password_hash` is required. When updating an existing user, the password is optional, so that other fields on the user (such as their roles) may be updated without modifying the user's password |
+| `password_hash` | `string` | No | A hash of the user's password. This must be produced using the same hashing algorithm as has been configured for password storage. For more details, see the explanation of the `xpack.security.authc.password_hashing.algorithm` setting in the user cache and password hash algorithm documentation. Using this parameter allows the client to pre-hash the password for performance and/or confidentiality reasons. The `password` parameter and the `password_hash` parameter cannot be used in the same request. |
+| `roles` | `string[]` | No | A set of roles the user has. The roles determine the user's access permissions. To create a user without any roles, specify an empty list (`[]`). |
+| `enabled` | `boolean` | No | Specifies whether the user is enabled. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean \| null` | No | A successful call returns a JSON structure that shows whether the user has been created or updated. When an existing user is updated, `created` is set to `false`. |
+
+
+
+---
+
+## userPrivileges.get
+
+`security.userPrivileges.get`
+
+Get user privileges (GET /_security/user/_privileges).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.security.userPrivileges.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[] \| null` | No | — |
+| `cluster` | `string[] \| null` | No | — |
+| `remote_cluster` | `object[] \| null` | No | — |
+| `global` | `object[] \| null` | No | — |
+| `indices` | `object[] \| null` | No | — |
+| `remote_indices` | `object[] \| null` | No | — |
+| `run_as` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  application?: string | null,
+  privileges?: string[] | null,
+  resources?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remote_cluster full type">
+
+```text
+{
+  clusters?: string | string[] | null,
+  privileges?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="global full type">
+
+```text
+{
+  application?: {
+    manage?: {
+      applications?: string[] | null
+    } | null
+  } | null,
+  data_source?: {
+    names?: string[] | null,
+    privileges?: (string | string)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="indices full type">
+
+```text
+{
+  field_security?: {
+    except?: string | string[] | null,
+    grant?: string | string[] | null
+  }[] | null,
+  names?: string | string[] | null,
+  privileges?: (string | string)[] | null,
+  query?: (string | any | {
+    template?: {
+      source?: string | any | null,
+      id?: string | null,
+      params?: Record<string, {
+      }> | null,
+      lang?: string | string | null,
+      options?: Record<string, string> | null
+    } | null
+  })[] | null,
+  allow_restricted_indices?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remote_indices full type">
+
+```text
+{
+  clusters?: string[] | null,
+  field_security?: {
+    except?: string | string[] | null,
+    grant?: string | string[] | null
+  }[] | null,
+  names?: string | string[] | null,
+  privileges?: (string | string)[] | null,
+  query?: (string | any | {
+    template?: {
+      source?: string | any | null,
+      id?: string | null,
+      params?: Record<string, {
+      }> | null,
+      lang?: string | string | null,
+      options?: Record<string, string> | null
+    } | null
+  })[] | null,
+  allow_restricted_indices?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## userProfile.activate
+
+`security.userProfile.activate`
+
+Activate a user profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.security.userProfile.activate({ grant_type: 'password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | No | The user's Elasticsearch access token or JWT. Both `access` and `id` JWT token types are supported and they depend on the underlying JWT realm configuration. If you specify the `access_token` grant type, this parameter is required. It is not valid with other grant types. |
+| `grant_type` | `password \| access_token` | Yes | The type of grant. |
+| `password` | `string` | No | The user's password. If you specify the `password` grant type, this parameter is required. It is not valid with other grant types. |
+| `username` | `string` | No | The username that identifies the user. If you specify the `password` grant type, this parameter is required. It is not valid with other grant types. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uid?: string | null,
+  user?: {
+    email?: string | string | null | null,
+    full_name?: string | string | null | null,
+    realm_name?: string | null,
+    realm_domain?: string | null,
+    roles?: string[] | null,
+    username?: string | null
+  } | null,
+  data?: Record<string, {
+  }> | null,
+  labels?: Record<string, {
+  }> | null,
+  enabled?: boolean | null
+}& {
+  last_synchronized?: number | null,
+  _doc?: {
+    _primary_term?: number | null,
+    _seq_no?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## userProfile.disable
+
+`security.userProfile.disable`
+
+Disable a user profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.security.userProfile.disable({ uid: 'u_0E7IKUCvg0Q89B6kU_Jc7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `refresh` | `true \| false \| wait_for` | No | If 'true', Elasticsearch refreshes the affected shards to make this operation visible to search. If 'wait_for', it waits for a refresh to make this operation visible to search. If 'false', it does nothing with refreshes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## userProfile.enable
+
+`security.userProfile.enable`
+
+Enable a user profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.security.userProfile.enable({ uid: 'u_0E7IKUCvg0Q89B6kU_Jc7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `refresh` | `true \| false \| wait_for` | No | If 'true', Elasticsearch refreshes the affected shards to make this operation visible to search. If 'wait_for', it waits for a refresh to make this operation visible to search. If 'false', nothing is done with refreshes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## userProfile.get
+
+`security.userProfile.get`
+
+Get a user profile (GET /_security/profile/&#123;uid&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.security.userProfile.get({ uid: 'u_0E7IKUCvg0Q89B6kU_Jc7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| string[]` | Yes | A unique identifier for the user profile. |
+| `data` | `string \| string[]` | No | A comma-separated list of filters for the `data` field of the profile document. To return all content use `data=*`. To return a subset of content use `data=<key>` to retrieve content nested under the specified `<key>`. By default returns no `data` content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | A successful call returns the JSON representation of the user profile and its internal versioning numbers. The API returns an empty object if no profile document is found for the provided `uid`. The content of the data field is not returned by default to avoid deserializing a potential large payload. |
+| `errors` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+(
+  {
+    uid?: string | null,
+    user?: {
+      email?: string | string | null | null,
+      full_name?: string | string | null | null,
+      realm_name?: string | null,
+      realm_domain?: string | null,
+      roles?: string[] | null,
+      username?: string | null
+    } | null,
+    data?: Record<string, {
+    }> | null,
+    labels?: Record<string, {
+    }> | null,
+    enabled?: boolean | null
+  }& {
+    last_synchronized?: number | null,
+    _doc?: {
+      _primary_term?: number | null,
+      _seq_no?: number | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  count?: number | null,
+  details?: Record<string, {
+    type?: string | null,
+    reason?: string | string | null | null,
+    stack_trace?: string | null,
+    caused_by?: (recursive) | null,
+    root_cause?: (recursive)[] | null,
+    suppressed?: (recursive)[] | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## userProfileData.update
+
+`security.userProfileData.update`
+
+Update user profile data.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.security.userProfileData.update({ uid: 'u_0E7IKUCvg0Q89B6kU_Jc7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `if_seq_no` | `number` | No | — |
+| `if_primary_term` | `number` | No | Only perform the operation if the document has this primary term. |
+| `refresh` | `true \| false \| wait_for` | No | If 'true', Elasticsearch refreshes the affected shards to make this operation visible to search. If 'wait_for', it waits for a refresh to make this operation visible to search. If 'false', nothing is done with refreshes. |
+| `labels` | `object` | No | Searchable data that you want to associate with the user profile. This field supports a nested data structure. Within the labels object, top-level keys cannot begin with an underscore (`_`) or contain a period (`.`). |
+| `data` | `object` | No | Non-searchable data that you want to associate with the user profile. This field supports a nested data structure. Within the `data` object, top-level keys cannot begin with an underscore (`_`) or contain a period (`.`). The data object is not searchable, but can be retrieved with the get user profile API. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

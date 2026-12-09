@@ -1,0 +1,5784 @@
+---
+title: "GitHub API: Projects, part 1 of 2"
+sidebarTitle: "Projects (1/2)"
+description: "GitHub API reference for Projects, part 1 of 2: 21 `github.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `projects.addFieldForOrg` to `projects.listItemsForOrg`. Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFieldForOrg
+
+`projects.addFieldForOrg`
+
+Add a field to an organization-owned project. GitHub App permission: organization_projects (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.addFieldForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `issue_field_id` | `number` | No | The ID of the IssueField to create the field for. |
+| `name` | `string` | No | The name of the field. |
+| `data_type` | `text \| number \| date \| single_select \| iteration` | No | — |
+| `single_select_options` | `object[]` | No | The options available for single select fields. At least one option must be provided when creating a single select field. |
+| `iteration_configuration` | `object` | No | The configuration for iteration fields. |
+
+<AccordionGroup>
+<Accordion title="single_select_options full type">
+
+```text
+{
+  name?: string,
+  color?: BLUE | GRAY | GREEN | ORANGE | PINK | PURPLE | RED | YELLOW,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="iteration_configuration full type">
+
+```text
+{
+  start_date: string,
+  duration: number,
+  iterations?: {
+    title: string,
+    start_date: string,
+    duration: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the field. |
+| `issue_field_id` | `number \| null` | No | The ID of the issue field. |
+| `node_id` | `string \| null` | No | The node ID of the field. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the field. |
+| `name` | `string \| null` | No | The name of the field. |
+| `data_type` | `assignees \| linked_pull_requests \| reviewers \| labels \| milestone \| repository \| title \| text \| single_select \| number \| date \| iteration \| issue_type \| parent_issue \| sub_issues_progress \| string \| null` | No | The field's data type. |
+| `options` | `object[] \| null` | No | The options available for single select fields. |
+| `configuration` | `object \| null` | No | Configuration for iteration fields. |
+| `created_at` | `string \| null` | No | The time when the field was created. |
+| `updated_at` | `string \| null` | No | The time when the field was last updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    description?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  start_day?: number | null,
+  duration?: number | null,
+  iterations?: (
+    {
+      id?: string | null,
+      start_date?: string | null,
+      duration?: number | null,
+      title?: {
+        raw?: string | null,
+        html?: string | null
+      } | null,
+      completed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFieldForUser
+
+`projects.addFieldForUser`
+
+Add field to user owned project. Add a field to a specified user owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.addFieldForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `name` | `string` | Yes | The name of the field. |
+| `data_type` | `text \| number \| date \| single_select \| iteration` | Yes | — |
+| `single_select_options` | `object[]` | No | The options available for single select fields. At least one option must be provided when creating a single select field. |
+| `iteration_configuration` | `object` | No | The configuration for iteration fields. |
+
+<AccordionGroup>
+<Accordion title="single_select_options full type">
+
+```text
+{
+  name?: string,
+  color?: BLUE | GRAY | GREEN | ORANGE | PINK | PURPLE | RED | YELLOW,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="iteration_configuration full type">
+
+```text
+{
+  start_date: string,
+  duration: number,
+  iterations?: {
+    title: string,
+    start_date: string,
+    duration: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the field. |
+| `issue_field_id` | `number \| null` | No | The ID of the issue field. |
+| `node_id` | `string \| null` | No | The node ID of the field. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the field. |
+| `name` | `string \| null` | No | The name of the field. |
+| `data_type` | `assignees \| linked_pull_requests \| reviewers \| labels \| milestone \| repository \| title \| text \| single_select \| number \| date \| iteration \| issue_type \| parent_issue \| sub_issues_progress \| string \| null` | No | The field's data type. |
+| `options` | `object[] \| null` | No | The options available for single select fields. |
+| `configuration` | `object \| null` | No | Configuration for iteration fields. |
+| `created_at` | `string \| null` | No | The time when the field was created. |
+| `updated_at` | `string \| null` | No | The time when the field was last updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    description?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  start_day?: number | null,
+  duration?: number | null,
+  iterations?: (
+    {
+      id?: string | null,
+      start_date?: string | null,
+      duration?: number | null,
+      title?: {
+        raw?: string | null,
+        html?: string | null
+      } | null,
+      completed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addItemForOrg
+
+`projects.addItemForOrg`
+
+Add item to organization owned project. Add an issue or pull request item to the specified organization owned project. GitHub App permission: organization_projects (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.addItemForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `type` | `Issue \| PullRequest` | Yes | The type of item to add to the project. Must be either Issue or PullRequest. |
+| `id` | `number` | No | The unique identifier of the issue or pull request to add to the project. |
+| `owner` | `string` | No | The repository owner login. |
+| `repo` | `string` | No | The repository name. |
+| `number` | `number` | No | The issue or pull request number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `content` | `object \| null` | No | The content represented by the item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `project_url` | `string \| null` | No | The URL of the project this item belongs to. |
+| `item_url` | `string \| null` | No | The URL of the item in the project. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repository_url?: string | null,
+  labels_url?: string | null,
+  comments_url?: string | null,
+  events_url?: string | null,
+  html_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    category?: string | null
+  } | null | null,
+  state_reason?: completed | reopened | not_planned | duplicate | string | null | null,
+  title?: string | null,
+  body?: string | null | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  labels?: (string | {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: string | null | null,
+    default?: boolean | null,
+    archived_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null)[] | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  locked?: boolean | null,
+  active_lock_reason?: string | null | null,
+  comments?: number | null,
+  pull_request?: {
+    merged_at?: string | null | null,
+    diff_url?: string | null | null,
+    html_url?: string | null | null,
+    patch_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  closed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  draft?: boolean | null,
+  closed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body_html?: string | null,
+  body_text?: string | null,
+  timeline_url?: string | null,
+  type?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_enabled?: boolean | null
+  } | null | null,
+  repository?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null,
+  performed_via_github_app?: {
+    id?: number | null,
+    slug?: string | null,
+    node_id?: string | null,
+    client_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | {
+      description?: string | null | null,
+      html_url?: string | null,
+      website_url?: string | null | null,
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      avatar_url?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null | null,
+    external_url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    permissions?: {
+      issues?: string | null,
+      checks?: string | null,
+      metadata?: string | null,
+      contents?: string | null,
+      deployments?: string | null
+    } | null,
+    events?: (string | null)[] | null,
+    installations_count?: number | null
+  } | null | null,
+  author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+  reactions?: {
+    url?: string | null,
+    total_count?: number | null,
+    +1?: number | null,
+    -1?: number | null,
+    laugh?: number | null,
+    confused?: number | null,
+    heart?: number | null,
+    hooray?: number | null,
+    eyes?: number | null,
+    rocket?: number | null
+  } | null,
+  sub_issues_summary?: {
+    total?: number | null,
+    completed?: number | null,
+    percent_completed?: number | null
+  } | null,
+  parent_issue_url?: string | null | null,
+  pinned_comment?: {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    body?: string | null,
+    body_text?: string | null,
+    body_html?: string | null,
+    html_url?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_url?: string | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    performed_via_github_app?: {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null,
+    reactions?: {
+      url?: string | null,
+      total_count?: number | null,
+      +1?: number | null,
+      -1?: number | null,
+      laugh?: number | null,
+      confused?: number | null,
+      heart?: number | null,
+      hooray?: number | null,
+      eyes?: number | null,
+      rocket?: number | null
+    } | null,
+    pin?: {
+      pinned_at?: string | null,
+      pinned_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null | null,
+    minimized?: {
+      reason?: string | null | null
+    } | null | null
+  } | null | null,
+  issue_dependencies_summary?: {
+    blocked_by?: number | null,
+    blocking?: number | null,
+    total_blocked_by?: number | null,
+    total_blocking?: number | null
+  } | null,
+  issue_field_values?: (
+    {
+      issue_field_id?: number | null,
+      issue_field_name?: string | null,
+      node_id?: string | null,
+      data_type?: text | single_select | multi_select | number | date | string | null,
+      value?: string | number | number | null | null,
+      single_select_option?: {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null | null,
+      multi_select_options?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          color?: string | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null
+} | {
+  url?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  html_url?: string | null,
+  diff_url?: string | null,
+  patch_url?: string | null,
+  issue_url?: string | null,
+  commits_url?: string | null,
+  review_comments_url?: string | null,
+  review_comment_url?: string | null,
+  comments_url?: string | null,
+  statuses_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  locked?: boolean | null,
+  title?: string | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body?: string | null | null,
+  labels?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      default?: boolean | null,
+      archived_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  active_lock_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  merged_at?: string | null | null,
+  merge_commit_sha?: string | null | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_reviewers?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  head?: {
+    label?: string | null,
+    ref?: string | null,
+    repo?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null | null,
+        spdx_id?: string | null | null,
+        node_id?: string | null,
+        html_url?: string | null
+      } | null | null,
+      forks?: number | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null
+      } | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+… 346 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addItemForUser
+
+`projects.addItemForUser`
+
+Add item to user owned project. Add an issue or pull request item to the specified user owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.addItemForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `type` | `Issue \| PullRequest` | Yes | The type of item to add to the project. Must be either Issue or PullRequest. |
+| `id` | `number` | No | The unique identifier of the issue or pull request to add to the project. |
+| `owner` | `string` | No | The repository owner login. |
+| `repo` | `string` | No | The repository name. |
+| `number` | `number` | No | The issue or pull request number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `content` | `object \| null` | No | The content represented by the item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `project_url` | `string \| null` | No | The URL of the project this item belongs to. |
+| `item_url` | `string \| null` | No | The URL of the item in the project. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repository_url?: string | null,
+  labels_url?: string | null,
+  comments_url?: string | null,
+  events_url?: string | null,
+  html_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    category?: string | null
+  } | null | null,
+  state_reason?: completed | reopened | not_planned | duplicate | string | null | null,
+  title?: string | null,
+  body?: string | null | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  labels?: (string | {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: string | null | null,
+    default?: boolean | null,
+    archived_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null)[] | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  locked?: boolean | null,
+  active_lock_reason?: string | null | null,
+  comments?: number | null,
+  pull_request?: {
+    merged_at?: string | null | null,
+    diff_url?: string | null | null,
+    html_url?: string | null | null,
+    patch_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  closed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  draft?: boolean | null,
+  closed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body_html?: string | null,
+  body_text?: string | null,
+  timeline_url?: string | null,
+  type?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_enabled?: boolean | null
+  } | null | null,
+  repository?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null,
+  performed_via_github_app?: {
+    id?: number | null,
+    slug?: string | null,
+    node_id?: string | null,
+    client_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | {
+      description?: string | null | null,
+      html_url?: string | null,
+      website_url?: string | null | null,
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      avatar_url?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null | null,
+    external_url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    permissions?: {
+      issues?: string | null,
+      checks?: string | null,
+      metadata?: string | null,
+      contents?: string | null,
+      deployments?: string | null
+    } | null,
+    events?: (string | null)[] | null,
+    installations_count?: number | null
+  } | null | null,
+  author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+  reactions?: {
+    url?: string | null,
+    total_count?: number | null,
+    +1?: number | null,
+    -1?: number | null,
+    laugh?: number | null,
+    confused?: number | null,
+    heart?: number | null,
+    hooray?: number | null,
+    eyes?: number | null,
+    rocket?: number | null
+  } | null,
+  sub_issues_summary?: {
+    total?: number | null,
+    completed?: number | null,
+    percent_completed?: number | null
+  } | null,
+  parent_issue_url?: string | null | null,
+  pinned_comment?: {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    body?: string | null,
+    body_text?: string | null,
+    body_html?: string | null,
+    html_url?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_url?: string | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    performed_via_github_app?: {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null,
+    reactions?: {
+      url?: string | null,
+      total_count?: number | null,
+      +1?: number | null,
+      -1?: number | null,
+      laugh?: number | null,
+      confused?: number | null,
+      heart?: number | null,
+      hooray?: number | null,
+      eyes?: number | null,
+      rocket?: number | null
+    } | null,
+    pin?: {
+      pinned_at?: string | null,
+      pinned_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null | null,
+    minimized?: {
+      reason?: string | null | null
+    } | null | null
+  } | null | null,
+  issue_dependencies_summary?: {
+    blocked_by?: number | null,
+    blocking?: number | null,
+    total_blocked_by?: number | null,
+    total_blocking?: number | null
+  } | null,
+  issue_field_values?: (
+    {
+      issue_field_id?: number | null,
+      issue_field_name?: string | null,
+      node_id?: string | null,
+      data_type?: text | single_select | multi_select | number | date | string | null,
+      value?: string | number | number | null | null,
+      single_select_option?: {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null | null,
+      multi_select_options?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          color?: string | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null
+} | {
+  url?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  html_url?: string | null,
+  diff_url?: string | null,
+  patch_url?: string | null,
+  issue_url?: string | null,
+  commits_url?: string | null,
+  review_comments_url?: string | null,
+  review_comment_url?: string | null,
+  comments_url?: string | null,
+  statuses_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  locked?: boolean | null,
+  title?: string | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body?: string | null | null,
+  labels?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      default?: boolean | null,
+      archived_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  active_lock_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  merged_at?: string | null | null,
+  merge_commit_sha?: string | null | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_reviewers?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  head?: {
+    label?: string | null,
+    ref?: string | null,
+    repo?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null | null,
+        spdx_id?: string | null | null,
+        node_id?: string | null,
+        html_url?: string | null
+      } | null | null,
+      forks?: number | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null
+      } | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+… 346 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraftItemForAuthenticatedUser
+
+`projects.createDraftItemForAuthenticatedUser`
+
+Create draft item for user owned project. Create draft issue item for the specified user owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.createDraftItemForAuthenticatedUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `title` | `string` | Yes | The title of the draft issue item to create in the project. |
+| `body` | `string` | No | The body content of the draft issue item to create in the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `content` | `object \| null` | No | The content represented by the item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `project_url` | `string \| null` | No | The URL of the project this item belongs to. |
+| `item_url` | `string \| null` | No | The URL of the item in the project. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repository_url?: string | null,
+  labels_url?: string | null,
+  comments_url?: string | null,
+  events_url?: string | null,
+  html_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    category?: string | null
+  } | null | null,
+  state_reason?: completed | reopened | not_planned | duplicate | string | null | null,
+  title?: string | null,
+  body?: string | null | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  labels?: (string | {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: string | null | null,
+    default?: boolean | null,
+    archived_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null)[] | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  locked?: boolean | null,
+  active_lock_reason?: string | null | null,
+  comments?: number | null,
+  pull_request?: {
+    merged_at?: string | null | null,
+    diff_url?: string | null | null,
+    html_url?: string | null | null,
+    patch_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  closed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  draft?: boolean | null,
+  closed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body_html?: string | null,
+  body_text?: string | null,
+  timeline_url?: string | null,
+  type?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_enabled?: boolean | null
+  } | null | null,
+  repository?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null,
+  performed_via_github_app?: {
+    id?: number | null,
+    slug?: string | null,
+    node_id?: string | null,
+    client_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | {
+      description?: string | null | null,
+      html_url?: string | null,
+      website_url?: string | null | null,
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      avatar_url?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null | null,
+    external_url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    permissions?: {
+      issues?: string | null,
+      checks?: string | null,
+      metadata?: string | null,
+      contents?: string | null,
+      deployments?: string | null
+    } | null,
+    events?: (string | null)[] | null,
+    installations_count?: number | null
+  } | null | null,
+  author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+  reactions?: {
+    url?: string | null,
+    total_count?: number | null,
+    +1?: number | null,
+    -1?: number | null,
+    laugh?: number | null,
+    confused?: number | null,
+    heart?: number | null,
+    hooray?: number | null,
+    eyes?: number | null,
+    rocket?: number | null
+  } | null,
+  sub_issues_summary?: {
+    total?: number | null,
+    completed?: number | null,
+    percent_completed?: number | null
+  } | null,
+  parent_issue_url?: string | null | null,
+  pinned_comment?: {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    body?: string | null,
+    body_text?: string | null,
+    body_html?: string | null,
+    html_url?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_url?: string | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    performed_via_github_app?: {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null,
+    reactions?: {
+      url?: string | null,
+      total_count?: number | null,
+      +1?: number | null,
+      -1?: number | null,
+      laugh?: number | null,
+      confused?: number | null,
+      heart?: number | null,
+      hooray?: number | null,
+      eyes?: number | null,
+      rocket?: number | null
+    } | null,
+    pin?: {
+      pinned_at?: string | null,
+      pinned_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null | null,
+    minimized?: {
+      reason?: string | null | null
+    } | null | null
+  } | null | null,
+  issue_dependencies_summary?: {
+    blocked_by?: number | null,
+    blocking?: number | null,
+    total_blocked_by?: number | null,
+    total_blocking?: number | null
+  } | null,
+  issue_field_values?: (
+    {
+      issue_field_id?: number | null,
+      issue_field_name?: string | null,
+      node_id?: string | null,
+      data_type?: text | single_select | multi_select | number | date | string | null,
+      value?: string | number | number | null | null,
+      single_select_option?: {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null | null,
+      multi_select_options?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          color?: string | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null
+} | {
+  url?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  html_url?: string | null,
+  diff_url?: string | null,
+  patch_url?: string | null,
+  issue_url?: string | null,
+  commits_url?: string | null,
+  review_comments_url?: string | null,
+  review_comment_url?: string | null,
+  comments_url?: string | null,
+  statuses_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  locked?: boolean | null,
+  title?: string | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body?: string | null | null,
+  labels?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      default?: boolean | null,
+      archived_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  active_lock_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  merged_at?: string | null | null,
+  merge_commit_sha?: string | null | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_reviewers?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  head?: {
+    label?: string | null,
+    ref?: string | null,
+    repo?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null | null,
+        spdx_id?: string | null | null,
+        node_id?: string | null,
+        html_url?: string | null
+      } | null | null,
+      forks?: number | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null
+      } | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+… 346 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraftItemForOrg
+
+`projects.createDraftItemForOrg`
+
+Create draft item for organization owned project. Create draft issue item for the specified organization owned project. GitHub App permission: organization_projects (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.createDraftItemForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `title` | `string` | Yes | The title of the draft issue item to create in the project. |
+| `body` | `string` | No | The body content of the draft issue item to create in the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `content` | `object \| null` | No | The content represented by the item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `project_url` | `string \| null` | No | The URL of the project this item belongs to. |
+| `item_url` | `string \| null` | No | The URL of the item in the project. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  url?: string | null,
+  repository_url?: string | null,
+  labels_url?: string | null,
+  comments_url?: string | null,
+  events_url?: string | null,
+  html_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  status?: {
+    id?: number | null,
+    name?: string | null,
+    category?: string | null
+  } | null | null,
+  state_reason?: completed | reopened | not_planned | duplicate | string | null | null,
+  title?: string | null,
+  body?: string | null | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  labels?: (string | {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: string | null | null,
+    default?: boolean | null,
+    archived_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null
+  } | null)[] | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  locked?: boolean | null,
+  active_lock_reason?: string | null | null,
+  comments?: number | null,
+  pull_request?: {
+    merged_at?: string | null | null,
+    diff_url?: string | null | null,
+    html_url?: string | null | null,
+    patch_url?: string | null | null,
+    url?: string | null | null
+  } | null,
+  closed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  draft?: boolean | null,
+  closed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body_html?: string | null,
+  body_text?: string | null,
+  timeline_url?: string | null,
+  type?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_enabled?: boolean | null
+  } | null | null,
+  repository?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    license?: {
+      key?: string | null,
+      name?: string | null,
+      url?: string | null | null,
+      spdx_id?: string | null | null,
+      node_id?: string | null,
+      html_url?: string | null
+    } | null | null,
+    forks?: number | null,
+    permissions?: {
+      admin?: boolean | null,
+      pull?: boolean | null,
+      triage?: boolean | null,
+      push?: boolean | null,
+      maintain?: boolean | null
+    } | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    git_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    ssh_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    clone_url?: string | null,
+    mirror_url?: string | null | null,
+    hooks_url?: string | null,
+    svn_url?: string | null,
+    homepage?: string | null | null,
+    language?: string | null | null,
+    forks_count?: number | null,
+    stargazers_count?: number | null,
+    watchers_count?: number | null,
+    size?: number | null,
+    default_branch?: string | null,
+    open_issues_count?: number | null,
+    is_template?: boolean | null,
+    topics?: (string | null)[] | null,
+    has_issues?: boolean | null,
+    has_projects?: boolean | null,
+    has_wiki?: boolean | null,
+    has_pages?: boolean | null,
+    has_downloads?: boolean | null,
+    has_discussions?: boolean | null,
+    has_pull_requests?: boolean | null,
+    pull_request_creation_policy?: all | collaborators_only | string | null,
+    archived?: boolean | null,
+    disabled?: boolean | null,
+    visibility?: string | null,
+    pushed_at?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    allow_rebase_merge?: boolean | null,
+    temp_clone_token?: string | null,
+    allow_squash_merge?: boolean | null,
+    allow_auto_merge?: boolean | null,
+    delete_branch_on_merge?: boolean | null,
+    allow_update_branch?: boolean | null,
+    use_squash_pr_title_as_default?: boolean | null,
+    squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+    squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+    merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+    merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+    allow_merge_commit?: boolean | null,
+    allow_forking?: boolean | null,
+    web_commit_signoff_required?: boolean | null,
+    open_issues?: number | null,
+    watchers?: number | null,
+    master_branch?: string | null,
+    starred_at?: string | null,
+    anonymous_access_enabled?: boolean | null,
+    code_search_index_status?: {
+      lexical_search_ok?: boolean | null,
+      lexical_commit_sha?: string | null
+    } | null
+  } | null,
+  performed_via_github_app?: {
+    id?: number | null,
+    slug?: string | null,
+    node_id?: string | null,
+    client_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | {
+      description?: string | null | null,
+      html_url?: string | null,
+      website_url?: string | null | null,
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      avatar_url?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null | null,
+    external_url?: string | null,
+    html_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    permissions?: {
+      issues?: string | null,
+      checks?: string | null,
+      metadata?: string | null,
+      contents?: string | null,
+      deployments?: string | null
+    } | null,
+    events?: (string | null)[] | null,
+    installations_count?: number | null
+  } | null | null,
+  author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+  reactions?: {
+    url?: string | null,
+    total_count?: number | null,
+    +1?: number | null,
+    -1?: number | null,
+    laugh?: number | null,
+    confused?: number | null,
+    heart?: number | null,
+    hooray?: number | null,
+    eyes?: number | null,
+    rocket?: number | null
+  } | null,
+  sub_issues_summary?: {
+    total?: number | null,
+    completed?: number | null,
+    percent_completed?: number | null
+  } | null,
+  parent_issue_url?: string | null | null,
+  pinned_comment?: {
+    id?: number | null,
+    node_id?: string | null,
+    url?: string | null,
+    body?: string | null,
+    body_text?: string | null,
+    body_html?: string | null,
+    html_url?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    issue_url?: string | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    performed_via_github_app?: {
+      id?: number | null,
+      slug?: string | null,
+      node_id?: string | null,
+      client_id?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | {
+        description?: string | null | null,
+        html_url?: string | null,
+        website_url?: string | null | null,
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        avatar_url?: string | null
+      } | null,
+      name?: string | null,
+      description?: string | null | null,
+      external_url?: string | null,
+      html_url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      permissions?: {
+        issues?: string | null,
+        checks?: string | null,
+        metadata?: string | null,
+        contents?: string | null,
+        deployments?: string | null
+      } | null,
+      events?: (string | null)[] | null,
+      installations_count?: number | null
+    } | null | null,
+    reactions?: {
+      url?: string | null,
+      total_count?: number | null,
+      +1?: number | null,
+      -1?: number | null,
+      laugh?: number | null,
+      confused?: number | null,
+      heart?: number | null,
+      hooray?: number | null,
+      eyes?: number | null,
+      rocket?: number | null
+    } | null,
+    pin?: {
+      pinned_at?: string | null,
+      pinned_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null | null,
+    minimized?: {
+      reason?: string | null | null
+    } | null | null
+  } | null | null,
+  issue_dependencies_summary?: {
+    blocked_by?: number | null,
+    blocking?: number | null,
+    total_blocked_by?: number | null,
+    total_blocking?: number | null
+  } | null,
+  issue_field_values?: (
+    {
+      issue_field_id?: number | null,
+      issue_field_name?: string | null,
+      node_id?: string | null,
+      data_type?: text | single_select | multi_select | number | date | string | null,
+      value?: string | number | number | null | null,
+      single_select_option?: {
+        id?: number | null,
+        name?: string | null,
+        color?: string | null
+      } | null | null,
+      multi_select_options?: (
+        {
+          id?: number | null,
+          name?: string | null,
+          color?: string | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null
+} | {
+  url?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  html_url?: string | null,
+  diff_url?: string | null,
+  patch_url?: string | null,
+  issue_url?: string | null,
+  commits_url?: string | null,
+  review_comments_url?: string | null,
+  review_comment_url?: string | null,
+  comments_url?: string | null,
+  statuses_url?: string | null,
+  number?: number | null,
+  state?: string | null,
+  locked?: boolean | null,
+  title?: string | null,
+  user?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  body?: string | null | null,
+  labels?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      url?: string | null,
+      name?: string | null,
+      description?: string | null,
+      color?: string | null,
+      default?: boolean | null,
+      archived_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null
+  )[] | null,
+  milestone?: {
+    url?: string | null,
+    html_url?: string | null,
+    labels_url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    number?: number | null,
+    state?: open | closed | string | null,
+    title?: string | null,
+    description?: string | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    open_issues?: number | null,
+    closed_issues?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    due_on?: string | null | null
+  } | null | null,
+  active_lock_reason?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  closed_at?: string | null | null,
+  merged_at?: string | null | null,
+  merge_commit_sha?: string | null | null,
+  assignee?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_reviewers?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  requested_teams?: (
+    {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null | null,
+      privacy?: string | null,
+      notification_setting?: string | null,
+      permission?: string | null,
+      permissions?: {
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null,
+        admin?: boolean | null
+      } | null,
+      url?: string | null,
+      html_url?: string | null,
+      members_url?: string | null,
+      repositories_url?: string | null,
+      type?: enterprise | organization | string | null,
+      access_source?: direct | organization | enterprise | string | null,
+      organization_id?: number | null,
+      enterprise_id?: number | null,
+      parent?: {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        members_url?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        permission?: string | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        html_url?: string | null,
+        repositories_url?: string | null,
+        slug?: string | null,
+        ldap_dn?: string | null,
+        type?: enterprise | organization | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null
+      } | null | null
+    } | null
+  )[] | null,
+  head?: {
+    label?: string | null,
+    ref?: string | null,
+    repo?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      license?: {
+        key?: string | null,
+        name?: string | null,
+        url?: string | null | null,
+        spdx_id?: string | null | null,
+        node_id?: string | null,
+        html_url?: string | null
+      } | null | null,
+      forks?: number | null,
+      permissions?: {
+        admin?: boolean | null,
+        pull?: boolean | null,
+        triage?: boolean | null,
+        push?: boolean | null,
+        maintain?: boolean | null
+      } | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      git_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      ssh_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+… 346 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createViewForOrg
+
+`projects.createViewForOrg`
+
+Create a view for an organization-owned project. Create a new view in an organization-owned project. Views allow you to customize how items in a project are displayed and filtered. GitHub App permission: organization_projects (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.createViewForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `name` | `string` | Yes | The name of the view. |
+| `layout` | `table \| board \| roadmap` | Yes | The layout of the view. |
+| `filter` | `string` | No | The filter query for the view. See [Filtering projects](https://docs.github.com/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects) for more information. |
+| `visible_fields` | `number[]` | No | `visible_fields` is not applicable to `roadmap` layout views. For `table` and `board` layouts, this represents the field IDs that should be visible in the view. If not provided, the default visible fields will be used. |
+| `sort_by` | `(number \| string)[][]` | No | Sorting configuration for the view. Each element is a two-element array of `[field_id, direction]` where `direction` is `"asc"` or `"desc"`. Supports multiple sort criteria applied in order. |
+| `group_by` | `number[]` | No | The field IDs to group items by (horizontal grouping). Supports a single field. The field must support grouping; fields such as `Title`, `Reviewers`, `Linked pull requests`, `Sub-issues progress`, `Tracked by`, and `Tracks` cannot be grouped on. |
+| `vertical_group_by` | `number[]` | No | The field IDs to use as columns in `board` layout (vertical grouping). Supports a single field. The field must support grouping; fields such as `Title`, `Reviewers`, `Linked pull requests`, `Sub-issues progress`, `Tracked by`, and `Tracks` cannot be grouped on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the view. |
+| `number` | `number \| null` | No | The number of the view within the project. |
+| `name` | `string \| null` | No | The name of the view. |
+| `layout` | `table \| board \| roadmap \| string \| null` | No | The layout of the view. |
+| `node_id` | `string \| null` | No | The node ID of the view. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the view. |
+| `html_url` | `string \| null` | No | The web URL of the view. |
+| `creator` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The time when the view was created. |
+| `updated_at` | `string \| null` | No | The time when the view was last updated. |
+| `filter` | `string \| null \| null` | No | The filter query for the view. |
+| `visible_fields` | `(number \| null)[] \| null` | No | The list of field IDs that are visible in the view. |
+| `sort_by` | `((number \| string \| null)[] \| null)[] \| null` | No | The sorting configuration for the view. Each element is a tuple of [field_id, direction] where direction is "asc" or "desc". |
+| `group_by` | `(number \| null)[] \| null` | No | The list of field IDs used for horizontal grouping. |
+| `vertical_group_by` | `(number \| null)[] \| null` | No | The list of field IDs used for vertical grouping (board layout). |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createViewForUser
+
+`projects.createViewForUser`
+
+Create a view for a user-owned project. Create a new view in a user-owned project. Views allow you to customize how items in a project are displayed and filtered. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.projects.createViewForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The unique identifier of the user. |
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `name` | `string` | Yes | The name of the view. |
+| `layout` | `table \| board \| roadmap` | Yes | The layout of the view. |
+| `filter` | `string` | No | The filter query for the view. See [Filtering projects](https://docs.github.com/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects) for more information. |
+| `visible_fields` | `number[]` | No | `visible_fields` is not applicable to `roadmap` layout views. For `table` and `board` layouts, this represents the field IDs that should be visible in the view. If not provided, the default visible fields will be used. |
+| `sort_by` | `(number \| string)[][]` | No | Sorting configuration for the view. Each element is a two-element array of `[field_id, direction]` where `direction` is `"asc"` or `"desc"`. Supports multiple sort criteria applied in order. |
+| `group_by` | `number[]` | No | The field IDs to group items by (horizontal grouping). Supports a single field. The field must support grouping; fields such as `Title`, `Reviewers`, `Linked pull requests`, `Sub-issues progress`, `Tracked by`, and `Tracks` cannot be grouped on. |
+| `vertical_group_by` | `number[]` | No | The field IDs to use as columns in `board` layout (vertical grouping). Supports a single field. The field must support grouping; fields such as `Title`, `Reviewers`, `Linked pull requests`, `Sub-issues progress`, `Tracked by`, and `Tracks` cannot be grouped on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the view. |
+| `number` | `number \| null` | No | The number of the view within the project. |
+| `name` | `string \| null` | No | The name of the view. |
+| `layout` | `table \| board \| roadmap \| string \| null` | No | The layout of the view. |
+| `node_id` | `string \| null` | No | The node ID of the view. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the view. |
+| `html_url` | `string \| null` | No | The web URL of the view. |
+| `creator` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | The time when the view was created. |
+| `updated_at` | `string \| null` | No | The time when the view was last updated. |
+| `filter` | `string \| null \| null` | No | The filter query for the view. |
+| `visible_fields` | `(number \| null)[] \| null` | No | The list of field IDs that are visible in the view. |
+| `sort_by` | `((number \| string \| null)[] \| null)[] \| null` | No | The sorting configuration for the view. Each element is a tuple of [field_id, direction] where direction is "asc" or "desc". |
+| `group_by` | `(number \| null)[] \| null` | No | The list of field IDs used for horizontal grouping. |
+| `vertical_group_by` | `(number \| null)[] \| null` | No | The list of field IDs used for vertical grouping (board layout). |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteItemForOrg
+
+`projects.deleteItemForOrg`
+
+Delete project item for organization. Delete a specific item from an organization-owned project. GitHub App permission: organization_projects (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.projects.deleteItemForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteItemForUser
+
+`projects.deleteItemForUser`
+
+Delete project item for user. Delete a specific item from a user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.projects.deleteItemForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getFieldForOrg
+
+`projects.getFieldForOrg`
+
+Get project field for organization. Get a specific field for an organization-owned project. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getFieldForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `field_id` | `number \| string` | Yes | The unique identifier of the field. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the field. |
+| `issue_field_id` | `number \| null` | No | The ID of the issue field. |
+| `node_id` | `string \| null` | No | The node ID of the field. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the field. |
+| `name` | `string \| null` | No | The name of the field. |
+| `data_type` | `assignees \| linked_pull_requests \| reviewers \| labels \| milestone \| repository \| title \| text \| single_select \| number \| date \| iteration \| issue_type \| parent_issue \| sub_issues_progress \| string \| null` | No | The field's data type. |
+| `options` | `object[] \| null` | No | The options available for single select fields. |
+| `configuration` | `object \| null` | No | Configuration for iteration fields. |
+| `created_at` | `string \| null` | No | The time when the field was created. |
+| `updated_at` | `string \| null` | No | The time when the field was last updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    description?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  start_day?: number | null,
+  duration?: number | null,
+  iterations?: (
+    {
+      id?: string | null,
+      start_date?: string | null,
+      duration?: number | null,
+      title?: {
+        raw?: string | null,
+        html?: string | null
+      } | null,
+      completed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldForUser
+
+`projects.getFieldForUser`
+
+Get project field for user. Get a specific field for a user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getFieldForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `field_id` | `number \| string` | Yes | The unique identifier of the field. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the field. |
+| `issue_field_id` | `number \| null` | No | The ID of the issue field. |
+| `node_id` | `string \| null` | No | The node ID of the field. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains the field. |
+| `name` | `string \| null` | No | The name of the field. |
+| `data_type` | `assignees \| linked_pull_requests \| reviewers \| labels \| milestone \| repository \| title \| text \| single_select \| number \| date \| iteration \| issue_type \| parent_issue \| sub_issues_progress \| string \| null` | No | The field's data type. |
+| `options` | `object[] \| null` | No | The options available for single select fields. |
+| `configuration` | `object \| null` | No | Configuration for iteration fields. |
+| `created_at` | `string \| null` | No | The time when the field was created. |
+| `updated_at` | `string \| null` | No | The time when the field was last updated. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    description?: {
+      raw?: string | null,
+      html?: string | null
+    } | null,
+    color?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  start_day?: number | null,
+  duration?: number | null,
+  iterations?: (
+    {
+      id?: string | null,
+      start_date?: string | null,
+      duration?: number | null,
+      title?: {
+        raw?: string | null,
+        html?: string | null
+      } | null,
+      completed?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForOrg
+
+`projects.getForOrg`
+
+Get project for organization. Get a specific organization-owned project. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project. |
+| `node_id` | `string \| null` | No | The node ID of the project. |
+| `owner` | `object \| null` | No | A GitHub user. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `title` | `string \| null` | No | The project title. |
+| `description` | `string \| null \| null` | No | A short description of the project. |
+| `public` | `boolean \| null` | No | Whether the project is visible to anyone with access to the owner. |
+| `closed_at` | `string \| null \| null` | No | The time when the project was closed. |
+| `created_at` | `string \| null` | No | The time when the project was created. |
+| `updated_at` | `string \| null` | No | The time when the project was last updated. |
+| `number` | `number \| null` | No | The project number. |
+| `short_description` | `string \| null \| null` | No | A concise summary of the project. |
+| `deleted_at` | `string \| null \| null` | No | The time when the project was deleted. |
+| `deleted_by` | `object \| null` | No | A GitHub user. |
+| `state` | `open \| closed \| string \| null` | No | The current state of the project. |
+| `latest_status_update` | `object \| null` | No | An status update belonging to a project |
+| `is_template` | `boolean \| null` | No | Whether this project is a template |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_status_update full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  project_node_id?: string | null,
+  creator?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: INACTIVE | ON_TRACK | AT_RISK | OFF_TRACK | COMPLETE | string | null | null,
+  start_date?: string | null,
+  target_date?: string | null,
+  body?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForUser
+
+`projects.getForUser`
+
+Get project for user. Get a specific user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project. |
+| `node_id` | `string \| null` | No | The node ID of the project. |
+| `owner` | `object \| null` | No | A GitHub user. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `title` | `string \| null` | No | The project title. |
+| `description` | `string \| null \| null` | No | A short description of the project. |
+| `public` | `boolean \| null` | No | Whether the project is visible to anyone with access to the owner. |
+| `closed_at` | `string \| null \| null` | No | The time when the project was closed. |
+| `created_at` | `string \| null` | No | The time when the project was created. |
+| `updated_at` | `string \| null` | No | The time when the project was last updated. |
+| `number` | `number \| null` | No | The project number. |
+| `short_description` | `string \| null \| null` | No | A concise summary of the project. |
+| `deleted_at` | `string \| null \| null` | No | The time when the project was deleted. |
+| `deleted_by` | `object \| null` | No | A GitHub user. |
+| `state` | `open \| closed \| string \| null` | No | The current state of the project. |
+| `latest_status_update` | `object \| null` | No | An status update belonging to a project |
+| `is_template` | `boolean \| null` | No | Whether this project is a template |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deleted_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="latest_status_update full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  project_node_id?: string | null,
+  creator?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: INACTIVE | ON_TRACK | AT_RISK | OFF_TRACK | COMPLETE | string | null | null,
+  start_date?: string | null,
+  target_date?: string | null,
+  body?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgItem
+
+`projects.getOrgItem`
+
+Get an item for an organization owned project. Get a specific item from an organization-owned project. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getOrgItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: fields[]=123&fields[]=456&fields[]=789 or fields=123,456,789 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains this item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `content` | `object \| null` | No | The content of the item, which varies by content type. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `item_url` | `string \| null \| null` | No | The API URL of this item. |
+| `fields` | `object[] \| null` | No | The fields and values associated with this item. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserItem
+
+`projects.getUserItem`
+
+Get an item for a user owned project. Get a specific item from a user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.getUserItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `item_id` | `number \| string` | Yes | The unique identifier of the project item. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: fields[]=123&fields[]=456&fields[]=789 or fields=123,456,789 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the project item. |
+| `node_id` | `string \| null` | No | The node ID of the project item. |
+| `project_url` | `string \| null` | No | The API URL of the project that contains this item. |
+| `content_type` | `Issue \| PullRequest \| DraftIssue \| string \| null` | No | The type of content tracked in a project item |
+| `content` | `object \| null` | No | The content of the item, which varies by content type. |
+| `creator` | `object \| null` | No | A GitHub user. |
+| `created_at` | `string \| null` | No | The time when the item was created. |
+| `updated_at` | `string \| null` | No | The time when the item was last updated. |
+| `archived_at` | `string \| null \| null` | No | The time when the item was archived. |
+| `item_url` | `string \| null \| null` | No | The API URL of this item. |
+| `fields` | `object[] \| null` | No | The fields and values associated with this item. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+(
+  {
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFieldsForOrg
+
+`projects.listFieldsForOrg`
+
+List project fields for organization. List all fields for a specific organization-owned project. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listFieldsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    issue_field_id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    name?: string | null,
+    data_type?: assignees | linked_pull_requests | reviewers | labels | milestone | repository | title | text | single_select | number | date | iteration | issue_type | parent_issue | sub_issues_progress | string | null,
+    options?: (
+      {
+        id?: string | null,
+        name?: {
+          raw?: string | null,
+          html?: string | null
+        } | null,
+        description?: {
+          raw?: string | null,
+          html?: string | null
+        } | null,
+        color?: string | null
+      } | null
+    )[] | null,
+    configuration?: {
+      start_day?: number | null,
+      duration?: number | null,
+      iterations?: (
+        {
+          id?: string | null,
+          start_date?: string | null,
+          duration?: number | null,
+          title?: {
+            raw?: string | null,
+            html?: string | null
+          } | null,
+          completed?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFieldsForUser
+
+`projects.listFieldsForUser`
+
+List project fields for user. List all fields for a specific user-owned project. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listFieldsForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    issue_field_id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    name?: string | null,
+    data_type?: assignees | linked_pull_requests | reviewers | labels | milestone | repository | title | text | single_select | number | date | iteration | issue_type | parent_issue | sub_issues_progress | string | null,
+    options?: (
+      {
+        id?: string | null,
+        name?: {
+          raw?: string | null,
+          html?: string | null
+        } | null,
+        description?: {
+          raw?: string | null,
+          html?: string | null
+        } | null,
+        color?: string | null
+      } | null
+    )[] | null,
+    configuration?: {
+      start_day?: number | null,
+      duration?: number | null,
+      iterations?: (
+        {
+          id?: string | null,
+          start_date?: string | null,
+          duration?: number | null,
+          title?: {
+            raw?: string | null,
+            html?: string | null
+          } | null,
+          completed?: boolean | null
+        } | null
+      )[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForOrg
+
+`projects.listForOrg`
+
+List projects for organization. List all projects owned by a specific organization accessible by the authenticated user. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `q` | `string` | No | Limit results to projects of the specified type. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null | null,
+    public?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    number?: number | null,
+    short_description?: string | null | null,
+    deleted_at?: string | null | null,
+    deleted_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    state?: open | closed | string | null,
+    latest_status_update?: {
+      id?: number | null,
+      node_id?: string | null,
+      project_node_id?: string | null,
+      creator?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      status?: INACTIVE | ON_TRACK | AT_RISK | OFF_TRACK | COMPLETE | string | null | null,
+      start_date?: string | null,
+      target_date?: string | null,
+      body?: string | null | null
+    } | null | null,
+    is_template?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForUser
+
+`projects.listForUser`
+
+List projects for user. List all projects owned by a specific user accessible by the authenticated user. Not available to GitHub App user tokens: needs a personal access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listForUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The handle for the GitHub user account. |
+| `q` | `string` | No | Limit results to projects of the specified type. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    title?: string | null,
+    description?: string | null | null,
+    public?: boolean | null,
+    closed_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    number?: number | null,
+    short_description?: string | null | null,
+    deleted_at?: string | null | null,
+    deleted_by?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    state?: open | closed | string | null,
+    latest_status_update?: {
+      id?: number | null,
+      node_id?: string | null,
+      project_node_id?: string | null,
+      creator?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      status?: INACTIVE | ON_TRACK | AT_RISK | OFF_TRACK | COMPLETE | string | null | null,
+      start_date?: string | null,
+      target_date?: string | null,
+      body?: string | null | null
+    } | null | null,
+    is_template?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listItemsForOrg
+
+`projects.listItemsForOrg`
+
+List items for an organization owned project. List all items for a specific organization-owned project accessible by the authenticated user. GitHub App permission: organization_projects (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.projects.listItemsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_number` | `number \| string` | Yes | The project's number. |
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `q` | `string` | No | Search query to filter items, see [Filtering projects](https://docs.github.com/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects) for more information. |
+| `fields` | `string \| string[]` | No | Limit results to specific fields, by their IDs. If not specified, the title field will be returned. Example: `fields[]=123&fields[]=456&fields[]=789` or `fields=123,456,789` |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    node_id?: string | null,
+    project_url?: string | null,
+    content_type?: Issue | PullRequest | DraftIssue | string | null,
+    content?: {
+    } | null | null,
+    creator?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    archived_at?: string | null | null,
+    item_url?: string | null | null,
+    fields?: (
+      {
+      } | null
+    )[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

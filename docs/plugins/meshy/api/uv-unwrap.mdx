@@ -1,0 +1,103 @@
+---
+title: "Meshy API: Uv Unwrap"
+sidebarTitle: "Uv Unwrap"
+description: "Meshy API reference for Uv Unwrap: 1 `meshy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Meshy API reference](/plugins/meshy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`uvUnwrap.create`
+
+Generates a fresh UV layout for a 3D model, ready to texture. UV Unwrap works on meshes up to a maximum face count: when the face count is known up front, a larger mesh returns 400 with the limit in the message; otherwise the task fails. Run Remesh first to lower the face count. Returns the task object (`type: uv-unwrap`) with 202; read the result with tasks.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meshy.api.uvUnwrap.create({ input_task_id: '018a210d-8ba4-705c-b111-1f1776f7f578' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | No | Your own key-value pairs to store with the task, as comma-separated `key=value` pairs in the W3C Baggage format, for example `user=alex@example.com,team=fab`. At most 64 pairs and 8,192 bytes. Meshy reads it only from API keys of Studio and Enterprise teams and ignores it on other plans. On those teams, a malformed or oversized header returns `400` with the code `metadata_invalid` and creates no task. Returned as `metadata` on usage records. |
+| `input_task_id` | `string` | No | A `SUCCEEDED` task of yours, created with the API, that produced a 3D model, such as Text to 3D, Image to 3D or Remesh. UV Unwrap reads the task's GLB. Required unless `model_url` is sent. A Meshy T3 Preview quad mesh returns `400` (`input_task_unsupported`), because UV Unwrap would triangulate its quads. |
+| `model_url` | `string` | No | The model to unwrap, as a public http(s) URL whose path ends in `.glb`, or a data URI (`data:model/gltf-binary;base64,...`), up to 400 MB from a URL or 100 MB as a `data:` URI. A GLB over 100 MB must not use Draco compression. Only GLB files are supported; to unwrap another format, run Convert to GLB first and pass that task's `id` as `input_task_id`. Required unless `input_task_id` is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The task ID. |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | Where the task is. `SUCCEEDED`, `FAILED` and `CANCELED` are final and never change. No v2 task type uses `CANCELED` today, but treat it as final. |
+| `progress` | `number \| null` | No | How much of the work is done, from 0 to 100. `100` once the task succeeds. |
+| `created_at` | `number \| null` | No | When the task was created, in Unix milliseconds. |
+| `started_at` | `number \| null \| null` | No | When a worker started the task, in Unix milliseconds. `null` until then. |
+| `finished_at` | `number \| null \| null` | No | When the task reached a final status, in Unix milliseconds. `null` until then. |
+| `expires_at` | `number \| null \| null` | No | When the links in `output` stop working, in Unix milliseconds: 3 days after `finished_at`. `null` until the task succeeds. Always `null` for the three Text to 3D types, and for Enterprise plans, which keep files indefinitely. |
+| `preceding_tasks` | `number \| null` | No | While the task is `PENDING`, its position in the queue: `1` means it starts next. `0` once it has left the queue, and always `0` in list results. |
+| `consumed_credits` | `number \| null \| null` | No | Credits charged for the task, after any refund. `0` for a failed task. `null` if the charge couldn't be read; get the task again. |
+| `task_error` | `object \| null` | No | Why the task failed. `null` unless `status` is `FAILED`. |
+| `input` | `object \| null` | No | The echo of the create request: the parameters you sent, as you sent them. Defaults you left out aren't filled in, and keys the endpoint doesn't accept are left out. An image or model sent as a data URI comes back as a short-lived link to Meshy's stored copy, or shortened to `data:...;base64,[omitted ~N]` when there is no copy; credentials are removed from presigned URLs. A task created on v1 keeps its v1 parameter names. `null` when Meshy has no saved copy of the request: for a moment right after the task is created (the create response always has it), and for some older tasks. |
+| `output` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null | null,
+  message?: string | null,
+  doc_url?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+(
+  {
+  } | null
+)& (
+  {
+    model_urls?: {
+      glb?: string | null,
+      fbx?: string | null,
+      gltf?: string | null,
+      usdz?: string | null,
+      obj?: string | null,
+      mtl?: string | null,
+      vox?: string | null,
+      blend?: string | null,
+      stl?: string | null,
+      3mf?: string | null,
+      pre_remeshed_glb?: string | null
+    } | null,
+    thumbnail_url?: string | null | null
+  } | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

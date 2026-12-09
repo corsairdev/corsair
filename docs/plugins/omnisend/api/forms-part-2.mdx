@@ -1,0 +1,2182 @@
+---
+title: "Omnisend API: Forms, part 2 of 2"
+sidebarTitle: "Forms (2/2)"
+description: "Omnisend API reference for Forms, part 2 of 2: 1 `omnisend.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `forms.update` to `forms.update`. Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`forms.update`
+
+Update form. Partially update a form. Only the fields present in the request body are changed; omitted fields are left unchanged. Nested objects must be sent complete, as they fully replace the stored value. Sending null for an optional field clears it, while sending null for a mandatory field is rejected.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.forms.update({ formID: '6650a1b2c3d4e5f6a7b8c9d2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formID` | `string` | Yes | Form ID |
+| `autoRedirect` | `object \| null` | No | Auto-redirect configuration applied after submission |
+| `clickOutside` | `object \| null` | No | Click-outside-to-close behavior |
+| `contactTags` | `string[] \| null` | No | Tags applied to contacts who submit the form |
+| `content` | `object` | No | Form content |
+| `displayType` | `popup \| landingPage \| embedded \| flyout \| fullscreen` | No | Form display type |
+| `doubleOptIn` | `object \| null` | No | Double opt-in configuration |
+| `name` | `string` | No | Form name |
+| `recaptcha` | `object \| null` | No | reCAPTCHA protection settings |
+| `socialMediaSharing` | `object \| null` | No | Social media sharing metadata |
+| `targeting` | `object` | No | Form targeting rules |
+
+<AccordionGroup>
+<Accordion title="autoRedirect full type">
+
+```text
+{
+  countdownText?: string,
+  delayMs?: number,
+  isEnabled?: boolean,
+  shouldOpenInNewTab?: boolean,
+  url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="clickOutside full type">
+
+```text
+{
+  isEnabled?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  generalSettings: {
+    backgroundImage?: {
+      fit?: cover | contain,
+      id: string,
+      padding?: string,
+      position?: left | right | top | back,
+      size?: string
+    },
+    body: {
+      backgroundColor?: string,
+      borderColor?: string,
+      borderRadius: string,
+      borderStyle: dotted | solid | dashed,
+      borderWidth: string
+    },
+    buttonPresets: {
+      id: primary_button | secondary_button | tertiary_button,
+      name?: string,
+      styles: {
+        backgroundColor?: string,
+        borderColor?: string,
+        borderRadius: string,
+        borderStyle: dotted | solid | dashed,
+        borderWidth: string,
+        color: string,
+        fontFamily: string,
+        fontSize: string,
+        fontStyle: italic | normal,
+        fontWeight: bold | normal,
+        hoverBackgroundColor?: string,
+        hoverBorderColor?: string,
+        hoverColor?: string,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        textAlign?: left | center | right,
+        textDecoration: underline | none
+      }
+    }[],
+    closeButton?: {
+      backgroundColor?: string,
+      color: string,
+      isVisible?: boolean,
+      margins?: {
+        desktop: {
+          left?: number,
+          right?: number,
+          top?: number
+        },
+        mobile?: {
+          left?: number,
+          right?: number,
+          top?: number
+        }
+      },
+      position?: left | right
+    },
+    content: {
+      color: string,
+      width: string
+    },
+    fieldStyles: {
+      errorColor: string,
+      field: {
+        backgroundColor?: string,
+        borderColor: string,
+        borderRadius: string,
+        borderStyle: dotted | solid | dashed,
+        borderWidth: string,
+        color: string,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string
+      },
+      fontFamily: string,
+      fontSize: string,
+      fontStyle?: italic | normal,
+      fontWeight?: bold | normal,
+      label: {
+        color: string,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string
+      },
+      placeholder: {
+        color: string
+      },
+      textAlign?: left | center | right,
+      textDecoration?: underline | none
+    },
+    link: {
+      color: string
+    },
+    position?: topLeft | topCenter | topRight | middleLeft | middleCenter | middleRight | bottomLeft | bottomCenter | bottomRight,
+    textPresets: {
+      id: heading_large | heading_medium | heading_small | paragraph | footnote,
+      name?: string,
+      styles: {
+        color: string,
+        fontFamily: string,
+        fontSize: string,
+        lineHeight: 100% | 115% | 125% | 150% | 200%
+      }
+    }[]
+  },
+  steps: {
+    sections: {
+      backgroundImage?: {
+        fit: cover | contain | repeat,
+        id: string
+      },
+      id?: string,
+      rows: {
+        columns: {
+          blocks: {
+            button?: {
+              customProfileField?: string,
+              isFullWidth?: boolean,
+              isMappedToCustomProperty?: boolean,
+              link?: string,
+              text?: string,
+              type?: link | submit | close | nextStep,
+              value?: string
+            },
+            checkboxField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: custom,
+              requiredMessage?: string
+            },
+            countdownTimer?: {
+              duration?: number,
+              endsAt?: string,
+              format?: DD:HH:MM:SS | HH:MM:SS | MM:SS,
+              type: fixed | personalized
+            },
+            dateField?: {
+              customProfileField?: string,
+              errorMessage: string,
+              format: YYYY/MM/DD | MM/DD/YYYY | DD/MM/YYYY,
+              isRequired?: boolean,
+              label?: string,
+              profileField: birthdate | custom,
+              requiredMessage?: string
+            },
+            discount?: {
+              code?: string,
+              copiedMessage?: string,
+              copiedMessageEnabled?: boolean,
+              type?: wheelOfFortune | static | game | unique
+            },
+            dropdownField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              placeholder?: string,
+              profileField: country | gender | custom,
+              requiredMessage?: string
+            },
+            emailField?: {
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            id?: string,
+            image?: {
+              altText?: string,
+              height?: number,
+              id: string,
+              link?: string,
+              resizeWidth?: number,
+              width?: number
+            },
+            inputField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              profileField: firstName | lastName | address | city | state | zipCode | custom,
+              requiredMessage?: string
+            },
+            legal?: {
+              description?: string,
+              label?: string,
+              link?: string,
+              requiredMessage?: string,
+              type?: gdpr | tcpa | emailOpenTracking
+            },
+            lineSpace?: {
+              height?: number,
+              type?: line | space,
+              width?: number
+            },
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderStyle?: dotted | solid | dashed,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              boxes: {
+                altText?: string,
+                backgroundColor: string,
+                id?: string,
+                imageUrl?: string,
+                text?: string,
+                textColor?: string,
+                type: text | image
+              }[],
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[],
+                includes?: string[]
+              },
+              defaultCountryCode?: string,
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            radioField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: gender | custom,
+              requiredMessage?: string
+            },
+            role?: string,
+            scratchCard?: {
+              brushSize?: number,
+              cardStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              cover: {
+                altText?: string,
+                backgroundColor?: string,
+                id?: string,
+                imageUrl: string
+              },
+              prizeBackgroundColor: string,
+              prizeTextColor: string,
+              revealThreshold?: number,
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            stylePresetID?: string,
+            styleProperties?: {
+              alignment?: left | center | right,
+              backgroundColor?: string,
+              border?: string,
+              borderRadius?: string,
+              color?: string,
+              dividerColor?: string,
+              fontFamily?: string,
+              fontSize?: string,
+              lineHeight?: string,
+              opacity?: number,
+              paddingBottom?: string,
+              paddingLeft?: string,
+              paddingRight?: string,
+              paddingTop?: string,
+              secondaryColor?: string,
+              verticalAlign?: top | middle | bottom
+            },
+            text?: string,
+            type: text | image | button | lineSpace | emailField | legal | phoneNumberField | inputField | dateField | dropdownField | radioField | checkboxField | wheelOfFortune | discount | countdownTimer | mysteryBox | scratchCard,
+            wheelOfFortune?: {
+              fontFamily?: string,
+              fontSize?: string,
+              pointerColor: string,
+              slices: {
+                altText?: string,
+                backgroundColor: string,
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                imageUrl?: string,
+                isLosing?: boolean,
+                probability?: number,
+                text?: string,
+                textColor?: string,
+                type?: text | image
+              }[],
+              speed?: number,
+              width?: number
+            }
+          }[],
+          id?: string,
+          styleProperties?: {
+            alignment?: left | center | right,
+            backgroundColor?: string,
+            border?: string,
+            borderRadius?: string,
+            color?: string,
+            dividerColor?: string,
+            fontFamily?: string,
+            fontSize?: string,
+            lineHeight?: string,
+            opacity?: number,
+            paddingBottom?: string,
+            paddingLeft?: string,
+            paddingRight?: string,
+            paddingTop?: string,
+            secondaryColor?: string,
+            verticalAlign?: top | middle | bottom
+          },
+          width: string
+        }[],
+        id?: string,
+        styleProperties?: {
+          alignment?: left | center | right,
+          backgroundColor?: string,
+          border?: string,
+          borderRadius?: string,
+          color?: string,
+          dividerColor?: string,
+          fontFamily?: string,
+          fontSize?: string,
+          lineHeight?: string,
+          opacity?: number,
+          paddingBottom?: string,
+          paddingLeft?: string,
+          paddingRight?: string,
+          paddingTop?: string,
+          secondaryColor?: string,
+          verticalAlign?: top | middle | bottom
+        }
+      }[],
+      styleProperties?: {
+        alignment?: left | center | right,
+        backgroundColor?: string,
+        border?: string,
+        borderRadius?: string,
+        color?: string,
+        dividerColor?: string,
+        fontFamily?: string,
+        fontSize?: string,
+        lineHeight?: string,
+        opacity?: number,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        secondaryColor?: string,
+        verticalAlign?: top | middle | bottom
+      }
+    }[]
+  }[],
+  subscribedStep?: {
+    sections: {
+      backgroundImage?: {
+        fit: cover | contain | repeat,
+        id: string
+      },
+      id?: string,
+      rows: {
+        columns: {
+          blocks: {
+            button?: {
+              customProfileField?: string,
+              isFullWidth?: boolean,
+              isMappedToCustomProperty?: boolean,
+              link?: string,
+              text?: string,
+              type?: link | submit | close | nextStep,
+              value?: string
+            },
+            checkboxField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: custom,
+              requiredMessage?: string
+            },
+            countdownTimer?: {
+              duration?: number,
+              endsAt?: string,
+              format?: DD:HH:MM:SS | HH:MM:SS | MM:SS,
+              type: fixed | personalized
+            },
+            dateField?: {
+              customProfileField?: string,
+              errorMessage: string,
+              format: YYYY/MM/DD | MM/DD/YYYY | DD/MM/YYYY,
+              isRequired?: boolean,
+              label?: string,
+              profileField: birthdate | custom,
+              requiredMessage?: string
+            },
+            discount?: {
+              code?: string,
+              copiedMessage?: string,
+              copiedMessageEnabled?: boolean,
+              type?: wheelOfFortune | static | game | unique
+            },
+            dropdownField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              placeholder?: string,
+              profileField: country | gender | custom,
+              requiredMessage?: string
+            },
+            emailField?: {
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            id?: string,
+            image?: {
+              altText?: string,
+              height?: number,
+              id: string,
+              link?: string,
+              resizeWidth?: number,
+              width?: number
+            },
+            inputField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              profileField: firstName | lastName | address | city | state | zipCode | custom,
+              requiredMessage?: string
+            },
+            legal?: {
+              description?: string,
+              label?: string,
+              link?: string,
+              requiredMessage?: string,
+              type?: gdpr | tcpa | emailOpenTracking
+            },
+            lineSpace?: {
+              height?: number,
+              type?: line | space,
+              width?: number
+            },
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderStyle?: dotted | solid | dashed,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              boxes: {
+                altText?: string,
+                backgroundColor: string,
+                id?: string,
+                imageUrl?: string,
+                text?: string,
+                textColor?: string,
+                type: text | image
+              }[],
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[],
+                includes?: string[]
+              },
+              defaultCountryCode?: string,
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            radioField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: gender | custom,
+              requiredMessage?: string
+            },
+            role?: string,
+            scratchCard?: {
+              brushSize?: number,
+              cardStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              cover: {
+                altText?: string,
+                backgroundColor?: string,
+                id?: string,
+                imageUrl: string
+              },
+              prizeBackgroundColor: string,
+              prizeTextColor: string,
+              revealThreshold?: number,
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            stylePresetID?: string,
+            styleProperties?: {
+              alignment?: left | center | right,
+              backgroundColor?: string,
+              border?: string,
+              borderRadius?: string,
+              color?: string,
+              dividerColor?: string,
+              fontFamily?: string,
+              fontSize?: string,
+              lineHeight?: string,
+              opacity?: number,
+              paddingBottom?: string,
+              paddingLeft?: string,
+              paddingRight?: string,
+              paddingTop?: string,
+              secondaryColor?: string,
+              verticalAlign?: top | middle | bottom
+            },
+            text?: string,
+            type: text | image | button | lineSpace | emailField | legal | phoneNumberField | inputField | dateField | dropdownField | radioField | checkboxField | wheelOfFortune | discount | countdownTimer | mysteryBox | scratchCard,
+            wheelOfFortune?: {
+              fontFamily?: string,
+              fontSize?: string,
+              pointerColor: string,
+              slices: {
+                altText?: string,
+                backgroundColor: string,
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                imageUrl?: string,
+                isLosing?: boolean,
+                probability?: number,
+                text?: string,
+                textColor?: string,
+                type?: text | image
+              }[],
+              speed?: number,
+              width?: number
+            }
+          }[],
+          id?: string,
+          styleProperties?: {
+            alignment?: left | center | right,
+            backgroundColor?: string,
+            border?: string,
+            borderRadius?: string,
+            color?: string,
+            dividerColor?: string,
+            fontFamily?: string,
+            fontSize?: string,
+            lineHeight?: string,
+            opacity?: number,
+            paddingBottom?: string,
+            paddingLeft?: string,
+            paddingRight?: string,
+            paddingTop?: string,
+            secondaryColor?: string,
+            verticalAlign?: top | middle | bottom
+          },
+          width: string
+        }[],
+        id?: string,
+        styleProperties?: {
+          alignment?: left | center | right,
+          backgroundColor?: string,
+          border?: string,
+          borderRadius?: string,
+          color?: string,
+          dividerColor?: string,
+          fontFamily?: string,
+          fontSize?: string,
+          lineHeight?: string,
+          opacity?: number,
+          paddingBottom?: string,
+          paddingLeft?: string,
+          paddingRight?: string,
+          paddingTop?: string,
+          secondaryColor?: string,
+          verticalAlign?: top | middle | bottom
+        }
+      }[],
+      styleProperties?: {
+        alignment?: left | center | right,
+        backgroundColor?: string,
+        border?: string,
+        borderRadius?: string,
+        color?: string,
+        dividerColor?: string,
+        fontFamily?: string,
+        fontSize?: string,
+        lineHeight?: string,
+        opacity?: number,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        secondaryColor?: string,
+        verticalAlign?: top | middle | bottom
+      }
+    }[]
+  },
+  successStep?: {
+    sections: {
+      backgroundImage?: {
+        fit: cover | contain | repeat,
+        id: string
+      },
+      id?: string,
+      rows: {
+        columns: {
+          blocks: {
+            button?: {
+              customProfileField?: string,
+              isFullWidth?: boolean,
+              isMappedToCustomProperty?: boolean,
+              link?: string,
+              text?: string,
+              type?: link | submit | close | nextStep,
+              value?: string
+            },
+            checkboxField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: custom,
+              requiredMessage?: string
+            },
+            countdownTimer?: {
+              duration?: number,
+              endsAt?: string,
+              format?: DD:HH:MM:SS | HH:MM:SS | MM:SS,
+              type: fixed | personalized
+            },
+            dateField?: {
+              customProfileField?: string,
+              errorMessage: string,
+              format: YYYY/MM/DD | MM/DD/YYYY | DD/MM/YYYY,
+              isRequired?: boolean,
+              label?: string,
+              profileField: birthdate | custom,
+              requiredMessage?: string
+            },
+            discount?: {
+              code?: string,
+              copiedMessage?: string,
+              copiedMessageEnabled?: boolean,
+              type?: wheelOfFortune | static | game | unique
+            },
+            dropdownField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              placeholder?: string,
+              profileField: country | gender | custom,
+              requiredMessage?: string
+            },
+            emailField?: {
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            id?: string,
+            image?: {
+              altText?: string,
+              height?: number,
+              id: string,
+              link?: string,
+              resizeWidth?: number,
+              width?: number
+            },
+            inputField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              profileField: firstName | lastName | address | city | state | zipCode | custom,
+              requiredMessage?: string
+            },
+            legal?: {
+              description?: string,
+              label?: string,
+              link?: string,
+              requiredMessage?: string,
+              type?: gdpr | tcpa | emailOpenTracking
+            },
+            lineSpace?: {
+              height?: number,
+              type?: line | space,
+              width?: number
+            },
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderStyle?: dotted | solid | dashed,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              boxes: {
+                altText?: string,
+                backgroundColor: string,
+                id?: string,
+                imageUrl?: string,
+                text?: string,
+                textColor?: string,
+                type: text | image
+              }[],
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[],
+                includes?: string[]
+              },
+              defaultCountryCode?: string,
+              errorMessage: string,
+              isRequired?: boolean,
+              label?: string,
+              placeholder?: string,
+              requiredMessage?: string
+            },
+            radioField?: {
+              customProfileField?: string,
+              isRequired?: boolean,
+              label?: string,
+              options?: {
+                label: string,
+                value: string
+              }[],
+              profileField: gender | custom,
+              requiredMessage?: string
+            },
+            role?: string,
+            scratchCard?: {
+              brushSize?: number,
+              cardStyle?: {
+                borderColor?: string,
+                borderRadius?: string,
+                borderWidth?: string,
+                fontFamily?: string,
+                fontSize?: string,
+                width?: number
+              },
+              cover: {
+                altText?: string,
+                backgroundColor?: string,
+                id?: string,
+                imageUrl: string
+              },
+              prizeBackgroundColor: string,
+              prizeTextColor: string,
+              revealThreshold?: number,
+              rewards: {
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                name?: string
+              }[]
+            },
+            stylePresetID?: string,
+            styleProperties?: {
+              alignment?: left | center | right,
+              backgroundColor?: string,
+              border?: string,
+              borderRadius?: string,
+              color?: string,
+              dividerColor?: string,
+              fontFamily?: string,
+              fontSize?: string,
+              lineHeight?: string,
+              opacity?: number,
+              paddingBottom?: string,
+              paddingLeft?: string,
+              paddingRight?: string,
+              paddingTop?: string,
+              secondaryColor?: string,
+              verticalAlign?: top | middle | bottom
+            },
+            text?: string,
+            type: text | image | button | lineSpace | emailField | legal | phoneNumberField | inputField | dateField | dropdownField | radioField | checkboxField | wheelOfFortune | discount | countdownTimer | mysteryBox | scratchCard,
+            wheelOfFortune?: {
+              fontFamily?: string,
+              fontSize?: string,
+              pointerColor: string,
+              slices: {
+                altText?: string,
+                backgroundColor: string,
+                discountCode?: string,
+                discountType?: static | unique,
+                id?: string,
+                imageUrl?: string,
+                isLosing?: boolean,
+                probability?: number,
+                text?: string,
+                textColor?: string,
+                type?: text | image
+              }[],
+              speed?: number,
+              width?: number
+            }
+          }[],
+          id?: string,
+          styleProperties?: {
+            alignment?: left | center | right,
+            backgroundColor?: string,
+            border?: string,
+            borderRadius?: string,
+            color?: string,
+            dividerColor?: string,
+            fontFamily?: string,
+            fontSize?: string,
+            lineHeight?: string,
+            opacity?: number,
+            paddingBottom?: string,
+            paddingLeft?: string,
+            paddingRight?: string,
+            paddingTop?: string,
+            secondaryColor?: string,
+            verticalAlign?: top | middle | bottom
+          },
+          width: string
+        }[],
+        id?: string,
+        styleProperties?: {
+          alignment?: left | center | right,
+          backgroundColor?: string,
+          border?: string,
+          borderRadius?: string,
+          color?: string,
+          dividerColor?: string,
+          fontFamily?: string,
+          fontSize?: string,
+          lineHeight?: string,
+          opacity?: number,
+          paddingBottom?: string,
+          paddingLeft?: string,
+          paddingRight?: string,
+          paddingTop?: string,
+          secondaryColor?: string,
+          verticalAlign?: top | middle | bottom
+        }
+      }[],
+      styleProperties?: {
+        alignment?: left | center | right,
+        backgroundColor?: string,
+        border?: string,
+        borderRadius?: string,
+        color?: string,
+        dividerColor?: string,
+        fontFamily?: string,
+        fontSize?: string,
+        lineHeight?: string,
+        opacity?: number,
+        paddingBottom?: string,
+        paddingLeft?: string,
+        paddingRight?: string,
+        paddingTop?: string,
+        secondaryColor?: string,
+        verticalAlign?: top | middle | bottom
+      }
+    }[]
+  },
+  teaser?: {
+    closeButton?: {
+      isEnabled?: boolean
+    },
+    isEnabled?: boolean,
+    position: topLeft | topCenter | topRight | middleLeft | middleRight | bottomLeft | bottomCenter | bottomRight,
+    styleProperties?: {
+… 309 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="doubleOptIn full type">
+
+```text
+{
+  confirmationPage?: {
+    autoRedirectText?: string,
+    buttonText?: string,
+    content: string,
+    isAutoRedirectEnabled?: boolean,
+    isButtonVisible?: boolean,
+    title: string,
+    url?: string
+  },
+  confirmationRedirect?: {
+    isEnabled?: boolean,
+    url?: string
+  },
+  email?: {
+    confirmationButton: string,
+    content: string,
+    headline: string,
+    sendersEmail?: string,
+    sendersName: string,
+    subject: string
+  },
+  isEnabled?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptcha full type">
+
+```text
+{
+  isEnabled?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="socialMediaSharing full type">
+
+```text
+{
+  description: string,
+  imageID?: string,
+  title: string
+} | null
+```
+</Accordion>
+
+<Accordion title="targeting full type">
+
+```text
+{
+  audience?: {
+    type?: subscribers | notSubscribers
+  },
+  cart?: {
+    itemCount?: number,
+    value?: number
+  },
+  device?: desktop | mobile,
+  display?: {
+    afterScrollDown?: number,
+    afterSeconds?: number,
+    afterViewedPageCount?: number,
+    customTrigger?: only,
+    isExitIntentEnabled?: boolean
+  },
+  frequency?: {
+    type?: second | minute | hour | day,
+    value?: number
+  },
+  isBackInStock?: boolean,
+  isPersonalisedTargeting?: boolean,
+  location?: {
+    excludes?: {
+      code: string,
+      name: string,
+      states?: {
+        code: string,
+        name: string
+      }[]
+    }[],
+    includes?: {
+      code: string,
+      name: string,
+      states?: {
+        code: string,
+        name: string
+      }[]
+    }[]
+  },
+  scheduling?: {
+    endsAt?: string,
+    startsAt?: string
+  },
+  segments?: {
+    excludes?: string[],
+    includes?: string[]
+  },
+  source?: {
+    excludes?: (googleAds | organic | direct | facebook | instagram | omnisendCommunication)[],
+    includes?: (googleAds | organic | direct | facebook | instagram | omnisendCommunication)[]
+  },
+  url?: {
+    excludes?: {
+      type: exact | contains,
+      value: string
+    }[],
+    includes?: {
+      type: exact | contains,
+      value: string
+    }[]
+  },
+  utm?: {
+    includes?: {
+      type: id | source | medium | campaign | term | content,
+      value: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abSetupID` | `string \| null` | No | A/B setup unique identifier the form belongs to (read-only) |
+| `abStatus` | `string \| null` | No | A/B test status of the form (read-only) |
+| `autoRedirect` | `object \| null` | No | Auto-redirect configuration applied after submission |
+| `clickOutside` | `object \| null` | No | Click-outside-to-close behavior |
+| `contactTags` | `string[] \| null` | No | Tags applied to contacts who submit the form |
+| `content` | `object \| null` | No | Form content |
+| `createdAt` | `string \| null` | No | Form creation timestamp (read-only) |
+| `disabledAt` | `string \| null` | No | Form disable timestamp (read-only) |
+| `displayType` | `string \| null` | No | Form display type |
+| `doubleOptIn` | `object \| null` | No | Double opt-in configuration |
+| `enabledAt` | `string \| null` | No | Form enable timestamp (read-only) |
+| `id` | `string \| null` | No | Form unique identifier (read-only) |
+| `launchedAt` | `string \| null` | No | Form launch timestamp (read-only) |
+| `name` | `string \| null` | No | Form name |
+| `recaptcha` | `object \| null` | No | reCAPTCHA protection settings |
+| `socialMediaSharing` | `object \| null` | No | Social media sharing metadata |
+| `status` | `string \| null` | No | Form status (read-only) |
+| `targeting` | `object \| null` | No | Form targeting rules |
+| `updatedAt` | `string \| null` | No | Form last update timestamp (read-only) |
+
+<AccordionGroup>
+<Accordion title="autoRedirect full type">
+
+```text
+{
+  countdownText?: string | null,
+  delayMs?: number | null,
+  isEnabled?: boolean | null,
+  shouldOpenInNewTab?: boolean | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickOutside full type">
+
+```text
+{
+  isEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  generalSettings?: {
+    backgroundImage?: {
+      fit?: string | null,
+      padding?: string | null,
+      position?: string | null,
+      size?: string | null,
+      url?: string | null
+    } | null,
+    body?: {
+      backgroundColor?: string | null,
+      borderColor?: string | null,
+      borderRadius?: string | null,
+      borderStyle?: string | null,
+      borderWidth?: string | null
+    } | null,
+    buttonPresets?: {
+      id?: string | null,
+      name?: string | null,
+      styles?: {
+        backgroundColor?: string | null,
+        borderColor?: string | null,
+        borderRadius?: string | null,
+        borderStyle?: string | null,
+        borderWidth?: string | null,
+        color?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        fontStyle?: string | null,
+        fontWeight?: string | null,
+        hoverBackgroundColor?: string | null,
+        hoverBorderColor?: string | null,
+        hoverColor?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        textAlign?: string | null,
+        textDecoration?: string | null
+      } | null
+    }[] | null,
+    closeButton?: {
+      backgroundColor?: string | null,
+      color?: string | null,
+      isVisible?: boolean | null,
+      margins?: {
+        desktop?: {
+          left?: number | null,
+          right?: number | null,
+          top?: number | null
+        } | null,
+        mobile?: {
+          left?: number | null,
+          right?: number | null,
+          top?: number | null
+        } | null
+      } | null,
+      position?: string | null
+    } | null,
+    content?: {
+      color?: string | null,
+      width?: string | null
+    } | null,
+    fieldStyles?: {
+      errorColor?: string | null,
+      field?: {
+        backgroundColor?: string | null,
+        borderColor?: string | null,
+        borderRadius?: string | null,
+        borderStyle?: string | null,
+        borderWidth?: string | null,
+        color?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null
+      } | null,
+      fontFamily?: string | null,
+      fontSize?: string | null,
+      fontStyle?: string | null,
+      fontWeight?: string | null,
+      label?: {
+        color?: string | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null
+      } | null,
+      placeholder?: {
+        color?: string | null
+      } | null,
+      textAlign?: string | null,
+      textDecoration?: string | null
+    } | null,
+    link?: {
+      color?: string | null
+    } | null,
+    position?: string | null,
+    textPresets?: {
+      id?: string | null,
+      name?: string | null,
+      styles?: {
+        color?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        lineHeight?: string | null
+      } | null
+    }[] | null
+  } | null,
+  steps?: {
+    sections?: {
+      backgroundImage?: {
+        fit?: string | null,
+        url?: string | null
+      } | null,
+      id?: string | null,
+      rows?: {
+        columns?: {
+          blocks?: {
+            button?: {
+              customProfileField?: string | null,
+              isFullWidth?: boolean | null,
+              isMappedToCustomProperty?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              type?: string | null,
+              value?: string | null
+            } | null,
+            checkboxField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            countdownTimer?: {
+              duration?: number | null,
+              endsAt?: string | null,
+              format?: string | null,
+              type?: string | null
+            } | null,
+            dateField?: {
+              customProfileField?: string | null,
+              errorMessage?: string | null,
+              format?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            discount?: {
+              code?: string | null,
+              copiedMessage?: string | null,
+              copiedMessageEnabled?: boolean | null,
+              discountID?: string | null,
+              type?: string | null
+            } | null,
+            dropdownField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            emailField?: {
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            id?: string | null,
+            image?: {
+              altText?: string | null,
+              height?: number | null,
+              link?: string | null,
+              resizeWidth?: number | null,
+              url?: string | null,
+              width?: number | null
+            } | null,
+            inputField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            legal?: {
+              description?: string | null,
+              label?: string | null,
+              link?: string | null,
+              requiredMessage?: string | null,
+              type?: string | null
+            } | null,
+            lineSpace?: {
+              height?: number | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderStyle?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              boxes?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null,
+                text?: string | null,
+                textColor?: string | null,
+                type?: string | null
+              }[] | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[] | null,
+                includes?: string[] | null
+              } | null,
+              defaultCountryCode?: string | null,
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            radioField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            role?: string | null,
+            scratchCard?: {
+              brushSize?: number | null,
+              cardStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              cover?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null
+              } | null,
+              prizeBackgroundColor?: string | null,
+              prizeTextColor?: string | null,
+              revealThreshold?: number | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            stylePresetId?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              lineHeight?: string | null,
+              opacity?: number | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              secondaryColor?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null,
+            wheelOfFortune?: {
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              pointerColor?: string | null,
+              slices?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                imageUrl?: string | null,
+                isLosing?: boolean | null,
+                probability?: number | null,
+                text?: string | null,
+                textColor?: string | null,
+                type?: string | null
+              }[] | null,
+              speed?: number | null,
+              width?: number | null
+            } | null
+          }[] | null,
+          id?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            lineHeight?: string | null,
+            opacity?: number | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            secondaryColor?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          width?: string | null
+        }[] | null,
+        id?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          lineHeight?: string | null,
+          opacity?: number | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          secondaryColor?: string | null,
+          verticalAlign?: string | null
+        } | null
+      }[] | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        lineHeight?: string | null,
+        opacity?: number | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        secondaryColor?: string | null,
+        verticalAlign?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  subscribedStep?: {
+    sections?: {
+      backgroundImage?: {
+        fit?: string | null,
+        url?: string | null
+      } | null,
+      id?: string | null,
+      rows?: {
+        columns?: {
+          blocks?: {
+            button?: {
+              customProfileField?: string | null,
+              isFullWidth?: boolean | null,
+              isMappedToCustomProperty?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              type?: string | null,
+              value?: string | null
+            } | null,
+            checkboxField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            countdownTimer?: {
+              duration?: number | null,
+              endsAt?: string | null,
+              format?: string | null,
+              type?: string | null
+            } | null,
+            dateField?: {
+              customProfileField?: string | null,
+              errorMessage?: string | null,
+              format?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            discount?: {
+              code?: string | null,
+              copiedMessage?: string | null,
+              copiedMessageEnabled?: boolean | null,
+              discountID?: string | null,
+              type?: string | null
+            } | null,
+            dropdownField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            emailField?: {
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            id?: string | null,
+            image?: {
+              altText?: string | null,
+              height?: number | null,
+              link?: string | null,
+              resizeWidth?: number | null,
+              url?: string | null,
+              width?: number | null
+            } | null,
+            inputField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            legal?: {
+              description?: string | null,
+              label?: string | null,
+              link?: string | null,
+              requiredMessage?: string | null,
+              type?: string | null
+            } | null,
+            lineSpace?: {
+              height?: number | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderStyle?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              boxes?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null,
+                text?: string | null,
+                textColor?: string | null,
+                type?: string | null
+              }[] | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[] | null,
+                includes?: string[] | null
+              } | null,
+              defaultCountryCode?: string | null,
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            radioField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            role?: string | null,
+            scratchCard?: {
+              brushSize?: number | null,
+              cardStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              cover?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null
+              } | null,
+              prizeBackgroundColor?: string | null,
+              prizeTextColor?: string | null,
+              revealThreshold?: number | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            stylePresetId?: string | null,
+            styleProperties?: {
+              alignment?: string | null,
+              backgroundColor?: string | null,
+              border?: string | null,
+              borderRadius?: string | null,
+              color?: string | null,
+              dividerColor?: string | null,
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              lineHeight?: string | null,
+              opacity?: number | null,
+              paddingBottom?: string | null,
+              paddingLeft?: string | null,
+              paddingRight?: string | null,
+              paddingTop?: string | null,
+              secondaryColor?: string | null,
+              verticalAlign?: string | null
+            } | null,
+            text?: string | null,
+            type?: string | null,
+            wheelOfFortune?: {
+              fontFamily?: string | null,
+              fontSize?: string | null,
+              pointerColor?: string | null,
+              slices?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                imageUrl?: string | null,
+                isLosing?: boolean | null,
+                probability?: number | null,
+                text?: string | null,
+                textColor?: string | null,
+                type?: string | null
+              }[] | null,
+              speed?: number | null,
+              width?: number | null
+            } | null
+          }[] | null,
+          id?: string | null,
+          styleProperties?: {
+            alignment?: string | null,
+            backgroundColor?: string | null,
+            border?: string | null,
+            borderRadius?: string | null,
+            color?: string | null,
+            dividerColor?: string | null,
+            fontFamily?: string | null,
+            fontSize?: string | null,
+            lineHeight?: string | null,
+            opacity?: number | null,
+            paddingBottom?: string | null,
+            paddingLeft?: string | null,
+            paddingRight?: string | null,
+            paddingTop?: string | null,
+            secondaryColor?: string | null,
+            verticalAlign?: string | null
+          } | null,
+          width?: string | null
+        }[] | null,
+        id?: string | null,
+        styleProperties?: {
+          alignment?: string | null,
+          backgroundColor?: string | null,
+          border?: string | null,
+          borderRadius?: string | null,
+          color?: string | null,
+          dividerColor?: string | null,
+          fontFamily?: string | null,
+          fontSize?: string | null,
+          lineHeight?: string | null,
+          opacity?: number | null,
+          paddingBottom?: string | null,
+          paddingLeft?: string | null,
+          paddingRight?: string | null,
+          paddingTop?: string | null,
+          secondaryColor?: string | null,
+          verticalAlign?: string | null
+        } | null
+      }[] | null,
+      styleProperties?: {
+        alignment?: string | null,
+        backgroundColor?: string | null,
+        border?: string | null,
+        borderRadius?: string | null,
+        color?: string | null,
+        dividerColor?: string | null,
+        fontFamily?: string | null,
+        fontSize?: string | null,
+        lineHeight?: string | null,
+        opacity?: number | null,
+        paddingBottom?: string | null,
+        paddingLeft?: string | null,
+        paddingRight?: string | null,
+        paddingTop?: string | null,
+        secondaryColor?: string | null,
+        verticalAlign?: string | null
+      } | null
+    }[] | null
+  } | null,
+  successStep?: {
+    sections?: {
+      backgroundImage?: {
+        fit?: string | null,
+        url?: string | null
+      } | null,
+      id?: string | null,
+      rows?: {
+        columns?: {
+          blocks?: {
+            button?: {
+              customProfileField?: string | null,
+              isFullWidth?: boolean | null,
+              isMappedToCustomProperty?: boolean | null,
+              link?: string | null,
+              text?: string | null,
+              type?: string | null,
+              value?: string | null
+            } | null,
+            checkboxField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            countdownTimer?: {
+              duration?: number | null,
+              endsAt?: string | null,
+              format?: string | null,
+              type?: string | null
+            } | null,
+            dateField?: {
+              customProfileField?: string | null,
+              errorMessage?: string | null,
+              format?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            discount?: {
+              code?: string | null,
+              copiedMessage?: string | null,
+              copiedMessageEnabled?: boolean | null,
+              discountID?: string | null,
+              type?: string | null
+            } | null,
+            dropdownField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            emailField?: {
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            id?: string | null,
+            image?: {
+              altText?: string | null,
+              height?: number | null,
+              link?: string | null,
+              resizeWidth?: number | null,
+              url?: string | null,
+              width?: number | null
+            } | null,
+            inputField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            legal?: {
+              description?: string | null,
+              label?: string | null,
+              link?: string | null,
+              requiredMessage?: string | null,
+              type?: string | null
+            } | null,
+            lineSpace?: {
+              height?: number | null,
+              type?: string | null,
+              width?: number | null
+            } | null,
+            mysteryBox?: {
+              boxStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderStyle?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              boxes?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null,
+                text?: string | null,
+                textColor?: string | null,
+                type?: string | null
+              }[] | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            phoneNumberField?: {
+              countryCodes?: {
+                excludes?: string[] | null,
+                includes?: string[] | null
+              } | null,
+              defaultCountryCode?: string | null,
+              errorMessage?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              placeholder?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            radioField?: {
+              customProfileField?: string | null,
+              isRequired?: boolean | null,
+              label?: string | null,
+              options?: {
+                label?: string | null,
+                value?: string | null
+              }[] | null,
+              profileField?: string | null,
+              requiredMessage?: string | null
+            } | null,
+            role?: string | null,
+            scratchCard?: {
+              brushSize?: number | null,
+              cardStyle?: {
+                borderColor?: string | null,
+                borderRadius?: string | null,
+                borderWidth?: string | null,
+                fontFamily?: string | null,
+                fontSize?: string | null,
+                width?: number | null
+              } | null,
+              cover?: {
+                altText?: string | null,
+                backgroundColor?: string | null,
+                id?: string | null,
+                imageUrl?: string | null
+              } | null,
+              prizeBackgroundColor?: string | null,
+              prizeTextColor?: string | null,
+              revealThreshold?: number | null,
+              rewards?: {
+                discountCode?: string | null,
+                discountID?: string | null,
+                discountType?: string | null,
+                id?: string | null,
+                name?: string | null
+              }[] | null
+            } | null,
+            stylePresetId?: string | null,
+… 423 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="doubleOptIn full type">
+
+```text
+{
+  confirmationPage?: {
+    autoRedirectText?: string | null,
+    buttonText?: string | null,
+    content?: string | null,
+    isAutoRedirectEnabled?: boolean | null,
+    isButtonVisible?: boolean | null,
+    title?: string | null,
+    url?: string | null
+  } | null,
+  confirmationRedirect?: {
+    isEnabled?: boolean | null,
+    url?: string | null
+  } | null,
+  email?: {
+    confirmationButton?: string | null,
+    content?: string | null,
+    headline?: string | null,
+    sendersEmail?: string | null,
+    sendersName?: string | null,
+    subject?: string | null
+  } | null,
+  isEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recaptcha full type">
+
+```text
+{
+  isEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="socialMediaSharing full type">
+
+```text
+{
+  description?: string | null,
+  imageUrl?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targeting full type">
+
+```text
+{
+  audience?: {
+    type?: string | null
+  } | null,
+  cart?: {
+    itemCount?: number | null,
+    value?: number | null
+  } | null,
+  device?: string | null,
+  display?: {
+    afterScrollDown?: number | null,
+    afterSeconds?: number | null,
+    afterViewedPageCount?: number | null,
+    customTrigger?: string | null,
+    isExitIntentEnabled?: boolean | null
+  } | null,
+  frequency?: {
+    type?: string | null,
+    value?: number | null
+  } | null,
+  isBackInStock?: boolean | null,
+  isPersonalisedTargeting?: boolean | null,
+  location?: {
+    excludes?: {
+      code?: string | null,
+      name?: string | null,
+      states?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null,
+    includes?: {
+      code?: string | null,
+      name?: string | null,
+      states?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  scheduling?: {
+    endsAt?: string | null,
+    startsAt?: string | null
+  } | null,
+  segments?: {
+    excludes?: string[] | null,
+    includes?: string[] | null
+  } | null,
+  source?: {
+    excludes?: string[] | null,
+    includes?: string[] | null
+  } | null,
+  url?: {
+    excludes?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null,
+    includes?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  utm?: {
+    includes?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

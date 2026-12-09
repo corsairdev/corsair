@@ -1,0 +1,902 @@
+---
+title: "ConfigCat API: Setting Values"
+sidebarTitle: "Setting Values"
+description: "ConfigCat API reference for Setting Values: 5 `configcat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ConfigCat API reference](/plugins/configcat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settingValues.get`
+
+Returns a flag's value and targeting rules in one environment (configs on evaluation version v1).
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settingValues.get({ environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7', settingId: 482193 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
+| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
+| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
+| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
+| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
+| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `rolloutRules` | `object[] \| null` | No | The targeting rule collection. |
+| `rolloutPercentageItems` | `object[] \| null` | No | The percentage rule collection. |
+| `value` | `boolean \| string \| number \| null` | No | The value to serve. It must respect the setting type. In some generated clients for strictly typed languages you may use double/float properties to handle integer values. |
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `readOnly` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setting full type">
+
+```text
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  order?: number | null,
+  createdAt?: string | null | null,
+  creatorEmail?: string | null | null,
+  creatorFullName?: string | null | null,
+  isWatching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrationLinks full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null | null,
+  integrationLinkType?: string | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settingTags full type">
+
+```text
+{
+  settingTagId?: number | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rolloutRules full type">
+
+```text
+{
+  comparisonAttribute?: string | null | null,
+  comparator?: string | null | null,
+  comparisonValue?: string | null | null,
+  value?: boolean | string | number | null,
+  segmentComparator?: string | null | null,
+  segmentId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rolloutPercentageItems full type">
+
+```text
+{
+  percentage?: number | null,
+  value?: boolean | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```text
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`settingValues.list`
+
+Returns the values and targeting rules of every flag in a config, in one environment (configs on evaluation version v1).
+
+**Risk:** `read`
+
+```ts
+await corsair.configcat.api.settingValues.list({ configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6', environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | — |
+| `settingValues` | `object[] \| null` | No | — |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settingValues full type">
+
+```text
+{
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  rolloutRules?: {
+    comparisonAttribute?: string | null | null,
+    comparator?: string | null | null,
+    comparisonValue?: string | null | null,
+    value?: boolean | string | number | null,
+    segmentComparator?: string | null | null,
+    segmentId?: string | null | null
+  }[] | null,
+  rolloutPercentageItems?: {
+    percentage?: number | null,
+    value?: boolean | string | number | null
+  }[] | null,
+  value?: boolean | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```text
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`settingValues.replace`
+
+Replaces a flag's value and targeting rules in one environment (configs on evaluation version v1). Live SDKs serve the new value. Optional reason is the change note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingValues.replace({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	value: true,
+	rolloutRules: [],
+	rolloutPercentageItems: [],
+	reason: 'Turn on for the 2.4 release',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `rolloutRules` | `object[]` | No | The targeting rule collection. |
+| `rolloutPercentageItems` | `object[]` | No | The percentage rule collection. |
+| `value` | `boolean \| string \| number` | Yes | The value to serve. It must respect the setting type. In some generated clients for strictly typed languages you may use double/float properties to handle integer values. |
+
+<AccordionGroup>
+<Accordion title="rolloutRules full type">
+
+```text
+{
+  comparisonAttribute?: string | null,
+  comparator?: isOneOf | isNotOneOf | contains | doesNotContain | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | null,
+  comparisonValue?: string | null,
+  value: boolean | string | number,
+  segmentComparator?: isIn | isNotIn | null,
+  segmentId?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="rolloutPercentageItems full type">
+
+```text
+{
+  percentage: number,
+  value: boolean | string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setting` | `object \| null` | No | Metadata of a Feature Flag or Setting. |
+| `updatedAt` | `string \| null \| null` | No | The last updated date and time when the Feature Flag or Setting. |
+| `lastUpdaterUserEmail` | `string \| null \| null` | No | The email of the user who last updated the Feature Flag or Setting. |
+| `lastUpdaterUserFullName` | `string \| null \| null` | No | The name of the user who last updated the Feature Flag or Setting. |
+| `integrationLinks` | `object[] \| null` | No | The integration links attached to the Feature Flag or Setting. |
+| `settingTags` | `object[] \| null` | No | The tags attached to the Feature Flag or Setting. |
+| `rolloutRules` | `object[] \| null` | No | The targeting rule collection. |
+| `rolloutPercentageItems` | `object[] \| null` | No | The percentage rule collection. |
+| `value` | `boolean \| string \| number \| null` | No | The value to serve. It must respect the setting type. In some generated clients for strictly typed languages you may use double/float properties to handle integer values. |
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+| `readOnly` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="setting full type">
+
+```text
+{
+  settingId?: number | null,
+  key?: string | null,
+  name?: string | null,
+  hint?: string | null | null,
+  settingType?: string | null,
+  isJson?: boolean | null,
+  order?: number | null,
+  createdAt?: string | null | null,
+  creatorEmail?: string | null | null,
+  creatorFullName?: string | null | null,
+  isWatching?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="integrationLinks full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null | null,
+  integrationLinkType?: string | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settingTags full type">
+
+```text
+{
+  settingTagId?: number | null,
+  tagId?: number | null,
+  name?: string | null,
+  color?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rolloutRules full type">
+
+```text
+{
+  comparisonAttribute?: string | null | null,
+  comparator?: string | null | null,
+  comparisonValue?: string | null | null,
+  value?: boolean | string | number | null,
+  segmentComparator?: string | null | null,
+  segmentId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rolloutPercentageItems full type">
+
+```text
+{
+  percentage?: number | null,
+  value?: boolean | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```text
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMany
+
+`settingValues.replaceMany`
+
+Replaces the values of several flags in a config, in one environment (configs on evaluation version v1). Live SDKs serve the new values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingValues.replaceMany({
+	configId: '2d3e4f5a-6b7c-4d8e-9fa0-b1c2d3e4f5a6',
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	reason: 'Turn on for the 2.4 release',
+	settingValues: [{
+		settingId: 482193,
+		value: true,
+		rolloutRules: [],
+		rolloutPercentageItems: [],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configId` | `string` | Yes | The identifier of the Config. |
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `settingValues` | `object[]` | No | The values to update. |
+
+<AccordionGroup>
+<Accordion title="settingValues full type">
+
+```text
+{
+  rolloutRules?: {
+    comparisonAttribute?: string | null,
+    comparator?: isOneOf | isNotOneOf | contains | doesNotContain | semVerIsOneOf | semVerIsNotOneOf | semVerLess | semVerLessOrEquals | semVerGreater | semVerGreaterOrEquals | numberEquals | numberDoesNotEqual | numberLess | numberLessOrEquals | numberGreater | numberGreaterOrEquals | sensitiveIsOneOf | sensitiveIsNotOneOf | null,
+    comparisonValue?: string | null,
+    value: boolean | string | number,
+    segmentComparator?: isIn | isNotIn | null,
+    segmentId?: string | null
+  }[],
+  rolloutPercentageItems?: {
+    percentage: number,
+    value: boolean | string | number
+  }[],
+  value: boolean | string | number,
+  settingId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | Details of the Config. |
+| `environment` | `object \| null` | No | Details of the Environment. |
+| `readOnly` | `boolean \| null` | No | — |
+| `settingValues` | `object[] \| null` | No | — |
+| `featureFlagLimitations` | `object \| null` | No | Subscription limitations regarding Feature flag or Setting values and targeting. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  configId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  order?: number | null,
+  migratedConfigId?: string | null | null,
+  evaluationVersion?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  product?: {
+    organization?: {
+      organizationId?: string | null,
+      name?: string | null
+    } | null,
+    productId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  environmentId?: string | null,
+  name?: string | null,
+  color?: string | null | null,
+  description?: string | null | null,
+  order?: number | null,
+  reasonRequired?: boolean | null,
+  approveRequired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settingValues full type">
+
+```text
+{
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  rolloutRules?: {
+    comparisonAttribute?: string | null | null,
+    comparator?: string | null | null,
+    comparisonValue?: string | null | null,
+    value?: boolean | string | number | null,
+    segmentComparator?: string | null | null,
+    segmentId?: string | null | null
+  }[] | null,
+  rolloutPercentageItems?: {
+    percentage?: number | null,
+    value?: boolean | string | number | null
+  }[] | null,
+  value?: boolean | string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="featureFlagLimitations full type">
+
+```text
+{
+  maxPercentageOptionCount?: number | null,
+  maxTargetingRuleCount?: number | null,
+  maxComparisonValueLength?: number | null,
+  maxComparisonValueListLength?: number | null,
+  maxComparisonValueListItemLength?: number | null,
+  maxStringFlagValueLength?: number | null,
+  maxConditionPerTargetingRuleCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`settingValues.update`
+
+Updates a flag's value and targeting rules in one environment with JSON Patch operations (configs on evaluation version v1). Live SDKs serve the new value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.configcat.api.settingValues.update({
+	environmentId: '3e4f5a6b-7c8d-4e9f-a0b1-c2d3e4f5a6b7',
+	settingId: 482193,
+	reason: 'Turn on for the 2.4 release',
+	operations: [{ op: 'replace', path: '/value', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentId` | `string` | Yes | The identifier of the Environment. |
+| `settingId` | `number` | Yes | The id of the Setting. |
+| `reason` | `string` | No | The reason note for the Audit Log if the Product's "Config changes require a reason" preference is turned on. |
+| `operations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  op: unknown | add | remove | replace | move | copy | test,
+  path: string,
+  from?: string | null,
+  value?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  setting?: {
+    settingId?: number | null,
+    key?: string | null,
+    name?: string | null,
+    hint?: string | null | null,
+    settingType?: string | null,
+    isJson?: boolean | null,
+    order?: number | null,
+    createdAt?: string | null | null,
+    creatorEmail?: string | null | null,
+    creatorFullName?: string | null | null,
+    isWatching?: boolean | null
+  } | null,
+  updatedAt?: string | null | null,
+  lastUpdaterUserEmail?: string | null | null,
+  lastUpdaterUserFullName?: string | null | null,
+  integrationLinks?: {
+    key?: string | null,
+    description?: string | null | null,
+    integrationLinkType?: string | null,
+    url?: string | null | null
+  }[] | null,
+  settingTags?: {
+    settingTagId?: number | null,
+    tagId?: number | null,
+    name?: string | null,
+    color?: string | null | null
+  }[] | null,
+  rolloutRules?: {
+    comparisonAttribute?: string | null | null,
+    comparator?: string | null | null,
+    comparisonValue?: string | null | null,
+    value?: boolean | string | number | null,
+    segmentComparator?: string | null | null,
+    segmentId?: string | null | null
+  }[] | null,
+  rolloutPercentageItems?: {
+    percentage?: number | null,
+    value?: boolean | string | number | null
+  }[] | null,
+  value?: boolean | string | number | null,
+  config?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    configId?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    order?: number | null,
+    migratedConfigId?: string | null | null,
+    evaluationVersion?: string | null
+  } | null,
+  environment?: {
+    product?: {
+      organization?: {
+        organizationId?: string | null,
+        name?: string | null
+      } | null,
+      productId?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      order?: number | null,
+      reasonRequired?: boolean | null,
+      approveRequired?: boolean | null
+    } | null,
+    environmentId?: string | null,
+    name?: string | null,
+    color?: string | null | null,
+    description?: string | null | null,
+    order?: number | null,
+    reasonRequired?: boolean | null,
+    approveRequired?: boolean | null
+  } | null,
+  featureFlagLimitations?: {
+    maxPercentageOptionCount?: number | null,
+    maxTargetingRuleCount?: number | null,
+    maxComparisonValueLength?: number | null,
+    maxComparisonValueListLength?: number | null,
+    maxComparisonValueListItemLength?: number | null,
+    maxStringFlagValueLength?: number | null,
+    maxConditionPerTargetingRuleCount?: number | null
+  } | null,
+  readOnly?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

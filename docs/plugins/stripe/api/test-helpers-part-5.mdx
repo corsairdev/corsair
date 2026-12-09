@@ -1,0 +1,2726 @@
+---
+title: "Stripe API: Test Helpers, part 5 of 5"
+sidebarTitle: "Test Helpers (5/5)"
+description: "Stripe API reference for Test Helpers, part 5 of 5: 20 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `testHelpers.terminal.readers.succeedInputCollection` to `testHelpers.treasury.receivedDebits.create`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## terminal.readers.succeedInputCollection
+
+`testHelpers.terminal.readers.succeedInputCollection`
+
+Simulate a successful input collection. Use this endpoint to trigger a successful input collection on a simulated reader.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.terminal.readers.succeedInputCollection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reader` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `skip_non_required_inputs` | `all \| none` | No | This parameter defines the skip behavior for input collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | The most recent action performed by the reader. |
+| `device_sw_version` | `string \| null \| null` | No | The current software version of the reader. |
+| `device_type` | `bbpos_chipper2x \| bbpos_wisepad3 \| bbpos_wisepos_e \| mobile_phone_reader \| simulated_stripe_s700 \| simulated_stripe_s710 \| simulated_stripe_t600 \| simulated_verifone_m425 \| simulated_verifone_p630 \| simulated_verifone_ux700 \| simulated_verifone_v660p \| simulated_wisepos_e \| stripe_m2 \| stripe_s700 \| stripe_s700_devkit \| stripe_s710 \| stripe_s710_devkit \| stripe_t600 \| stripe_t600_devkit \| verifone_P400 \| verifone_m425 \| verifone_p630 \| verifone_ux700 \| verifone_ux700_devkit \| verifone_v660p \| verifone_v660p_devkit \| string \| null` | No | Device type of the reader. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `ip_address` | `string \| null \| null` | No | The local IP address of the reader. |
+| `label` | `string \| null` | No | Custom label given to the reader for easier identification. |
+| `last_seen_at` | `number \| null \| null` | No | The last time this reader reported to Stripe backend. Timestamp is measured in milliseconds since the Unix epoch. Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `location` | `string \| object \| null` | No | The location identifier of the reader. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `terminal.reader \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `serial_number` | `string \| null` | No | Serial number of the reader. |
+| `status` | `offline \| online \| string \| null \| null` | No | The networking status of the reader. This value is `null` for mobile readers. We do not recommend using this field in flows that may block taking payments. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  api_error?: {
+    advice_code?: string | null,
+    charge?: string | null,
+    code?: account_closed | account_country_invalid_address | account_error_country_change_requires_additional_steps | account_information_mismatch | account_invalid | account_number_invalid | account_token_required_for_v2_account | acss_debit_session_incomplete | action_blocked | alipay_upgrade_required | amount_too_large | amount_too_small | anomalous_money_movement_request | api_key_expired | application_fees_not_allowed | approval_required | authentication_failure | authentication_required | balance_insufficient | balance_invalid_parameter | bank_account_bad_routing_numbers | bank_account_declined | bank_account_exists | bank_account_restricted | bank_account_unusable | bank_account_unverified | bank_account_verification_failed | billing_invalid_mandate | bitcoin_upgrade_required | capability_not_active | capture_charge_authorization_expired | capture_unauthorized_payment | card_decline_rate_limit_exceeded | card_declined | cardholder_phone_number_required | charge_already_captured | charge_already_refunded | charge_disputed | charge_exceeds_source_limit | charge_exceeds_transaction_limit | charge_expired_for_capture | charge_invalid_parameter | charge_not_refundable | clearing_code_unsupported | country_code_invalid | country_unsupported | coupon_expired | customer_max_payment_methods | customer_max_subscriptions | customer_session_expired | customer_tax_location_invalid | debit_not_authorized | dispute_evidence_page_limit_exceeded | email_invalid | expired_card | expired_payment_method | failed_tax_calculation | financial_account_balance_does_not_support_currency | financial_account_capability_not_enabled | financial_account_capability_restricted | financial_connections_account_inactive | financial_connections_account_pending_account_numbers | financial_connections_account_unavailable_account_numbers | financial_connections_consent_locale_invalid | financial_connections_consent_locale_unsupported | financial_connections_no_successful_transaction_refresh | forwarding_api_inactive | forwarding_api_invalid_parameter | forwarding_api_retryable_upstream_error | forwarding_api_upstream_connection_error | forwarding_api_upstream_connection_timeout | forwarding_api_upstream_error | idempotency_key_in_use | inactive_api_operation_confirmation_required | incorrect_address | incorrect_cvc | incorrect_number | incorrect_postal_code | incorrect_zip | india_recurring_payment_mandate_canceled | instant_payouts_config_disabled | instant_payouts_currency_disabled | instant_payouts_limit_exceeded | instant_payouts_unsupported | insufficient_funds | intent_invalid_state | intent_verification_method_missing | invalid_canceled_subscription_fields | invalid_card_type | invalid_characters | invalid_charge_amount | invalid_cvc | invalid_expiry_month | invalid_expiry_year | invalid_mandate_reference_prefix_format | invalid_number | invalid_source_usage | invalid_tax_location | invoice_no_customer_line_items | invoice_no_payment_method_types | invoice_no_subscription_line_items | invoice_not_editable | invoice_on_behalf_of_not_editable | invoice_payment_intent_requires_action | invoice_upcoming_none | livemode_mismatch | lock_timeout | missing | no_account | not_allowed_on_standard_account | out_of_inventory | ownership_declaration_not_allowed | parameter_invalid_empty | parameter_invalid_integer | parameter_invalid_string_blank | parameter_invalid_string_empty | parameter_missing | parameter_unknown | parameters_exclusive | payment_evaluation_on_api_version_not_supported | payment_intent_action_required | payment_intent_authentication_failure | payment_intent_incompatible_payment_method | payment_intent_invalid_parameter | payment_intent_konbini_rejected_confirmation_number | payment_intent_mandate_invalid | payment_intent_payment_attempt_expired | payment_intent_payment_attempt_failed | payment_intent_rate_limit_exceeded | payment_intent_unexpected_state | payment_method_bank_account_already_verified | payment_method_bank_account_blocked | payment_method_billing_details_address_missing | payment_method_configuration_failures | payment_method_currency_mismatch | payment_method_customer_decline | payment_method_invalid_parameter | payment_method_invalid_parameter_testmode | payment_method_microdeposit_failed | payment_method_microdeposit_processing_error | payment_method_microdeposit_verification_amounts_invalid | payment_method_microdeposit_verification_amounts_mismatch | payment_method_microdeposit_verification_attempts_exceeded | payment_method_microdeposit_verification_descriptor_code_mismatch | payment_method_microdeposit_verification_timeout | payment_method_not_available | payment_method_provider_decline | payment_method_provider_timeout | payment_method_restricted | payment_method_unactivated | payment_method_unexpected_state | payment_method_unsupported_type | payout_reconciliation_not_ready | payouts_limit_exceeded | payouts_not_allowed | platform_account_required | platform_api_key_expired | postal_code_invalid | processing_error | product_inactive | progressive_onboarding_limit_exceeded | rate_limit | refer_to_customer | refund_disputed_payment | request_blocked | resource_already_exists | resource_missing | return_intent_already_processed | routing_number_invalid | secret_key_required | sepa_unsupported_account | service_period_coupon_with_metered_tiered_item_unsupported | setup_attempt_failed | setup_intent_authentication_failure | setup_intent_invalid_parameter | setup_intent_mandate_invalid | setup_intent_mobile_wallet_unsupported | setup_intent_setup_attempt_expired | setup_intent_unexpected_state | shipping_address_invalid | shipping_calculation_failed | siret_invalid | sku_inactive | smart_disputes_not_available | state_unsupported | status_transition_invalid | storer_capability_missing | storer_capability_not_active | stripe_tax_inactive | subscription_update_trial_after_billing_cycle_anchor | tax_id_invalid | tax_id_prohibited | taxes_calculation_failed | terminal_location_country_unsupported | terminal_reader_busy | terminal_reader_hardware_fault | terminal_reader_invalid_location_for_activation | terminal_reader_invalid_location_for_payment | terminal_reader_offline | terminal_reader_timeout | testmode_charges_only | three_d_secure_authentication_not_supported | three_d_secure_authentication_upstream_error | tls_version_unsupported | token_already_used | token_card_network_invalid | token_in_use | transfer_source_balance_parameters_mismatch | transfers_not_allowed | url_invalid | string | null,
+    decline_code?: string | null,
+    doc_url?: string | null,
+    message?: string | null,
+    network_advice_code?: string | null,
+    network_decline_code?: string | null,
+    param?: string | null,
+    payment_intent?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method_type?: string | null,
+    request_log_url?: string | null,
+    setup_intent?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    source?: {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: api_error | card_error | idempotency_error | invalid_request_error | string | null
+  } | null | null,
+  collect_inputs?: {
+    inputs?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  collect_payment_method?: {
+    collect_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  confirm_payment_intent?: {
+    confirm_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  print_content?: {
+    image?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: image | string | null
+  } | null,
+  process_payment_intent?: {
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    process_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  process_setup_intent?: {
+    generated_card?: string | null,
+    process_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  refund_payment?: {
+    amount?: number | null,
+    charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    metadata?: {
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reason?: duplicate | fraudulent | requested_by_customer | string | null,
+    refund?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    refund_application_fee?: boolean | null,
+    refund_payment_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reverse_transfer?: boolean | null
+  } | null,
+  set_reader_display?: {
+    cart?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    type?: cart | string | null
+  } | null,
+  status?: failed | in_progress | succeeded | string | null,
+  type?: collect_inputs | collect_payment_method | confirm_payment_intent | print_content | process_payment_intent | process_setup_intent | refund_payment | set_reader_display | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminal.readers.timeoutInputCollection
+
+`testHelpers.terminal.readers.timeoutInputCollection`
+
+Simulate an input collection timeout. Use this endpoint to complete an input collection with a timeout error on a simulated reader.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.terminal.readers.timeoutInputCollection({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reader` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `object \| null` | No | The most recent action performed by the reader. |
+| `device_sw_version` | `string \| null \| null` | No | The current software version of the reader. |
+| `device_type` | `bbpos_chipper2x \| bbpos_wisepad3 \| bbpos_wisepos_e \| mobile_phone_reader \| simulated_stripe_s700 \| simulated_stripe_s710 \| simulated_stripe_t600 \| simulated_verifone_m425 \| simulated_verifone_p630 \| simulated_verifone_ux700 \| simulated_verifone_v660p \| simulated_wisepos_e \| stripe_m2 \| stripe_s700 \| stripe_s700_devkit \| stripe_s710 \| stripe_s710_devkit \| stripe_t600 \| stripe_t600_devkit \| verifone_P400 \| verifone_m425 \| verifone_p630 \| verifone_ux700 \| verifone_ux700_devkit \| verifone_v660p \| verifone_v660p_devkit \| string \| null` | No | Device type of the reader. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `ip_address` | `string \| null \| null` | No | The local IP address of the reader. |
+| `label` | `string \| null` | No | Custom label given to the reader for easier identification. |
+| `last_seen_at` | `number \| null \| null` | No | The last time this reader reported to Stripe backend. Timestamp is measured in milliseconds since the Unix epoch. Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `location` | `string \| object \| null` | No | The location identifier of the reader. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `terminal.reader \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `serial_number` | `string \| null` | No | Serial number of the reader. |
+| `status` | `offline \| online \| string \| null \| null` | No | The networking status of the reader. This value is `null` for mobile readers. We do not recommend using this field in flows that may block taking payments. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  api_error?: {
+    advice_code?: string | null,
+    charge?: string | null,
+    code?: account_closed | account_country_invalid_address | account_error_country_change_requires_additional_steps | account_information_mismatch | account_invalid | account_number_invalid | account_token_required_for_v2_account | acss_debit_session_incomplete | action_blocked | alipay_upgrade_required | amount_too_large | amount_too_small | anomalous_money_movement_request | api_key_expired | application_fees_not_allowed | approval_required | authentication_failure | authentication_required | balance_insufficient | balance_invalid_parameter | bank_account_bad_routing_numbers | bank_account_declined | bank_account_exists | bank_account_restricted | bank_account_unusable | bank_account_unverified | bank_account_verification_failed | billing_invalid_mandate | bitcoin_upgrade_required | capability_not_active | capture_charge_authorization_expired | capture_unauthorized_payment | card_decline_rate_limit_exceeded | card_declined | cardholder_phone_number_required | charge_already_captured | charge_already_refunded | charge_disputed | charge_exceeds_source_limit | charge_exceeds_transaction_limit | charge_expired_for_capture | charge_invalid_parameter | charge_not_refundable | clearing_code_unsupported | country_code_invalid | country_unsupported | coupon_expired | customer_max_payment_methods | customer_max_subscriptions | customer_session_expired | customer_tax_location_invalid | debit_not_authorized | dispute_evidence_page_limit_exceeded | email_invalid | expired_card | expired_payment_method | failed_tax_calculation | financial_account_balance_does_not_support_currency | financial_account_capability_not_enabled | financial_account_capability_restricted | financial_connections_account_inactive | financial_connections_account_pending_account_numbers | financial_connections_account_unavailable_account_numbers | financial_connections_consent_locale_invalid | financial_connections_consent_locale_unsupported | financial_connections_no_successful_transaction_refresh | forwarding_api_inactive | forwarding_api_invalid_parameter | forwarding_api_retryable_upstream_error | forwarding_api_upstream_connection_error | forwarding_api_upstream_connection_timeout | forwarding_api_upstream_error | idempotency_key_in_use | inactive_api_operation_confirmation_required | incorrect_address | incorrect_cvc | incorrect_number | incorrect_postal_code | incorrect_zip | india_recurring_payment_mandate_canceled | instant_payouts_config_disabled | instant_payouts_currency_disabled | instant_payouts_limit_exceeded | instant_payouts_unsupported | insufficient_funds | intent_invalid_state | intent_verification_method_missing | invalid_canceled_subscription_fields | invalid_card_type | invalid_characters | invalid_charge_amount | invalid_cvc | invalid_expiry_month | invalid_expiry_year | invalid_mandate_reference_prefix_format | invalid_number | invalid_source_usage | invalid_tax_location | invoice_no_customer_line_items | invoice_no_payment_method_types | invoice_no_subscription_line_items | invoice_not_editable | invoice_on_behalf_of_not_editable | invoice_payment_intent_requires_action | invoice_upcoming_none | livemode_mismatch | lock_timeout | missing | no_account | not_allowed_on_standard_account | out_of_inventory | ownership_declaration_not_allowed | parameter_invalid_empty | parameter_invalid_integer | parameter_invalid_string_blank | parameter_invalid_string_empty | parameter_missing | parameter_unknown | parameters_exclusive | payment_evaluation_on_api_version_not_supported | payment_intent_action_required | payment_intent_authentication_failure | payment_intent_incompatible_payment_method | payment_intent_invalid_parameter | payment_intent_konbini_rejected_confirmation_number | payment_intent_mandate_invalid | payment_intent_payment_attempt_expired | payment_intent_payment_attempt_failed | payment_intent_rate_limit_exceeded | payment_intent_unexpected_state | payment_method_bank_account_already_verified | payment_method_bank_account_blocked | payment_method_billing_details_address_missing | payment_method_configuration_failures | payment_method_currency_mismatch | payment_method_customer_decline | payment_method_invalid_parameter | payment_method_invalid_parameter_testmode | payment_method_microdeposit_failed | payment_method_microdeposit_processing_error | payment_method_microdeposit_verification_amounts_invalid | payment_method_microdeposit_verification_amounts_mismatch | payment_method_microdeposit_verification_attempts_exceeded | payment_method_microdeposit_verification_descriptor_code_mismatch | payment_method_microdeposit_verification_timeout | payment_method_not_available | payment_method_provider_decline | payment_method_provider_timeout | payment_method_restricted | payment_method_unactivated | payment_method_unexpected_state | payment_method_unsupported_type | payout_reconciliation_not_ready | payouts_limit_exceeded | payouts_not_allowed | platform_account_required | platform_api_key_expired | postal_code_invalid | processing_error | product_inactive | progressive_onboarding_limit_exceeded | rate_limit | refer_to_customer | refund_disputed_payment | request_blocked | resource_already_exists | resource_missing | return_intent_already_processed | routing_number_invalid | secret_key_required | sepa_unsupported_account | service_period_coupon_with_metered_tiered_item_unsupported | setup_attempt_failed | setup_intent_authentication_failure | setup_intent_invalid_parameter | setup_intent_mandate_invalid | setup_intent_mobile_wallet_unsupported | setup_intent_setup_attempt_expired | setup_intent_unexpected_state | shipping_address_invalid | shipping_calculation_failed | siret_invalid | sku_inactive | smart_disputes_not_available | state_unsupported | status_transition_invalid | storer_capability_missing | storer_capability_not_active | stripe_tax_inactive | subscription_update_trial_after_billing_cycle_anchor | tax_id_invalid | tax_id_prohibited | taxes_calculation_failed | terminal_location_country_unsupported | terminal_reader_busy | terminal_reader_hardware_fault | terminal_reader_invalid_location_for_activation | terminal_reader_invalid_location_for_payment | terminal_reader_offline | terminal_reader_timeout | testmode_charges_only | three_d_secure_authentication_not_supported | three_d_secure_authentication_upstream_error | tls_version_unsupported | token_already_used | token_card_network_invalid | token_in_use | transfer_source_balance_parameters_mismatch | transfers_not_allowed | url_invalid | string | null,
+    decline_code?: string | null,
+    doc_url?: string | null,
+    message?: string | null,
+    network_advice_code?: string | null,
+    network_decline_code?: string | null,
+    param?: string | null,
+    payment_intent?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method_type?: string | null,
+    request_log_url?: string | null,
+    setup_intent?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    source?: {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: api_error | card_error | idempotency_error | invalid_request_error | string | null
+  } | null | null,
+  collect_inputs?: {
+    inputs?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  collect_payment_method?: {
+    collect_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_method?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  confirm_payment_intent?: {
+    confirm_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  failure_code?: string | null | null,
+  failure_message?: string | null | null,
+  print_content?: {
+    image?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: image | string | null
+  } | null,
+  process_payment_intent?: {
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    process_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  process_setup_intent?: {
+    generated_card?: string | null,
+    process_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    setup_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  refund_payment?: {
+    amount?: number | null,
+    charge?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    metadata?: {
+    } | null,
+    payment_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reason?: duplicate | fraudulent | requested_by_customer | string | null,
+    refund?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    refund_application_fee?: boolean | null,
+    refund_payment_config?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reverse_transfer?: boolean | null
+  } | null,
+  set_reader_display?: {
+    cart?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    type?: cart | string | null
+  } | null,
+  status?: failed | in_progress | succeeded | string | null,
+  type?: collect_inputs | collect_payment_method | confirm_payment_intent | print_content | process_payment_intent | process_setup_intent | refund_payment | set_reader_display | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testClocks.advance
+
+`testHelpers.testClocks.advance`
+
+Advance a test clock. Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to Ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.testClocks.advance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `frozen_time` | `number` | Yes | The time to advance the test clock. Must be after the test clock's current frozen time. Cannot be more than two intervals in the future from the shortest subscription in this test clock. If there are no subscriptions in this test clock, it cannot be more than two years in the future. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deletes_after` | `number \| null` | No | Time at which this clock is scheduled to auto delete. |
+| `frozen_time` | `number \| null` | No | Time at which all objects belonging to this clock are frozen. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null \| null` | No | The custom name supplied at creation. |
+| `object` | `test_helpers.test_clock \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `advancing \| internal_failure \| ready \| string \| null` | No | The status of the Test Clock. |
+| `status_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  advancing?: {
+    target_frozen_time?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testClocks.create
+
+`testHelpers.testClocks.create`
+
+Create a test clock. Creates a new test clock that can be attached to new customers and quotes.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.testClocks.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer` | `string` | No | Existing customer this test clock will be attached to. Once attached, customers can't be removed from a test clock. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `frozen_time` | `number` | Yes | The initial frozen time for this test clock. |
+| `name` | `string` | No | The name for this test clock. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deletes_after` | `number \| null` | No | Time at which this clock is scheduled to auto delete. |
+| `frozen_time` | `number \| null` | No | Time at which all objects belonging to this clock are frozen. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null \| null` | No | The custom name supplied at creation. |
+| `object` | `test_helpers.test_clock \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `advancing \| internal_failure \| ready \| string \| null` | No | The status of the Test Clock. |
+| `status_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  advancing?: {
+    target_frozen_time?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testClocks.delete
+
+`testHelpers.testClocks.delete`
+
+Delete a test clock. Deletes a test clock.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.testClocks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_clock` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true \| null` | No | Always true for a deleted object |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `object` | `test_helpers.test_clock \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+
+
+---
+
+## testClocks.get
+
+`testHelpers.testClocks.get`
+
+Retrieve a test clock. Retrieves a test clock.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.testHelpers.testClocks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `test_clock` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `deletes_after` | `number \| null` | No | Time at which this clock is scheduled to auto delete. |
+| `frozen_time` | `number \| null` | No | Time at which all objects belonging to this clock are frozen. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null \| null` | No | The custom name supplied at creation. |
+| `object` | `test_helpers.test_clock \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `advancing \| internal_failure \| ready \| string \| null` | No | The status of the Test Clock. |
+| `status_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status_details full type">
+
+```text
+{
+  advancing?: {
+    target_frozen_time?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testClocks.list
+
+`testHelpers.testClocks.list`
+
+List all test clocks. Returns a list of your test clocks.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.testHelpers.testClocks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    created?: number | null,
+    deletes_after?: number | null,
+    frozen_time?: number | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    name?: string | null | null,
+    object?: test_helpers.test_clock | string | null,
+    status?: advancing | internal_failure | ready | string | null,
+    status_details?: {
+      advancing?: {
+        target_frozen_time?: number | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.inboundTransfers.fail
+
+`testHelpers.treasury.inboundTransfers.fail`
+
+Test helper: Fail an InboundTransfer. Transitions a test InboundTransfer to the failed status. The InboundTransfer must already be in the processing state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.inboundTransfers.fail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `failure_details` | `object` | No | Details about a failed InboundTransfer. |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | debit_not_authorized | incorrect_account_holder_address | incorrect_account_holder_name | incorrect_account_holder_tax_id | insufficient_funds | invalid_account_number | invalid_currency | no_account | other,
+  network_details?: {
+    ach?: {
+      return_code: string
+    },
+    type: ach
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the InboundTransfer is able to be canceled. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `failure_details` | `object \| null` | No | Details about this InboundTransfer's failure. Will be set when `status=failed` or `returned=true`. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that received the funds. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `linked_flows` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.inbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `origin_payment_method` | `string \| null \| null` | No | The origin payment method to be debited for an InboundTransfer. |
+| `origin_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an InboundTransfer. |
+| `returned` | `boolean \| null \| null` | No | Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state. |
+| `statement_descriptor` | `string \| null` | No | Statement descriptor shown when funds are debited from the source. Not all payment networks support `statement_descriptor`. |
+| `status` | `canceled \| failed \| processing \| succeeded \| string \| null` | No | Status of the InboundTransfer: `processing`, `succeeded`, `failed`, and `canceled`. An InboundTransfer is `processing` if it is created and pending. The status changes to `succeeded` once the funds have been "confirmed" and a `transaction` is created and posted. The status changes to `failed` if the transfer fails. |
+| `status_transitions` | `object \| null` | No | — |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | debit_not_authorized | incorrect_account_holder_address | incorrect_account_holder_name | incorrect_account_holder_tax_id | insufficient_funds | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="linked_flows full type">
+
+```text
+{
+  received_debit?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="origin_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  type?: us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  succeeded_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.inboundTransfers.returnInboundTransfer
+
+`testHelpers.treasury.inboundTransfers.returnInboundTransfer`
+
+Test helper: Return an InboundTransfer. Marks the test InboundTransfer object as returned and links the InboundTransfer to a ReceivedDebit. The InboundTransfer must already be in the succeeded state.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.inboundTransfers.returnInboundTransfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `failure_details` | `object` | No | Details about a returned InboundTransfer. |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | debit_not_authorized | incorrect_account_holder_address | incorrect_account_holder_name | incorrect_account_holder_tax_id | insufficient_funds | invalid_account_number | invalid_currency | no_account | other,
+  network_details?: {
+    ach?: {
+      return_code: string
+    },
+    type: ach
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the InboundTransfer is able to be canceled. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `failure_details` | `object \| null` | No | Details about this InboundTransfer's failure. Will be set when `status=failed` or `returned=true`. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that received the funds. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `linked_flows` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.inbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `origin_payment_method` | `string \| null \| null` | No | The origin payment method to be debited for an InboundTransfer. |
+| `origin_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an InboundTransfer. |
+| `returned` | `boolean \| null \| null` | No | Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state. |
+| `statement_descriptor` | `string \| null` | No | Statement descriptor shown when funds are debited from the source. Not all payment networks support `statement_descriptor`. |
+| `status` | `canceled \| failed \| processing \| succeeded \| string \| null` | No | Status of the InboundTransfer: `processing`, `succeeded`, `failed`, and `canceled`. An InboundTransfer is `processing` if it is created and pending. The status changes to `succeeded` once the funds have been "confirmed" and a `transaction` is created and posted. The status changes to `failed` if the transfer fails. |
+| `status_transitions` | `object \| null` | No | — |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | debit_not_authorized | incorrect_account_holder_address | incorrect_account_holder_name | incorrect_account_holder_tax_id | insufficient_funds | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="linked_flows full type">
+
+```text
+{
+  received_debit?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="origin_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  type?: us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  succeeded_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.inboundTransfers.succeed
+
+`testHelpers.treasury.inboundTransfers.succeed`
+
+Test helper: Succeed an InboundTransfer. Transitions a test InboundTransfer to the succeeded status. The InboundTransfer must already be in the processing state.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.inboundTransfers.succeed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the InboundTransfer is able to be canceled. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `failure_details` | `object \| null` | No | Details about this InboundTransfer's failure. Will be set when `status=failed` or `returned=true`. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that received the funds. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `linked_flows` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.inbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `origin_payment_method` | `string \| null \| null` | No | The origin payment method to be debited for an InboundTransfer. |
+| `origin_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an InboundTransfer. |
+| `returned` | `boolean \| null \| null` | No | Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state. |
+| `statement_descriptor` | `string \| null` | No | Statement descriptor shown when funds are debited from the source. Not all payment networks support `statement_descriptor`. |
+| `status` | `canceled \| failed \| processing \| succeeded \| string \| null` | No | Status of the InboundTransfer: `processing`, `succeeded`, `failed`, and `canceled`. An InboundTransfer is `processing` if it is created and pending. The status changes to `succeeded` once the funds have been "confirmed" and a `transaction` is created and posted. The status changes to `failed` if the transfer fails. |
+| `status_transitions` | `object \| null` | No | — |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="failure_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | debit_not_authorized | incorrect_account_holder_address | incorrect_account_holder_name | incorrect_account_holder_tax_id | insufficient_funds | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="linked_flows full type">
+
+```text
+{
+  received_debit?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="origin_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  type?: us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  succeeded_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundPayments.fail
+
+`testHelpers.treasury.outboundPayments.fail`
+
+Test helper: Fail an OutboundPayment. Transitions a test OutboundPayment to the failed status. The OutboundPayment must already be in the processing state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundPayments.fail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | ID of the [customer](https://docs.stripe.com/api/customers) to whom an OutboundPayment is sent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`. |
+| `destination_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an OutboundPayment. |
+| `end_user_details` | `object \| null` | No | Details about the end user. |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_payment \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundPayment. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer). |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_user_details full type">
+
+```text
+{
+  ip_address?: string | null | null,
+  present?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundPayments.post
+
+`testHelpers.treasury.outboundPayments.post`
+
+Test helper: Post an OutboundPayment. Transitions a test OutboundPayment to the posted status. The OutboundPayment must already be in the processing state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundPayments.post({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | ID of the [customer](https://docs.stripe.com/api/customers) to whom an OutboundPayment is sent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`. |
+| `destination_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an OutboundPayment. |
+| `end_user_details` | `object \| null` | No | Details about the end user. |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_payment \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundPayment. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer). |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_user_details full type">
+
+```text
+{
+  ip_address?: string | null | null,
+  present?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundPayments.returnOutboundPayment
+
+`testHelpers.treasury.outboundPayments.returnOutboundPayment`
+
+Test helper: Return an OutboundPayment. Transitions a test OutboundPayment to the returned status. The OutboundPayment must already be in the posted state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundPayments.returnOutboundPayment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `returned_details` | `object` | No | Optional hash to set the return code. |
+
+<AccordionGroup>
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | ID of the [customer](https://docs.stripe.com/api/customers) to whom an OutboundPayment is sent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`. |
+| `destination_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an OutboundPayment. |
+| `end_user_details` | `object \| null` | No | Details about the end user. |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_payment \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundPayment. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer). |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_user_details full type">
+
+```text
+{
+  ip_address?: string | null | null,
+  present?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundPayments.update
+
+`testHelpers.treasury.outboundPayments.update`
+
+Test helper: Update an OutboundPayment. Updates a test OutboundPayment with tracking details. The OutboundPayment must not be cancelable, and can’t be in the canceled or failed states.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundPayments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `tracking_details` | `object` | Yes | Details about network-specific tracking information. |
+
+<AccordionGroup>
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id: string
+  },
+  type: ach | us_domestic_wire,
+  us_domestic_wire?: {
+    chips?: string,
+    imad?: string,
+    omad?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| null \| null` | No | ID of the [customer](https://docs.stripe.com/api/customers) to whom an OutboundPayment is sent. |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`. |
+| `destination_payment_method_details` | `object \| null` | No | Details about the PaymentMethod for an OutboundPayment. |
+| `end_user_details` | `object \| null` | No | Details about the end user. |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_payment \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundPayment. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer). |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end_user_details full type">
+
+```text
+{
+  ip_address?: string | null | null,
+  present?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundTransfers.fail
+
+`testHelpers.treasury.outboundTransfers.fail`
+
+Test helper: Fail an OutboundTransfer. Transitions a test OutboundTransfer to the failed status. The OutboundTransfer must already be in the processing state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundTransfers.fail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outbound_transfer` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod used as the payment instrument for an OutboundTransfer. |
+| `destination_payment_method_details` | `object \| null` | No | — |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundTransfer. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | Information about the OutboundTransfer to be sent to the recipient account. |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundTransfer: `processing`, `failed`, `canceled`, `posted`, `returned`. An OutboundTransfer is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundTransfer has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundTransfer fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundTransfers.post
+
+`testHelpers.treasury.outboundTransfers.post`
+
+Test helper: Post an OutboundTransfer. Transitions a test OutboundTransfer to the posted status. The OutboundTransfer must already be in the processing state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundTransfers.post({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outbound_transfer` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod used as the payment instrument for an OutboundTransfer. |
+| `destination_payment_method_details` | `object \| null` | No | — |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundTransfer. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | Information about the OutboundTransfer to be sent to the recipient account. |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundTransfer: `processing`, `failed`, `canceled`, `posted`, `returned`. An OutboundTransfer is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundTransfer has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundTransfer fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundTransfers.returnOutboundTransfer
+
+`testHelpers.treasury.outboundTransfers.returnOutboundTransfer`
+
+Test helper: Return an OutboundTransfer. Transitions a test OutboundTransfer to the returned status. The OutboundTransfer must already be in the posted state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundTransfers.returnOutboundTransfer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outbound_transfer` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `returned_details` | `object` | No | Details about a returned OutboundTransfer. |
+
+<AccordionGroup>
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod used as the payment instrument for an OutboundTransfer. |
+| `destination_payment_method_details` | `object \| null` | No | — |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundTransfer. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | Information about the OutboundTransfer to be sent to the recipient account. |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundTransfer: `processing`, `failed`, `canceled`, `posted`, `returned`. An OutboundTransfer is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundTransfer has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundTransfer fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.outboundTransfers.update
+
+`testHelpers.treasury.outboundTransfers.update`
+
+Test helper: Update an OutboundTransfer. Updates a test OutboundTransfer with tracking details. The OutboundTransfer must not be cancelable, and can’t be in the canceled or failed states.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.outboundTransfers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outbound_transfer` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `tracking_details` | `object` | Yes | Details about network-specific tracking information. |
+
+<AccordionGroup>
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id: string
+  },
+  type: ach | us_domestic_wire,
+  us_domestic_wire?: {
+    chips?: string,
+    imad?: string,
+    omad?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `cancelable` | `boolean \| null` | No | Returns `true` if the object can be canceled, and `false` otherwise. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `destination_payment_method` | `string \| null \| null` | No | The PaymentMethod used as the payment instrument for an OutboundTransfer. |
+| `destination_payment_method_details` | `object \| null` | No | — |
+| `expected_arrival_date` | `number \| null` | No | The date when funds are expected to arrive in the destination account. |
+| `financial_account` | `string \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `treasury.outbound_transfer \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `returned_details` | `object \| null` | No | Details about a returned OutboundTransfer. Only set when the status is `returned`. |
+| `statement_descriptor` | `string \| null` | No | Information about the OutboundTransfer to be sent to the recipient account. |
+| `status` | `canceled \| failed \| posted \| processing \| returned \| string \| null` | No | Current status of the OutboundTransfer: `processing`, `failed`, `canceled`, `posted`, `returned`. An OutboundTransfer is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundTransfer has been "confirmed" and funds have left the account, or to `failed` or `canceled`. If an OutboundTransfer fails to arrive at its destination, its status will change to `returned`. |
+| `status_transitions` | `object \| null` | No | — |
+| `tracking_details` | `object \| null` | No | Details about network-specific tracking information if available. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="destination_payment_method_details full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  type?: financial_account | us_bank_account | string | null,
+  us_bank_account?: {
+    account_holder_type?: company | individual | string | null | null,
+    account_type?: checking | savings | string | null | null,
+    bank_name?: string | null | null,
+    fingerprint?: string | null | null,
+    last4?: string | null | null,
+    mandate?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    network?: ach | us_domestic_wire | string | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="returned_details full type">
+
+```text
+{
+  code?: account_closed | account_frozen | bank_account_restricted | bank_ownership_changed | declined | incorrect_account_holder_name | invalid_account_number | invalid_currency | no_account | other | string | null,
+  network_details?: {
+    ach?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  transaction?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_transitions full type">
+
+```text
+{
+  canceled_at?: number | null | null,
+  failed_at?: number | null | null,
+  posted_at?: number | null | null,
+  returned_at?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_details full type">
+
+```text
+{
+  ach?: {
+    trace_id?: string | null
+  } | null,
+  type?: ach | us_domestic_wire | string | null,
+  us_domestic_wire?: {
+    chips?: string | null | null,
+    imad?: string | null | null,
+    omad?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.receivedCredits.create
+
+`testHelpers.treasury.receivedCredits.create`
+
+Test helper: Create a ReceivedCredit. Simulates a test ReceivedCredit initiated by a third party. In live mode, you can’t directly create ReceivedCredit objects initiated by third parties.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.receivedCredits.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | Amount (in cents) to be transferred. |
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `financial_account` | `string` | Yes | The FinancialAccount to send funds to. |
+| `initiating_payment_method_details` | `object` | No | Initiating payment method details for the object. |
+| `network` | `ach \| rtp \| us_domestic_wire` | Yes | Specifies the network rails to be used. If not set, will default to the PaymentMethod's preferred network. See the [docs](https://docs.stripe.com/treasury/money-movement/timelines) to learn more about money movement timelines for each network type. |
+
+<AccordionGroup>
+<Accordion title="initiating_payment_method_details full type">
+
+```text
+{
+  type: us_bank_account,
+  us_bank_account?: {
+    account_holder_name?: string,
+    account_number?: string,
+    routing_number?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `failure_code` | `account_closed \| account_frozen \| international_transaction \| other \| string \| null \| null` | No | Reason for the failure. A ReceivedCredit might fail because the receiving FinancialAccount is closed or frozen. |
+| `financial_account` | `string \| null \| null` | No | The FinancialAccount that received the funds. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `initiating_payment_method_details` | `object \| null` | No | — |
+| `linked_flows` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `network` | `ach \| card \| rtp \| stripe \| us_domestic_wire \| string \| null` | No | The rails used to send the funds. |
+| `object` | `treasury.received_credit \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `reversal_details` | `object \| null` | No | Details describing when a ReceivedCredit may be reversed. |
+| `status` | `failed \| succeeded \| string \| null` | No | Status of the ReceivedCredit. ReceivedCredits are created either `succeeded` (approved) or `failed` (declined). If a ReceivedCredit is declined, the failure reason can be found in the `failure_code` field. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="initiating_payment_method_details full type">
+
+```text
+{
+  balance?: payments | string | null,
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  issuing_card?: string | null,
+  type?: balance | financial_account | issuing_card | stripe | us_bank_account | string | null,
+  us_bank_account?: {
+    bank_name?: string | null | null,
+    last4?: string | null | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_flows full type">
+
+```text
+{
+  credit_reversal?: string | null | null,
+  issuing_authorization?: string | null | null,
+  issuing_transaction?: string | null | null,
+  source_flow?: string | null | null,
+  source_flow_details?: {
+    credit_reversal?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    outbound_payment?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    outbound_transfer?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    payout?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: credit_reversal | other | outbound_payment | outbound_transfer | payout | string | null
+  } | null | null,
+  source_flow_type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reversal_details full type">
+
+```text
+{
+  deadline?: number | null | null,
+  restricted_reason?: already_reversed | deadline_passed | network_restricted | other | source_flow_restricted | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## treasury.receivedDebits.create
+
+`testHelpers.treasury.receivedDebits.create`
+
+Test helper: Create a ReceivedDebit. Simulates a test ReceivedDebit initiated by a third party. In live mode, you can’t directly create ReceivedDebit objects initiated by third parties.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.testHelpers.treasury.receivedDebits.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | Amount (in cents) to be transferred. |
+| `currency` | `string` | Yes | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `financial_account` | `string` | Yes | The FinancialAccount to pull funds from. |
+| `initiating_payment_method_details` | `object` | No | Initiating payment method details for the object. |
+| `network` | `ach` | Yes | Specifies the network rails to be used. If not set, will default to the PaymentMethod's preferred network. See the [docs](https://docs.stripe.com/treasury/money-movement/timelines) to learn more about money movement timelines for each network type. |
+
+<AccordionGroup>
+<Accordion title="initiating_payment_method_details full type">
+
+```text
+{
+  type: us_bank_account,
+  us_bank_account?: {
+    account_holder_name?: string,
+    account_number?: string,
+    routing_number?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Amount (in cents) transferred. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `description` | `string \| null` | No | An arbitrary string attached to the object. Often useful for displaying to users. |
+| `failure_code` | `account_closed \| account_frozen \| insufficient_funds \| international_transaction \| other \| string \| null \| null` | No | Reason for the failure. A ReceivedDebit might fail because the FinancialAccount doesn't have sufficient funds, is closed, or is frozen. |
+| `financial_account` | `string \| null \| null` | No | The FinancialAccount that funds were pulled from. |
+| `hosted_regulatory_receipt_url` | `string \| null \| null` | No | A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `initiating_payment_method_details` | `object \| null` | No | — |
+| `linked_flows` | `object \| null` | No | — |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `network` | `ach \| card \| stripe \| string \| null` | No | The network used for the ReceivedDebit. |
+| `object` | `treasury.received_debit \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `reversal_details` | `object \| null` | No | Details describing when a ReceivedDebit might be reversed. |
+| `status` | `failed \| succeeded \| string \| null` | No | Status of the ReceivedDebit. ReceivedDebits are created with a status of either `succeeded` (approved) or `failed` (declined). The failure reason can be found under the `failure_code`. |
+| `transaction` | `string \| object \| null` | No | The Transaction associated with this object. |
+
+<AccordionGroup>
+<Accordion title="initiating_payment_method_details full type">
+
+```text
+{
+  balance?: payments | string | null,
+  billing_details?: {
+    address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    email?: string | null | null,
+    name?: string | null | null
+  } | null,
+  financial_account?: {
+    id?: string | null,
+    network?: stripe | string | null
+  } | null,
+  issuing_card?: string | null,
+  type?: balance | financial_account | issuing_card | stripe | us_bank_account | string | null,
+  us_bank_account?: {
+    bank_name?: string | null | null,
+    last4?: string | null | null,
+    routing_number?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linked_flows full type">
+
+```text
+{
+  debit_reversal?: string | null | null,
+  inbound_transfer?: string | null | null,
+  issuing_authorization?: string | null | null,
+  issuing_transaction?: string | null | null,
+  payout?: string | null | null,
+  topup?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reversal_details full type">
+
+```text
+{
+  deadline?: number | null | null,
+  restricted_reason?: already_reversed | deadline_passed | network_restricted | other | source_flow_restricted | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

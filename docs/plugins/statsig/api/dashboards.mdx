@@ -1,0 +1,4656 @@
+---
+title: "Statsig API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Statsig API reference for Dashboards: 9 `statsig.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Statsig API reference](/plugins/statsig/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dashboards.create`
+
+Create Dashboard (POST /console/v1/dashboards).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dashboards.create({ name: 'checkout_redesign' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `defaults` | `object \| null` | No | — |
+| `widgets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  date?: {
+    value: number,
+    unit: day | week | month
+  } | {
+    mode: chart_default
+  } | {
+    mode: since,
+    since_ms: number
+  } | {
+    mode: relative,
+    value: number,
+    unit: minute | hour | day
+  },
+  granularity?: auto | daily | weekly | monthly
+} | null
+```
+</Accordion>
+
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    type: text,
+    title: string,
+    content: string,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    color?: string | null,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: header,
+    title: string,
+    color?: string | null,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: timeseries,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      source?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      },
+      sources?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      }[],
+      aggregation: {
+        type: any,
+        property?: {
+          key: string,
+          column: any
+        }
+      },
+      unit_type?: string,
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz?: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | conversion-rate | conversions | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      },
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: drilldown,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      series: {
+        id?: string,
+        source: {
+          type: event,
+          event_name: string
+        } | {
+          type: metric,
+          metric_id: string
+        } | {
+          type: metric_source,
+          metric_source_id: string
+        } | {
+          type: exposure,
+          kind: experiment | gate | config | layer,
+          name: string
+        } | {
+          type: table_config,
+          table_config_id: string
+        },
+        definition?: {
+          events: {
+            event_name: string,
+            filters: {
+              property: {
+                key: string,
+                column: string,
+                metric_source_column?: string,
+                source?: {
+                  type: experiment | echidna_entity_property_source,
+                  experiment_name: string,
+                  rule_id?: string | null,
+                  is_holdout?: boolean | null
+                } | null
+              },
+              operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+              values?: string[],
+              label?: string
+            }[],
+            alias?: string,
+            is_first_time?: boolean,
+            metric_type?: string,
+            metric_source_id?: string,
+            event_name_column?: string | null,
+            analytics_config?: fact_table | single_event | multi_event
+          }[],
+          aggregation: {
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          uniques_window?: daily | weekly | monthly | default,
+          composite?: {
+            type: ratio,
+            numerator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            },
+            denominator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            }
+          },
+          null_handling?: skip | treat_as_zero
+        },
+        unit_type?: string,
+        filters?: {
+          property: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          },
+          operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+          values?: string[],
+          label?: string
+        }[],
+        group_bys?: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        }[],
+        alias?: string,
+        hidden?: boolean
+      }[],
+      formulas?: {
+        id?: string,
+        formula: string,
+        name?: string,
+        hidden?: boolean,
+        coalesce_nulls_as_zeroes?: boolean,
+        highlight_as?: error | warning
+      }[],
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: funnel,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      steps: (
+        {
+          event_name: string,
+          filters?: {
+            property: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+… 336 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dashboard_url?: string | null,
+  revision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Read Dashboard (GET /console/v1/dashboards/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dashboards.get({ id: '3Qx9L8w7m3aZ2N6pYcH5Tk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `view` | `legacy \| editable \| references` | No | — |
+| `widget_id` | `string` | No | — |
+| `revision` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  defaults?: {
+    date?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    granularity?: string | null
+  } | null,
+  widgets?: (
+    {
+      type?: string | null,
+      title?: string | null,
+      content?: string | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      color?: string | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null,
+      query?: {
+        source?: {
+          type?: string | null,
+          event_name?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: any | null
+            } | null,
+            operator?: any | null,
+            values?: string[] | null
+          }[] | null
+        } | null,
+        sources?: {
+          type?: string | null,
+          event_name?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: any | null
+            } | null,
+            operator?: any | null,
+            values?: string[] | null
+          }[] | null
+        }[] | null,
+        aggregation?: {
+          type?: any | null,
+          property?: {
+            key?: string | null,
+            column?: any | null
+          } | null
+        } | null,
+        unit_type?: string | null,
+        group_bys?: {
+          key?: string | null,
+          column?: any | null
+        }[] | null,
+        viz?: {
+          chart_type?: any | null
+        } | null
+      } | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null,
+      query?: {
+        steps?: {
+          event_name?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: any | null
+            } | null,
+            operator?: any | null,
+            values?: string[] | null
+          }[] | null
+        }[] | null,
+        unit_type?: string | null,
+        conversion_window?: {
+          value?: number | null,
+          unit?: string | null
+        } | null,
+        chart_type?: string | null,
+        group_bys?: {
+          key?: string | null,
+          column?: any | null
+        }[] | null,
+        cohorts?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      } | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null,
+      reason?: string | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null
+    }
+  )[] | null
+} | {
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  revision?: string | null,
+  defaults?: {
+    date?: {
+      value?: number | null,
+      unit?: string | null
+    } | {
+      mode?: string | null
+    } | {
+      mode?: string | null,
+      since_ms?: number | null
+    } | {
+      mode?: string | null,
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    granularity?: string | null
+  } | null,
+  widgets?: ((
+    {
+      type?: string | null,
+      title?: string | null,
+      content?: string | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null,
+      description?: string | null,
+      color?: string | null | null,
+      layout?: {
+        row?: number | null,
+        column?: number | null
+      } | null,
+      date_range?: {
+        start_ds?: string | null | null,
+        end_ds?: string | null | null,
+        start_offset_days?: number | null | null,
+        end_offset_days?: number | null | null
+      } | null | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      color?: string | null | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null,
+      description?: string | null,
+      layout?: {
+        row?: number | null,
+        column?: number | null
+      } | null,
+      date_range?: {
+        start_ds?: string | null | null,
+        end_ds?: string | null | null,
+        start_offset_days?: number | null | null,
+        end_offset_days?: number | null | null
+      } | null | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null | null,
+      query?: {
+        source?: {
+          type?: string | null,
+          event_name?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: any | null
+            } | null,
+            operator?: any | null,
+            values?: string[] | null
+          }[] | null
+        } | null,
+        sources?: {
+          type?: string | null,
+          event_name?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: any | null
+            } | null,
+            operator?: any | null,
+            values?: string[] | null
+          }[] | null
+        }[] | null,
+        aggregation?: {
+          type?: any | null,
+          property?: {
+            key?: string | null,
+            column?: any | null
+          } | null
+        } | null,
+        unit_type?: string | null,
+        group_bys?: {
+          key?: string | null,
+          column?: string | null,
+          metric_source_column?: string | null,
+          source?: {
+            type?: string | null,
+            experiment_name?: string | null,
+            rule_id?: string | null | null,
+            is_holdout?: boolean | null | null
+          } | null | null
+        }[] | null,
+        viz?: {
+          chart_type?: string | null,
+          date?: {
+            type?: string | null,
+            window_size?: number | null,
+            offset_days?: number | null,
+            label?: string | null
+          } | {
+            type?: string | null,
+            start_ms?: number | null,
+            end_ms?: number | null,
+            label?: string | null,
+            excluded_dates_ms?: number[] | null,
+            is_relative_to_now?: boolean | null
+          } | null,
+          time_range?: {
+            start_ms?: number | null,
+            end_ms?: number | null,
+            label?: string | null,
+            is_relative_to_now?: boolean | null
+          } | null,
+          granularity?: string | null,
+          time_comparison?: number | null,
+          time_comparison_hours?: number | null,
+          rollup_type?: string | null,
+          rollup_days?: number | null,
+          y_axis_type?: string | null,
+          cum_sum_rollup?: string | null,
+          single_value_type?: string | null,
+          usage_interval_number_of_days?: number | null,
+          show_delta_comparison_view?: boolean | null,
+          is_time_comparison_last_period?: boolean | null,
+          show_grouped_percentage_breakdown?: boolean | null,
+          chart_view?: string | null,
+          show_percent_difference_compare_option?: boolean | null,
+          use_widget_granularity_in_dashboard?: boolean | null
+        } | null,
+        filters?: {
+          property?: {
+            key?: string | null,
+            column?: string | null,
+            metric_source_column?: string | null,
+            source?: {
+              type?: string | null,
+              experiment_name?: string | null,
+              rule_id?: string | null | null,
+              is_holdout?: boolean | null | null
+            } | null | null
+          } | null,
+          operator?: string | null,
+          values?: string[] | null,
+          label?: string | null
+        }[] | null,
+        cohorts?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            unit_type?: string | null,
+            events?: {
+              event?: {
+                event_name?: string | null,
+                filters?: {
+                  property?: {
+                    key?: string | null,
+                    column?: string | null,
+                    metric_source_column?: string | null,
+                    source?: {
+                      type?: string | null,
+                      experiment_name?: string | null,
+                      rule_id?: string | null | null,
+                      is_holdout?: boolean | null | null
+                    } | null | null
+                  } | null,
+                  operator?: string | null,
+                  values?: string[] | null,
+                  label?: string | null
+                }[] | null,
+                alias?: string | null,
+                is_first_time?: boolean | null,
+                metric_type?: string | null,
+                metric_source_id?: string | null,
+                event_name_column?: string | null | null,
+                analytics_config?: string | null
+              } | null,
+              operator?: string | null,
+              threshold?: number | null,
+              date_range?: {
+                type?: string | null,
+                window_size?: number | null,
+                offset_days?: number | null,
+                label?: string | null
+              } | {
+                type?: string | null,
+                start_ms?: number | null,
+                end_ms?: number | null,
+                label?: string | null,
+                excluded_dates_ms?: number[] | null,
+                is_relative_to_now?: boolean | null
+              } | null
+            }[] | null,
+            any_event?: boolean | null,
+            is_verified?: boolean | null
+          } | {
+            id?: string | null
+          }
+        )[] | null,
+        options?: {
+          exposure_query_mode?: string | null,
+          group_by_limit?: number | null,
+          group_by_query_limit?: number | null,
+          separate_chart_per_metric?: boolean | null,
+          force_start_y_at_zero?: boolean | null,
+          include_annotations?: boolean | null,
+          show_all_annotations?: boolean | null,
+          annotation_filters?: {
+            filter_entity_type?: string[] | null,
+            filter_tag?: {
+              ids?: string[] | null,
+              operator?: string | null
+            } | null,
+            filter_target_app?: string[] | null,
+            filter_environment?: string[] | null,
+            filter_team?: string[] | null,
+            filter_creator?: string[] | null,
+            filter_gate_name?: string[] | null,
+            filter_dynamic_config_name?: string[] | null,
+            filter_experiment_name?: string[] | null
+          } | null,
+          sorting?: {
+            metric_metadata?: {
+              name?: string | null,
+              type?: string | null,
+              property?: {
+                key?: string | null,
+                column?: string | null,
+                metric_source_column?: string | null,
+                source?: {
+                  type?: string | null,
+                  experiment_name?: string | null,
+                  rule_id?: string | null | null,
+                  is_holdout?: boolean | null | null
+                } | null | null
+              } | null
+            } | null,
+            metric_symbol?: string | null,
+            sort_ascending?: boolean | null
+          } | null,
+          sampling_enabled?: boolean | null,
+          include_test_events?: boolean | null,
+          filter_bot_data?: boolean | null,
+          enable_id_resolution?: boolean | null,
+          is_precomputed_only?: boolean | null,
+          default_id_type?: string | null | null,
+          show_table_only?: boolean | null
+        } | null
+      } | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null,
+      layout?: {
+        row?: number | null,
+        column?: number | null
+      } | null,
+      date_range?: {
+        start_ds?: string | null | null,
+        end_ds?: string | null | null,
+        start_offset_days?: number | null | null,
+        end_offset_days?: number | null | null
+      } | null | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null | null,
+      query?: {
+        filters?: {
+          property?: {
+            key?: string | null,
+            column?: string | null,
+            metric_source_column?: string | null,
+            source?: {
+              type?: string | null,
+              experiment_name?: string | null,
+              rule_id?: string | null | null,
+              is_holdout?: boolean | null | null
+            } | null | null
+          } | null,
+          operator?: string | null,
+          values?: string[] | null,
+          label?: string | null
+        }[] | null,
+        cohorts?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            unit_type?: string | null,
+            events?: {
+              event?: {
+                event_name?: string | null,
+                filters?: {
+                  property?: {
+                    key?: string | null,
+                    column?: string | null,
+                    metric_source_column?: string | null,
+                    source?: {
+                      type?: string | null,
+                      experiment_name?: string | null,
+                      rule_id?: string | null | null,
+                      is_holdout?: boolean | null | null
+                    } | null | null
+                  } | null,
+                  operator?: string | null,
+                  values?: string[] | null,
+                  label?: string | null
+                }[] | null,
+                alias?: string | null,
+                is_first_time?: boolean | null,
+                metric_type?: string | null,
+                metric_source_id?: string | null,
+                event_name_column?: string | null | null,
+                analytics_config?: string | null
+              } | null,
+              operator?: string | null,
+              threshold?: number | null,
+              date_range?: {
+                type?: string | null,
+                window_size?: number | null,
+                offset_days?: number | null,
+                label?: string | null
+              } | {
+                type?: string | null,
+                start_ms?: number | null,
+                end_ms?: number | null,
+                label?: string | null,
+                excluded_dates_ms?: number[] | null,
+                is_relative_to_now?: boolean | null
+              } | null
+            }[] | null,
+            any_event?: boolean | null,
+            is_verified?: boolean | null
+          } | {
+            id?: string | null
+          }
+        )[] | null,
+        unit_type?: string | null,
+        options?: {
+          exposure_query_mode?: string | null,
+          group_by_limit?: number | null,
+          group_by_query_limit?: number | null,
+          separate_chart_per_metric?: boolean | null,
+          force_start_y_at_zero?: boolean | null,
+          include_annotations?: boolean | null,
+          show_all_annotations?: boolean | null,
+          annotation_filters?: {
+            filter_entity_type?: string[] | null,
+            filter_tag?: {
+              ids?: string[] | null,
+              operator?: string | null
+            } | null,
+            filter_target_app?: string[] | null,
+            filter_environment?: string[] | null,
+            filter_team?: string[] | null,
+            filter_creator?: string[] | null,
+            filter_gate_name?: string[] | null,
+            filter_dynamic_config_name?: string[] | null,
+            filter_experiment_name?: string[] | null
+          } | null,
+          sorting?: {
+            metric_metadata?: {
+              name?: string | null,
+              type?: string | null,
+              property?: {
+                key?: string | null,
+                column?: string | null,
+                metric_source_column?: string | null,
+                source?: {
+                  type?: string | null,
+                  experiment_name?: string | null,
+                  rule_id?: string | null | null,
+                  is_holdout?: boolean | null | null
+                } | null | null
+              } | null
+            } | null,
+            metric_symbol?: string | null,
+            sort_ascending?: boolean | null
+          } | null,
+          sampling_enabled?: boolean | null,
+          include_test_events?: boolean | null,
+          filter_bot_data?: boolean | null,
+          enable_id_resolution?: boolean | null,
+          is_precomputed_only?: boolean | null,
+          default_id_type?: string | null | null,
+          show_table_only?: boolean | null
+        } | null,
+        series?: {
+          id?: string | null,
+          source?: {
+            type?: string | null,
+            event_name?: string | null
+          } | {
+            type?: string | null,
+            metric_id?: string | null
+          } | {
+            type?: string | null,
+            metric_source_id?: string | null
+          } | {
+            type?: string | null,
+            kind?: string | null,
+            name?: string | null
+          } | {
+            type?: string | null,
+            table_config_id?: string | null
+          } | null,
+          definition?: {
+            events?: {
+              event_name?: string | null,
+              filters?: {
+                property?: {
+                  key?: string | null,
+                  column?: string | null,
+                  metric_source_column?: string | null,
+                  source?: {
+                    type?: string | null,
+                    experiment_name?: string | null,
+                    rule_id?: string | null | null,
+                    is_holdout?: boolean | null | null
+                  } | null | null
+                } | null,
+                operator?: string | null,
+                values?: string[] | null,
+                label?: string | null
+              }[] | null,
+              alias?: string | null,
+              is_first_time?: boolean | null,
+              metric_type?: string | null,
+              metric_source_id?: string | null,
+              event_name_column?: string | null | null,
+              analytics_config?: string | null
+            }[] | null,
+            aggregation?: {
+              type?: string | null,
+              property?: {
+                key?: string | null,
+                column?: string | null,
+                metric_source_column?: string | null,
+                source?: {
+                  type?: string | null,
+                  experiment_name?: string | null,
+                  rule_id?: string | null | null,
+                  is_holdout?: boolean | null | null
+                } | null | null
+              } | null
+            } | null,
+            uniques_window?: string | null,
+            composite?: {
+              type?: string | null,
+              numerator?: {
+                events?: {
+                  event_name?: string | null,
+                  filters?: {
+                    property?: {
+                      key?: string | null,
+                      column?: string | null,
+                      metric_source_column?: string | null,
+                      source?: {
+                        type?: string | null,
+                        experiment_name?: string | null,
+                        rule_id?: string | null | null,
+                        is_holdout?: boolean | null | null
+                      } | null | null
+                    } | null,
+                    operator?: string | null,
+                    values?: string[] | null,
+                    label?: string | null
+                  }[] | null,
+                  alias?: string | null,
+                  is_first_time?: boolean | null,
+                  metric_type?: string | null,
+                  metric_source_id?: string | null,
+                  event_name_column?: string | null | null,
+                  analytics_config?: string | null
+                }[] | null,
+                aggregation?: {
+                  type?: string | null,
+                  property?: {
+                    key?: string | null,
+                    column?: string | null,
+                    metric_source_column?: string | null,
+                    source?: {
+                      type?: string | null,
+                      experiment_name?: string | null,
+                      rule_id?: string | null | null,
+                      is_holdout?: boolean | null | null
+                    } | null | null
+                  } | null
+                } | null,
+                uniques_window?: string | null
+              } | null,
+              denominator?: {
+                events?: {
+                  event_name?: string | null,
+                  filters?: {
+                    property?: {
+                      key?: string | null,
+                      column?: string | null,
+                      metric_source_column?: string | null,
+                      source?: {
+                        type?: string | null,
+                        experiment_name?: string | null,
+                        rule_id?: string | null | null,
+                        is_holdout?: boolean | null | null
+                      } | null | null
+                    } | null,
+                    operator?: string | null,
+                    values?: string[] | null,
+                    label?: string | null
+                  }[] | null,
+                  alias?: string | null,
+                  is_first_time?: boolean | null,
+                  metric_type?: string | null,
+                  metric_source_id?: string | null,
+                  event_name_column?: string | null | null,
+                  analytics_config?: string | null
+                }[] | null,
+                aggregation?: {
+                  type?: string | null,
+                  property?: {
+                    key?: string | null,
+                    column?: string | null,
+                    metric_source_column?: string | null,
+                    source?: {
+                      type?: string | null,
+                      experiment_name?: string | null,
+                      rule_id?: string | null | null,
+                      is_holdout?: boolean | null | null
+                    } | null | null
+                  } | null
+                } | null,
+                uniques_window?: string | null
+              } | null
+            } | null,
+            null_handling?: string | null
+          } | null,
+          unit_type?: string | null,
+          filters?: {
+            property?: {
+              key?: string | null,
+              column?: string | null,
+              metric_source_column?: string | null,
+              source?: {
+                type?: string | null,
+                experiment_name?: string | null,
+                rule_id?: string | null | null,
+                is_holdout?: boolean | null | null
+              } | null | null
+            } | null,
+            operator?: string | null,
+            values?: string[] | null,
+            label?: string | null
+          }[] | null,
+          group_bys?: {
+            key?: string | null,
+            column?: string | null,
+            metric_source_column?: string | null,
+            source?: {
+              type?: string | null,
+              experiment_name?: string | null,
+              rule_id?: string | null | null,
+              is_holdout?: boolean | null | null
+            } | null | null
+          }[] | null,
+          alias?: string | null,
+          hidden?: boolean | null
+        }[] | null,
+        formulas?: {
+          id?: string | null,
+          formula?: string | null,
+          name?: string | null,
+          hidden?: boolean | null,
+          coalesce_nulls_as_zeroes?: boolean | null,
+          highlight_as?: string | null
+        }[] | null,
+        group_bys?: {
+          key?: string | null,
+          column?: string | null,
+          metric_source_column?: string | null,
+          source?: {
+            type?: string | null,
+            experiment_name?: string | null,
+            rule_id?: string | null | null,
+            is_holdout?: boolean | null | null
+          } | null | null
+        }[] | null,
+        viz?: {
+          chart_type?: string | null,
+          date?: {
+            type?: string | null,
+            window_size?: number | null,
+            offset_days?: number | null,
+            label?: string | null
+          } | {
+            type?: string | null,
+            start_ms?: number | null,
+            end_ms?: number | null,
+            label?: string | null,
+            excluded_dates_ms?: number[] | null,
+            is_relative_to_now?: boolean | null
+          } | null,
+          time_range?: {
+            start_ms?: number | null,
+            end_ms?: number | null,
+            label?: string | null,
+            is_relative_to_now?: boolean | null
+          } | null,
+          granularity?: string | null,
+          time_comparison?: number | null,
+          time_comparison_hours?: number | null,
+          rollup_type?: string | null,
+          rollup_days?: number | null,
+          y_axis_type?: string | null,
+          cum_sum_rollup?: string | null,
+          single_value_type?: string | null,
+          usage_interval_number_of_days?: number | null,
+          show_delta_comparison_view?: boolean | null,
+          is_time_comparison_last_period?: boolean | null,
+          show_grouped_percentage_breakdown?: boolean | null,
+          chart_view?: string | null,
+          show_percent_difference_compare_option?: boolean | null,
+          use_widget_granularity_in_dashboard?: boolean | null
+        } | null
+      } | null,
+      width?: number | null,
+      height?: number | null,
+      id?: string | null,
+      layout?: {
+        row?: number | null,
+        column?: number | null
+      } | null,
+      date_range?: {
+        start_ds?: string | null | null,
+        end_ds?: string | null | null,
+        start_offset_days?: number | null | null,
+        end_offset_days?: number | null | null
+      } | null | null
+    } | {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      color?: string | null | null,
+      query?: {
+        filters?: {
+          property?: {
+            key?: string | null,
+            column?: string | null,
+            metric_source_column?: string | null,
+            source?: {
+              type?: string | null,
+              experiment_name?: string | null,
+              rule_id?: string | null | null,
+              is_holdout?: boolean | null | null
+            } | null | null
+          } | null,
+          operator?: string | null,
+          values?: string[] | null,
+          label?: string | null
+        }[] | null,
+        cohorts?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            unit_type?: string | null,
+            events?: {
+              event?: {
+                event_name?: string | null,
+                filters?: {
+                  property?: {
+                    key?: string | null,
+                    column?: string | null,
+                    metric_source_column?: string | null,
+                    source?: {
+                      type?: string | null,
+                      experiment_name?: string | null,
+                      rule_id?: string | null | null,
+                      is_holdout?: boolean | null | null
+                    } | null | null
+                  } | null,
+                  operator?: string | null,
+                  values?: string[] | null,
+                  label?: string | null
+                }[] | null,
+                alias?: string | null,
+                is_first_time?: boolean | null,
+                metric_type?: string | null,
+                metric_source_id?: string | null,
+                event_name_column?: string | null | null,
+                analytics_config?: string | null
+              } | null,
+              operator?: string | null,
+              threshold?: number | null,
+              date_range?: {
+                type?: string | null,
+                window_size?: number | null,
+                offset_days?: number | null,
+                label?: string | null
+              } | {
+                type?: string | null,
+                start_ms?: number | null,
+                end_ms?: number | null,
+                label?: string | null,
+                excluded_dates_ms?: number[] | null,
+                is_relative_to_now?: boolean | null
+              } | null
+            }[] | null,
+            any_event?: boolean | null,
+            is_verified?: boolean | null
+          } | {
+            id?: string | null
+          }
+        )[] | null,
+        unit_type?: string | null,
+        options?: {
+          exposure_query_mode?: string | null,
+          group_by_limit?: number | null,
+          group_by_query_limit?: number | null,
+          separate_chart_per_metric?: boolean | null,
+          force_start_y_at_zero?: boolean | null,
+          include_annotations?: boolean | null,
+          show_all_annotations?: boolean | null,
+          annotation_filters?: {
+            filter_entity_type?: string[] | null,
+            filter_tag?: {
+              ids?: string[] | null,
+              operator?: string | null
+            } | null,
+            filter_target_app?: string[] | null,
+            filter_environment?: string[] | null,
+            filter_team?: string[] | null,
+            filter_creator?: string[] | null,
+… 418 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List Dashboards (GET /console/v1/dashboards).
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dashboards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string \| number` | No | Results per page |
+| `page` | `string \| number` | No | Page number |
+| `search` | `string` | No | Filter dashboards by name using a partial match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `pagination` | `object \| null` | No | Pagination metadata for checking if there is next page for example. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  itemsPerPage?: number | null,
+  pageNumber?: number | null,
+  nextPage?: string | null | null,
+  previousPage?: string | null | null,
+  totalItems?: number | null,
+  all?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  defaults?: {
+    date?: {
+      value?: number | null,
+      unit?: string | null
+    } | null,
+    granularity?: string | null
+  } | null,
+  created_time?: number | null,
+  modified_time?: number | null,
+  widget_count?: number | null,
+  is_verified?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Update Dashboard (PATCH /console/v1/dashboards/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dashboards.update({ id: 'checkout_redesign', revision: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `revision` | `string` | Yes | Include the `revision` returned by an editable or references read. Read the dashboard again after a revision conflict. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | Set an empty string to clear the dashboard description. |
+| `defaults` | `object \| null` | No | Update only the supplied defaults. Set `null` to reset to 30 days and daily granularity. |
+
+<AccordionGroup>
+<Accordion title="defaults full type">
+
+```text
+{
+  date?: {
+    value: number,
+    unit: day | week | month
+  } | {
+    mode: chart_default
+  } | {
+    mode: since,
+    since_ms: number
+  } | {
+    mode: relative,
+    value: number,
+    unit: minute | hour | day
+  },
+  granularity?: auto | daily | weekly | monthly
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  revision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## widgets.create
+
+`dashboards.widgets.create`
+
+Add Widgets to Dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dashboards.widgets.create({
+	id: 'checkout_redesign',
+	widgets: [{ type: 'text', title: 'Checkout conversion', content: 'Measure the new checkout flow.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `widgets` | `object[]` | Yes | — |
+| `revision` | `string` | No | Reject the append if this revision no longer matches the dashboard. |
+| `defaults` | `object \| null` | No | — |
+| `max_cols` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    type: text,
+    title: string,
+    content: string,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    color?: string | null,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: header,
+    title: string,
+    color?: string | null,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: timeseries,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      source?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      },
+      sources?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      }[],
+      aggregation: {
+        type: any,
+        property?: {
+          key: string,
+          column: any
+        }
+      },
+      unit_type?: string,
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz?: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | conversion-rate | conversions | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      },
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: drilldown,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      series: {
+        id?: string,
+        source: {
+          type: event,
+          event_name: string
+        } | {
+          type: metric,
+          metric_id: string
+        } | {
+          type: metric_source,
+          metric_source_id: string
+        } | {
+          type: exposure,
+          kind: experiment | gate | config | layer,
+          name: string
+        } | {
+          type: table_config,
+          table_config_id: string
+        },
+        definition?: {
+          events: {
+            event_name: string,
+            filters: {
+              property: {
+                key: string,
+                column: string,
+                metric_source_column?: string,
+                source?: {
+                  type: experiment | echidna_entity_property_source,
+                  experiment_name: string,
+                  rule_id?: string | null,
+                  is_holdout?: boolean | null
+                } | null
+              },
+              operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+              values?: string[],
+              label?: string
+            }[],
+            alias?: string,
+            is_first_time?: boolean,
+            metric_type?: string,
+            metric_source_id?: string,
+            event_name_column?: string | null,
+            analytics_config?: fact_table | single_event | multi_event
+          }[],
+          aggregation: {
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          uniques_window?: daily | weekly | monthly | default,
+          composite?: {
+            type: ratio,
+            numerator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            },
+            denominator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            }
+          },
+          null_handling?: skip | treat_as_zero
+        },
+        unit_type?: string,
+        filters?: {
+          property: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          },
+          operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+          values?: string[],
+          label?: string
+        }[],
+        group_bys?: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        }[],
+        alias?: string,
+        hidden?: boolean
+      }[],
+      formulas?: {
+        id?: string,
+        formula: string,
+        name?: string,
+        hidden?: boolean,
+        coalesce_nulls_as_zeroes?: boolean,
+        highlight_as?: error | warning
+      }[],
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: funnel,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      steps: (
+        {
+          event_name: string,
+          filters?: {
+            property: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+… 336 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  date?: {
+    value: number,
+    unit: day | week | month
+  } | {
+    mode: chart_default
+  } | {
+    mode: since,
+    since_ms: number
+  } | {
+    mode: relative,
+    value: number,
+    unit: minute | hour | day
+  },
+  granularity?: auto | daily | weekly | monthly
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids?: string[] | null,
+  revision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## widgets.delete
+
+`dashboards.widgets.delete`
+
+Delete Dashboard Widget.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.statsig.api.dashboards.widgets.delete({ id: 'checkout_redesign', widgetId: 'widget_01HXYZ', revision: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | dashboard id |
+| `widgetId` | `string` | Yes | widget id |
+| `revision` | `string` | Yes | Include the `revision` returned by an editable or references read. Read the dashboard again after a revision conflict. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  revision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## widgets.replace
+
+`dashboards.widgets.replace`
+
+Replace Widgets on Dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.statsig.api.dashboards.widgets.replace({
+	id: 'checkout_redesign',
+	revision: '1',
+	widgets: [{ type: 'text', title: 'Checkout conversion', content: 'Measure the new checkout flow.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id |
+| `revision` | `string` | Yes | Include the `revision` returned by an editable or references read. Read the dashboard again after a revision conflict. |
+| `widgets` | `object[]` | Yes | Provide the complete final list. Use `{ "id": "widget_id" }` to preserve a widget without resending its definition. |
+| `delete_widget_ids` | `string[]` | No | List exactly the existing widget IDs omitted from `widgets`. Omission alone never confirms deletion. |
+| `defaults` | `object \| null` | No | — |
+| `max_cols` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+(
+  {
+    type: text,
+    title: string,
+    content: string,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    color?: string | null,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: header,
+    title: string,
+    color?: string | null,
+    width?: number,
+    height?: number,
+    id?: string,
+    description?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: timeseries,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      source?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      },
+      sources?: {
+        type: event,
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: any
+          },
+          operator: any,
+          values?: string[]
+        }[]
+      }[],
+      aggregation: {
+        type: any,
+        property?: {
+          key: string,
+          column: any
+        }
+      },
+      unit_type?: string,
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz?: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | conversion-rate | conversions | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      },
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: drilldown,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      series: {
+        id?: string,
+        source: {
+          type: event,
+          event_name: string
+        } | {
+          type: metric,
+          metric_id: string
+        } | {
+          type: metric_source,
+          metric_source_id: string
+        } | {
+          type: exposure,
+          kind: experiment | gate | config | layer,
+          name: string
+        } | {
+          type: table_config,
+          table_config_id: string
+        },
+        definition?: {
+          events: {
+            event_name: string,
+            filters: {
+              property: {
+                key: string,
+                column: string,
+                metric_source_column?: string,
+                source?: {
+                  type: experiment | echidna_entity_property_source,
+                  experiment_name: string,
+                  rule_id?: string | null,
+                  is_holdout?: boolean | null
+                } | null
+              },
+              operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+              values?: string[],
+              label?: string
+            }[],
+            alias?: string,
+            is_first_time?: boolean,
+            metric_type?: string,
+            metric_source_id?: string,
+            event_name_column?: string | null,
+            analytics_config?: fact_table | single_event | multi_event
+          }[],
+          aggregation: {
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          uniques_window?: daily | weekly | monthly | default,
+          composite?: {
+            type: ratio,
+            numerator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            },
+            denominator: {
+              events: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              }[],
+              aggregation: {
+                type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+                property?: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                }
+              },
+              uniques_window?: daily | weekly | monthly | default
+            }
+          },
+          null_handling?: skip | treat_as_zero
+        },
+        unit_type?: string,
+        filters?: {
+          property: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          },
+          operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+          values?: string[],
+          label?: string
+        }[],
+        group_bys?: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        }[],
+        alias?: string,
+        hidden?: boolean
+      }[],
+      formulas?: {
+        id?: string,
+        formula: string,
+        name?: string,
+        hidden?: boolean,
+        coalesce_nulls_as_zeroes?: boolean,
+        highlight_as?: error | warning
+      }[],
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      viz: {
+        chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | table,
+        date?: {
+          type: relative,
+          window_size: number,
+          offset_days: number,
+          label: string
+        } | {
+          type: fixed,
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          excluded_dates_ms?: number[],
+          is_relative_to_now?: boolean
+        },
+        time_range?: {
+          start_ms: number,
+          end_ms: number,
+          label: string,
+          is_relative_to_now?: boolean
+        },
+        granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+        time_comparison?: number,
+        time_comparison_hours?: number,
+        rollup_type?: none | avg | sum | cumulative_sum,
+        rollup_days?: number,
+        y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+        cum_sum_rollup?: unique | all,
+        single_value_type?: latest | overall,
+        usage_interval_number_of_days?: number,
+        show_delta_comparison_view?: boolean,
+        is_time_comparison_last_period?: boolean,
+        show_grouped_percentage_breakdown?: boolean,
+        chart_view?: chart | legend | chart_legend,
+        show_percent_difference_compare_option?: boolean,
+        use_widget_granularity_in_dashboard?: boolean
+      }
+    },
+    width?: number,
+    height?: number,
+    id?: string,
+    layout?: {
+      row: number,
+      column: number
+    },
+    date_range?: {
+      start_ds?: string | null,
+      end_ds?: string | null,
+      start_offset_days?: number | null,
+      end_offset_days?: number | null
+    } | null
+  } | {
+    type: funnel,
+    title: string,
+    description?: string,
+    color?: string | null,
+    query: {
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      cohorts?: (
+        {
+          id?: string,
+          name: string,
+          unit_type: string,
+          events: (
+            {
+              event: {
+                event_name: string,
+                filters: {
+                  property: {
+                    key: string,
+                    column: string,
+                    metric_source_column?: string,
+                    source?: {
+                      type: experiment | echidna_entity_property_source,
+                      experiment_name: string,
+                      rule_id?: string | null,
+                      is_holdout?: boolean | null
+                    } | null
+                  },
+                  operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                  values?: string[],
+                  label?: string
+                }[],
+                alias?: string,
+                is_first_time?: boolean,
+                metric_type?: string,
+                metric_source_id?: string,
+                event_name_column?: string | null,
+                analytics_config?: fact_table | single_event | multi_event
+              },
+              operator:
+            > | < |>= | <= | =, threshold: number, date_range: {
+              type: relative,
+              window_size: number,
+              offset_days: number,
+              label: string
+            } | {
+              type: fixed,
+              start_ms: number,
+              end_ms: number,
+              label: string,
+              excluded_dates_ms?: number[],
+              is_relative_to_now?: boolean
+            }}
+          )[],
+          any_event?: boolean,
+          is_verified?: boolean
+        } | {
+          id: string
+        }
+      )[],
+      unit_type?: string,
+      options?: {
+        exposure_query_mode?: all | daily_first | first | fresh,
+        group_by_limit?: number,
+        group_by_query_limit?: number,
+        separate_chart_per_metric?: boolean,
+        force_start_y_at_zero?: boolean,
+        include_annotations?: boolean,
+        show_all_annotations?: boolean,
+        annotation_filters?: {
+          filter_entity_type?: string[],
+          filter_tag?: {
+            ids?: string[],
+            operator?: string
+          },
+          filter_target_app?: string[],
+          filter_environment?: string[],
+          filter_team?: string[],
+          filter_creator?: string[],
+          filter_gate_name?: string[],
+          filter_dynamic_config_name?: string[],
+          filter_experiment_name?: string[]
+        },
+        sorting?: {
+          metric_metadata?: {
+            name: string,
+            type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+            property?: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            }
+          },
+          metric_symbol?: string,
+          sort_ascending?: boolean
+        },
+        sampling_enabled?: boolean,
+        include_test_events?: boolean,
+        filter_bot_data?: boolean,
+        enable_id_resolution?: boolean,
+        is_precomputed_only?: boolean,
+        default_id_type?: string | null,
+        show_table_only?: boolean
+      },
+      steps: (
+        {
+          event_name: string,
+          filters?: {
+            property: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+… 360 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="defaults full type">
+
+```text
+{
+  date?: {
+    value: number,
+    unit: day | week | month
+  } | {
+    mode: chart_default
+  } | {
+    mode: since,
+    since_ms: number
+  } | {
+    mode: relative,
+    value: number,
+    unit: minute | hour | day
+  },
+  granularity?: auto | daily | weekly | monthly
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ids?: string[] | null,
+  revision?: string | null,
+  deleted_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## widgets.update
+
+`dashboards.widgets.update`
+
+Update Dashboard Widget.
+
+**Risk:** `write`
+
+```ts
+await corsair.statsig.api.dashboards.widgets.update({
+	id: 'checkout_redesign',
+	widgetId: 'widget_01HXYZ',
+	revision: '1',
+	widget: { type: 'text', title: 'Checkout conversion', content: 'Measure the new checkout flow.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | dashboard id |
+| `widgetId` | `string` | Yes | widget id |
+| `revision` | `string` | Yes | Include the `revision` returned by an editable or references read. Read the dashboard again after a revision conflict. |
+| `widget` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="widget full type">
+
+```text
+{
+  type: text,
+  title: string,
+  content: string,
+  width?: number,
+  height?: number,
+  id?: string,
+  description?: string,
+  color?: string | null,
+  layout?: {
+    row: number,
+    column: number
+  },
+  date_range?: {
+    start_ds?: string | null,
+    end_ds?: string | null,
+    start_offset_days?: number | null,
+    end_offset_days?: number | null
+  } | null
+} | {
+  type: header,
+  title: string,
+  color?: string | null,
+  width?: number,
+  height?: number,
+  id?: string,
+  description?: string,
+  layout?: {
+    row: number,
+    column: number
+  },
+  date_range?: {
+    start_ds?: string | null,
+    end_ds?: string | null,
+    start_offset_days?: number | null,
+    end_offset_days?: number | null
+  } | null
+} | {
+  type: timeseries,
+  title: string,
+  description?: string,
+  color?: string | null,
+  query: {
+    source?: {
+      type: event,
+      event_name: string,
+      filters?: {
+        property: {
+          key: string,
+          column: any
+        },
+        operator: any,
+        values?: string[]
+      }[]
+    },
+    sources?: {
+      type: event,
+      event_name: string,
+      filters?: {
+        property: {
+          key: string,
+          column: any
+        },
+        operator: any,
+        values?: string[]
+      }[]
+    }[],
+    aggregation: {
+      type: any,
+      property?: {
+        key: string,
+        column: any
+      }
+    },
+    unit_type?: string,
+    group_bys?: {
+      key: string,
+      column: string,
+      metric_source_column?: string,
+      source?: {
+        type: experiment | echidna_entity_property_source,
+        experiment_name: string,
+        rule_id?: string | null,
+        is_holdout?: boolean | null
+      } | null
+    }[],
+    viz?: {
+      chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | conversion-rate | conversions | table,
+      date?: {
+        type: relative,
+        window_size: number,
+        offset_days: number,
+        label: string
+      } | {
+        type: fixed,
+        start_ms: number,
+        end_ms: number,
+        label: string,
+        excluded_dates_ms?: number[],
+        is_relative_to_now?: boolean
+      },
+      time_range?: {
+        start_ms: number,
+        end_ms: number,
+        label: string,
+        is_relative_to_now?: boolean
+      },
+      granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+      time_comparison?: number,
+      time_comparison_hours?: number,
+      rollup_type?: none | avg | sum | cumulative_sum,
+      rollup_days?: number,
+      y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+      cum_sum_rollup?: unique | all,
+      single_value_type?: latest | overall,
+      usage_interval_number_of_days?: number,
+      show_delta_comparison_view?: boolean,
+      is_time_comparison_last_period?: boolean,
+      show_grouped_percentage_breakdown?: boolean,
+      chart_view?: chart | legend | chart_legend,
+      show_percent_difference_compare_option?: boolean,
+      use_widget_granularity_in_dashboard?: boolean
+    },
+    filters?: {
+      property: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      },
+      operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+      values?: string[],
+      label?: string
+    }[],
+    cohorts?: (
+      {
+        id?: string,
+        name: string,
+        unit_type: string,
+        events: (
+          {
+            event: {
+              event_name: string,
+              filters: {
+                property: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                },
+                operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                values?: string[],
+                label?: string
+              }[],
+              alias?: string,
+              is_first_time?: boolean,
+              metric_type?: string,
+              metric_source_id?: string,
+              event_name_column?: string | null,
+              analytics_config?: fact_table | single_event | multi_event
+            },
+            operator:
+          > | < |>= | <= | =, threshold: number, date_range: {
+            type: relative,
+            window_size: number,
+            offset_days: number,
+            label: string
+          } | {
+            type: fixed,
+            start_ms: number,
+            end_ms: number,
+            label: string,
+            excluded_dates_ms?: number[],
+            is_relative_to_now?: boolean
+          }}
+        )[],
+        any_event?: boolean,
+        is_verified?: boolean
+      } | {
+        id: string
+      }
+    )[],
+    options?: {
+      exposure_query_mode?: all | daily_first | first | fresh,
+      group_by_limit?: number,
+      group_by_query_limit?: number,
+      separate_chart_per_metric?: boolean,
+      force_start_y_at_zero?: boolean,
+      include_annotations?: boolean,
+      show_all_annotations?: boolean,
+      annotation_filters?: {
+        filter_entity_type?: string[],
+        filter_tag?: {
+          ids?: string[],
+          operator?: string
+        },
+        filter_target_app?: string[],
+        filter_environment?: string[],
+        filter_team?: string[],
+        filter_creator?: string[],
+        filter_gate_name?: string[],
+        filter_dynamic_config_name?: string[],
+        filter_experiment_name?: string[]
+      },
+      sorting?: {
+        metric_metadata?: {
+          name: string,
+          type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+          property?: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          }
+        },
+        metric_symbol?: string,
+        sort_ascending?: boolean
+      },
+      sampling_enabled?: boolean,
+      include_test_events?: boolean,
+      filter_bot_data?: boolean,
+      enable_id_resolution?: boolean,
+      is_precomputed_only?: boolean,
+      default_id_type?: string | null,
+      show_table_only?: boolean
+    }
+  },
+  width?: number,
+  height?: number,
+  id?: string,
+  layout?: {
+    row: number,
+    column: number
+  },
+  date_range?: {
+    start_ds?: string | null,
+    end_ds?: string | null,
+    start_offset_days?: number | null,
+    end_offset_days?: number | null
+  } | null
+} | {
+  type: drilldown,
+  title: string,
+  description?: string,
+  color?: string | null,
+  query: {
+    filters?: {
+      property: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      },
+      operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+      values?: string[],
+      label?: string
+    }[],
+    cohorts?: (
+      {
+        id?: string,
+        name: string,
+        unit_type: string,
+        events: (
+          {
+            event: {
+              event_name: string,
+              filters: {
+                property: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                },
+                operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                values?: string[],
+                label?: string
+              }[],
+              alias?: string,
+              is_first_time?: boolean,
+              metric_type?: string,
+              metric_source_id?: string,
+              event_name_column?: string | null,
+              analytics_config?: fact_table | single_event | multi_event
+            },
+            operator:
+          > | < |>= | <= | =, threshold: number, date_range: {
+            type: relative,
+            window_size: number,
+            offset_days: number,
+            label: string
+          } | {
+            type: fixed,
+            start_ms: number,
+            end_ms: number,
+            label: string,
+            excluded_dates_ms?: number[],
+            is_relative_to_now?: boolean
+          }}
+        )[],
+        any_event?: boolean,
+        is_verified?: boolean
+      } | {
+        id: string
+      }
+    )[],
+    unit_type?: string,
+    options?: {
+      exposure_query_mode?: all | daily_first | first | fresh,
+      group_by_limit?: number,
+      group_by_query_limit?: number,
+      separate_chart_per_metric?: boolean,
+      force_start_y_at_zero?: boolean,
+      include_annotations?: boolean,
+      show_all_annotations?: boolean,
+      annotation_filters?: {
+        filter_entity_type?: string[],
+        filter_tag?: {
+          ids?: string[],
+          operator?: string
+        },
+        filter_target_app?: string[],
+        filter_environment?: string[],
+        filter_team?: string[],
+        filter_creator?: string[],
+        filter_gate_name?: string[],
+        filter_dynamic_config_name?: string[],
+        filter_experiment_name?: string[]
+      },
+      sorting?: {
+        metric_metadata?: {
+          name: string,
+          type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+          property?: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          }
+        },
+        metric_symbol?: string,
+        sort_ascending?: boolean
+      },
+      sampling_enabled?: boolean,
+      include_test_events?: boolean,
+      filter_bot_data?: boolean,
+      enable_id_resolution?: boolean,
+      is_precomputed_only?: boolean,
+      default_id_type?: string | null,
+      show_table_only?: boolean
+    },
+    series: {
+      id?: string,
+      source: {
+        type: event,
+        event_name: string
+      } | {
+        type: metric,
+        metric_id: string
+      } | {
+        type: metric_source,
+        metric_source_id: string
+      } | {
+        type: exposure,
+        kind: experiment | gate | config | layer,
+        name: string
+      } | {
+        type: table_config,
+        table_config_id: string
+      },
+      definition?: {
+        events: {
+          event_name: string,
+          filters: {
+            property: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            },
+            operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+            values?: string[],
+            label?: string
+          }[],
+          alias?: string,
+          is_first_time?: boolean,
+          metric_type?: string,
+          metric_source_id?: string,
+          event_name_column?: string | null,
+          analytics_config?: fact_table | single_event | multi_event
+        }[],
+        aggregation: {
+          type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+          property?: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          }
+        },
+        uniques_window?: daily | weekly | monthly | default,
+        composite?: {
+          type: ratio,
+          numerator: {
+            events: {
+              event_name: string,
+              filters: {
+                property: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                },
+                operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                values?: string[],
+                label?: string
+              }[],
+              alias?: string,
+              is_first_time?: boolean,
+              metric_type?: string,
+              metric_source_id?: string,
+              event_name_column?: string | null,
+              analytics_config?: fact_table | single_event | multi_event
+            }[],
+            aggregation: {
+              type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+              property?: {
+                key: string,
+                column: string,
+                metric_source_column?: string,
+                source?: {
+                  type: experiment | echidna_entity_property_source,
+                  experiment_name: string,
+                  rule_id?: string | null,
+                  is_holdout?: boolean | null
+                } | null
+              }
+            },
+            uniques_window?: daily | weekly | monthly | default
+          },
+          denominator: {
+            events: {
+              event_name: string,
+              filters: {
+                property: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                },
+                operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                values?: string[],
+                label?: string
+              }[],
+              alias?: string,
+              is_first_time?: boolean,
+              metric_type?: string,
+              metric_source_id?: string,
+              event_name_column?: string | null,
+              analytics_config?: fact_table | single_event | multi_event
+            }[],
+            aggregation: {
+              type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+              property?: {
+                key: string,
+                column: string,
+                metric_source_column?: string,
+                source?: {
+                  type: experiment | echidna_entity_property_source,
+                  experiment_name: string,
+                  rule_id?: string | null,
+                  is_holdout?: boolean | null
+                } | null
+              }
+            },
+            uniques_window?: daily | weekly | monthly | default
+          }
+        },
+        null_handling?: skip | treat_as_zero
+      },
+      unit_type?: string,
+      filters?: {
+        property: {
+          key: string,
+          column: string,
+          metric_source_column?: string,
+          source?: {
+            type: experiment | echidna_entity_property_source,
+            experiment_name: string,
+            rule_id?: string | null,
+            is_holdout?: boolean | null
+          } | null
+        },
+        operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+        values?: string[],
+        label?: string
+      }[],
+      group_bys?: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      }[],
+      alias?: string,
+      hidden?: boolean
+    }[],
+    formulas?: {
+      id?: string,
+      formula: string,
+      name?: string,
+      hidden?: boolean,
+      coalesce_nulls_as_zeroes?: boolean,
+      highlight_as?: error | warning
+    }[],
+    group_bys?: {
+      key: string,
+      column: string,
+      metric_source_column?: string,
+      source?: {
+        type: experiment | echidna_entity_property_source,
+        experiment_name: string,
+        rule_id?: string | null,
+        is_holdout?: boolean | null
+      } | null
+    }[],
+    viz: {
+      chart_type: line | timeseries-bar | horizontal-bar | grouped-bar | pie | geo-map | samples | stacked-line | single-value | table,
+      date?: {
+        type: relative,
+        window_size: number,
+        offset_days: number,
+        label: string
+      } | {
+        type: fixed,
+        start_ms: number,
+        end_ms: number,
+        label: string,
+        excluded_dates_ms?: number[],
+        is_relative_to_now?: boolean
+      },
+      time_range?: {
+        start_ms: number,
+        end_ms: number,
+        label: string,
+        is_relative_to_now?: boolean
+      },
+      granularity?: month | week | day | hour | 5m | 30m | 1m | auto,
+      time_comparison?: number,
+      time_comparison_hours?: number,
+      rollup_type?: none | avg | sum | cumulative_sum,
+      rollup_days?: number,
+      y_axis_type?: numbers | monetary | percentage | time | time_ns | time_us | time_ms | decimal_bytes | binary_bytes | bits | time_s | percentage_ratio,
+      cum_sum_rollup?: unique | all,
+      single_value_type?: latest | overall,
+      usage_interval_number_of_days?: number,
+      show_delta_comparison_view?: boolean,
+      is_time_comparison_last_period?: boolean,
+      show_grouped_percentage_breakdown?: boolean,
+      chart_view?: chart | legend | chart_legend,
+      show_percent_difference_compare_option?: boolean,
+      use_widget_granularity_in_dashboard?: boolean
+    }
+  },
+  width?: number,
+  height?: number,
+  id?: string,
+  layout?: {
+    row: number,
+    column: number
+  },
+  date_range?: {
+    start_ds?: string | null,
+    end_ds?: string | null,
+    start_offset_days?: number | null,
+    end_offset_days?: number | null
+  } | null
+} | {
+  type: funnel,
+  title: string,
+  description?: string,
+  color?: string | null,
+  query: {
+    filters?: {
+      property: {
+        key: string,
+        column: string,
+        metric_source_column?: string,
+        source?: {
+          type: experiment | echidna_entity_property_source,
+          experiment_name: string,
+          rule_id?: string | null,
+          is_holdout?: boolean | null
+        } | null
+      },
+      operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+      values?: string[],
+      label?: string
+    }[],
+    cohorts?: (
+      {
+        id?: string,
+        name: string,
+        unit_type: string,
+        events: (
+          {
+            event: {
+              event_name: string,
+              filters: {
+                property: {
+                  key: string,
+                  column: string,
+                  metric_source_column?: string,
+                  source?: {
+                    type: experiment | echidna_entity_property_source,
+                    experiment_name: string,
+                    rule_id?: string | null,
+                    is_holdout?: boolean | null
+                  } | null
+                },
+                operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+                values?: string[],
+                label?: string
+              }[],
+              alias?: string,
+              is_first_time?: boolean,
+              metric_type?: string,
+              metric_source_id?: string,
+              event_name_column?: string | null,
+              analytics_config?: fact_table | single_event | multi_event
+            },
+            operator:
+          > | < |>= | <= | =, threshold: number, date_range: {
+            type: relative,
+            window_size: number,
+            offset_days: number,
+            label: string
+          } | {
+            type: fixed,
+            start_ms: number,
+            end_ms: number,
+            label: string,
+            excluded_dates_ms?: number[],
+            is_relative_to_now?: boolean
+          }}
+        )[],
+        any_event?: boolean,
+        is_verified?: boolean
+      } | {
+        id: string
+      }
+    )[],
+    unit_type?: string,
+    options?: {
+      exposure_query_mode?: all | daily_first | first | fresh,
+      group_by_limit?: number,
+      group_by_query_limit?: number,
+      separate_chart_per_metric?: boolean,
+      force_start_y_at_zero?: boolean,
+      include_annotations?: boolean,
+      show_all_annotations?: boolean,
+      annotation_filters?: {
+        filter_entity_type?: string[],
+        filter_tag?: {
+          ids?: string[],
+          operator?: string
+        },
+        filter_target_app?: string[],
+        filter_environment?: string[],
+        filter_team?: string[],
+        filter_creator?: string[],
+        filter_gate_name?: string[],
+        filter_dynamic_config_name?: string[],
+        filter_experiment_name?: string[]
+      },
+      sorting?: {
+        metric_metadata?: {
+          name: string,
+          type: COUNT | COUNT_DISTINCT | COUNT_DISTINCT_VALUE | COUNT_DISTINCT_VALUE_PER_USER | AVG_COUNT_PER_USER | MAX_COUNT_PER_USER | MIN_COUNT_PER_USER | P50_COUNT_PER_USER | P75_COUNT_PER_USER | P90_COUNT_PER_USER | P95_COUNT_PER_USER | P99_COUNT_PER_USER | SUM | AVG | CONVERSION_RATE | FUNNEL | P50 | P75 | P90 | P95 | P99 | MAX | MIN | OTEL_COUNTER__SUM | OTEL_COUNTER__AVG | OTEL_COUNTER__MIN | OTEL_COUNTER__MAX | OTEL_HISTOGRAM__COUNT | OTEL_HISTOGRAM__SUM | OTEL_HISTOGRAM__AVG | OTEL_HISTOGRAM__P50 | OTEL_HISTOGRAM__P75 | OTEL_HISTOGRAM__P90 | OTEL_HISTOGRAM__P95 | OTEL_HISTOGRAM__P99 | OTEL_GAUGE__AVG | OTEL_GAUGE__SUM | OTEL_GAUGE__MIN | OTEL_GAUGE__MAX,
+          property?: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          }
+        },
+        metric_symbol?: string,
+        sort_ascending?: boolean
+      },
+      sampling_enabled?: boolean,
+      include_test_events?: boolean,
+      filter_bot_data?: boolean,
+      enable_id_resolution?: boolean,
+      is_precomputed_only?: boolean,
+      default_id_type?: string | null,
+      show_table_only?: boolean
+    },
+    steps: (
+      {
+        event_name: string,
+        filters?: {
+          property: {
+            key: string,
+            column: string,
+            metric_source_column?: string,
+            source?: {
+              type: experiment | echidna_entity_property_source,
+              experiment_name: string,
+              rule_id?: string | null,
+              is_holdout?: boolean | null
+            } | null
+          },
+          operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+          values?: string[],
+          label?: string
+        }[]
+      } | {
+        events: {
+          event_name: string,
+          filters: {
+            property: {
+              key: string,
+              column: string,
+              metric_source_column?: string,
+              source?: {
+                type: experiment | echidna_entity_property_source,
+                experiment_name: string,
+                rule_id?: string | null,
+                is_holdout?: boolean | null
+              } | null
+            },
+            operator: ANY_OF | CONTAINS | EQ | GT | LT | GTE | LTE | IS_NOT_NULL | IS_NULL | NONE_OF | NOT_CONTAINS | SQL_FILTER | STARTS_WITH | ENDS_WITH | AFTER_EXPOSURE | BEFORE_EXPOSURE | IS_TRUE | IS_FALSE | INCLUDED | NOT_INCLUDED,
+            values?: string[],
+            label?: string
+          }[],
+          alias?: string,
+          is_first_time?: boolean,
+          metric_type?: string,
+          metric_source_id?: string,
+          event_name_column?: string | null,
+          analytics_config?: fact_table | single_event | multi_event
+        }[],
+        metric?: {
+          id?: string,
+          source: {
+            type: event,
+            event_name: string
+          } | {
+            type: metric,
+            metric_id: string
+… 1,345 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  revision?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## widgetsResults.get
+
+`dashboards.widgetsResults.get`
+
+Read Dashboard Widget Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.statsig.api.dashboards.widgetsResults.get({ id: '3Qx9L8w7m3aZ2N6pYcH5Tk', widgetId: '7Kc2zY5mN8pRT4aV6hJ9Qw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | dashboard id |
+| `widgetId` | `string` | Yes | widget id |
+| `sampling_enabled` | `boolean` | No | Whether sampling should be enabled for this results query. Defaults to true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A simple string explaining the result of the operation. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  funnel?: {
+    datasets?: {
+      key?: string | null,
+      label?: string | null | null,
+      group?: string | null | null,
+      cohort?: string | null | null,
+      excludes_optional_steps?: boolean | null,
+      steps?: {
+        rank?: number | null,
+        name?: string | null,
+        count?: number | null,
+        conversion_rate?: number | null | null,
+        previous_step_conversion_rate?: number | null | null,
+        time_to_convert?: number | null | null,
+        cumulative_time_to_convert?: number | null | null,
+        total_prop_sum?: number | null | null
+      }[] | null
+    }[] | null
+  } | null,
+  timeseries?: {
+    chart_type?: string | null,
+    granularity?: string | null,
+    measurement?: string | null,
+    value_unit?: string | null,
+    datasets?: {
+      key?: string | null,
+      label?: string | null,
+      metric_name?: string | null | null,
+      group?: string | null | null,
+      group_values?: string[] | null,
+      is_time_comparison?: boolean | null,
+      cohort?: string | null | null,
+      excludes_optional_steps?: boolean | null,
+      points?: {
+        time?: string | null,
+        value?: number | null | null,
+        started_count?: number | null,
+        completed_count?: number | null,
+        partial?: boolean | null
+      }[] | null
+    }[] | null
+  } | null,
+  categorical?: {
+    chart_type?: string | null,
+    measurement?: string | null,
+    value_unit?: string | null,
+    normalization?: string | null,
+    normalization_count?: number | null,
+    datasets?: {
+      key?: string | null,
+      label?: string | null,
+      metric_name?: string | null | null,
+      group?: string | null | null,
+      group_values?: string[] | null,
+      is_time_comparison?: boolean | null,
+      cohort?: string | null | null,
+      excludes_optional_steps?: boolean | null,
+      values?: {
+        label?: string | null,
+        value?: number | null | null,
+        count?: number | null,
+        bucket?: {
+          lower_seconds?: number | null | null,
+          upper_seconds?: number | null | null,
+          lower_inclusive?: boolean | null,
+          upper_inclusive?: boolean | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  single_value?: {
+    value_type?: string | null,
+    comparison_days?: number | null | null,
+    values?: {
+      key?: string | null,
+      label?: string | null,
+      group?: string | null | null,
+      group_values?: string[] | null,
+      value?: number | null,
+      delta?: number | null | null,
+      directionality?: string | null | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

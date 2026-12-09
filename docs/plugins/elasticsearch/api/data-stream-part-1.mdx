@@ -1,0 +1,3028 @@
+---
+title: "Elasticsearch API: Data Stream, part 1 of 2"
+sidebarTitle: "Data Stream (1/2)"
+description: "Elasticsearch API reference for Data Stream, part 1 of 2: 18 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `dataStream.create` to `dataStream.replaceOptions`. Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataStream.create`
+
+Create a data stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.create({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## delete
+
+`dataStream.delete`
+
+Delete data streams (DELETE /_data_stream/&#123;name&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.dataStream.delete({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values,such as `open,hidden`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## deleteOptions
+
+`dataStream.deleteOptions`
+
+Delete data stream options.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.dataStream.deleteOptions({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Whether wildcard expressions should get expanded to open or closed indices |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## downsample
+
+`dataStream.downsample`
+
+Downsample an index (POST /&#123;index&#125;/_downsample/&#123;target_index&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.downsample({ index: 'checkout-events', target_index: 'checkout-events-archived', fixed_interval: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string` | Yes | — |
+| `target_index` | `string` | Yes | — |
+| `fixed_interval` | `string` | Yes | The interval at which to aggregate the original time series index. |
+| `sampling_method` | `aggregate \| last_value` | No | The sampling method used to reduce the documents; it can be either `aggregate` or `last_value`. Defaults to `aggregate`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## explainLifecycle
+
+`dataStream.explainLifecycle`
+
+Get the status for a data stream lifecycle.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.explainLifecycle({ index: 'checkout-events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| string[]` | Yes | — |
+| `include_defaults` | `boolean` | No | Indicates if the API should return the default values the system uses for the index's lifecycle |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="indices full type">
+
+```text
+Record<string, {
+  index?: string | null,
+  managed_by_lifecycle?: boolean | null,
+  index_creation_date_millis?: number | null,
+  time_since_index_creation?: string | string | string | null,
+  rollover_date_millis?: number | null,
+  time_since_rollover?: string | string | string | null,
+  lifecycle?: {
+    data_retention?: string | string | string | null,
+    effective_retention?: string | string | string | null,
+    retention_determined_by?: string | null,
+    downsampling?: {
+      after?: string | string | string | null,
+      fixed_interval?: string | null
+    }[] | null,
+    downsampling_method?: string | null,
+    enabled?: boolean | null,
+    frozen_after?: string | string | string | null
+  }& {
+    rollover?: {
+      min_age?: string | string | string | null,
+      max_age?: string | null,
+      min_docs?: number | null,
+      max_docs?: number | null,
+      min_size?: number | string | null,
+      max_size?: number | string | null,
+      min_primary_shard_size?: number | string | null,
+      max_primary_shard_size?: number | string | null,
+      min_primary_shard_docs?: number | null,
+      max_primary_shard_docs?: number | null
+    } | null
+  } | null,
+  generation_time?: string | string | string | null,
+  error?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLifecycle
+
+`dataStream.getLifecycle`
+
+Get data stream lifecycles.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getLifecycle({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+| `include_defaults` | `boolean` | No | If `true`, return all default settings in the response. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+| `global_retention` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  name?: string | null,
+  lifecycle?: {
+    data_retention?: string | string | string | null,
+    effective_retention?: string | string | string | null,
+    retention_determined_by?: string | null,
+    downsampling?: {
+      after?: string | string | string | null,
+      fixed_interval?: string | null
+    }[] | null,
+    downsampling_method?: string | null,
+    enabled?: boolean | null,
+    frozen_after?: string | string | string | null
+  }& {
+    rollover?: {
+      min_age?: string | string | string | null,
+      max_age?: string | null,
+      min_docs?: number | null,
+      max_docs?: number | null,
+      min_size?: number | string | null,
+      max_size?: number | string | null,
+      min_primary_shard_size?: number | string | null,
+      max_primary_shard_size?: number | string | null,
+      min_primary_shard_docs?: number | null,
+      max_primary_shard_docs?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="global_retention full type">
+
+```text
+{
+  max_retention?: string | string | string | null,
+  default_retention?: string | string | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLifecycleStats
+
+`dataStream.getLifecycleStats`
+
+Get data stream lifecycle stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getLifecycleStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_stream_count` | `number \| null` | No | The count of data streams currently being managed by the data stream lifecycle. |
+| `data_streams` | `object[] \| null` | No | Information about the data streams that are managed by the data stream lifecycle. |
+| `last_run_duration_in_millis` | `number \| null` | No | The duration of the last data stream lifecycle execution. |
+| `time_between_starts_in_millis` | `number \| null` | No | The time that passed between the start of the last two data stream lifecycle executions. This value should amount approximately to `data_streams.lifecycle.poll_interval`. |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  backing_indices_in_error?: number | null,
+  backing_indices_in_total?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMappings
+
+`dataStream.getMappings`
+
+Get data stream mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getMappings({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  name?: string | null,
+  mappings?: {
+    all_field?: {
+      analyzer?: string | null,
+      enabled?: boolean | null,
+      omit_norms?: boolean | null,
+      search_analyzer?: string | null,
+      similarity?: string | null,
+      store?: boolean | null,
+      store_term_vector_offsets?: boolean | null,
+      store_term_vector_payloads?: boolean | null,
+      store_term_vector_positions?: boolean | null,
+      store_term_vectors?: boolean | null
+    } | null,
+    date_detection?: boolean | null,
+    dynamic?: string | null,
+    dynamic_date_formats?: string[] | null,
+    dynamic_templates?: Record<string, {
+      match?: string | string[] | null,
+      path_match?: string | string[] | null,
+      unmatch?: string | string[] | null,
+      path_unmatch?: string | string[] | null,
+      match_mapping_type?: string | string[] | null,
+      unmatch_mapping_type?: string | string[] | null,
+      match_pattern?: string | null
+    }& {
+      mapping?: any | null,
+      runtime?: any | null
+    }>[] | null,
+    _field_names?: {
+      enabled?: boolean | null
+    } | null,
+    index_field?: {
+      enabled?: boolean | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null,
+    numeric_detection?: boolean | null,
+    properties?: Record<string, any> | null,
+    _routing?: {
+      required?: boolean | null
+    } | null,
+    _size?: {
+      enabled?: boolean | null
+    } | null,
+    _source?: {
+      enabled?: boolean | null,
+      excludes?: string[] | null,
+      includes?: string[] | null,
+      mode?: string | null
+    } | null,
+    runtime?: Record<string, any> | null,
+    enabled?: boolean | null,
+    subobjects?: string | null,
+    _data_stream_timestamp?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  effective_mappings?: {
+    all_field?: {
+      analyzer?: string | null,
+      enabled?: boolean | null,
+      omit_norms?: boolean | null,
+      search_analyzer?: string | null,
+      similarity?: string | null,
+      store?: boolean | null,
+      store_term_vector_offsets?: boolean | null,
+      store_term_vector_payloads?: boolean | null,
+      store_term_vector_positions?: boolean | null,
+      store_term_vectors?: boolean | null
+    } | null,
+    date_detection?: boolean | null,
+    dynamic?: string | null,
+    dynamic_date_formats?: string[] | null,
+    dynamic_templates?: Record<string, {
+      match?: string | string[] | null,
+      path_match?: string | string[] | null,
+      unmatch?: string | string[] | null,
+      path_unmatch?: string | string[] | null,
+      match_mapping_type?: string | string[] | null,
+      unmatch_mapping_type?: string | string[] | null,
+      match_pattern?: string | null
+    }& {
+      mapping?: any | null,
+      runtime?: any | null
+    }>[] | null,
+    _field_names?: {
+      enabled?: boolean | null
+    } | null,
+    index_field?: {
+      enabled?: boolean | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null,
+    numeric_detection?: boolean | null,
+    properties?: Record<string, any> | null,
+    _routing?: {
+      required?: boolean | null
+    } | null,
+    _size?: {
+      enabled?: boolean | null
+    } | null,
+    _source?: {
+      enabled?: boolean | null,
+      excludes?: string[] | null,
+      includes?: string[] | null,
+      mode?: string | null
+    } | null,
+    runtime?: Record<string, any> | null,
+    enabled?: boolean | null,
+    subobjects?: string | null,
+    _data_stream_timestamp?: {
+      enabled?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptions
+
+`dataStream.getOptions`
+
+Get data stream options.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getOptions({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  name?: string | null,
+  options?: {
+    failure_store?: {
+      enabled?: boolean | null,
+      lifecycle?: {
+        data_retention?: string | string | string | null,
+        enabled?: boolean | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`dataStream.getSettings`
+
+Get data stream settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getSettings({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  name?: string | null,
+  settings?: {
+    index?: {
+      index?: (recursive) | null,
+      mode?: string | null,
+      routing_path?: string | string[] | null,
+      soft_deletes?: {
+        enabled?: boolean | null,
+        retention_lease?: {
+          period?: string | string | string | null
+        } | null
+      } | null,
+      sort?: {
+        field?: string | string[] | null,
+        order?: string | string[] | null,
+        mode?: string | string[] | null,
+        missing?: string | string[] | null
+      } | null,
+      number_of_shards?: number | string | null,
+      number_of_replicas?: number | string | null,
+      number_of_routing_shards?: number | null,
+      check_on_startup?: string | null,
+      codec?: string | null,
+      routing_partition_size?: number | string | null,
+      load_fixed_bitset_filters_eagerly?: boolean | null,
+      hidden?: boolean | string | null,
+      auto_expand_replicas?: string | string | null | null,
+      merge?: {
+        scheduler?: {
+          max_thread_count?: number | string | null,
+          max_merge_count?: number | string | null
+        } | null
+      } | null,
+      search?: {
+        idle?: {
+          after?: string | string | string | null
+        } | null,
+        slowlog?: {
+          level?: string | null,
+          source?: number | null,
+          reformat?: boolean | null,
+          threshold?: {
+            query?: {
+              warn?: string | string | string | null,
+              info?: string | string | string | null,
+              debug?: string | string | string | null,
+              trace?: string | string | string | null
+            } | null,
+            fetch?: {
+              warn?: string | string | string | null,
+              info?: string | string | string | null,
+              debug?: string | string | string | null,
+              trace?: string | string | string | null
+            } | null
+          } | null
+        } | null
+      } | null,
+      refresh_interval?: string | string | string | null,
+      max_result_window?: number | string | null,
+      max_inner_result_window?: number | null,
+      max_rescore_window?: number | null,
+      max_docvalue_fields_search?: number | null,
+      max_script_fields?: number | null,
+      max_ngram_diff?: number | null,
+      max_shingle_diff?: number | null,
+      blocks?: {
+        read_only?: boolean | string | null,
+        read_only_allow_delete?: boolean | string | null,
+        read?: boolean | string | null,
+        write?: boolean | string | null,
+        metadata?: boolean | string | null
+      } | null,
+      max_refresh_listeners?: number | null,
+      analyze?: {
+        max_token_count?: number | string | null
+      } | null,
+      highlight?: {
+        max_analyzed_offset?: number | null
+      } | null,
+      max_terms_count?: number | null,
+      max_regex_length?: number | null,
+      routing?: {
+        allocation?: {
+          enable?: string | null,
+          include?: {
+            _tier_preference?: string | null,
+            _id?: string | null
+          } | null,
+          require?: Record<string, string | string[]> | null,
+          initial_recovery?: {
+            _id?: string | null
+          } | null,
+          disk?: {
+            threshold_enabled?: boolean | string | null
+          } | null
+        } | null,
+        rebalance?: {
+          enable?: string | null
+        } | null
+      } | null,
+      unassigned?: {
+        node_left?: {
+          delayed_timeout?: string | string | string | null
+        } | null
+      } | null,
+      gc_deletes?: string | string | string | null,
+      default_pipeline?: string | null,
+      final_pipeline?: string | null,
+      lifecycle?: {
+        name?: string | null,
+        indexing_complete?: boolean | string | null,
+        origination_date?: number | null,
+        parse_origination_date?: boolean | null,
+        step?: {
+          wait_time_threshold?: string | string | string | null
+        } | null,
+        rollover_alias?: string | null,
+        prefer_ilm?: boolean | string | null
+      } | null,
+      provided_name?: string | null,
+      creation_date?: number | string | null,
+      creation_date_string?: string | number | null,
+      uuid?: string | null,
+      version?: {
+        created?: string | null,
+        created_string?: string | null
+      } | null,
+      verified_before_close?: boolean | string | null,
+      format?: string | number | null,
+      max_slices_per_scroll?: number | null,
+      translog?: {
+        sync_interval?: string | string | string | null,
+        durability?: string | null,
+        flush_threshold_size?: number | string | null,
+        retention?: {
+          size?: number | string | null,
+          age?: string | string | string | null
+        } | null
+      } | null,
+      query_string?: {
+        lenient?: boolean | string | null
+      } | null,
+      priority?: number | string | null,
+      top_metrics_max_size?: number | null,
+      analysis?: {
+        analyzer?: Record<string, {
+          type?: string | null,
+          char_filter?: string | string[] | null,
+          filter?: string | string[] | null,
+          position_increment_gap?: number | null,
+          position_offset_gap?: number | null,
+          tokenizer?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          max_output_size?: number | null,
+          separator?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          decompound_mode?: string | null,
+          stoptags?: string[] | null,
+          user_dictionary?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          flags?: string | null,
+          lowercase?: boolean | null,
+          pattern?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          max_token_length?: number | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          method?: string | null,
+          mode?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null,
+          user_dictionary_rules?: string[] | null,
+          lenient?: boolean | null,
+          mode?: string | null,
+          user_dictionary?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          language?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        }> | null,
+        char_filter?: Record<string, string | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          escaped_tags?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mappings?: string[] | null,
+          mappings_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          flags?: string | null,
+          pattern?: string | null,
+          replacement?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mode?: string | null,
+          name?: string | null,
+          unicode_set_filter?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          normalize_kana?: boolean | null,
+          normalize_kanji?: boolean | null
+        }> | null,
+        filter?: Record<string, string | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignored_scripts?: string[] | null,
+          output_unigrams?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          common_words?: string | string[] | null,
+          common_words_path?: string | null,
+          ignore_case?: boolean | null,
+          query_mode?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filter?: string[] | null,
+          script?: any | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          delimiter?: string | null,
+          encoding?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_gram?: number | null,
+          min_gram?: number | null,
+          side?: string | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          articles?: string | string[] | null,
+          articles_path?: string | null,
+          articles_case?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_output_size?: number | null,
+          separator?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          dedup?: boolean | null,
+          dictionary?: string | null,
+          locale?: string | null,
+          longest_only?: boolean | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            max_subword_size?: number | null,
+            min_subword_size?: number | null,
+            min_word_size?: number | null,
+            only_longest_match?: boolean | null,
+            word_list?: string[] | null,
+            word_list_path?: string | null
+          }
+        )& {
+          type?: string | null,
+          hyphenation_patterns_path?: string | null,
+          no_sub_matches?: boolean | null,
+          no_overlapping_matches?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mode?: string | null,
+          types?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          keep_words?: string[] | null,
+          keep_words_case?: boolean | null,
+          keep_words_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignore_case?: boolean | null,
+          keywords?: string | string[] | null,
+          keywords_path?: string | null,
+          keywords_pattern?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max?: number | null,
+          min?: number | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          consume_all_tokens?: boolean | null,
+          max_token_count?: number | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          bucket_count?: number | null,
+          hash_count?: number | null,
+          hash_set_size?: number | null,
+          with_rotation?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filters?: string[] | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_gram?: number | null,
+          min_gram?: number | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          stoptags?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          patterns?: string[] | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          all?: boolean | null,
+          flags?: string | null,
+          pattern?: string | null,
+          replacement?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          script?: any | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filler_token?: string | null,
+          max_shingle_size?: number | string | null,
+          min_shingle_size?: number | string | null,
+          output_unigrams?: boolean | null,
+          output_unigrams_if_no_shingles?: boolean | null,
+          token_separator?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          rules?: string[] | null,
+          rules_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignore_case?: boolean | null,
+          remove_trailing?: boolean | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            expand?: boolean | null,
+            format?: string | null,
+            lenient?: boolean | null,
+            synonyms?: string[] | null,
+            synonyms_path?: string | null,
+            synonyms_set?: string | string[] | null,
+            tokenizer?: string | null,
+            updateable?: boolean | null
+          }
+        )& {
+          type?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            expand?: boolean | null,
+            format?: string | null,
+            lenient?: boolean | null,
+            synonyms?: string[] | null,
+            synonyms_path?: string | null,
+            synonyms_set?: string | string[] | null,
+            tokenizer?: string | null,
+            updateable?: boolean | null
+          }
+        )& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          length?: number | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          only_on_same_position?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            catenate_all?: boolean | null,
+            catenate_numbers?: boolean | null,
+            catenate_words?: boolean | null,
+            generate_number_parts?: boolean | null,
+            generate_word_parts?: boolean | null,
+            preserve_original?: boolean | string | null,
+            protected_words?: string[] | null,
+            protected_words_path?: string | null,
+            split_on_case_change?: boolean | null,
+            split_on_numerics?: boolean | null,
+            stem_english_possessive?: boolean | null,
+            type_table?: string[] | null,
+            type_table_path?: string | null
+          }
+        )& {
+          type?: string | null,
+          adjust_offsets?: boolean | null,
+          ignore_keywords?: boolean | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            catenate_all?: boolean | null,
+            catenate_numbers?: boolean | null,
+            catenate_words?: boolean | null,
+            generate_number_parts?: boolean | null,
+            generate_word_parts?: boolean | null,
+            preserve_original?: boolean | string | null,
+            protected_words?: string[] | null,
+            protected_words_path?: string | null,
+            split_on_case_change?: boolean | null,
+            split_on_numerics?: boolean | null,
+            stem_english_possessive?: boolean | null,
+            type_table?: string[] | null,
+            type_table_path?: string | null
+          }
+        )& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          stopwords?: string | string | string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          minimum_length?: number | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          use_romaji?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          stoptags?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          alternate?: string | null,
+          caseFirst?: string | null,
+          caseLevel?: boolean | null,
+          country?: string | null,
+          decomposition?: string | null,
+          hiraganaQuaternaryMode?: boolean | null,
+          language?: string | null,
+          numeric?: boolean | null,
+          rules?: string | null,
+          strength?: string | null,
+          variableTop?: string | null,
+          variant?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          unicode_set_filter?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          name?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          dir?: string | null,
+          id?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+… 6,204 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`dataStream.getStats`
+
+Get data stream stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_shards` | `object \| null` | No | Contains information about shards that attempted to execute the request. |
+| `backing_indices` | `number \| null` | No | Total number of backing indices for the selected data streams. |
+| `data_stream_count` | `number \| null` | No | Total number of selected data streams. |
+| `data_streams` | `object[] \| null` | No | Contains statistics for the selected data streams. |
+| `total_store_sizes` | `number \| string \| null` | No | Total size of all shards for the selected data streams. This property is included only if the `human` query parameter is `true` |
+| `total_store_size_bytes` | `number \| null` | No | Total size, in bytes, of all shards for the selected data streams. |
+
+<AccordionGroup>
+<Accordion title="_shards full type">
+
+```text
+{
+  failed?: number | null,
+  successful?: number | null,
+  total?: number | null,
+  failures?: {
+    index?: string | null,
+    node?: string | null,
+    reason?: {
+      type?: string | null,
+      reason?: string | string | null | null,
+      stack_trace?: string | null,
+      caused_by?: (recursive) | null,
+      root_cause?: (recursive)[] | null,
+      suppressed?: (recursive)[] | null
+    } | null,
+    shard?: number | null,
+    status?: string | null,
+    primary?: boolean | null
+  }[] | null,
+  skipped?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_streams full type">
+
+```text
+{
+  backing_indices?: number | null,
+  data_stream?: string | null,
+  maximum_timestamp?: number | null,
+  store_size?: number | string | null,
+  store_size_bytes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataStream.list`
+
+Get data streams (GET /_data_stream).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.dataStream.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+| `include_defaults` | `boolean` | No | If true, returns all relevant default configurations for the index template. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `verbose` | `boolean` | No | Whether the maximum timestamp for each data stream should be calculated and returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  _meta?: Record<string, {
+  }> | null,
+  allow_custom_routing?: boolean | null,
+  failure_store?: {
+    enabled?: boolean | null,
+    indices?: {
+      index_name?: string | null,
+      index_uuid?: string | null,
+      ilm_policy?: string | null,
+      managed_by?: string | null,
+      prefer_ilm?: boolean | null,
+      index_mode?: string | null
+    }[] | null,
+    rollover_on_write?: boolean | null
+  } | null,
+  generation?: number | null,
+  hidden?: boolean | null,
+  ilm_policy?: string | null,
+  next_generation_managed_by?: string | null,
+  prefer_ilm?: boolean | null,
+  indices?: {
+    index_name?: string | null,
+    index_uuid?: string | null,
+    ilm_policy?: string | null,
+    managed_by?: string | null,
+    prefer_ilm?: boolean | null,
+    index_mode?: string | null
+  }[] | null,
+  lifecycle?: {
+    data_retention?: string | string | string | null,
+    effective_retention?: string | string | string | null,
+    retention_determined_by?: string | null,
+    downsampling?: {
+      after?: string | string | string | null,
+      fixed_interval?: string | null
+    }[] | null,
+    downsampling_method?: string | null,
+    enabled?: boolean | null,
+    frozen_after?: string | string | string | null
+  }& {
+    rollover?: {
+      min_age?: string | string | string | null,
+      max_age?: string | null,
+      min_docs?: number | null,
+      max_docs?: number | null,
+      min_size?: number | string | null,
+      max_size?: number | string | null,
+      min_primary_shard_size?: number | string | null,
+      max_primary_shard_size?: number | string | null,
+      min_primary_shard_docs?: number | null,
+      max_primary_shard_docs?: number | null
+    } | null
+  } | null,
+  name?: string | null,
+  replicated?: boolean | null,
+  rollover_on_write?: boolean | null,
+  settings?: {
+    index?: {
+      index?: (recursive) | null,
+      mode?: string | null,
+      routing_path?: string | string[] | null,
+      soft_deletes?: {
+        enabled?: boolean | null,
+        retention_lease?: {
+          period?: string | string | string | null
+        } | null
+      } | null,
+      sort?: {
+        field?: string | string[] | null,
+        order?: string | string[] | null,
+        mode?: string | string[] | null,
+        missing?: string | string[] | null
+      } | null,
+      number_of_shards?: number | string | null,
+      number_of_replicas?: number | string | null,
+      number_of_routing_shards?: number | null,
+      check_on_startup?: string | null,
+      codec?: string | null,
+      routing_partition_size?: number | string | null,
+      load_fixed_bitset_filters_eagerly?: boolean | null,
+      hidden?: boolean | string | null,
+      auto_expand_replicas?: string | string | null | null,
+      merge?: {
+        scheduler?: {
+          max_thread_count?: number | string | null,
+          max_merge_count?: number | string | null
+        } | null
+      } | null,
+      search?: {
+        idle?: {
+          after?: string | string | string | null
+        } | null,
+        slowlog?: {
+          level?: string | null,
+          source?: number | null,
+          reformat?: boolean | null,
+          threshold?: {
+            query?: {
+              warn?: string | string | string | null,
+              info?: string | string | string | null,
+              debug?: string | string | string | null,
+              trace?: string | string | string | null
+            } | null,
+            fetch?: {
+              warn?: string | string | string | null,
+              info?: string | string | string | null,
+              debug?: string | string | string | null,
+              trace?: string | string | string | null
+            } | null
+          } | null
+        } | null
+      } | null,
+      refresh_interval?: string | string | string | null,
+      max_result_window?: number | string | null,
+      max_inner_result_window?: number | null,
+      max_rescore_window?: number | null,
+      max_docvalue_fields_search?: number | null,
+      max_script_fields?: number | null,
+      max_ngram_diff?: number | null,
+      max_shingle_diff?: number | null,
+      blocks?: {
+        read_only?: boolean | string | null,
+        read_only_allow_delete?: boolean | string | null,
+        read?: boolean | string | null,
+        write?: boolean | string | null,
+        metadata?: boolean | string | null
+      } | null,
+      max_refresh_listeners?: number | null,
+      analyze?: {
+        max_token_count?: number | string | null
+      } | null,
+      highlight?: {
+        max_analyzed_offset?: number | null
+      } | null,
+      max_terms_count?: number | null,
+      max_regex_length?: number | null,
+      routing?: {
+        allocation?: {
+          enable?: string | null,
+          include?: {
+            _tier_preference?: string | null,
+            _id?: string | null
+          } | null,
+          require?: Record<string, string | string[]> | null,
+          initial_recovery?: {
+            _id?: string | null
+          } | null,
+          disk?: {
+            threshold_enabled?: boolean | string | null
+          } | null
+        } | null,
+        rebalance?: {
+          enable?: string | null
+        } | null
+      } | null,
+      unassigned?: {
+        node_left?: {
+          delayed_timeout?: string | string | string | null
+        } | null
+      } | null,
+      gc_deletes?: string | string | string | null,
+      default_pipeline?: string | null,
+      final_pipeline?: string | null,
+      lifecycle?: {
+        name?: string | null,
+        indexing_complete?: boolean | string | null,
+        origination_date?: number | null,
+        parse_origination_date?: boolean | null,
+        step?: {
+          wait_time_threshold?: string | string | string | null
+        } | null,
+        rollover_alias?: string | null,
+        prefer_ilm?: boolean | string | null
+      } | null,
+      provided_name?: string | null,
+      creation_date?: number | string | null,
+      creation_date_string?: string | number | null,
+      uuid?: string | null,
+      version?: {
+        created?: string | null,
+        created_string?: string | null
+      } | null,
+      verified_before_close?: boolean | string | null,
+      format?: string | number | null,
+      max_slices_per_scroll?: number | null,
+      translog?: {
+        sync_interval?: string | string | string | null,
+        durability?: string | null,
+        flush_threshold_size?: number | string | null,
+        retention?: {
+          size?: number | string | null,
+          age?: string | string | string | null
+        } | null
+      } | null,
+      query_string?: {
+        lenient?: boolean | string | null
+      } | null,
+      priority?: number | string | null,
+      top_metrics_max_size?: number | null,
+      analysis?: {
+        analyzer?: Record<string, {
+          type?: string | null,
+          char_filter?: string | string[] | null,
+          filter?: string | string[] | null,
+          position_increment_gap?: number | null,
+          position_offset_gap?: number | null,
+          tokenizer?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          max_output_size?: number | null,
+          separator?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          decompound_mode?: string | null,
+          stoptags?: string[] | null,
+          user_dictionary?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          flags?: string | null,
+          lowercase?: boolean | null,
+          pattern?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          max_token_length?: number | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          version?: string | null
+        } | {
+          type?: string | null,
+          method?: string | null,
+          mode?: string | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null,
+          user_dictionary_rules?: string[] | null,
+          lenient?: boolean | null,
+          mode?: string | null,
+          user_dictionary?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null
+        } | {
+          type?: string | null,
+          version?: string | null,
+          language?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null
+        } | {
+          type?: string | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null,
+          stopwords_case?: boolean | null,
+          stem_exclusion?: string[] | null
+        }> | null,
+        char_filter?: Record<string, string | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          escaped_tags?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mappings?: string[] | null,
+          mappings_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          flags?: string | null,
+          pattern?: string | null,
+          replacement?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mode?: string | null,
+          name?: string | null,
+          unicode_set_filter?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          normalize_kana?: boolean | null,
+          normalize_kanji?: boolean | null
+        }> | null,
+        filter?: Record<string, string | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignored_scripts?: string[] | null,
+          output_unigrams?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          common_words?: string | string[] | null,
+          common_words_path?: string | null,
+          ignore_case?: boolean | null,
+          query_mode?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filter?: string[] | null,
+          script?: any | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          delimiter?: string | null,
+          encoding?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_gram?: number | null,
+          min_gram?: number | null,
+          side?: string | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          articles?: string | string[] | null,
+          articles_path?: string | null,
+          articles_case?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_output_size?: number | null,
+          separator?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          dedup?: boolean | null,
+          dictionary?: string | null,
+          locale?: string | null,
+          longest_only?: boolean | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            max_subword_size?: number | null,
+            min_subword_size?: number | null,
+            min_word_size?: number | null,
+            only_longest_match?: boolean | null,
+            word_list?: string[] | null,
+            word_list_path?: string | null
+          }
+        )& {
+          type?: string | null,
+          hyphenation_patterns_path?: string | null,
+          no_sub_matches?: boolean | null,
+          no_overlapping_matches?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          mode?: string | null,
+          types?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          keep_words?: string[] | null,
+          keep_words_case?: boolean | null,
+          keep_words_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignore_case?: boolean | null,
+          keywords?: string | string[] | null,
+          keywords_path?: string | null,
+          keywords_pattern?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max?: number | null,
+          min?: number | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          consume_all_tokens?: boolean | null,
+          max_token_count?: number | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          bucket_count?: number | null,
+          hash_count?: number | null,
+          hash_set_size?: number | null,
+          with_rotation?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filters?: string[] | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          max_gram?: number | null,
+          min_gram?: number | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          stoptags?: string[] | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          patterns?: string[] | null,
+          preserve_original?: boolean | string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          all?: boolean | null,
+          flags?: string | null,
+          pattern?: string | null,
+          replacement?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          script?: any | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          filler_token?: string | null,
+          max_shingle_size?: number | string | null,
+          min_shingle_size?: number | string | null,
+          output_unigrams?: boolean | null,
+          output_unigrams_if_no_shingles?: boolean | null,
+          token_separator?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          rules?: string[] | null,
+          rules_path?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          language?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          ignore_case?: boolean | null,
+          remove_trailing?: boolean | null,
+          stopwords?: string | string | string[] | null,
+          stopwords_path?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            expand?: boolean | null,
+            format?: string | null,
+            lenient?: boolean | null,
+            synonyms?: string[] | null,
+            synonyms_path?: string | null,
+            synonyms_set?: string | string[] | null,
+            tokenizer?: string | null,
+            updateable?: boolean | null
+          }
+        )& {
+          type?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            expand?: boolean | null,
+            format?: string | null,
+            lenient?: boolean | null,
+            synonyms?: string[] | null,
+            synonyms_path?: string | null,
+            synonyms_set?: string | string[] | null,
+            tokenizer?: string | null,
+            updateable?: boolean | null
+          }
+        )& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          length?: number | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null,
+          only_on_same_position?: boolean | null
+        } | {
+          version?: string | null
+        }& {
+          type?: string | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            catenate_all?: boolean | null,
+            catenate_numbers?: boolean | null,
+            catenate_words?: boolean | null,
+            generate_number_parts?: boolean | null,
+            generate_word_parts?: boolean | null,
+            preserve_original?: boolean | string | null,
+            protected_words?: string[] | null,
+            protected_words_path?: string | null,
+            split_on_case_change?: boolean | null,
+            split_on_numerics?: boolean | null,
+            stem_english_possessive?: boolean | null,
+            type_table?: string[] | null,
+            type_table_path?: string | null
+          }
+        )& {
+          type?: string | null,
+          adjust_offsets?: boolean | null,
+          ignore_keywords?: boolean | null
+        } | (
+          {
+            version?: string | null
+          }& {
+            catenate_all?: boolean | null,
+            catenate_numbers?: boolean | null,
+            catenate_words?: boolean | null,
+            generate_number_parts?: boolean | null,
+            generate_word_parts?: boolean | null,
+            preserve_original?: boolean | string | null,
+            protected_words?: string[] | null,
+            protected_words_path?: string | null,
+            split_on_case_change?: boolean | null,
+            split_on_numerics?: boolean | null,
+            stem_english_possessive?: boolean | null,
+… 2,767 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrate
+
+`dataStream.migrate`
+
+Convert an index alias to a data stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.migrate({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## modify
+
+`dataStream.modify`
+
+Update data streams (POST /_data_stream/_modify).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.modify({
+	actions: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | Actions to perform. |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  add_backing_index?: {
+    data_stream: string,
+    index: string
+  },
+  remove_backing_index?: {
+    data_stream: string,
+    index: string
+  },
+  delete_backing_index?: {
+    data_stream: string,
+    index: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## promote
+
+`dataStream.promote`
+
+Promote a data stream.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.promote({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## replaceLifecycle
+
+`dataStream.replaceLifecycle`
+
+Update data stream lifecycles.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.replaceLifecycle({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `data_retention` | `string \| -1 \| 0` | No | If defined, every document added to this data stream will be stored at least for this time frame. Any time after this duration the document could be deleted. When empty, every document in this data stream will be stored indefinitely. |
+| `downsampling` | `object[]` | No | The downsampling configuration to execute for the managed backing index after rollover. |
+| `downsampling_method` | `aggregate \| last_value` | No | The method used to downsample the data. There are two options `aggregate` and `last_value`. It requires `downsampling` to be defined. Defaults to `aggregate`. |
+| `enabled` | `boolean` | No | If defined, it turns data stream lifecycle on/off (`true`/`false`) for this data stream. A data stream lifecycle that's disabled (enabled: `false`) will have no effect on the data stream. |
+
+<AccordionGroup>
+<Accordion title="downsampling full type">
+
+```text
+{
+  after: string | -1 | 0,
+  fixed_interval: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## replaceMappings
+
+`dataStream.replaceMappings`
+
+Update data stream mappings.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.replaceMappings({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `dry_run` | `boolean` | No | If `true`, the request does not actually change the mappings on any data streams. Instead, it simulates changing the settings and reports back to the user what would have happened had these settings actually been applied. |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `all_field` | `object` | No | — |
+| `date_detection` | `boolean` | No | — |
+| `dynamic` | `strict \| runtime \| true \| false` | No | — |
+| `dynamic_date_formats` | `string[]` | No | — |
+| `dynamic_templates` | `object[]` | No | — |
+| `_field_names` | `object` | No | — |
+| `index_field` | `object` | No | — |
+| `_meta` | `object` | No | — |
+| `numeric_detection` | `boolean` | No | — |
+| `properties` | `Record<string, any>` | No | — |
+| `_routing` | `object` | No | — |
+| `_size` | `object` | No | — |
+| `_source` | `object` | No | — |
+| `runtime` | `Record<string, any>` | No | — |
+| `enabled` | `boolean` | No | — |
+| `subobjects` | `true \| false` | No | — |
+| `_data_stream_timestamp` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="all_field full type">
+
+```text
+{
+  analyzer: string,
+  enabled: boolean,
+  omit_norms: boolean,
+  search_analyzer: string,
+  similarity: string,
+  store: boolean,
+  store_term_vector_offsets: boolean,
+  store_term_vector_payloads: boolean,
+  store_term_vector_positions: boolean,
+  store_term_vectors: boolean
+}
+```
+</Accordion>
+
+<Accordion title="dynamic_templates full type">
+
+```text
+Record<string, {
+  match?: string | string[],
+  path_match?: string | string[],
+  unmatch?: string | string[],
+  path_unmatch?: string | string[],
+  match_mapping_type?: string | string[],
+  unmatch_mapping_type?: string | string[],
+  match_pattern?: simple | regex
+}& {
+  mapping?: any,
+  runtime?: any
+}>[]
+```
+</Accordion>
+
+<Accordion title="_field_names full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="index_field full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="_routing full type">
+
+```text
+{
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="_size full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+
+<Accordion title="_source full type">
+
+```text
+{
+  enabled?: boolean,
+  excludes?: string[],
+  includes?: string[],
+  mode?: disabled | stored | columnar_stored | synthetic
+}
+```
+</Accordion>
+
+<Accordion title="_data_stream_timestamp full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_streams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data_streams full type">
+
+```text
+{
+  name?: string | null,
+  applied_to_data_stream?: boolean | null,
+  error?: string | null,
+  mappings?: {
+    all_field?: {
+      analyzer?: string | null,
+      enabled?: boolean | null,
+      omit_norms?: boolean | null,
+      search_analyzer?: string | null,
+      similarity?: string | null,
+      store?: boolean | null,
+      store_term_vector_offsets?: boolean | null,
+      store_term_vector_payloads?: boolean | null,
+      store_term_vector_positions?: boolean | null,
+      store_term_vectors?: boolean | null
+    } | null,
+    date_detection?: boolean | null,
+    dynamic?: string | null,
+    dynamic_date_formats?: string[] | null,
+    dynamic_templates?: Record<string, {
+      match?: string | string[] | null,
+      path_match?: string | string[] | null,
+      unmatch?: string | string[] | null,
+      path_unmatch?: string | string[] | null,
+      match_mapping_type?: string | string[] | null,
+      unmatch_mapping_type?: string | string[] | null,
+      match_pattern?: string | null
+    }& {
+      mapping?: any | null,
+      runtime?: any | null
+    }>[] | null,
+    _field_names?: {
+      enabled?: boolean | null
+    } | null,
+    index_field?: {
+      enabled?: boolean | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null,
+    numeric_detection?: boolean | null,
+    properties?: Record<string, any> | null,
+    _routing?: {
+      required?: boolean | null
+    } | null,
+    _size?: {
+      enabled?: boolean | null
+    } | null,
+    _source?: {
+      enabled?: boolean | null,
+      excludes?: string[] | null,
+      includes?: string[] | null,
+      mode?: string | null
+    } | null,
+    runtime?: Record<string, any> | null,
+    enabled?: boolean | null,
+    subobjects?: string | null,
+    _data_stream_timestamp?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  effective_mappings?: {
+    all_field?: {
+      analyzer?: string | null,
+      enabled?: boolean | null,
+      omit_norms?: boolean | null,
+      search_analyzer?: string | null,
+      similarity?: string | null,
+      store?: boolean | null,
+      store_term_vector_offsets?: boolean | null,
+      store_term_vector_payloads?: boolean | null,
+      store_term_vector_positions?: boolean | null,
+      store_term_vectors?: boolean | null
+    } | null,
+    date_detection?: boolean | null,
+    dynamic?: string | null,
+    dynamic_date_formats?: string[] | null,
+    dynamic_templates?: Record<string, {
+      match?: string | string[] | null,
+      path_match?: string | string[] | null,
+      unmatch?: string | string[] | null,
+      path_unmatch?: string | string[] | null,
+      match_mapping_type?: string | string[] | null,
+      unmatch_mapping_type?: string | string[] | null,
+      match_pattern?: string | null
+    }& {
+      mapping?: any | null,
+      runtime?: any | null
+    }>[] | null,
+    _field_names?: {
+      enabled?: boolean | null
+    } | null,
+    index_field?: {
+      enabled?: boolean | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null,
+    numeric_detection?: boolean | null,
+    properties?: Record<string, any> | null,
+    _routing?: {
+      required?: boolean | null
+    } | null,
+    _size?: {
+      enabled?: boolean | null
+    } | null,
+    _source?: {
+      enabled?: boolean | null,
+      excludes?: string[] | null,
+      includes?: string[] | null,
+      mode?: string | null
+    } | null,
+    runtime?: Record<string, any> | null,
+    enabled?: boolean | null,
+    subobjects?: string | null,
+    _data_stream_timestamp?: {
+      enabled?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceOptions
+
+`dataStream.replaceOptions`
+
+Update data stream options.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.dataStream.replaceOptions({ name: 'checkout-alias' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| string[]` | Yes | — |
+| `expand_wildcards` | `all \| open \| closed \| hidden \| none \| (all \| open \| closed \| hidden \| none)[]` | No | Type of data stream that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`. |
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `failure_store` | `object` | No | If defined, it will update the failure store configuration of every data stream resolved by the name expression. |
+
+<AccordionGroup>
+<Accordion title="failure_store full type">
+
+```text
+{
+  enabled?: boolean,
+  lifecycle?: {
+    data_retention?: string | -1 | 0,
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

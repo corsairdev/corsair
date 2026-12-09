@@ -1,0 +1,1058 @@
+---
+title: "Braze API: Users"
+sidebarTitle: "Users"
+description: "Braze API reference for Users: 14 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelSegmentExport
+
+`users.cancelSegmentExport`
+
+Cancel exports by segment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.cancelSegmentExport({ segment_id: '5c8633cd-5bc1-5b65-aa37-cb4dae39e610' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string` | Yes | The `segment_id` to cancel its ongoing exports. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+
+
+
+---
+
+## createAliases
+
+`users.createAliases`
+
+Create new user alias.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.users.createAliases({
+	user_aliases: [{ alias_name: 'customer-1042', alias_label: 'loyalty' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_aliases` | `object[]` | Yes | Up to 50 alias objects are allowed per request. See [user alias object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object). For more information on `alias_name` and `alias_label`, check out our [User Aliases](&#123;&#123;site.baseurl&#125;&#125;/user_guide/data/unification/user_data/user_profile_lifecycle#user-aliases) documentation. |
+
+<AccordionGroup>
+<Accordion title="user_aliases full type">
+
+```text
+{
+  external_id?: string,
+  alias_name: string,
+  alias_label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases_processed` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`users.deleteMany`
+
+Delete users in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | External identifiers to be deleted. |
+| `user_aliases` | `object[]` | No | [User aliases](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object) to be deleted. |
+| `braze_ids` | `string[]` | No | Braze user identifiers to be deleted. |
+| `email_addresses` | `object[]` | No | User emails to be deleted. Each entry requires a `prioritization` array. |
+| `phone_numbers` | `object[]` | No | User phone numbers to be deleted. Each entry requires a `prioritization` array. |
+
+<AccordionGroup>
+<Accordion title="user_aliases full type">
+
+```text
+{
+  alias_name: string,
+  alias_label: string
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email: string,
+  prioritization: (identified | unidentified | most_recently_updated)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  phone: string,
+  prioritization: (identified | unidentified | most_recently_updated)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| null` | No | Number of user IDs queued for deletion. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## exportGlobalControlGroup
+
+`users.exportGlobalControlGroup`
+
+Export user profile by Global Control Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.users.exportGlobalControlGroup({
+	fields_to_export: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_endpoint` | `string` | No | Endpoint to post a download URL to when the export is available. |
+| `fields_to_export` | `string[]` | Yes | Name of user data fields to export, you may also export custom attributes. *Beginning April 2021, new accounts must specify specific fields to export. See [Fields to export](#fields-to-export) for the fields you can export. **Warning:** Individual custom attributes cannot be exported. However, all custom attributes can be exported by including custom_attributes in the fields_to_export array (for example, `['first_name', 'email', 'custom_attributes']`). |
+| `output_format` | `zip \| gzip` | No | When using your own S3 bucket, allows to specify file format as `zip` or `gzip`. Defaults to ZIP file format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+| `object_prefix` | `string \| null` | No | The prefix of the exported file names, used to locate the export output, for example, `bb8e2a91-c4aa-478b-b3f2-a4ee91731ad1-1464728599`. Braze uses it as the filename prefix for the JSON files produced by this export. |
+| `url` | `string \| null \| null` | No | The URL the export can be downloaded from. Null when the workspace hosts its own exports, in which case the files are written to your own storage. |
+
+
+
+---
+
+## exportIds
+
+`users.exportIds`
+
+Export user profile by identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.users.exportIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | No | External identifiers for users you wish to export. |
+| `user_aliases` | `object[]` | No | [User aliases](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object) for users to export. |
+| `device_id` | `string` | No | Device identifier, as returned by various SDK methods such as `getDeviceId`. |
+| `braze_id` | `string` | No | Braze identifier for a particular user. |
+| `email_address` | `string` | No | Email address of user. |
+| `phone` | `string` | No | Phone number of user, in [E.164](https://en.wikipedia.org/wiki/E.164) format. |
+| `fields_to_export` | `(apps \| attributed_campaign \| attributed_source \| attributed_adgroup \| attributed_ad \| braze_id \| campaigns_received \| canvases_received \| cards_clicked \| country \| created_at \| custom_attributes \| custom_events \| devices \| dob \| email \| email_subscribe \| external_id \| first_name \| gender \| home_city \| language \| last_coordinates \| last_name \| phone \| purchases \| push_subscribe \| push_tokens \| random_bucket \| time_zone \| total_revenue \| uninstalled_at \| user_aliases)[]` | No | Name of user data fields to export. This field is required to use the faster rate limit of 40 requests per second. If omitted, the default rate limit of 250 requests per min will be used instead. **Note:** For customers who have onboarded with Braze on or after August 22, 2024, the request parameter `fields_to_export` is required. If you omit it or pass an empty array, the request fails with `Invalid format of fields to export. Needs to be an array.` For valid values, see [Fields to export](#fields-to-export). |
+
+<AccordionGroup>
+<Accordion title="user_aliases full type">
+
+```text
+{
+  alias_name: string,
+  alias_label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Export status. Returns `success` when completed. |
+| `users` | `object[] \| null` | No | Exported user profile objects. May be empty if no users are found. |
+| `invalid_user_ids` | `string[] \| null` | No | Identifiers from the request that did not match known users. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  created_at?: string | null,
+  external_id?: string | null,
+  user_aliases?: {
+    alias_name?: string | null,
+    alias_label?: string | null
+  }[] | null,
+  braze_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  dob?: string | null,
+  home_city?: string | null,
+  country?: string | null,
+  phone?: string | null,
+  language?: string | null,
+  time_zone?: string | null,
+  last_coordinates?: number[] | null,
+  gender?: string | null | null,
+  total_revenue?: number | null,
+  attributed_campaign?: string | null,
+  attributed_source?: string | null,
+  attributed_adgroup?: string | null,
+  attributed_ad?: string | null,
+  push_subscribe?: string | null,
+  push_opted_in_at?: string | null,
+  email_subscribe?: string | null,
+  custom_attributes?: {
+  } | null,
+  custom_events?: {
+    name?: string | null,
+    first?: string | null,
+    last?: string | null,
+    count?: number | null
+  }[] | null,
+  purchases?: {
+    name?: string | null,
+    first?: string | null,
+    last?: string | null,
+    count?: number | null
+  }[] | null,
+  devices?: {
+    model?: string | null,
+    os?: string | null,
+    carrier?: string | null | null,
+    idfv?: string | null,
+    idfa?: string | null,
+    device_id?: string | null,
+    google_ad_id?: string | null,
+    roku_ad_id?: string | null,
+    ad_tracking_enabled?: boolean | null
+  }[] | null,
+  push_tokens?: {
+    app?: string | null,
+    platform?: string | null,
+    token?: string | null,
+    device_id?: string | null,
+    notifications_enabled?: boolean | null,
+    provisionally_opted_in?: boolean | null | null
+  }[] | null,
+  apps?: {
+    name?: string | null,
+    platform?: string | null,
+    version?: string | null,
+    sessions?: number | null,
+    first_used?: string | null,
+    last_used?: string | null
+  }[] | null,
+  campaigns_received?: {
+    name?: string | null,
+    last_received?: string | null,
+    engaged?: {
+      opened_email?: boolean | null,
+      opened_push?: boolean | null,
+      clicked_email?: boolean | null,
+      clicked_triggered_in_app_message?: boolean | null
+    } | null,
+    converted?: boolean | null,
+    multiple_converted?: Record<string, boolean> | null,
+    api_campaign_id?: string | null,
+    variation_name?: string | null,
+    variation_api_id?: string | null,
+    in_control?: boolean | null
+  }[] | null,
+  canvases_received?: {
+    name?: string | null,
+    api_canvas_id?: string | null,
+    last_received_message?: string | null,
+    last_entered?: string | null,
+    variation_name?: string | null,
+    in_control?: boolean | null,
+    last_entered_control_at?: string | null | null,
+    steps_received?: {
+      name?: string | null,
+      api_canvas_step_id?: string | null,
+      last_received?: string | null
+    }[] | null
+  }[] | null,
+  cards_clicked?: {
+    name?: string | null
+  }[] | null,
+  random_bucket?: number | null,
+  uninstalled_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportSegment
+
+`users.exportSegment`
+
+Export user profile by segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.users.exportSegment({
+	segment_id: '5c8633cd-5bc1-5b65-aa37-cb4dae39e610',
+	fields_to_export: ['email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segment_id` | `string` | Yes | Identifier for the segment to be exported. See [segment identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). The `segment_id` for a given segment can be found from the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page within your Braze account or you can use the [Segment List Endpoint](&#123;&#123;site.baseurl&#125;&#125;/api/endpoints/export/segments/get_segment/). |
+| `callback_endpoint` | `string` | No | Endpoint to post a download URL to when the export is available. |
+| `fields_to_export` | `string[]` | Yes | Name of user data fields to export. You can also export all custom attributes by including `custom_attributes` in this parameter. Reference [Fields to export](#fields-to-export) for a complete list of fields you can export. New accounts must specify specific fields to export. |
+| `custom_attributes_to_export` | `string[]` | No | Names of specific custom attributes to export (up to 500). Omit `custom_attributes` from `fields_to_export` when you use this parameter, or Braze exports every custom attribute regardless of this list. To create and manage custom attributes in the dashboard, go to **Data Settings** &gt; **Custom Attributes**. **Note:** If `custom_attributes` is included in the `fields_to_export` parameter, all custom attributes are exported regardless of what is in `custom_attributes_to_export`. If your goal is to export specific attributes, `custom_attributes` should not be included in the `fields_to_export` parameter. Instead, use the `custom_attributes_to_export` parameter. |
+| `output_format` | `zip \| gzip` | No | The output format of your file. Defaults to `zip` file format. If you are using your own S3 bucket, you can specify `zip` or `gzip`. |
+| `user_last_updated_at` | `string` | No | Export only users whose profiles were last updated at or after this time. Must be a parseable datetime (for example, `2024-01-01T00:00:00Z`). Invalid values return a `400` error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns `success` when the request completes without errors. |
+| `object_prefix` | `string \| null` | No | The prefix of the exported file names, used to locate the export output, for example, `bb8e2a91-c4aa-478b-b3f2-a4ee91731ad1-1464728599`. Braze uses it as the filename prefix for the JSON files produced by this export. |
+| `url` | `string \| null \| null` | No | The URL the export can be downloaded from. Null when the workspace hosts its own exports, in which case the files are written to your own storage. |
+
+
+
+---
+
+## identify
+
+`users.identify`
+
+## Case sensitivity The `alias_name` field is case-sensitive.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.identify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases_to_identify` | `object[]` | No | See [alias to identify object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/aliases_to_identify) and [user alias object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object). |
+| `emails_to_identify` | `object[]` | No | Required if `email` is specified as the identifier. Email addresses to identify users. See [Identifying users by email](#identifying-users-by-email-addresses-and-phone-numbers). |
+| `phone_numbers_to_identify` | `object[]` | No | Phone numbers to identify users. |
+
+<AccordionGroup>
+<Accordion title="aliases_to_identify full type">
+
+```text
+{
+  external_id: string,
+  user_alias: {
+    alias_name: string,
+    alias_label: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="emails_to_identify full type">
+
+```text
+{
+  external_id: string,
+  email: string,
+  prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers_to_identify full type">
+
+```text
+{
+  external_id: string,
+  phone: string,
+  prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aliases_processed` | `number \| null` | No | Number of valid `aliases_to_identify` entries accepted for processing. |
+| `emails_processed` | `number \| null` | No | Number of valid `emails_to_identify` entries accepted for processing. |
+| `phone_numbers_processed` | `number \| null` | No | Number of valid `phone_numbers_to_identify` entries accepted for processing. |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## merge
+
+`users.merge`
+
+Merge users in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.merge({
+	merge_updates: [{
+		identifier_to_merge: { external_id: 'old-user-1' },
+		identifier_to_keep: { external_id: 'current-user-1' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merge_updates` | `object[]` | Yes | An object array. Each object should contain an `identifier_to_merge` object and an `identifier_to_keep` object, which should each reference a user either by `external_id`, `user_alias`, `phone`, or `email`. One entry per merge operation. A maximum of 50 entries may be included per request. The endpoint does not guarantee the order in which `merge_updates` entries are processed. |
+
+<AccordionGroup>
+<Accordion title="merge_updates full type">
+
+```text
+{
+  identifier_to_merge: {
+    external_id: string
+  } | {
+    user_alias: {
+      alias_name: string,
+      alias_label: string
+    }
+  } | {
+    email: string,
+    prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+  } | {
+    phone: string,
+    prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+  },
+  identifier_to_keep: {
+    external_id: string
+  } | {
+    user_alias: {
+      alias_name: string,
+      alias_label: string
+    }
+  } | {
+    email: string,
+    prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+  } | {
+    phone: string,
+    prioritization: (identified | unidentified | most_recently_updated | least_recently_updated)[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeExternalIds
+
+`users.removeExternalIds`
+
+Remove external ID in Braze.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.removeExternalIds({
+	external_ids: ['customer-123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_ids` | `string[]` | Yes | External identifiers for the users to remove. Up to 50 IDs are allowed per request. **Important:** Only deprecated IDs can be removed; attempting to remove a primary external ID will result in an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Status message. |
+| `removed_ids` | `string[] \| null` | No | Successful remove operations. |
+| `removal_errors` | `(number \| string)[][] \| null` | No | Unsuccessful remove operations, as an array of arrays. Each inner array holds the index of the external ID in the original request array and a minor error message. |
+
+
+
+---
+
+## renameExternalIds
+
+`users.renameExternalIds`
+
+## How renaming works When you call this endpoint, it assigns a new primary `external_id` to a user profile while simultaneously converting the previous primary `external_id` into a deprecated external ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.renameExternalIds({
+	external_id_renames: [{ current_external_id: 'customer-1042', new_external_id: 'customer-2042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id_renames` | `object[]` | Yes | Up to 50 rename objects are allowed per request. View request example and the following limitations for the structure of the external identifier rename object. |
+
+<AccordionGroup>
+<Accordion title="external_id_renames full type">
+
+```text
+{
+  current_external_id: string,
+  new_external_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Status message. |
+| `external_ids` | `object[] \| null` | No | Successful rename operations. Each entry is the rename object from the request. |
+| `rename_errors` | `(number \| string)[][] \| null` | No | Unsuccessful rename operations, as an array of arrays. Each inner array holds the index of the object in the original request array and a minor error message. |
+
+<AccordionGroup>
+<Accordion title="external_ids full type">
+
+```text
+{
+  current_external_id?: string | null,
+  new_external_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`users.track`
+
+Create and update users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.track({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | See [user attributes object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object). |
+| `events` | `object[]` | No | See [events object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/event_object). |
+| `purchases` | `object[]` | No | See [purchases object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/purchase_object). |
+| `partner` | `string` | No | Partner identifier for attribution. Sent by Braze technology partners making `/users/track` calls on behalf of customers. |
+| `group_id` | `string` | No | (Beta) An ID you choose to group this request with related requests so you can check their processing status with the `/users/track/status` endpoint. Group IDs are scoped to a workspace. For more information, see [Track request processing status](#track-request-processing-status). |
+| `skip_optional_event_processing` | `boolean` | No | When `true`, skips optional downstream processing (e.g. some secondary event handling). Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string,
+  _update_existing_only?: boolean,
+  push_token_import?: boolean,
+  first_name?: string,
+  last_name?: string,
+  dob?: string,
+  gender?: M | F | O | N | P | null,
+  country?: string,
+  home_city?: string,
+  language?: string,
+  time_zone?: string,
+  current_location?: {
+    longitude: number,
+    latitude: number
+  },
+  date_of_first_session?: string,
+  date_of_last_session?: string,
+  marked_email_as_spam_at?: string,
+  push_subscribe?: opted_in | subscribed | unsubscribed,
+  email_subscribe?: opted_in | subscribed | unsubscribed,
+  email_open_tracking_disabled?: boolean,
+  email_click_tracking_disabled?: boolean,
+  push_tokens?: {
+    app_id: string,
+    token: string,
+    device_id?: string
+  }[],
+  subscription_groups?: {
+    subscription_group_id: string,
+    subscription_state: subscribed | unsubscribed,
+    use_double_opt_in_logic?: boolean
+  }[],
+  facebook?: {
+    id?: string,
+    likes?: string[],
+    num_friends?: number
+  },
+  twitter?: {
+    id?: number,
+    screen_name?: string,
+    followers_count?: number,
+    friends_count?: number,
+    statuses_count?: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string,
+  app_id?: string,
+  name: string,
+  time: string,
+  properties?: {
+  },
+  _update_existing_only?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string,
+  app_id?: string,
+  product_id: string,
+  currency: string,
+  price: number,
+  quantity?: number,
+  time: string,
+  properties?: {
+  },
+  _update_existing_only?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | Unique identifier for the request. Braze returns this field in every successful response. |
+| `attributes_processed` | `number \| null` | No | Number of attribute objects queued for processing. If attributes are included in the request, this returns an integer of the number of external_ids with attributes that Braze queued for processing. |
+| `events_processed` | `number \| null` | No | Number of custom event objects queued for processing. If events are included in the request, this returns an integer of the number of events that Braze queued for processing. |
+| `purchases_processed` | `number \| null` | No | Number of purchase objects queued for processing. If purchases are included in the request, this returns an integer of the number of purchases that Braze queued for processing. |
+| `recommended_events_processed` | `number \| null` | No | Number of recommended event objects queued for processing. |
+| `errors` | `object[] \| null` | No | Non-fatal validation issues encountered while processing the request. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  input_array?: string | null,
+  index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackMany
+
+`users.trackMany`
+
+Create and update users (bulk).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.trackMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | See [user attributes object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object) |
+| `events` | `object[]` | No | See [events object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/event_object) |
+| `purchases` | `object[]` | No | See [purchases object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/purchase_object) |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string,
+  app_id?: string,
+  name: string,
+  time: string,
+  properties?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string,
+  app_id?: string,
+  product_id: string,
+  currency: string,
+  price: number,
+  quantity?: number,
+  time: string,
+  properties?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `attributes_processed` | `number \| null` | No | If attributes are included in the request, this returns an integer of the number of external IDs with attributes that Braze queued for processing. |
+| `events_processed` | `number \| null` | No | If events are included in the request, this returns an integer of the number of events that Braze queued for processing. |
+| `purchases_processed` | `number \| null` | No | If purchases are included in the request, this returns an integer of the number of purchases that Braze queued for processing. |
+| `errors` | `object[] \| null` | No | Non-fatal errors encountered while processing the request. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  input_array?: string | null,
+  index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trackSync
+
+`users.trackSync`
+
+Create and update users (synchronous).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.users.trackSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object[]` | No | An array with one attributes object. See [user attributes object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_attributes_object) |
+| `events` | `object[]` | No | An array with one event object. See [events object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/event_object) |
+| `purchases` | `object[]` | No | An array with one purchase object. See [purchases object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/purchase_object) |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="purchases full type">
+
+```text
+{
+  external_id?: string,
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  braze_id?: string,
+  email?: string,
+  phone?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | The user profile updated by the request, identified by the identifier you sent. If Braze can't find a user profile for the identifier in the request, such as when `_update_existing_only` is `true` and no matching profile exists, the endpoint returns `404 Not Found` instead of an empty `users` array. |
+| `message` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | Non-fatal errors encountered while processing the request. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  custom_attributes?: {
+  } | null,
+  custom_events?: {
+  }[] | null,
+  purchase_events?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  input_array?: string | null,
+  index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAliases
+
+`users.updateAliases`
+
+Update user alias in Braze.
+
+**Risk:** `write`
+
+```ts
+await corsair.braze.api.users.updateAliases({
+	alias_updates: [{ alias_label: 'loyalty', old_alias_name: 'customer-1042', new_alias_name: 'customer-2042' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias_updates` | `object[]` | Yes | Up to 50 alias updates are allowed per request. See [user alias object](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/user_alias_object). For more information on `old_alias_name`, `new_alias_name`, and `alias_label`, refer to [User aliases](&#123;&#123;site.baseurl&#125;&#125;/user_guide/data/unification/user_data/user_profile_lifecycle#user-aliases). |
+
+<AccordionGroup>
+<Accordion title="alias_updates full type">
+
+```text
+{
+  alias_label: string,
+  old_alias_name: string,
+  new_alias_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

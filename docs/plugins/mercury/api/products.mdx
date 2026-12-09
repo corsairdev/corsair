@@ -1,0 +1,130 @@
+---
+title: "Mercury API: Products"
+sidebarTitle: "Products"
+description: "Mercury API reference for Products: 3 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a product. Mercury POST /api/v1/ar/products.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.products.create({ name: 'Northwind Labs', unitPrice: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Optional description of the product. |
+| `name` | `string` | Yes | Name of the product. Must be unique per organization in combination with the unit price. |
+| `unitPrice` | `number` | Yes | A dollar amount |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null \| null` | No | Description of the product, if any. |
+| `id` | `string \| null` | No | The ID of an invoicing product. Use the /api/v1/ar/products endpoint to list your products. |
+| `name` | `string \| null` | No | Name of the product. |
+| `unitPrice` | `number \| null` | No | A dollar amount |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product. Mercury DELETE /api/v1/ar/products/&#123;productId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.products.delete({ productId: '8b22bb0d-24d5-57eb-8ec0-3d9134cdde16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | The ID of an invoicing product. Use the /api/v1/ar/products endpoint to list your products. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`products.list`
+
+List all products. Mercury GET /api/v1/ar/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the product to start the page after (exclusive). When provided, results will begin with the product immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the product to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages |
+| `products` | `object[] \| null` | No | The list of products for this page |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  unitPrice?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

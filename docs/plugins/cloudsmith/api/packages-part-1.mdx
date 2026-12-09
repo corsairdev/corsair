@@ -1,0 +1,4073 @@
+---
+title: "Cloudsmith API: Packages, part 1 of 3"
+sidebarTitle: "Packages (1/3)"
+description: "Cloudsmith API reference for Packages, part 1 of 3: 25 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `packages.bulkAction` to `packages.upload.docker`. Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkAction
+
+`packages.bulkAction`
+
+Runs one action on many packages at once: Delete, Resync, Quarantine, Unquarantine, Move, Copy or Rescan, for the package identifiers given, within one repository or across every repository the key can reach. Move and Copy take target_repository. Returns the packages actioned and those that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.bulkAction({
+	owner: 'acme-corp',
+	action: 'Delete',
+	identifiers: ['packages'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `action` | `Delete \| Resync \| Quarantine \| Unquarantine \| Move \| Copy \| Rescan` | Yes | The action to perform on the packages. |
+| `identifiers` | `string[]` | Yes | A list of package identifiers to apply the action to. |
+| `repository` | `string` | No | The repository name to filter packages to. If not provided, the action will be performed across all accessible repositories in the workspace. |
+| `target_repository` | `string` | No | The slug of the target repository |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | The action that was performed. |
+| `packages_actioned` | `string[] \| null` | No | List of package identifiers that were successfully actioned. |
+| `packages_failed_to_action` | `Record<string, Record<string, string \| null>> \| null` | No | Dictionary of package identifiers that failed with their error details. |
+
+
+
+---
+
+## copy
+
+`packages.copy`
+
+Copies a package to another repository (destination) in the same workspace; the original stays. Returns the copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.copy({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	destination: 'packages-staging',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `destination` | `string` | Yes | The name of the destination repository without the namespace. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | The repository the package will be copied to. |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`packages.delete`
+
+Deletes a package from a repository. It goes to the recycle bin first, where recycleBin.action can restore it or delete it for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.packages.delete({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`packages.get`
+
+Returns a package in a repository by its slug_perm: name, version, format, files and checksums, size, tags, license, sync and security scan status, download count and URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.get({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `include_connected_repositories` | `boolean` | No | If true, include packages from active connected target repositories in addition to packages from this repository. Has no effect if the repository has no active connections. Defaults to false. Note: download-related URLs on returned packages (e.g. cdn_url, signature_url) are rewritten to point at the requesting repository, not the connected target repository the package physically lives in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `has_dependencies` | `boolean \| null` | No | Whether the package has any dependencies (top-level or from its SBOM). |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_malware_detected` | `boolean \| null \| null` | No | Whether the package has been detected as containing malware. Null when the package has not been scanned, or its format can't be. Requires Ultra plan. |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `plugin_skills` | `object[] \| null` | No | The skills a plugin bundles. Null for any other package. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_counts` | `object \| null` | No | Per-severity OSV vulnerability counts for non-hidden matches. Requires Ultra plan. |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="plugin_skills full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vulnerability_counts full type">
+
+```text
+{
+  critical?: number | null,
+  high?: number | null,
+  low?: number | null,
+  malware?: number | null,
+  medium?: number | null,
+  total?: number | null,
+  unknown?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`packages.getStatus`
+
+Returns a package's processing status: whether its sync is awaiting, in progress, completed or failed, the stage, the reason, and what can be done with it now (copy, move, delete, quarantine, resync, scan).
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.getStatus({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `include_connected_repositories` | `boolean` | No | If true, include packages from active connected target repositories in addition to packages from this repository. Has no effect if the repository has no active connections. Defaults to false. Note: download-related URLs on returned packages (e.g. cdn_url, signature_url) are rewritten to point at the requesting repository, not the connected target repository the package physically lives in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+
+
+
+---
+
+## getVulnerabilityCounts
+
+`packages.getVulnerabilityCounts`
+
+OSV advisory counts for a specific package. Every count is null when the package has no vulnerability summary: its format can't be scanned, or it hasn't been scanned yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.getVulnerabilityCounts({ package_slug_perm: 'xKYgfsOsboz6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `package_slug_perm` | `string` | Yes | — |
+| `primary_records` | `boolean` | No | When true (default), only primary vulnerability records are returned, excluding records that describe the same flaw. When false, all matched records are returned including duplicates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null \| null` | No | — |
+| `malware` | `number \| null \| null` | No | — |
+| `critical` | `number \| null \| null` | No | — |
+| `high` | `number \| null \| null` | No | — |
+| `medium` | `number \| null \| null` | No | — |
+| `low` | `number \| null \| null` | No | — |
+| `unknown` | `number \| null \| null` | No | — |
+
+
+
+---
+
+## groups.list
+
+`packages.groups.list`
+
+Lists a repository's packages grouped by name (or by group_by: name, backend kind), with counts, sizes, downloads and the latest version, filterable with a search query. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.groups.list({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `group_by` | `string` | No | A field to group packages by. Available options: name, backend_kind. |
+| `hide_subcomponents` | `boolean` | No | Whether to hide packages which are subcomponents of another package in the results |
+| `include_connected_repositories` | `boolean` | No | If true, include packages from active connected target repositories in addition to packages from this repository. Has no effect if the repository has no active connections. Defaults to false. |
+| `query` | `string` | No | A search term for querying names, filenames, versions, distributions, architectures, formats, or statuses of packages. |
+| `sort` | `string` | No | A field for sorting objects in ascending or descending order. Use `-` prefix for descending order (e.g., `-name`). Available options: name, count, num_downloads, size, last_push, backend_kind. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  backend_kind?: number | null,
+  count?: number | null | null,
+  last_push?: string | null | null,
+  name?: string | null,
+  num_downloads?: number | null | null,
+  size?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`packages.list`
+
+Lists a repository's packages with their version, format, files, tags, license and status, filterable with a search query (Cloudsmith's query syntax, such as `format:npm tag:latest`) and sortable. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.list({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `include_connected_repositories` | `boolean` | No | If true, include packages from active connected target repositories in addition to packages from this repository. Has no effect if the repository has no active connections. Defaults to false. Note: download-related URLs on returned packages (e.g. cdn_url, signature_url) are rewritten to point at the requesting repository, not the connected target repository the package physically lives in. |
+| `query` | `string` | No | A search term for querying names, filenames, versions, distributions, architectures, formats, statuses or display sources (display_source:upstream, display_source:manual_upload, display_source:connected_repository) of packages. |
+| `sort` | `string` | No | A field for sorting objects in ascending or descending order. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  architectures?: {
+    description?: string | null | null,
+    name?: string | null
+  }[] | null,
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null,
+  checksum_sha1?: string | null,
+  checksum_sha256?: string | null,
+  checksum_sha512?: string | null,
+  dependencies_checksum_md5?: string | null | null,
+  dependencies_url?: string | null,
+  description?: string | null | null,
+  display_name?: string | null,
+  display_source?: string | null,
+  distro?: {
+    name?: string | null,
+    self_url?: string | null,
+    slug?: string | null,
+    variants?: string | null | null
+  } | null | null,
+  distro_version?: {
+    name?: string | null,
+    slug?: string | null
+  } | null,
+  downloads?: number | null,
+  epoch?: number | null | null,
+  extension?: string | null,
+  filename?: string | null,
+  filepath?: string | null | null,
+  files?: {
+    cdn_url?: string | null | null,
+    checksum_md5?: string | null | null,
+    checksum_sha1?: string | null | null,
+    checksum_sha256?: string | null | null,
+    checksum_sha512?: string | null | null,
+    downloads?: number | null,
+    filename?: string | null,
+    is_downloadable?: boolean | null,
+    is_primary?: boolean | null,
+    is_synchronised?: boolean | null,
+    signature_url?: string | null | null,
+    size?: number | null,
+    slug_perm?: string | null,
+    tag?: string | null | null
+  }[] | null,
+  format?: string | null,
+  format_url?: string | null,
+  freeable_storage?: number | null,
+  fully_qualified_name?: string | null | null,
+  identifier_perm?: string | null,
+  identifiers?: Record<string, string | null> | null,
+  indexed?: boolean | null,
+  is_cancellable?: boolean | null,
+  is_copyable?: boolean | null,
+  is_deleteable?: boolean | null,
+  is_downloadable?: boolean | null,
+  is_hidden?: boolean | null,
+  is_malware_detected?: boolean | null | null,
+  is_moveable?: boolean | null,
+  is_quarantinable?: boolean | null,
+  is_quarantined?: boolean | null,
+  is_resyncable?: boolean | null,
+  is_security_scannable?: boolean | null,
+  is_sync_awaiting?: boolean | null,
+  is_sync_completed?: boolean | null,
+  is_sync_failed?: boolean | null,
+  is_sync_in_flight?: boolean | null,
+  is_sync_in_progress?: boolean | null,
+  license?: string | null | null,
+  name?: string | null | null,
+  namespace?: string | null,
+  namespace_url?: string | null,
+  num_files?: number | null,
+  origin_repository?: string | null,
+  origin_repository_url?: string | null,
+  osi_approved?: boolean | null,
+  package_type?: number | null,
+  policy_violated?: boolean | null,
+  raw_license?: string | null | null,
+  release?: string | null | null,
+  release_notes?: string | null | null,
+  repository?: string | null,
+  repository_url?: string | null,
+  security_scan_completed_at?: string | null | null,
+  security_scan_started_at?: string | null | null,
+  security_scan_status?: string | null | null,
+  security_scan_status_updated_at?: string | null | null,
+  self_html_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug?: string | null,
+  slug_perm?: string | null,
+  spdx_license?: string | null | null,
+  stage?: number | null,
+  stage_str?: string | null,
+  stage_updated_at?: string | null,
+  status?: number | null,
+  status_reason?: string | null | null,
+  status_str?: string | null,
+  status_updated_at?: string | null,
+  status_url?: string | null,
+  store_path?: string | null | null,
+  subtype?: string | null,
+  summary?: string | null | null,
+  sync_finished_at?: string | null | null,
+  sync_progress?: number | null,
+  tags?: {
+  } | null,
+  tags_automatic?: {
+  } | null,
+  tags_immutable?: {
+  } | null,
+  tags_static?: Record<string, string[]> | null,
+  type_display?: string | null,
+  uploaded_at?: string | null,
+  uploader?: string | null,
+  uploader_url?: string | null,
+  version?: string | null | null,
+  version_orig?: string | null,
+  vulnerability_counts?: {
+    critical?: number | null,
+    high?: number | null,
+    low?: number | null,
+    malware?: number | null,
+    medium?: number | null,
+    total?: number | null,
+    unknown?: number | null
+  } | null | null,
+  vulnerability_scan_results_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDependencies
+
+`packages.listDependencies`
+
+Get the list of dependencies for a package. Transitive dependencies are included where supported.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.listDependencies({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `include_connected_repositories` | `boolean` | No | If true, include packages from active connected target repositories in addition to packages from this repository. Has no effect if the repository has no active connections. Defaults to false. Note: download-related URLs on returned packages (e.g. cdn_url, signature_url) are rewritten to point at the requesting repository, not the connected target repository the package physically lives in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependencies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  dep_type?: string | null,
+  name?: string | null,
+  operator?: string | null | null,
+  version?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVulnerabilities
+
+`packages.listVulnerabilities`
+
+Lists the known vulnerabilities (OSV advisories) and malware findings for a package, with CVSS score and threat level, filterable by CVSS range, threat level, malware and vulnerability id. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.packages.listVulnerabilities({ package_slug_perm: 'xKYgfsOsboz6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cvss_max` | `number` | No | Maximum CVSS score (inclusive). Filters vulnerabilities whose best classified severity has a numerical score &lt;= this value. Use with cvss_min for range filtering. |
+| `cvss_min` | `number` | No | Minimum CVSS score (inclusive). Filters vulnerabilities whose best classified severity has a numerical score &gt;= this value. Use with cvss_max for range filtering. |
+| `is_malware` | `boolean \| null` | No | Filter by malware classification (MAL- prefix or CWE-506). When true, only malware entries are returned; when false, malware entries are excluded. |
+| `package_slug_perm` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `primary_records` | `boolean` | No | When true (default), only primary vulnerability records are returned, excluding records that describe the same flaw. When false, all matched records are returned including duplicates. |
+| `sort` | `-epss \| -severity \| epss \| severity` | No | Field to sort by. Prepend `-` for descending order. `severity` sorts by threat level, then CVSS score; within each threat level, vulnerabilities without a CVSS score come last when descending and first when ascending. `epss` sorts by the EPSS score of the vulnerability's CVE (`cve_id`); vulnerabilities without an EPSS score always come last, and equal scores are ordered most severe first in either direction. |
+| `threat_level` | `critical \| high \| important \| low \| malware \| medium \| moderate \| negligible \| none \| unimportant \| unknown` | No | Filter by threat level. Matches the single best classified severity. Accepts normalized threat levels (critical, high, medium, low, unknown, malware) and vendor aliases (important, moderate, negligible, none, unimportant). * `critical` - critical * `high` - high * `important` - important * `low` - low * `malware` - malware * `medium` - medium * `moderate` - moderate * `negligible` - negligible * `none` - none * `unimportant` - unimportant * `unknown` - unknown |
+| `vulnerability_id` | `string` | No | Filter by OSV vulnerability identifier (e.g., CVE-2024-1234 or GHSA-xxxx). Matching is exact and case-sensitive, and also checks the aliases and upstream identifiers of each advisory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  affected?: {
+    database_specific?: any | null | null,
+    ecosystem_specific?: any | null | null,
+    package?: {
+      ecosystem?: string | null,
+      name?: string | null,
+      purl?: string | null | null
+    } | null | null,
+    ranges?: any | null | null,
+    severity?: {
+      type?: string | null,
+      source?: string | null,
+      cvss?: {
+        vector?: string | null | null,
+        base_score?: number | null | null,
+        version?: string | null | null,
+        groups?: any[] | null | null
+      } | null | null,
+      label?: string | null,
+      raw_label?: string | null | null
+    }[] | null | null,
+    versions?: string[] | null | null
+  }[] | null | null,
+  aliases?: string[] | null | null,
+  credits?: any | null | null,
+  database_specific?: any | null | null,
+  details?: string | null | null,
+  id?: string | null,
+  modified?: string | null,
+  published?: string | null | null,
+  references?: any | null | null,
+  related?: string[] | null | null,
+  schema_version?: string | null | null,
+  severity?: {
+    type?: string | null,
+    source?: string | null,
+    cvss?: {
+      vector?: string | null | null,
+      base_score?: number | null | null,
+      version?: string | null | null,
+      groups?: any[] | null | null
+    } | null | null,
+    label?: string | null,
+    raw_label?: string | null | null
+  }[] | null | null,
+  summary?: string | null | null,
+  upstream?: string[] | null | null,
+  withdrawn?: string | null | null,
+  vulnerability_id?: string | null,
+  cve_id?: string | null | null,
+  title?: string | null | null,
+  source?: string | null | null,
+  source_name?: string | null | null,
+  purl?: string | null | null,
+  package_name?: string | null | null,
+  best_severity?: Record<string, any> | null | null,
+  highest_severity?: Record<string, any> | null | null,
+  is_malware?: boolean | null,
+  epss?: {
+    score?: number | null,
+    percentile?: number | null,
+    modified?: string | null,
+    model_version?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`packages.move`
+
+Moves a package to another repository (destination) in the same workspace: it leaves this one. Returns the package in its new repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.move({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	destination: 'packages-staging',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `destination` | `string` | Yes | The name of the destination repository without the namespace. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | The repository the package will be moved to. |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quarantine
+
+`packages.quarantine`
+
+Quarantines a package (nobody can download it) or, with release true, releases it from quarantine. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.quarantine({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `release` | `boolean` | No | If true, the package is released from quarantine. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `restore` | `boolean` | No | If true, the package is released from quarantine. Note: This field is deprecated, please use 'release' instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resync
+
+`packages.resync`
+
+Has Cloudsmith process (synchronise) a package again, such as after a failed sync. Returns the package; packages.getStatus shows progress.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.packages.resync({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tag
+
+`packages.tag`
+
+Adds, replaces, clears or removes a package's tags (action add, replace, clear or remove with tags); is_immutable makes the tags fixed. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.tag({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `action` | `Add \| Clear \| Replace \| Remove \| null` | No | — |
+| `is_immutable` | `boolean` | No | If true, created tags will be immutable. An immutable flag is a tag that cannot be removed from a package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `tags` | `string[] \| null` | No | A list of tags to apply the action to. Not required for clears. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_malware_detected` | `boolean \| null \| null` | No | Whether the package has been detected as containing malware. Null when the package has not been scanned, or its format can't be. Requires Ultra plan. |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_counts` | `object \| null` | No | Per-severity OSV vulnerability counts for non-hidden matches. Requires Ultra plan. |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vulnerability_counts full type">
+
+```text
+{
+  critical?: number | null,
+  high?: number | null,
+  low?: number | null,
+  malware?: number | null,
+  medium?: number | null,
+  total?: number | null,
+  unknown?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLicense
+
+`packages.updateLicense`
+
+Sets a package's license: an SPDX identifier (spdx_license), or a custom license_url and license_notes, and whether to override the detected one. Returns the package.
+
+**Risk:** `write`
+
+```ts
+await corsair.cloudsmith.api.packages.updateLicense({
+	owner: 'acme-corp',
+	repo: 'packages',
+	identifier: 'packages',
+	spdx_license: 'MIT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `action` | `Update \| null` | No | — |
+| `license_notes` | `string \| null` | No | — |
+| `license_override` | `None \| Ignored \| Purchased \| null` | No | — |
+| `license_url` | `string \| null` | No | — |
+| `spdx_license` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `filepath` | `string \| null \| null` | No | Full path to the file, including filename e.g. bin/utils/tool.tar.gz |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_malware_detected` | `boolean \| null \| null` | No | Whether the package has been detected as containing malware. Null when the package has not been scanned, or its format can't be. Requires Ultra plan. |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_counts` | `object \| null` | No | Per-severity OSV vulnerability counts for non-hidden matches. Requires Ultra plan. |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="vulnerability_counts full type">
+
+```text
+{
+  critical?: number | null,
+  high?: number | null,
+  low?: number | null,
+  malware?: number | null,
+  medium?: number | null,
+  total?: number | null,
+  unknown?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.alpine
+
+`packages.upload.alpine`
+
+Creates a Alpine package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.alpine({
+	owner: 'acme-corp',
+	repo: 'packages',
+	distribution: 'ubuntu/noble',
+	package_file: 'Fk7Lm2Np9Qr4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `distribution` | `string` | Yes | The distribution to store the package for. |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.cargo
+
+`packages.upload.cargo`
+
+Creates a Cargo package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.cargo({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.cocoapods
+
+`packages.upload.cocoapods`
+
+Creates a CocoaPods package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.cocoapods({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.composer
+
+`packages.upload.composer`
+
+Creates a Composer package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.composer({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+| `version` | `string \| null` | No | The raw version for this package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.conan
+
+`packages.upload.conan`
+
+Creates a Conan package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.conan({
+	owner: 'acme-corp',
+	repo: 'packages',
+	info_file: 'Gh3Jk8Lm1Np5',
+	manifest_file: 'Hj4Kl9Mn2Pq6',
+	metadata_file: 'Jk5Lm1Np3Qr7',
+	package_file: 'Fk7Lm2Np9Qr4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `conan_channel` | `string \| null` | No | Conan channel. |
+| `conan_prefix` | `string \| null` | No | Conan prefix (User). |
+| `info_file` | `string` | Yes | The info file is an python file containing the package metadata. |
+| `manifest_file` | `string` | Yes | The info file is an python file containing the package metadata. |
+| `metadata_file` | `string` | Yes | The conan file is an python file containing the package metadata. |
+| `name` | `string \| null` | No | The name of this package. |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+| `version` | `string \| null` | No | The raw version for this package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `conan_channel` | `string \| null \| null` | No | Conan channel. |
+| `conan_prefix` | `string \| null \| null` | No | Conan prefix (User). |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.conda
+
+`packages.upload.conda`
+
+Creates a Conda package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.conda({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.cran
+
+`packages.upload.cran`
+
+Creates a CRAN package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.cran({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `architecture` | `string` | No | Binary package uploads for macOS should specify the architecture they were built for. |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `r_version` | `string \| null` | No | Binary package uploads should specify the version of R they were built for. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `r_version` | `string \| null \| null` | No | Binary package uploads should specify the version of R they were built for. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.dart
+
+`packages.upload.dart`
+
+Creates a Dart package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.dart({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.deb
+
+`packages.upload.deb`
+
+Creates a Debian package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.deb({
+	owner: 'acme-corp',
+	repo: 'packages',
+	distribution: 'ubuntu/noble',
+	package_file: 'Fk7Lm2Np9Qr4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `changes_file` | `string \| null` | No | The changes archive containing the changes made to the source and debian packaging files |
+| `component` | `string` | No | The component (channel) for the package (e.g. 'main', 'unstable', etc.) |
+| `distribution` | `string` | Yes | The distribution to store the package for. |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `sources_file` | `string \| null` | No | The sources archive containing the source code for the binary |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload.docker
+
+`packages.upload.docker`
+
+Creates a Docker package in a repository from a file uploaded first: files.create returns an upload URL and an identifier, the file is PUT or POSTed there, and that identifier is this call's package_file. Optional tags and release notes; republish replaces a package with the same version. Cloudsmith then processes (synchronises) the package: packages.getStatus shows progress. Returns the package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.packages.upload.docker({ owner: 'acme-corp', repo: 'packages', package_file: 'Fk7Lm2Np9Qr4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `package_file` | `string` | Yes | The primary file for the package. |
+| `release_notes` | `string \| null` | No | The release notes for this package (if any). |
+| `republish` | `boolean` | No | If true, the uploaded package will overwrite any others with the same attributes (e.g. same version); otherwise, it will be flagged as a duplicate. |
+| `tags` | `string \| null` | No | A comma-separated values list of tags to add to the package. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `architectures` | `object[] \| null` | No | — |
+| `cdn_url` | `string \| null \| null` | No | — |
+| `checksum_md5` | `string \| null` | No | — |
+| `checksum_sha1` | `string \| null` | No | — |
+| `checksum_sha256` | `string \| null` | No | — |
+| `checksum_sha512` | `string \| null` | No | — |
+| `dependencies_checksum_md5` | `string \| null \| null` | No | A checksum of all of the package's dependencies. |
+| `dependencies_url` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | A textual description of this package. |
+| `display_name` | `string \| null` | No | — |
+| `display_source` | `string \| null` | No | Where the package originated, for example: 'upstream' (proxied/cached from a configured upstream), 'connected_repository' (blended in from a connected target repository), or 'manual_upload' (uploaded directly to Cloudsmith). |
+| `distro` | `object \| null` | No | The distributions supported by this package format |
+| `distro_version` | `object \| null` | No | A list of the versions for this distribution |
+| `downloads` | `number \| null` | No | — |
+| `epoch` | `number \| null \| null` | No | The epoch of the package version (if any). |
+| `extension` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `format_url` | `string \| null` | No | — |
+| `freeable_storage` | `number \| null` | No | Amount of storage that will be freed if this package is deleted |
+| `fully_qualified_name` | `string \| null \| null` | No | — |
+| `identifier_perm` | `string \| null` | No | Unique and permanent identifier for the package. |
+| `identifiers` | `Record<string, string \| null> \| null` | No | Return a map of identifier field names and their values. |
+| `indexed` | `boolean \| null` | No | — |
+| `is_cancellable` | `boolean \| null` | No | — |
+| `is_copyable` | `boolean \| null` | No | — |
+| `is_deleteable` | `boolean \| null` | No | — |
+| `is_downloadable` | `boolean \| null` | No | — |
+| `is_hidden` | `boolean \| null` | No | — |
+| `is_moveable` | `boolean \| null` | No | — |
+| `is_quarantinable` | `boolean \| null` | No | — |
+| `is_quarantined` | `boolean \| null` | No | — |
+| `is_resyncable` | `boolean \| null` | No | — |
+| `is_security_scannable` | `boolean \| null` | No | Deprecated. Whether the package can be scanned for vulnerabilities. |
+| `is_sync_awaiting` | `boolean \| null` | No | — |
+| `is_sync_completed` | `boolean \| null` | No | — |
+| `is_sync_failed` | `boolean \| null` | No | — |
+| `is_sync_in_flight` | `boolean \| null` | No | — |
+| `is_sync_in_progress` | `boolean \| null` | No | — |
+| `license` | `string \| null \| null` | No | The license of this package. |
+| `name` | `string \| null \| null` | No | The name of this package. |
+| `namespace` | `string \| null` | No | — |
+| `namespace_url` | `string \| null` | No | — |
+| `num_files` | `number \| null` | No | — |
+| `origin_repository` | `string \| null` | No | — |
+| `origin_repository_url` | `string \| null` | No | — |
+| `osi_approved` | `boolean \| null` | No | Whether the package's SPDX license is OSI-approved. |
+| `package_type` | `number \| null` | No | The type of package contents. |
+| `policy_violated` | `boolean \| null` | No | Whether or not the package has violated any policy. |
+| `raw_license` | `string \| null \| null` | No | The raw license string. |
+| `release` | `string \| null \| null` | No | The release of the package version (if any). |
+| `release_notes` | `string \| null \| null` | No | The release notes for this package (if any). |
+| `repository` | `string \| null` | No | — |
+| `repository_url` | `string \| null` | No | — |
+| `security_scan_completed_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was completed. |
+| `security_scan_started_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning was started. |
+| `security_scan_status` | `string \| null \| null` | No | Deprecated. The status of security scanning for the package. |
+| `security_scan_status_updated_at` | `string \| null \| null` | No | Deprecated. The datetime the security scanning status was updated. |
+| `self_html_url` | `string \| null` | No | — |
+| `self_url` | `string \| null` | No | — |
+| `self_webapp_url` | `string \| null` | No | — |
+| `signature_url` | `string \| null \| null` | No | — |
+| `size` | `number \| null` | No | The calculated size of the package. |
+| `slug` | `string \| null` | No | The public unique identifier for the package. |
+| `slug_perm` | `string \| null` | No | — |
+| `spdx_license` | `string \| null \| null` | No | The SPDX license identifier for this package. |
+| `stage` | `number \| null` | No | The synchronisation (in progress) stage of the package. |
+| `stage_str` | `string \| null` | No | — |
+| `stage_updated_at` | `string \| null` | No | The datetime the package stage was updated at. |
+| `status` | `number \| null` | No | The synchronisation status of the package. |
+| `status_reason` | `string \| null \| null` | No | A textual description for the synchronous status reason (if any |
+| `status_str` | `string \| null` | No | — |
+| `status_updated_at` | `string \| null` | No | The datetime the package status was updated at. |
+| `status_url` | `string \| null` | No | — |
+| `store_path` | `string \| null \| null` | No | Absolute store path for the package, including store hash and name. |
+| `subtype` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | A one-liner synopsis of this package. |
+| `sync_finished_at` | `string \| null \| null` | No | The datetime the package sync was finished at. |
+| `sync_progress` | `number \| null` | No | Synchronisation progress (from 0-100) |
+| `tags_automatic` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_immutable` | `object \| null` | No | All tags on the package, grouped by tag type. This includes immutable tags, but doesn't distinguish them from mutable. To see which tags are immutable specifically, see the tags_immutable field. |
+| `tags_static` | `Record<string, string[]> \| null` | No | All static tags on the package, grouped by context. Static tags are derived from the package's properties at request time and carry a 'context' (rather than a tag type). Includes format-specific badges and the package's architecture, subtype, and extension. |
+| `type_display` | `string \| null` | No | — |
+| `uploaded_at` | `string \| null` | No | The date this package was uploaded. |
+| `uploader` | `string \| null` | No | — |
+| `uploader_url` | `string \| null` | No | — |
+| `version` | `string \| null \| null` | No | The raw version for this package. |
+| `version_orig` | `string \| null` | No | — |
+| `vulnerability_scan_results_url` | `string \| null` | No | Deprecated. The URL of the package's vulnerability scan results. |
+
+<AccordionGroup>
+<Accordion title="architectures full type">
+
+```text
+{
+  description?: string | null | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="distro full type">
+
+```text
+{
+  name?: string | null,
+  self_url?: string | null,
+  slug?: string | null,
+  variants?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distro_version full type">
+
+```text
+{
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  cdn_url?: string | null | null,
+  checksum_md5?: string | null | null,
+  checksum_sha1?: string | null | null,
+  checksum_sha256?: string | null | null,
+  checksum_sha512?: string | null | null,
+  downloads?: number | null,
+  filename?: string | null,
+  is_downloadable?: boolean | null,
+  is_primary?: boolean | null,
+  is_synchronised?: boolean | null,
+  signature_url?: string | null | null,
+  size?: number | null,
+  slug_perm?: string | null,
+  tag?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags_automatic full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tags_immutable full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

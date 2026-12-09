@@ -1,0 +1,227 @@
+---
+title: "HiBob API: Right To Work"
+sidebarTitle: "Right To Work"
+description: "HiBob API reference for Right To Work: 4 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rightToWork.create`
+
+Creates a new right to work entry for the employee. On success, returns the new entry id. Creating, updating, or deleting entries also updates the employee's `financial.rightToWorkExpiryDate` field (an employee field you can fetch with the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint).&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Right to Work &gt; Edit.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.rightToWork.create({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `type` | `string` | No | Right to work document type (list value as stored in Bob). |
+| `documentId` | `number` | No | ID of the document attached to this entry. Upload files via the Docs API and reference the returned document id here. |
+| `expirationDate` | `string` | No | Document expiration date (ISO 8601 date). |
+| `number` | `string` | No | Document or permit number. |
+| `issuedBy` | `string` | No | Issuing authority. |
+| `validFrom` | `string` | No | Date from which the document is valid (ISO 8601 date). |
+| `applicationDate` | `string` | No | Application date (ISO 8601 date). |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entryId` | `number \| null` | No | The id of the newly created right to work table entry. |
+
+
+
+---
+
+## delete
+
+`rightToWork.delete`
+
+Deletes a right to work entry for the given employee. Returns no content on success. Also updates the employee's `financial.rightToWorkExpiryDate` field (an employee field you can fetch with the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint).&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Right to Work &gt; Edit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.rightToWork.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## listForEmployees
+
+`rightToWork.listForEmployees`
+
+Returns right to work entries for all employees or a specific list of employees.&lt;br /&gt; &lt;br /&gt; You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; People's Data &gt; People's fields &gt; Right to Work &gt; View (or the equivalent Right to Work table permissions under People's fields).&lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.rightToWork.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return table entries for all the employees for which the service user has the permission for. You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Right to work table entries grouped by employee. |
+| `response_metadata` | `object \| null` | No | Pagination metadata for the bulk response. |
+| `errors` | `object[] \| null` | No | Permission errors for employees that were requested but could not be read. In the live JSON payload this is an object keyed by employee ID (`{ "<employeeId>": { "error", "message" } }`); documented as an array of entries (same pattern as other bulk employee-table responses) so the schema stays strict without `additionalProperties`. |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    id?: number | null,
+    type?: string | null,
+    documentId?: number | null,
+    expirationDate?: string | null,
+    number?: string | null,
+    issuedBy?: string | null,
+    validFrom?: string | null,
+    applicationDate?: string | null,
+    customColumns?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: string | null,
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rightToWork.update`
+
+Updates an existing right to work entry for the given employee. Returns no content on success. Also updates the employee's `financial.rightToWorkExpiryDate` field.&lt;br /&gt;&lt;br /&gt; **Required permissions**: People's Data &gt; People's fields &gt; Right to Work &gt; Edit.
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.rightToWork.update({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to update. |
+| `type` | `string` | No | Right to work document type (list value as stored in Bob). |
+| `documentId` | `number` | No | ID of the document attached to this entry. |
+| `expirationDate` | `string` | No | Document expiration date (ISO 8601 date). |
+| `number` | `string` | No | Document or permit number. |
+| `issuedBy` | `string` | No | Issuing authority. |
+| `validFrom` | `string` | No | Date from which the document is valid (ISO 8601 date). |
+| `applicationDate` | `string` | No | Application date (ISO 8601 date). |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

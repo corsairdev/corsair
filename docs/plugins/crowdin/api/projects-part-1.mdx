@@ -1,0 +1,6617 @@
+---
+title: "Crowdin API: Projects, part 1 of 3"
+sidebarTitle: "Projects (1/3)"
+description: "Crowdin API reference for Projects, part 1 of 3: 80 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `projects.advisorsChecks.create` to `projects.fileFormatSettingsCustomSegmentations.get`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## advisorsChecks.create
+
+`projects.advisorsChecks.create`
+
+Create Advisor Check.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.advisorsChecks.create({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `category` | `string` | No | Optional category to scope the check to. Mutually exclusive with `inspectors`. |
+| `inspectors` | `object[]` | No | Optional list of inspectors to re-check. Mutually exclusive with `category`. |
+
+<AccordionGroup>
+<Accordion title="inspectors full type">
+
+```text
+{
+  key: string,
+  options?: {
+    mode?: auto | all,
+    promptId?: number
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    category?: string | null | null,
+    inspectors?: {
+      key?: string | null
+    }[] | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## advisorsChecks.get
+
+`projects.advisorsChecks.get`
+
+Get Advisor Check Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.advisorsChecks.get({ projectId: 42, checkId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `checkId` | `string` | Yes | Advisor Check Identifier, consists of 36 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    category?: string | null | null,
+    inspectors?: {
+      key?: string | null
+    }[] | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## advisorsInsights.list
+
+`projects.advisorsInsights.list`
+
+List Advisor Insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.advisorsInsights.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `isDismissed` | `boolean` | No | Filter insights by dismissal flag. Omit to return both dismissed and active insights. |
+| `status` | `string` | No | Filter insights by status (comma-separated) |
+| `outcome` | `string` | No | Filter insights by outcome (comma-separated). `flagged` — issue detected; `clear` — on target; `not_applicable` — does not apply. Omit to return all checked insights (never-checked ones are excluded). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Advanced Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    inspectorKey?: string | null,
+    category?: string | null | null,
+    isDismissed?: boolean | null,
+    status?: string | null,
+    outcome?: string | null | null,
+    severity?: string | null | null,
+    refreshPolicy?: string | null | null,
+    metrics?: {
+      key?: string | null,
+      value?: number | null,
+      unit?: string | null,
+      threshold?: number | null | null,
+      tone?: string | null,
+      source?: string | null,
+      checkedAt?: string | null | null
+    }[] | null | null,
+    recommendations?: {
+      id?: string | null,
+      primary?: boolean | null,
+      params?: {
+      } | null
+    }[] | null | null,
+    checkedAt?: string | null | null,
+    lastAiRun?: {
+      mode?: string | null,
+      promptId?: number | null,
+      at?: string | null
+    } | null | null,
+    payload?: {
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## advisorsInsights.update
+
+`projects.advisorsInsights.update`
+
+Edit Advisor Insight.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.advisorsInsights.update({ projectId: 42, insightId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `insightId` | `number` | Yes | Insight Identifier |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /isDismissed
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  inspectorKey?: string | null,
+  category?: string | null | null,
+  isDismissed?: boolean | null,
+  status?: string | null,
+  outcome?: string | null | null,
+  severity?: string | null | null,
+  refreshPolicy?: string | null | null,
+  metrics?: {
+    key?: string | null,
+    value?: number | null,
+    unit?: string | null,
+    threshold?: number | null | null,
+    tone?: string | null,
+    source?: string | null,
+    checkedAt?: string | null | null
+  }[] | null | null,
+  recommendations?: {
+    id?: string | null,
+    primary?: boolean | null,
+    params?: {
+    } | null
+  }[] | null | null,
+  checkedAt?: string | null | null,
+  lastAiRun?: {
+    mode?: string | null,
+    promptId?: number | null,
+    at?: string | null
+  } | null | null,
+  payload?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettings.get
+
+`projects.aiSettings.get`
+
+Get Project AI Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.aiSettings.get({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preTranslationAiPromptId?: number | null,
+  editorSuggestionAiPromptId?: number | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettings.update
+
+`projects.aiSettings.update`
+
+Edit Project AI Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.aiSettings.update({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | remove | test,
+  path: /preTranslationAiPromptId | /editorSuggestionAiPromptId | /qaCheckActionAiPromptId | /contextReviewAiPromptId,
+  value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preTranslationAiPromptId?: number | null,
+  editorSuggestionAiPromptId?: number | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applicationsModules.list
+
+`projects.applicationsModules.list`
+
+List Project Application Modules.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.applicationsModules.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `type` | `(file-post-import \| file-post-export \| file-pre-import \| file-pre-export)[]` | No | Filter results to file processor modules of the given type. It can be one type or a list of comma-separated type values. Default is all file processor types |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    applicationIdentifier?: string | null,
+    applicationName?: string | null,
+    key?: string | null,
+    type?: string | null,
+    name?: string | null,
+    order?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applicationsModules.update
+
+`projects.applicationsModules.update`
+
+Edit Project Application Module.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.applicationsModules.update({
+	projectId: 42,
+	applicationIdentifier: 'crowdin-copilot',
+	applicationModuleKey: 'translation-preview',
+	body: [{ op: 'replace', path: '/order', value: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `applicationIdentifier` | `string` | Yes | Identifier of the application. Get via [List Application Installations](#operation/api.applications.installations.getMany) |
+| `applicationModuleKey` | `string` | Yes | Application Module Key. Get via [List Applications](#operation/api.applications.getMany) |
+| `body` | `object[]` | Yes | A JSON Patch document as defined by [RFC 6902](https://tools.ietf.org/html/rfc6902#section-3) |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace,
+  path: /order,
+  value: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A file processor module of an installed application, as available in the project |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  applicationIdentifier?: string | null,
+  applicationName?: string | null,
+  key?: string | null,
+  type?: string | null,
+  name?: string | null,
+  order?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applicationsModulesAdvisorsInsights.replace
+
+`projects.applicationsModulesAdvisorsInsights.replace`
+
+Create or Update Application Advisor Insight.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.applicationsModulesAdvisorsInsights.replace({
+	projectId: 42,
+	applicationIdentifier: 'crowdin-copilot',
+	moduleKey: 'translation-preview',
+	outcome: 'flagged',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `applicationIdentifier` | `string` | Yes | — |
+| `moduleKey` | `string` | Yes | — |
+| `outcome` | `flagged \| clear \| not_applicable` | Yes | Result of the app's check. `flagged` — issue detected; `clear` — on target; `not_applicable` — inspector does not apply to this project. |
+| `checkedAt` | `string` | No | Date when the app performed this check (ISO 8601). Defaults to the time the request is received. |
+| `metrics` | `object[]` | No | Structured metrics produced by the app for this insight. |
+| `recommendations` | `object[]` | No | Actionable recommendations the app wants to surface for this insight. |
+| `payload` | `object` | No | Free-form data the app wants to keep attached to this insight. Stored as-is — the backend does not interpret its contents. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string,
+  value?: number,
+  unit?: percent | count,
+  threshold?: number | null,
+  tone?: default | success | danger,
+  source?: deterministic | ai | app,
+  checkedAt?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="recommendations full type">
+
+```text
+{
+  id?: string,
+  primary?: boolean,
+  params?: {
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## approvals.create
+
+`projects.approvals.create`
+
+Add Approval (POST /projects/&#123;projectId&#125;/approvals).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.approvals.create({ projectId: 42, translationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `translationId` | `number` | Yes | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  user?: {
+    id?: number & number | null,
+    username?: string & string | null,
+    fullName?: string & string | null,
+    avatarUrl?: string & string | null
+  } | null,
+  translationId?: number & number | null,
+  languageId?: string & string | null,
+  createdAt?: string & string | null,
+  stringId?: number | null
+} | {
+  id?: number & number | null,
+  user?: {
+    id?: number & number | null,
+    username?: string & string | null,
+    fullName?: string & string | null,
+    avatarUrl?: string & string | null
+  } | null,
+  translationId?: number & number | null,
+  languageId?: string & string | null,
+  createdAt?: string & string | null,
+  fileId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approvals.delete
+
+`projects.approvals.delete`
+
+Remove Approval (DELETE /projects/&#123;projectId&#125;/approvals/&#123;approvalId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.approvals.delete({ projectId: 42, approvalId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `approvalId` | `number` | Yes | Approval Identifier. Get via [List Translation Approvals](#operation/api.projects.approvals.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## approvals.deleteMany
+
+`projects.approvals.deleteMany`
+
+Remove String/Asset Approvals.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.approvals.deleteMany({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) __Note:__ Can't be used together with `fileId` |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Can't be used together with `stringId` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## approvals.get
+
+`projects.approvals.get`
+
+Get Approval (GET /projects/&#123;projectId&#125;/approvals/&#123;approvalId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.approvals.get({ projectId: 42, approvalId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `approvalId` | `number` | Yes | Approval Identifier. Get via [List Translation Approvals](#operation/api.projects.approvals.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  user?: {
+    id?: number & number | null,
+    username?: string & string | null,
+    fullName?: string & string | null,
+    avatarUrl?: string & string | null
+  } | null,
+  translationId?: number & number | null,
+  languageId?: string & string | null,
+  createdAt?: string & string | null,
+  stringId?: number | null
+} | {
+  id?: number & number | null,
+  user?: {
+    id?: number & number | null,
+    username?: string & string | null,
+    fullName?: string & string | null,
+    avatarUrl?: string & string | null
+  } | null,
+  translationId?: number & number | null,
+  languageId?: string & string | null,
+  createdAt?: string & string | null,
+  fileId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approvals.list
+
+`projects.approvals.list`
+
+List Translation Approvals.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.approvals.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Must be used together with `languageId` |
+| `labelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `excludeLabelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) &lt;br&gt; **Note:** Must be used together with `languageId`. Not supported for `assets` |
+| `languageId` | `string` | No | Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+| `translationId` | `number` | No | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) &lt;br&gt; **Note:** Can't be used with `languageId` in the same request |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    translationId?: number & number | null,
+    languageId?: string & string | null,
+    createdAt?: string & string | null,
+    stringId?: number | null
+  } | {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    translationId?: number & number | null,
+    languageId?: string & string | null,
+    createdAt?: string & string | null,
+    fileId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approvals.update
+
+`projects.approvals.update`
+
+Approval Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.approvals.update({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    op: add,
+    path: /-,
+    value: {
+    }
+  } | {
+    op: remove,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    translationId?: number & number | null,
+    languageId?: string & string | null,
+    createdAt?: string & string | null,
+    stringId?: number | null
+  } | {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    translationId?: number & number | null,
+    languageId?: string & string | null,
+    createdAt?: string & string | null,
+    fileId?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branches.create
+
+`projects.branches.create`
+
+Add Branch (POST /projects/&#123;projectId&#125;/branches).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.branches.create({ projectId: 42, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `name` | `string` | Yes | Branch name __Note:__ Can't contain `\\ / : * ? " < > \|` symbols |
+| `title` | `string` | No | Use to provide more details for translators. Title is available in UI only |
+| `exportPattern` | `string` | No | Branch export pattern. Defines branch name and path in resulting translations bundle __Note:__ Can't contain `: * ? " < > \|` symbols |
+| `priority` | `low \| normal \| high` | No | Defines priority level for each branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  exportPattern?: string | null,
+  priority?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branches.delete
+
+`projects.branches.delete`
+
+Delete Branch (DELETE /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.branches.delete({ projectId: 42, branchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `prefer` | `string` | No | **[Recommended]** Set to `respond-async` (RFC 7240) to delete asynchronously. The endpoint then returns 202 with a delete operation to poll. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    identifier?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    attributes?: {
+      branchId?: number | null
+    } | {
+      directoryId?: number | null
+    } | {
+      fileId?: number | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    startedAt?: string | null | null,
+    finishedAt?: string | null | null,
+    error?: {
+      message?: string | null
+    } | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## branches.get
+
+`projects.branches.get`
+
+Get Branch (GET /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branches.get({ projectId: 42, branchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  exportPattern?: string | null,
+  priority?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branches.list
+
+`projects.branches.list`
+
+List Branches (GET /projects/&#123;projectId&#125;/branches).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branches.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| name \| title \| createdAt \| updatedAt \| exportPattern \| priority` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `name` | `string` | No | Filter branch by name |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    name?: string | null,
+    title?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    exportPattern?: string | null,
+    priority?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branches.update
+
+`projects.branches.update`
+
+Edit Branch (PATCH /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.branches.update({ projectId: 42, branchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /title | /exportPattern | /priority
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  exportPattern?: string | null,
+  priority?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesClones.create
+
+`projects.branchesClones.create`
+
+Clone Branch (POST /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;/clones).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.branchesClones.create({ projectId: 42, branchId: 1, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Source Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany). |
+| `name` | `string` | Yes | Branch name __Note:__ Can't contain `\\ / : * ? " < > \|` symbols |
+| `title` | `string` | No | Use to provide more details for translators. Title is available in UI only |
+| `isProtected` | `boolean` | No | If true, the branch is protected from some actions (for example, delete or force-push operations may be restricted) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesClones.get
+
+`projects.branchesClones.get`
+
+Check Branch Clone Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesClones.get({ projectId: 42, branchId: 1, cloneId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Source Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `cloneId` | `string` | Yes | Clone Branch Identifier, consists of 36 characters. Get via [Clone Branch](#operation/api.projects.branches.clones.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesClonesBranch.get
+
+`projects.branchesClonesBranch.get`
+
+Get Cloned Branch (GET /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;/clones/&#123;cloneId&#125;/branch).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesClonesBranch.get({ projectId: 42, branchId: 1, cloneId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Source Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `cloneId` | `string` | Yes | Clone Branch Identifier, consists of 36 characters. Get via [Clone Branch](#operation/api.projects.branches.clones.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  title?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  isProtected?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesJobs.get
+
+`projects.branchesJobs.get`
+
+Check Delete Branch Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesJobs.get({ projectId: 42, branchId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `jobIdentifier` | `string` | Yes | Delete operation identifier (UUID). Returned by the async DELETE (Prefer: respond-async). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    branchId?: number | null
+  } | {
+    directoryId?: number | null
+  } | {
+    fileId?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  error?: {
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesLanguagesProgress.get
+
+`projects.branchesLanguagesProgress.get`
+
+Get Branch Progress (GET /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;/languages/progress).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesLanguagesProgress.get({ projectId: 42, branchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    words?: {
+      total?: number | null,
+      translated?: number | null,
+      preTranslateAppliedTo?: number | null,
+      approved?: number | null
+    } | null,
+    phrases?: {
+      total?: number | null,
+      translated?: number | null,
+      preTranslateAppliedTo?: number | null,
+      approved?: number | null
+    } | null,
+    translationProgress?: number | null,
+    approvalProgress?: number | null,
+    qaChecksStatus?: {
+      total?: number | null,
+      inProgress?: number | null,
+      passed?: number | null,
+      failed?: number | null,
+      incomplete?: number | null
+    } | null,
+    languageId?: string | null,
+    language?: {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesMerges.create
+
+`projects.branchesMerges.create`
+
+Merge Branch (POST /projects/&#123;projectId&#125;/branches/&#123;branchId&#125;/merges).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.branchesMerges.create({ projectId: 42, branchId: 1, sourceBranchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `deleteAfterMerge` | `boolean` | No | Whether to delete branch after merge |
+| `sourceBranchId` | `number` | Yes | Branch that will be merged |
+| `dryRun` | `boolean` | No | Simulate merging without making any real changes. |
+| `acceptSourceChanges` | `boolean` | No | When enabled, conflicted strings will be resolved by accepting changes from the source branch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    sourceBranchId?: number | null,
+    deleteAfterMerge?: boolean | null,
+    acceptSourceChanges?: boolean | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesMerges.get
+
+`projects.branchesMerges.get`
+
+Check Branch Merge Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesMerges.get({ projectId: 42, branchId: 1, mergeId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `mergeId` | `string` | Yes | Merge Branch Identifier, consists of 36 characters. Get via [Merge Branch](#operation/api.projects.branches.merges.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    sourceBranchId?: number | null,
+    deleteAfterMerge?: boolean | null,
+    acceptSourceChanges?: boolean | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## branchesMergesSummary.get
+
+`projects.branchesMergesSummary.get`
+
+Get Branch Merge Summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.branchesMergesSummary.get({ projectId: 42, branchId: 1, mergeId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `mergeId` | `string` | Yes | Merge Branch Identifier, consists of 36 characters. Get via [Merge Branch](#operation/api.projects.branches.merges.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  sourceBranchId?: number | null,
+  targetBranchId?: number | null,
+  dryRun?: boolean | null,
+  acceptSourceChanges?: boolean | null,
+  details?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundles.create
+
+`projects.bundles.create`
+
+Add Bundle (POST /projects/&#123;projectId&#125;/bundles).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.bundles.create({
+	projectId: 42,
+	name: 'Checkout',
+	sourcePatterns: ['locales/en/*.json'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `name` | `string` | Yes | Defines name |
+| `format` | `string` | No | Defines export file format. If not provided, files will be exported in their original format. __Note:__ Required for strings-based projects |
+| `sourcePatterns` | `string[]` | Yes | Source patterns |
+| `ignorePatterns` | `string[]` | No | Ignore patterns |
+| `exportPattern` | `string \| null` | No | Bundle export pattern. Defines bundle name in resulting translations bundle. **Required** if `format` is specified. If `format` is not specified, uses default pattern based on file structure __Note:__ Can't contain `: * ? " < > \|` symbols |
+| `isMultilingual` | `boolean` | No | Export translations in multilingual file |
+| `includeProjectSourceLanguage` | `boolean` | No | Add project source language to bundle |
+| `sourceLanguageExportPattern` | `string \| null` | No | Source language export pattern. Works only when `includeProjectSourceLanguage` is enabled. __Note:__ Can't contain `: * ? " < > \|` symbols |
+| `includeInContextPseudoLanguage` | `boolean` | No | Add In-Context pseudo-language to bundle |
+| `labelIds` | `number[]` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) __Note:__ Can't be used when `format` is `null` |
+| `excludeLabelIds` | `number[]` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) __Note:__ Can't be used when `format` is `null` |
+| `labelMatchRule` | `all \| any \| null` | No | Match rule for labels: - "all" - all labels must be present in string - "any" - any of the labels must be present in string __Note:__ Can only be used when `labelIds` parameter is provided |
+| `excludeLabelMatchRule` | `all \| any \| null` | No | Match rule for excluded labels: - "all" - all labels must be present in string - "any" - any of the labels must be present in string __Note:__ Can only be used when `excludeLabelIds` parameter is provided |
+| `languageIds` | `string[] \| null` | No | Language Identifiers. Get via [List Supported Languages](#operation/api.languages.getMany). If provided, bundle will only export specified languages. If not provided, bundle will export all project target languages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  format?: string | null | null,
+  sourcePatterns?: string[] | null,
+  ignorePatterns?: string[] | null,
+  exportPattern?: string | null | null,
+  isMultilingual?: boolean | null,
+  includeProjectSourceLanguage?: boolean | null,
+  includeInContextPseudoLanguage?: boolean | null,
+  sourceLanguageExportPattern?: string | null,
+  labelMatchRule?: string | null | null,
+  excludeLabelMatchRule?: string | null | null,
+  labelIds?: number[] | null,
+  excludeLabelIds?: number[] | null,
+  languageIds?: string[] | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundles.delete
+
+`projects.bundles.delete`
+
+Delete Bundle (DELETE /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.bundles.delete({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## bundles.get
+
+`projects.bundles.get`
+
+Get Bundle (GET /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundles.get({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  format?: string | null | null,
+  sourcePatterns?: string[] | null,
+  ignorePatterns?: string[] | null,
+  exportPattern?: string | null | null,
+  isMultilingual?: boolean | null,
+  includeProjectSourceLanguage?: boolean | null,
+  includeInContextPseudoLanguage?: boolean | null,
+  sourceLanguageExportPattern?: string | null,
+  labelMatchRule?: string | null | null,
+  excludeLabelMatchRule?: string | null | null,
+  labelIds?: number[] | null,
+  excludeLabelIds?: number[] | null,
+  languageIds?: string[] | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundles.list
+
+`projects.bundles.list`
+
+List Bundles (GET /projects/&#123;projectId&#125;/bundles).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundles.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    name?: string | null,
+    format?: string | null | null,
+    sourcePatterns?: string[] | null,
+    ignorePatterns?: string[] | null,
+    exportPattern?: string | null | null,
+    isMultilingual?: boolean | null,
+    includeProjectSourceLanguage?: boolean | null,
+    includeInContextPseudoLanguage?: boolean | null,
+    sourceLanguageExportPattern?: string | null,
+    labelMatchRule?: string | null | null,
+    excludeLabelMatchRule?: string | null | null,
+    labelIds?: number[] | null,
+    excludeLabelIds?: number[] | null,
+    languageIds?: string[] | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundles.update
+
+`projects.bundles.update`
+
+Edit Bundle (PATCH /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.bundles.update({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /format | /sourcePatterns | /ignorePatterns | /exportPattern | /isMultilingual | /includeProjectSourceLanguage | /sourceLanguageExportPattern | /includeInContextPseudoLanguage | /labelIds | /excludeLabelIds | /labelMatchRule | /excludeLabelMatchRule
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  format?: string | null | null,
+  sourcePatterns?: string[] | null,
+  ignorePatterns?: string[] | null,
+  exportPattern?: string | null | null,
+  isMultilingual?: boolean | null,
+  includeProjectSourceLanguage?: boolean | null,
+  includeInContextPseudoLanguage?: boolean | null,
+  sourceLanguageExportPattern?: string | null,
+  labelMatchRule?: string | null | null,
+  excludeLabelMatchRule?: string | null | null,
+  labelIds?: number[] | null,
+  excludeLabelIds?: number[] | null,
+  languageIds?: string[] | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundlesBranches.get
+
+`projects.bundlesBranches.get`
+
+Bundle List Branches.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundlesBranches.get({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    name?: string | null,
+    title?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    isProtected?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundlesExports.create
+
+`projects.bundlesExports.create`
+
+Export Bundle (POST /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;/exports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.bundlesExports.create({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `targetLanguageIds` | `string[]` | No | Specify target languages for export. Get via [List Supported Languages](#operation/api.languages.getMany) * Leave this field empty to export all target languages |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to export only translated strings __Note:__ `true` value can't be used with `skipUntranslatedFiles=true` in same request |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated files __Note:__ `true` value can't be used with `skipUntranslatedStrings=true` in same request |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings [More info](https://support.crowdin.com/project-settings/export/) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    bundleId?: number | null,
+    targetLanguageIds?: string[] | null,
+    skipUntranslatedStrings?: boolean | null,
+    skipUntranslatedFiles?: boolean | null,
+    exportApprovedOnly?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundlesExports.download
+
+`projects.bundlesExports.download`
+
+Download Bundle (GET /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;/exports/&#123;exportId&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundlesExports.download({ projectId: 42, bundleId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Bundle](#operation/api.projects.bundles.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundlesExports.get
+
+`projects.bundlesExports.get`
+
+Check Bundle Export Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundlesExports.get({ projectId: 42, bundleId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Bundle](#operation/api.projects.bundles.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    bundleId?: number | null,
+    targetLanguageIds?: string[] | null,
+    skipUntranslatedStrings?: boolean | null,
+    skipUntranslatedFiles?: boolean | null,
+    exportApprovedOnly?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bundlesFiles.get
+
+`projects.bundlesFiles.get`
+
+Bundle List Files (GET /projects/&#123;projectId&#125;/bundles/&#123;bundleId&#125;/files).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.bundlesFiles.get({ projectId: 42, bundleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `bundleId` | `number` | Yes | Bundle Identifier. Get via [List Bundles](#operation/api.projects.bundles.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    data?: {
+      webUrl?: string | null,
+      id?: number | null,
+      projectId?: number | null,
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      name?: string | null,
+      title?: string | null | null,
+      context?: string | null | null,
+      type?: string | null,
+      path?: string | null,
+      status?: string | null
+    } | null
+  }[] | null,
+  pagination?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | {
+  data?: {
+    data?: {
+      webUrl?: string | null,
+      id?: number | null,
+      projectId?: number | null,
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      name?: string | null,
+      title?: string | null | null,
+      context?: string | null | null,
+      type?: string | null,
+      path?: string | null,
+      status?: string & string | null,
+      revisionId?: number | null,
+      priority?: string | null,
+      importOptions?: {
+        importTranslations?: boolean | null,
+        firstLineContainsHeader?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        scheme?: {
+          identifier?: number | null,
+          sourcePhrase?: number | null
+        } | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        inlineTags?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        importTranslations?: boolean | null,
+        firstLineContainsHeader?: boolean | null,
+        importHiddenSheets?: boolean | null,
+        importHiddenRows?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        scheme?: {
+          identifier?: number | null,
+          sourcePhrase?: number | null
+        } | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludedElements?: string[] | null,
+        inlineTags?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludedElements?: string[] | null,
+        inlineTags?: string[] | null,
+        excludedFrontMatterElements?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null,
+        inlineTags?: string[] | null
+      } | {
+        translateContent?: boolean | null,
+        translateAttributes?: boolean | null,
+        contentSegmentation?: boolean | null,
+        translatableElements?: string[] | null,
+        customSegmentation?: boolean | null,
+        inlineTags?: string[] | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHiddenText?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        translateHiddenRowsAndColumns?: boolean | null,
+        importNotes?: boolean | null,
+        importHiddenSlides?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        translateDocProperties?: boolean | null,
+        translateComments?: boolean | null,
+        ignoreWhitespaceStyles?: boolean | null,
+        addTabAsCharacter?: boolean | null,
+        addLineSeparatorAsCharacter?: boolean | null,
+        lineSeparatorReplacement?: string | null,
+        replaceNoBreakHyphenTag?: boolean | null,
+        ignoreSoftHyphenTag?: boolean | null,
+        complexFieldDefinitionsToExtract?: string[] | null,
+        translateWordHeadersFooters?: boolean | null,
+        translateWordGraphicName?: boolean | null,
+        translateWordGraphicDescription?: boolean | null,
+        ignoreWordFontColors?: boolean | null,
+        wordFontColorsMinIgnoranceThreshold?: string | null,
+        wordFontColorsMaxIgnoranceThreshold?: string | null,
+        excludeWordStyles?: string[] | null,
+        translateWordInExcludeStyleMode?: boolean | null,
+        wordHighlightColors?: string[] | null,
+        translateWordInExcludeHighlightMode?: boolean | null,
+        translateWordExcludeColors?: boolean | null,
+        wordExcludedColors?: string[] | null,
+        translateExcelCellsCopied?: boolean | null,
+        translateExcelSheetNames?: boolean | null,
+        excelExcludedColors?: string[] | null,
+        translateExcelDiagramData?: boolean | null,
+        translateExcelDrawings?: boolean | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHiddenText?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        translateHiddenRowsAndColumns?: boolean | null,
+        importNotes?: boolean | null,
+        importHiddenSlides?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        inlineHyperlinkText?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        convertIcu?: boolean | null,
+        addGenderArgument?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        customSegmentation?: boolean | null
+      } | {
+        importKeyAsSource?: boolean | null,
+        importTranslations?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeIncludeDirectives?: boolean | null
+      } | null | null,
+      exportOptions?: {
+        exportPattern?: string | null | null
+      } | {
+        exportPattern?: string | null | null,
+        allowWordStyleOptimization?: boolean | null,
+        translateExcelExcludeColors?: boolean | null
+      } | {
+        escapeQuotes?: number | null | null,
+        escapeSpecialCharacters?: number | null | null,
+        exportPattern?: string | null | null
+      } | {
+        exportQuotes?: string | null,
+        exportPattern?: string | null | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null,
+        frontMatterQuotes?: string | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null
+      } | null | null,
+      excludedTargetLanguages?: string[] | null | null,
+      parserVersion?: number | null | null,
+      createdAt?: string | null | null,
+      updatedAt?: string | null | null
+    } | null
+  }[] | null,
+  pagination?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comments.create
+
+`projects.comments.create`
+
+Add String/Asset Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.comments.create({ projectId: 42, text: 'Continue to payment', type: 'comment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) |
+| `text` | `string \| string` | Yes | — |
+| `type` | `comment \| issue` | Yes | Defines comment or issue |
+| `targetLanguageId` | `string` | No | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `issueType` | `general_question \| translation_mistake \| context_request \| source_mistake` | No | Defines issue type |
+| `attachments` | `object[]` | No | — |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number
+}[] | {
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    stringId?: number | null,
+    string?: {
+      id?: number | null,
+      text?: string | null,
+      type?: string | null,
+      hasPlurals?: boolean | null,
+      isIcu?: boolean | null,
+      context?: string | null,
+      fileId?: number | null
+    } | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    fileId?: number | null,
+    file?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      context?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comments.delete
+
+`projects.comments.delete`
+
+Delete String/Asset Comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.comments.delete({ projectId: 42, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `commentId` | `number` | Yes | String Comment Identifier. Get via [List String Comments](#operation/api.projects.strings.comments.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## comments.get
+
+`projects.comments.get`
+
+Get String/Asset Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.comments.get({ projectId: 42, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `commentId` | `number` | Yes | String Comment Identifier. Get via [List String Comments](#operation/api.projects.strings.comments.getMany) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    stringId?: number | null,
+    string?: {
+      id?: number | null,
+      text?: string | null,
+      type?: string | null,
+      hasPlurals?: boolean | null,
+      isIcu?: boolean | null,
+      context?: string | null,
+      fileId?: number | null
+    } | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    fileId?: number | null,
+    file?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      context?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comments.list
+
+`projects.comments.list`
+
+List String/Asset Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.comments.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| text \| type \| createdAt \| resolvedAt \| issueStatus \| issueType` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) __Note:__ Can't be used together with `fileId` |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Can't be used together with `stringId` |
+| `type` | `comment \| issue` | No | Defines string comment type __Note:__ `type=comment` can't be used with `issueType` or `issueStatus` in same request |
+| `issueType` | `general_question \| translation_mistake \| context_request \| source_mistake` | No | Defines issue type. It can be one issue type or a list of comma-separated ones |
+| `issueStatus` | `resolved \| unresolved` | No | Defines issue resolution status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data?: {
+      id?: number | null,
+      text?: string | null,
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      projectId?: number | null,
+      languageId?: string | null,
+      type?: string | null,
+      issueType?: string | null,
+      issueStatus?: string | null,
+      resolverId?: number | null,
+      resolver?: {
+      } | null,
+      resolvedAt?: string | null,
+      createdAt?: string | null,
+      attachments?: {
+        id?: number | null,
+        name?: string | null,
+        mime?: string | null,
+        size?: number | null,
+        category?: string | null,
+        thumbnailUrl?: string | null | null,
+        url?: string | null,
+        downloadUrl?: string | null
+      }[] | null,
+      stringId?: number | null,
+      string?: {
+        id?: number | null,
+        text?: string | null,
+        type?: string | null,
+        hasPlurals?: boolean | null,
+        isIcu?: boolean | null,
+        context?: string | null,
+        fileId?: number | null
+      } | null
+    } | null
+  } | {
+    data?: {
+      id?: number | null,
+      text?: string | null,
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      projectId?: number | null,
+      languageId?: string | null,
+      type?: string | null,
+      issueType?: string | null,
+      issueStatus?: string | null,
+      resolverId?: number | null,
+      resolver?: {
+      } | null,
+      resolvedAt?: string | null,
+      createdAt?: string | null,
+      attachments?: {
+        id?: number | null,
+        name?: string | null,
+        mime?: string | null,
+        size?: number | null,
+        category?: string | null,
+        thumbnailUrl?: string | null | null,
+        url?: string | null,
+        downloadUrl?: string | null
+      }[] | null,
+      fileId?: number | null,
+      file?: {
+        id?: number | null,
+        name?: string | null,
+        type?: string | null,
+        context?: string | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## comments.update
+
+`projects.comments.update`
+
+Edit String/Asset Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.comments.update({ projectId: 42, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `commentId` | `number` | Yes | String Comment Identifier. Get via [List String Comments](#operation/api.projects.strings.comments.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /text | /issueStatus
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    stringId?: number | null,
+    string?: {
+      id?: number | null,
+      text?: string | null,
+      type?: string | null,
+      hasPlurals?: boolean | null,
+      isIcu?: boolean | null,
+      context?: string | null,
+      fileId?: number | null
+    } | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    projectId?: number | null,
+    languageId?: string | null,
+    type?: string | null,
+    issueType?: string | null,
+    issueStatus?: string | null,
+    resolverId?: number | null,
+    resolver?: {
+    } | null,
+    resolvedAt?: string | null,
+    createdAt?: string | null,
+    attachments?: {
+      id?: number | null,
+      name?: string | null,
+      mime?: string | null,
+      size?: number | null,
+      category?: string | null,
+      thumbnailUrl?: string | null | null,
+      url?: string | null,
+      downloadUrl?: string | null
+    }[] | null,
+    fileId?: number | null,
+    file?: {
+      id?: number | null,
+      name?: string | null,
+      type?: string | null,
+      context?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## comments.updateMany
+
+`projects.comments.updateMany`
+
+String/Asset Comment Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.comments.updateMany({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | remove | add,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data?: {
+      id?: number | null,
+      text?: string | null,
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      projectId?: number | null,
+      languageId?: string | null,
+      type?: string | null,
+      issueType?: string | null,
+      issueStatus?: string | null,
+      resolverId?: number | null,
+      resolver?: {
+      } | null,
+      resolvedAt?: string | null,
+      createdAt?: string | null,
+      attachments?: {
+        id?: number | null,
+        name?: string | null,
+        mime?: string | null,
+        size?: number | null,
+        category?: string | null,
+        thumbnailUrl?: string | null | null,
+        url?: string | null,
+        downloadUrl?: string | null
+      }[] | null,
+      stringId?: number | null,
+      string?: {
+        id?: number | null,
+        text?: string | null,
+        type?: string | null,
+        hasPlurals?: boolean | null,
+        isIcu?: boolean | null,
+        context?: string | null,
+        fileId?: number | null
+      } | null
+    } | null
+  } | {
+    data?: {
+      id?: number | null,
+      text?: string | null,
+      userId?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      projectId?: number | null,
+      languageId?: string | null,
+      type?: string | null,
+      issueType?: string | null,
+      issueStatus?: string | null,
+      resolverId?: number | null,
+      resolver?: {
+      } | null,
+      resolvedAt?: string | null,
+      createdAt?: string | null,
+      attachments?: {
+        id?: number | null,
+        name?: string | null,
+        mime?: string | null,
+        size?: number | null,
+        category?: string | null,
+        thumbnailUrl?: string | null | null,
+        url?: string | null,
+        downloadUrl?: string | null
+      }[] | null,
+      fileId?: number | null,
+      file?: {
+        id?: number | null,
+        name?: string | null,
+        type?: string | null,
+        context?: string | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## commentsAttachments.delete
+
+`projects.commentsAttachments.delete`
+
+Delete Attachment from String/Asset Comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.commentsAttachments.delete({ projectId: 42, commentId: 1, attachmentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `commentId` | `number` | Yes | String Comment Identifier. Get via [List String Comments](#operation/api.projects.strings.comments.getMany) |
+| `attachmentId` | `number` | Yes | Attachment Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | String Comment Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  text?: string | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  projectId?: number | null,
+  languageId?: string | null,
+  type?: string | null,
+  issueType?: string | null,
+  issueStatus?: string | null,
+  resolverId?: number | null,
+  resolver?: {
+  } | null,
+  resolvedAt?: string | null,
+  createdAt?: string | null,
+  attachments?: {
+    id?: number | null,
+    name?: string | null,
+    mime?: string | null,
+    size?: number | null,
+    category?: string | null,
+    thumbnailUrl?: string | null | null,
+    url?: string | null,
+    downloadUrl?: string | null
+  }[] | null,
+  stringId?: number | null,
+  string?: {
+    id?: number | null,
+    text?: string | null,
+    type?: string | null,
+    hasPlurals?: boolean | null,
+    isIcu?: boolean | null,
+    context?: string | null,
+    fileId?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Add Project (POST /projects).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.create({ name: 'Checkout', sourceLanguageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project Name |
+| `identifier` | `string` | No | Project Identifier |
+| `sourceLanguageId` | `string` | Yes | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageIds` | `string[]` | No | Target Languages Identifiers. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `visibility` | `open \| private` | No | Defines how users can join the project. Available values: * open – anyone can join the project * private – only invited users can join the project |
+| `languageAccessPolicy` | `open \| moderate` | No | Defines access to project languages. Available values: * open – each project user can access all project languages * moderate – users should join each project language separately |
+| `cname` | `string` | No | Custom domain name |
+| `description` | `string` | No | Project description |
+| `tagsDetection` | `0 \| 1 \| 2` | No | Values available: * 0 - Auto * 1 - Count tags * 2 - Skip tags |
+| `isMtAllowed` | `boolean` | No | Allows machine translations (Microsoft Translator, Google Translate) be visible for translators in the Editor. |
+| `taskBasedAccessControl` | `boolean` | No | Allow project members work with tasks they assigned to, even if they do not have full access to the language. |
+| `autoSubstitution` | `boolean` | No | Allows auto-substitution |
+| `autoTranslateDialects` | `boolean` | No | Automatically fill in regional dialects. If `true`, all untranslated strings in regional dialects (e.g. Argentine Spanish) will automatically include translations completed in the primary language (e.g. Spanish). |
+| `publicDownloads` | `boolean` | No | Allows translators to download source files to their machines and upload translations back into the project. Project owner and managers can always download sources and upload translations. |
+| `hiddenStringsProofreadersAccess` | `boolean` | No | Allows proofreaders to work with hidden strings. Project owner and managers can always access hidden strings |
+| `useGlobalTm` | `boolean` | No | If `true` - machine translations from connected MT engines (e.g. Microsoft Translator, Google Translate) will appear as suggestions in the Editor. __Note:__ If your organization plan is free or opensource - default value of this one will be `true` |
+| `showTmSuggestionsDialects` | `boolean` | No | If `true` - show primary language TM suggestions for dialects if there are no dialect-specific ones. |
+| `tmApprovedSuggestionsOnly` | `boolean` | No | If `true` - only approved suggestions will be saved to the project default TM. |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to skip untranslated strings |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings |
+| `qaCheckIsActive` | `boolean` | No | If `true` - QA checks are active |
+| `qaCheckCategories` | `object` | No | — |
+| `qaChecksIgnorableCategories` | `object` | No | — |
+| `languageMapping` | `object` | No | — |
+| `glossaryAccess` | `boolean` | No | Allow project members to manage glossary terms. The project owner and managers always can add and edit terms. |
+| `glossaryAccessOption` | `readOnly \| fullAccess \| manageDrafts` | No | Defines how project members will manage glossary terms. The project owner and managers always can add and edit terms. |
+| `normalizePlaceholder` | `boolean` | No | Enable the transformation of the placeholders to the unified format to improve the work with TM suggestions |
+| `notificationSettings` | `object` | No | Notification Settings |
+| `tmPreTranslate` | `object` | No | — |
+| `mtPreTranslate` | `object` | No | — |
+| `aiPreTranslate` | `object` | No | — |
+| `preTranslationAiPromptId` | `number` | No | AI Prompt ID to be used as prompt for AI auto-translation as default value |
+| `editorSuggestionAiPromptId` | `number` | No | AI Prompt ID to be used as prompt for AI Suggestion action in Editor |
+| `qaCheckActionAiPromptId` | `number` | No | AI Prompt ID to be used as prompt for QA check action |
+| `contextReviewAiPromptId` | `number` | No | AI Prompt ID to be used as prompt for Advisor string context review |
+| `savingsReportSettingsTemplateId` | `number` | No | Report Settings Templates Identifier. Get via [List Report Settings Templates](#operation/api.projects.reports.settings-templates.getMany) |
+| `defaultTmId` | `number` | No | Translation Memory ID. If omitted new translation memory will be created. Get via [List TMs](#operation/api.tms.getMany) |
+| `defaultGlossaryId` | `number` | No | Glossary ID. If omitted new Glossary will be created. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `assignedStyleGuides` | `number[]` | No | Style Guide IDs to assign to project. Get via [List Style Guides](#operation/api.style-guides.getMany) |
+| `inContext` | `boolean` | No | Enable In-Context translations. __Note:__ Must be used together with `inContextPseudoLanguageId` |
+| `inContextProcessHiddenStrings` | `boolean` | No | Export hidden strings via pseudo-language. __Note:__ If `true` - hidden strings included in the pseudo-language archive will be translatable via In-Context. |
+| `inContextPseudoLanguageId` | `string` | No | In-Context pseudo-language id. __Note:__ Must be different from project source and target languages |
+| `saveMetaInfoInSource` | `boolean` | No | Context and max.length added in Crowdin will be visible in the downloaded files |
+| `type` | `0 \| 1` | No | Defines the project type. To create a file-based project, `type` should be set to 0. |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated file |
+| `tmContextType` | `segmentContext \| auto \| prevAndNextSegment` | No | TM perfect match searching mode. Available values: * segmentContext - searching by context * auto - context search for key-value formats and segment search for others * prevAndNextSegment - search by previous and next segment |
+
+<AccordionGroup>
+<Accordion title="qaCheckCategories full type">
+
+```text
+{
+  empty?: boolean,
+  size?: boolean,
+  tags?: boolean,
+  spaces?: boolean,
+  variables?: boolean,
+  punctuation?: boolean,
+  symbolRegister?: boolean,
+  specialSymbols?: boolean,
+  wrongTranslation?: boolean,
+  spellcheck?: boolean,
+  icu?: boolean,
+  terms?: boolean,
+  duplicate?: boolean,
+  ftl?: boolean,
+  android?: boolean,
+  numbers?: boolean,
+  ai?: boolean,
+  outdated?: boolean,
+  mdx?: boolean,
+  unifiedPlaceholders?: boolean
+} | {
+  empty?: boolean,
+  size?: boolean,
+  tags?: boolean,
+  spaces?: boolean,
+  variables?: boolean,
+  punctuation?: boolean,
+  symbolRegister?: boolean,
+  specialSymbols?: boolean,
+  wrongTranslation?: boolean,
+  spellcheck?: boolean,
+  icu?: boolean,
+  terms?: boolean,
+  duplicate?: boolean,
+  ftl?: boolean,
+  android?: boolean,
+  numbers?: boolean,
+  ai?: boolean,
+  outdated?: boolean,
+  mdx?: boolean,
+  unifiedPlaceholders?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="qaChecksIgnorableCategories full type">
+
+```text
+{
+  empty?: boolean,
+  size?: boolean,
+  tags?: boolean,
+  spaces?: boolean,
+  variables?: boolean,
+  punctuation?: boolean,
+  symbolRegister?: boolean,
+  specialSymbols?: boolean,
+  wrongTranslation?: boolean,
+  spellcheck?: boolean,
+  icu?: boolean,
+  terms?: boolean,
+  duplicate?: boolean,
+  ftl?: boolean,
+  android?: boolean,
+  numbers?: boolean,
+  ai?: boolean,
+  outdated?: boolean,
+  mdx?: boolean,
+  unifiedPlaceholders?: boolean
+} | {
+  empty?: boolean,
+  size?: boolean,
+  tags?: boolean,
+  spaces?: boolean,
+  variables?: boolean,
+  punctuation?: boolean,
+  symbolRegister?: boolean,
+  specialSymbols?: boolean,
+  wrongTranslation?: boolean,
+  spellcheck?: boolean,
+  icu?: boolean,
+  terms?: boolean,
+  duplicate?: boolean,
+  ftl?: boolean,
+  android?: boolean,
+  numbers?: boolean,
+  ai?: boolean,
+  outdated?: boolean,
+  mdx?: boolean,
+  unifiedPlaceholders?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="languageMapping full type">
+
+```text
+{
+  uk?: {
+    name?: string,
+    two_letters_code?: string,
+    three_letters_code?: string,
+    locale?: string,
+    locale_with_underscore?: string,
+    android_code?: string,
+    osx_code?: string,
+    osx_locale?: string
+  }
+} | {
+  uk?: {
+    name?: string,
+    two_letters_code?: string,
+    three_letters_code?: string,
+    locale?: string,
+    locale_with_underscore?: string,
+    android_code?: string,
+    osx_code?: string,
+    osx_locale?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="notificationSettings full type">
+
+```text
+{
+  translatorNewStrings?: boolean,
+  managerNewStrings?: boolean,
+  managerLanguageCompleted?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tmPreTranslate full type">
+
+```text
+{
+  enabled?: boolean,
+  autoApproveOption?: all | perfectMatchOnly | exceptAutoSubstituted | perfectMatchApprovedOnly | none,
+  minimumMatchRatio?: 100 | perfect
+}
+```
+</Accordion>
+
+<Accordion title="mtPreTranslate full type">
+
+```text
+{
+  enabled?: boolean,
+  mts?: {
+    mtId: number,
+    languageIds: all | string[]
+  }[]
+} | {
+  enabled?: boolean,
+  mts?: {
+    mtId: number,
+    languageIds: all | string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="aiPreTranslate full type">
+
+```text
+{
+  enabled?: boolean,
+  aiPrompts?: {
+    aiPromptId: number,
+    languageIds: all | string[]
+  }[]
+} | {
+  enabled?: boolean,
+  aiPrompts?: {
+    aiPromptId: number,
+    languageIds: all | string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string & (string & string) | null,
+  id?: number & (number & number) | null,
+  type?: number & (number & number) | null,
+  userId?: number & (number & number) | null,
+  sourceLanguageId?: string & (string & string) | null,
+  targetLanguageIds?: string[]& (string[]& string[]) | null,
+  languageAccessPolicy?: string & (string & string) | null,
+  name?: string & (string & string) | null,
+  cname?: (string | null)& ((string | null)& (string | null)) | null,
+  identifier?: string & (string & string) | null,
+  description?: string & (string & string) | null,
+  visibility?: string & (string & string) | null,
+  logo?: (string | null)& ((string | null)& (string | null)) | null,
+  publicDownloads?: (boolean | null)& ((boolean | null)& (boolean | null)) | null,
+  createdAt?: (string | null)& ((string | null)& (string | null)) | null,
+  updatedAt?: (string | null)& ((string | null)& (string | null)) | null,
+  lastActivity?: (string | null)& ((string | null)& (string | null)) | null,
+  sourceLanguage?: {
+    id?: string & (string & string) | null,
+    name?: string & (string & string) | null,
+    editorCode?: string & (string & string) | null,
+    twoLettersCode?: string & (string & string) | null,
+    threeLettersCode?: string & (string & string) | null,
+    locale?: string & (string & string) | null,
+    androidCode?: string & (string & string) | null,
+    bcp47Code?: string & (string & string) | null,
+    osxCode?: string & (string & string) | null,
+    osxLocale?: string & (string & string) | null,
+    pluralCategoryNames?: string[]& (string[]& string[]) | null,
+    pluralRules?: string & (string & string) | null,
+    pluralExamples?: string[]& (string[]& string[]) | null,
+    textDirection?: string & (string & string) | null,
+    dialectOf?: (string | null)& ((string | null)& (string | null)) | null
+  } | null,
+  targetLanguages?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[]& (
+    {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]& {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]
+  ) | null,
+  savingsReportSettingsTemplateId?: number & (number & number) | null,
+  translateDuplicates?: number | null,
+  tagsDetection?: number | null,
+  glossaryAccess?: boolean | null,
+  glossaryAccessOption?: string | null,
+  isMtAllowed?: boolean | null,
+  taskBasedAccessControl?: boolean | null,
+  hiddenStringsProofreadersAccess?: boolean | null,
+  autoSubstitution?: boolean | null,
+  exportTranslatedOnly?: boolean | null,
+  skipUntranslatedStrings?: boolean | null,
+  exportApprovedOnly?: boolean | null,
+  autoTranslateDialects?: boolean | null,
+  useGlobalTm?: boolean | null,
+  showTmSuggestionsDialects?: boolean | null,
+  tmApprovedSuggestionsOnly?: boolean | null,
+  isSuspended?: boolean | null,
+  qaCheckIsActive?: boolean | null,
+  qaCheckCategories?: {
+    empty?: boolean | null,
+    size?: boolean | null,
+    tags?: boolean | null,
+    spaces?: boolean | null,
+    variables?: boolean | null,
+    punctuation?: boolean | null,
+    symbolRegister?: boolean | null,
+    specialSymbols?: boolean | null,
+    wrongTranslation?: boolean | null,
+    spellcheck?: boolean | null,
+    icu?: boolean | null,
+    terms?: boolean | null,
+    duplicate?: boolean | null,
+    ftl?: boolean | null,
+    android?: boolean | null,
+    numbers?: boolean | null,
+    ai?: boolean | null,
+    outdated?: boolean | null,
+    mdx?: boolean | null,
+    unifiedPlaceholders?: boolean | null
+  } | null,
+  qaChecksIgnorableCategories?: {
+    empty?: boolean | null,
+    size?: boolean | null,
+    tags?: boolean | null,
+    spaces?: boolean | null,
+    variables?: boolean | null,
+    punctuation?: boolean | null,
+    symbolRegister?: boolean | null,
+    specialSymbols?: boolean | null,
+    wrongTranslation?: boolean | null,
+    spellcheck?: boolean | null,
+    icu?: boolean | null,
+    terms?: boolean | null,
+    duplicate?: boolean | null,
+    ftl?: boolean | null,
+    android?: boolean | null,
+    numbers?: boolean | null,
+    ai?: boolean | null,
+    outdated?: boolean | null,
+    mdx?: boolean | null,
+    unifiedPlaceholders?: boolean | null
+  } | null,
+  languageMapping?: {
+    uk?: {
+      name?: string | null,
+      two_letters_code?: string | null,
+      three_letters_code?: string | null,
+      locale?: string | null,
+      locale_with_underscore?: string | null,
+      android_code?: string | null,
+      osx_code?: string | null,
+      osx_locale?: string | null
+    } | null
+  } | null,
+  notificationSettings?: {
+    translatorNewStrings?: boolean | null,
+    managerNewStrings?: boolean | null,
+    managerLanguageCompleted?: boolean | null
+  } | null,
+  defaultTmId?: number | null,
+  defaultGlossaryId?: number | null,
+  assignedTms?: {
+    1?: {
+      priority?: number | null
+    } | null
+  } | null,
+  assignedGlossaries?: number[] | null,
+  assignedStyleGuides?: number[] | null,
+  tmPenalties?: {
+    autoSubstitution?: number | null,
+    tmPriority?: {
+      priority?: number | null,
+      penalty?: number | null
+    } | null,
+    multipleTranslations?: number | null,
+    timeSinceLastUsage?: {
+      months?: number | null,
+      penalty?: number | null
+    } | null,
+    timeSinceLastModified?: {
+      months?: number | null,
+      penalty?: number | null
+    } | null
+  } | null,
+  normalizePlaceholder?: boolean | null,
+  tmPreTranslate?: {
+    enabled?: boolean | null,
+    autoApproveOption?: string | null,
+    minimumMatchRatio?: string | null
+  } | null,
+  mtPreTranslate?: {
+    enabled?: boolean | null,
+    mts?: {
+      mtId?: number | null,
+      languageIds?: string[] | null
+    }[] | null
+  } | null,
+  aiPreTranslate?: {
+    enabled?: boolean | null,
+    aiPrompts?: {
+      aiPromptId?: number | null,
+      languageIds?: string[] | null
+    }[] | null
+  } | null,
+  preTranslationAiPromptId?: number | null | null,
+  editorSuggestionAiPromptId?: number | null | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null,
+  inContext?: boolean | null,
+  inContextProcessHiddenStrings?: boolean | null,
+  inContextPseudoLanguageId?: string | null | null,
+  inContextPseudoLanguage?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  } | null | null,
+  saveMetaInfoInSource?: boolean | null,
+  skipUntranslatedFiles?: boolean | null,
+  tmContextType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete Project (DELETE /projects/&#123;projectId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.delete({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## dictionaries.list
+
+`projects.dictionaries.list`
+
+List Dictionaries (GET /projects/&#123;projectId&#125;/dictionaries).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.dictionaries.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `languageIds` | `string` | No | Filter progress by Language Identifiers. Get via [List Supported Languages](#operation/api.languages.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    languageId?: string | null,
+    words?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dictionaries.update
+
+`projects.dictionaries.update`
+
+Edit Dictionary (PATCH /projects/&#123;projectId&#125;/dictionaries/&#123;languageId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.dictionaries.update({ projectId: 42, languageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `languageId` | `string` | Yes | Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: remove | add,
+  path: /words | /words/{
+    wordIndex
+  },
+  value?: string | string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  languageId?: string | null,
+  words?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directories.create
+
+`projects.directories.create`
+
+Add Directory (POST /projects/&#123;projectId&#125;/directories).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.directories.create({ projectId: 42, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `name` | `string` | Yes | Directory name __Note:__ Can't contain `\\ / : * ? " < > \|` symbols |
+| `branchId` | `number` | No | Branch identifier. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `directoryId` in same request |
+| `directoryId` | `number` | No | Parent Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `branchId` in same request |
+| `title` | `string` | No | Use to provide more details for translators. Title is available in UI only |
+| `exportPattern` | `string` | No | Directory export pattern. Defines directory name and path in resulting translations bundle __Note:__ Can't contain `: * ? " < > \|` symbols |
+| `priority` | `low \| normal \| high` | No | Defines priority level for each branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DirectoryResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  directoryId?: number | null | null,
+  name?: string | null,
+  title?: string | null,
+  exportPattern?: string | null,
+  path?: string | null,
+  priority?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directories.delete
+
+`projects.directories.delete`
+
+Delete Directory (DELETE /projects/&#123;projectId&#125;/directories/&#123;directoryId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.directories.delete({ projectId: 42, directoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+| `prefer` | `string` | No | **[Recommended]** Set to `respond-async` (RFC 7240) to delete asynchronously. The endpoint then returns 202 with a delete operation to poll. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    identifier?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    attributes?: {
+      branchId?: number | null
+    } | {
+      directoryId?: number | null
+    } | {
+      fileId?: number | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    startedAt?: string | null | null,
+    finishedAt?: string | null | null,
+    error?: {
+      message?: string | null
+    } | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## directories.get
+
+`projects.directories.get`
+
+Get Directory (GET /projects/&#123;projectId&#125;/directories/&#123;directoryId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.directories.get({ projectId: 42, directoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DirectoryResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  directoryId?: number | null | null,
+  name?: string | null,
+  title?: string | null,
+  exportPattern?: string | null,
+  path?: string | null,
+  priority?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directories.list
+
+`projects.directories.list`
+
+List Directories (GET /projects/&#123;projectId&#125;/directories).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.directories.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| name \| title \| createdAt \| updatedAt \| exportPattern \| priority` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `branchId` | `number` | No | Filter directories by `branchId` __Note:__ Can't be used with `directoryId` in the same request. To list the directories from all the nested levels within the branch, ensure to use the `recursion` parameter with the `branchId` parameter. |
+| `directoryId` | `number` | No | Filter directories by `directoryId` __Note:__ Can't be used with `branchId` in the same request. To list the directories from all the nested levels within the directory, ensure to use the `recursion` parameter with the `directoryId` parameter. |
+| `filter` | `string` | No | Filter directories by `name` |
+| `recursion` | `boolean` | No | Use to list directories recursively __Note:__ Works only when `directoryId` or `branchId` parameter is specified |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    branchId?: number | null | null,
+    directoryId?: number | null | null,
+    name?: string | null,
+    title?: string | null,
+    exportPattern?: string | null,
+    path?: string | null,
+    priority?: string | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directories.update
+
+`projects.directories.update`
+
+Edit Directory (PATCH /projects/&#123;projectId&#125;/directories/&#123;directoryId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.directories.update({ projectId: 42, directoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | remove | test,
+  path: /branchId | /directoryId | /name | /title | /exportPattern | /priority
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DirectoryResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  directoryId?: number | null | null,
+  name?: string | null,
+  title?: string | null,
+  exportPattern?: string | null,
+  path?: string | null,
+  priority?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoriesJobs.get
+
+`projects.directoriesJobs.get`
+
+Check Delete Directory Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.directoriesJobs.get({ projectId: 42, directoryId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+| `jobIdentifier` | `string` | Yes | Delete operation identifier (UUID). Returned by the async DELETE (Prefer: respond-async). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    branchId?: number | null
+  } | {
+    directoryId?: number | null
+  } | {
+    fileId?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  error?: {
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## directoriesLanguagesProgress.get
+
+`projects.directoriesLanguagesProgress.get`
+
+Get Directory Progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.directoriesLanguagesProgress.get({ projectId: 42, directoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    words?: {
+      total?: number | null,
+      translated?: number | null,
+      preTranslateAppliedTo?: number | null,
+      approved?: number | null
+    } | null,
+    phrases?: {
+      total?: number | null,
+      translated?: number | null,
+      preTranslateAppliedTo?: number | null,
+      approved?: number | null
+    } | null,
+    translationProgress?: number | null,
+    approvalProgress?: number | null,
+    qaChecksStatus?: {
+      total?: number | null,
+      inProgress?: number | null,
+      passed?: number | null,
+      failed?: number | null,
+      incomplete?: number | null
+    } | null,
+    languageId?: string | null,
+    language?: {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussions.create
+
+`projects.discussions.create`
+
+Add Project Discussion.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.discussions.create({ projectId: 42, title: 'Tone of voice for the checkout screens', text: 'Continue to payment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `title` | `string` | Yes | Discussion title, up to 255 characters |
+| `text` | `string` | Yes | Description of the discussion in Markdown, up to 16000 characters, posted as its first reply. Mention a project member with `@username` to notify them |
+| `languageId` | `string \| null` | No | ID of the target language the discussion is about. Get via [Project Target Languages](#operation/api.projects.get). `null` or omitted for a discussion about all languages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  title?: string | null,
+  status?: string | null,
+  languageId?: string | null | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  repliesCount?: number | null,
+  isMuted?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussions.delete
+
+`projects.discussions.delete`
+
+Delete Project Discussion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.discussions.delete({ projectId: 42, discussionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## discussions.get
+
+`projects.discussions.get`
+
+Get Project Discussion.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.discussions.get({ projectId: 42, discussionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  title?: string | null,
+  status?: string | null,
+  languageId?: string | null | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  repliesCount?: number | null,
+  isMuted?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussions.list
+
+`projects.discussions.list`
+
+List Project Discussions.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.discussions.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `status` | `string` | No | Filter results to discussions with the given statuses: `open`, `closed`. It can be one status or a list of comma-separated ones. Default is `open` |
+| `userIds` | `string` | No | Filter results to discussions started by the given users. Get via [List Project Members](#operation/api.projects.members.getMany). It can be one user ID or a list of comma-separated ones |
+| `languageIds` | `string` | No | Filter results to discussions about the given target languages. Get via [Project Target Languages](#operation/api.projects.get). It can be one language ID or a list of comma-separated ones |
+| `search` | `string` | No | Filter results to discussions whose title, description or any regular reply contains the given text, up to 255 characters |
+| `orderBy` | `string` | No | Sort results by `id`, `title`, `createdAt`, `updatedAt` or `repliesCount`. Default is `updatedAt desc`. Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    title?: string | null,
+    status?: string | null,
+    languageId?: string | null | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null | null,
+      username?: string | null | null,
+      fullName?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null,
+    repliesCount?: number | null,
+    isMuted?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussions.update
+
+`projects.discussions.update`
+
+Edit Project Discussion.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.discussions.update({
+	projectId: 42,
+	discussionId: 1,
+	body: [{ op: 'replace', path: '/title', value: 'restricted' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `body` | `object[]` | Yes | A JSON Patch document as defined by [RFC 6902](https://tools.ietf.org/html/rfc6902#section-3) |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace,
+  path: /title | /status | /isMuted
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  title?: string | null,
+  status?: string | null,
+  languageId?: string | null | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  repliesCount?: number | null,
+  isMuted?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussionsReplies.create
+
+`projects.discussionsReplies.create`
+
+Add Discussion Reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.discussionsReplies.create({ projectId: 42, discussionId: 1, text: 'Continue to payment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `text` | `string` | Yes | Reply text in Markdown, up to 16000 characters. Mention a project member with `@username` to notify them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  discussionId?: number | null,
+  type?: string | null,
+  text?: string | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussionsReplies.delete
+
+`projects.discussionsReplies.delete`
+
+Delete Discussion Reply.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.discussionsReplies.delete({ projectId: 42, discussionId: 1, replyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `replyId` | `number` | Yes | ID of the reply. Get via [List Discussion Replies](#operation/api.projects.discussions.replies.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## discussionsReplies.get
+
+`projects.discussionsReplies.get`
+
+Get Discussion Reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.discussionsReplies.get({ projectId: 42, discussionId: 1, replyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `replyId` | `number` | Yes | ID of the reply. Get via [List Discussion Replies](#operation/api.projects.discussions.replies.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  discussionId?: number | null,
+  type?: string | null,
+  text?: string | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussionsReplies.list
+
+`projects.discussionsReplies.list`
+
+List Discussion Replies.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.discussionsReplies.list({ projectId: 42, discussionId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    discussionId?: number | null,
+    type?: string | null,
+    text?: string | null,
+    userId?: number | null,
+    user?: {
+      id?: number | null | null,
+      username?: string | null | null,
+      fullName?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## discussionsReplies.update
+
+`projects.discussionsReplies.update`
+
+Edit Discussion Reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.discussionsReplies.update({
+	projectId: 42,
+	discussionId: 1,
+	replyId: 1,
+	body: [{ op: 'replace', path: '/text', value: 'Informal address matches the rest of the app, @olena please keep it' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `discussionId` | `number` | Yes | ID of the discussion. Get via [List Project Discussions](#operation/api.projects.discussions.getMany) |
+| `replyId` | `number` | Yes | ID of the reply. Get via [List Discussion Replies](#operation/api.projects.discussions.replies.getMany) |
+| `body` | `object[]` | Yes | A JSON Patch document as defined by [RFC 6902](https://tools.ietf.org/html/rfc6902#section-3) |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace,
+  path: /text,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  discussionId?: number | null,
+  type?: string | null,
+  text?: string | null,
+  userId?: number | null,
+  user?: {
+    id?: number | null | null,
+    username?: string | null | null,
+    fullName?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributions.create
+
+`projects.distributions.create`
+
+Add Distribution (POST /projects/&#123;projectId&#125;/distributions).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.distributions.create({ projectId: 42, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `exportMode` | `default \| bundle` | No | Export mode |
+| `name` | `string` | Yes | Distribution name |
+| `fileIds` | `number[] \| null` | No | Files ids __Note:__ Required for `default` export mode |
+| `bundleIds` | `number[]` | No | Bundles ids. Get via [List Bundles](#operation/api.projects.bundles.getMany) __Note:__ Required for `bundle` export mode |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DistributionResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hash?: string | null,
+  manifestUrl?: string | null,
+  name?: string | null,
+  bundleIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exportMode?: string | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributions.delete
+
+`projects.distributions.delete`
+
+Delete Distribution (DELETE /projects/&#123;projectId&#125;/distributions/&#123;hash&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.distributions.delete({ projectId: 42, hash: 'b5dd4e103c8890ddc301e02795354de1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `hash` | `string` | Yes | Hash. Get via [List Distributions](#operation/api.distributions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## distributions.get
+
+`projects.distributions.get`
+
+Get Distribution (GET /projects/&#123;projectId&#125;/distributions/&#123;hash&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.distributions.get({ projectId: 42, hash: 'b5dd4e103c8890ddc301e02795354de1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `hash` | `string` | Yes | Hash. Get via [List Distributions](#operation/api.distributions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DistributionResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hash?: string | null,
+  manifestUrl?: string | null,
+  name?: string | null,
+  bundleIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exportMode?: string | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributions.list
+
+`projects.distributions.list`
+
+List Distributions (GET /projects/&#123;projectId&#125;/distributions).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.distributions.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    hash?: string | null,
+    manifestUrl?: string | null,
+    name?: string | null,
+    bundleIds?: number[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    exportMode?: string | null,
+    fileIds?: number[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributions.update
+
+`projects.distributions.update`
+
+Edit Distribution (PATCH /projects/&#123;projectId&#125;/distributions/&#123;hash&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.distributions.update({ projectId: 42, hash: 'b5dd4e103c8890ddc301e02795354de1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `hash` | `string` | Yes | Hash. Get via [List Distributions](#operation/api.distributions.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /exportMode | /name | /fileIds | /bundleIds
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DistributionResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hash?: string | null,
+  manifestUrl?: string | null,
+  name?: string | null,
+  bundleIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  exportMode?: string | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributionsRelease.create
+
+`projects.distributionsRelease.create`
+
+Release Distribution.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.distributionsRelease.create({ projectId: 42, hash: 'b5dd4e103c8890ddc301e02795354de1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `hash` | `string` | Yes | Hash. Get via [List Distributions](#operation/api.distributions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DistributionReleaseResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null | null,
+  progress?: number | null | null,
+  currentLanguageId?: string | null | null,
+  date?: string | null | null,
+  error?: {
+    message?: string | null
+  } | null,
+  currentFileId?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## distributionsRelease.get
+
+`projects.distributionsRelease.get`
+
+Get Distribution Release.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.distributionsRelease.get({ projectId: 42, hash: 'b5dd4e103c8890ddc301e02795354de1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `hash` | `string` | Yes | Hash. Get via [List Distributions](#operation/api.distributions.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DistributionReleaseResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null | null,
+  progress?: number | null | null,
+  currentLanguageId?: string | null | null,
+  date?: string | null | null,
+  error?: {
+    message?: string | null
+  } | null,
+  currentFileId?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileFormatSettings.create
+
+`projects.fileFormatSettings.create`
+
+Add Project File Format Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettings.create({
+	projectId: 42,
+	format: 'android',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `format` | `string` | Yes | Defines file format |
+| `settings` | `object` | Yes | Defines file format settings |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  exportPattern?: string & (string | null),
+  escapeQuotes?: 0 | 1 | 2 | 3,
+  escapeSpecialCharacters?: 0 | 1
+} | {
+  translateContent?: boolean,
+  translateAttributes?: boolean,
+  translatableElements?: string[],
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  inlineTags?: string[],
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  inlineTags?: string[],
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  inlineTags?: string[],
+  exportPattern?: string | null,
+  excludedElements?: string[]
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  excludeIncludeDirectives?: boolean,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null,
+  inlineTags?: string[],
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells,
+  frontMatterQuotes?: auto | single | double
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null,
+  type?: mdx_v1 | mdx_v2,
+  excludedFrontMatterElements?: string[],
+  excludeCodeBlocks?: boolean,
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null,
+  excludedFrontMatterElements?: string[],
+  excludeCodeBlocks?: boolean,
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  inlineTags?: string[],
+  exportPattern?: string | null,
+  excludedElements?: string[],
+  excludedFrontMatterElements?: string[]
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  cleanTagsAggressively?: boolean,
+  translateHiddenText?: boolean,
+  translateHyperlinkUrls?: boolean,
+  translateHiddenRowsAndColumns?: boolean,
+  importNotes?: boolean,
+  importHiddenSlides?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null,
+  translateDocProperties?: boolean,
+  translateComments?: boolean,
+  ignoreWhitespaceStyles?: boolean,
+  addTabAsCharacter?: boolean,
+  addLineSeparatorAsCharacter?: boolean,
+  lineSeparatorReplacement?: string,
+  replaceNoBreakHyphenTag?: boolean,
+  ignoreSoftHyphenTag?: boolean,
+  complexFieldDefinitionsToExtract?: string[],
+  translateWordHeadersFooters?: boolean,
+  translateWordGraphicName?: boolean,
+  translateWordGraphicDescription?: boolean,
+  ignoreWordFontColors?: boolean,
+  wordFontColorsMinIgnoranceThreshold?: string,
+  wordFontColorsMaxIgnoranceThreshold?: string,
+  excludeWordStyles?: string[],
+  translateWordInExcludeStyleMode?: boolean,
+  wordHighlightColors?: string[],
+  translateWordInExcludeHighlightMode?: boolean,
+  translateWordExcludeColors?: boolean,
+  wordExcludedColors?: string[],
+  translateExcelCellsCopied?: boolean,
+  translateExcelSheetNames?: boolean,
+  excelExcludedColors?: string[],
+  translateExcelDiagramData?: boolean,
+  translateExcelDrawings?: boolean,
+  allowWordStyleOptimization?: boolean,
+  translateExcelExcludeColors?: boolean
+} | {
+  inlineHyperlinkText?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null,
+  type?: i18next_json | nestjs_i18n
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  srxStorageId?: number,
+  exportPattern?: string | null
+} | {
+  exportPattern?: string,
+  exportQuotes?: single | double
+} | {
+  importKeyAsSource?: boolean,
+  importTranslations?: boolean,
+  exportPattern?: string | null
+} | {
+  convertIcu?: boolean,
+  addGenderArgument?: boolean,
+  exportPattern?: string | null
+} | {
+  exportPattern?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  format?: string | null,
+  extensions?: string[] | null,
+  settings?: {
+    exportPattern?: string & (string | null) | null,
+    escapeQuotes?: number | null,
+    escapeSpecialCharacters?: number | null
+  } | {
+    translateContent?: boolean | null,
+    translateAttributes?: boolean | null,
+    translatableElements?: string[] | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeIncludeDirectives?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    type?: string | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHiddenText?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    translateHiddenRowsAndColumns?: boolean | null,
+    importNotes?: boolean | null,
+    importHiddenSlides?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    translateDocProperties?: boolean | null,
+    translateComments?: boolean | null,
+    ignoreWhitespaceStyles?: boolean | null,
+    addTabAsCharacter?: boolean | null,
+    addLineSeparatorAsCharacter?: boolean | null,
+    lineSeparatorReplacement?: string | null,
+    replaceNoBreakHyphenTag?: boolean | null,
+    ignoreSoftHyphenTag?: boolean | null,
+    complexFieldDefinitionsToExtract?: string[] | null,
+    translateWordHeadersFooters?: boolean | null,
+    translateWordGraphicName?: boolean | null,
+    translateWordGraphicDescription?: boolean | null,
+    ignoreWordFontColors?: boolean | null,
+    wordFontColorsMinIgnoranceThreshold?: string | null,
+    wordFontColorsMaxIgnoranceThreshold?: string | null,
+    excludeWordStyles?: string[] | null,
+    translateWordInExcludeStyleMode?: boolean | null,
+    wordHighlightColors?: string[] | null,
+    translateWordInExcludeHighlightMode?: boolean | null,
+    translateWordExcludeColors?: boolean | null,
+    wordExcludedColors?: string[] | null,
+    translateExcelCellsCopied?: boolean | null,
+    translateExcelSheetNames?: boolean | null,
+    excelExcludedColors?: string[] | null,
+    translateExcelDiagramData?: boolean | null,
+    translateExcelDrawings?: boolean | null,
+    allowWordStyleOptimization?: boolean | null,
+    translateExcelExcludeColors?: boolean | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    inlineHyperlinkText?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    type?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null,
+    exportQuotes?: string | null
+  } | {
+    convertIcu?: boolean | null,
+    addGenderArgument?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileFormatSettings.delete
+
+`projects.fileFormatSettings.delete`
+
+Delete Project File Format Settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettings.delete({ projectId: 42, fileFormatSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## fileFormatSettings.get
+
+`projects.fileFormatSettings.get`
+
+Get Project File Format Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettings.get({ projectId: 42, fileFormatSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  format?: string | null,
+  extensions?: string[] | null,
+  settings?: {
+    exportPattern?: string & (string | null) | null,
+    escapeQuotes?: number | null,
+    escapeSpecialCharacters?: number | null
+  } | {
+    translateContent?: boolean | null,
+    translateAttributes?: boolean | null,
+    translatableElements?: string[] | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeIncludeDirectives?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    type?: string | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHiddenText?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    translateHiddenRowsAndColumns?: boolean | null,
+    importNotes?: boolean | null,
+    importHiddenSlides?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    translateDocProperties?: boolean | null,
+    translateComments?: boolean | null,
+    ignoreWhitespaceStyles?: boolean | null,
+    addTabAsCharacter?: boolean | null,
+    addLineSeparatorAsCharacter?: boolean | null,
+    lineSeparatorReplacement?: string | null,
+    replaceNoBreakHyphenTag?: boolean | null,
+    ignoreSoftHyphenTag?: boolean | null,
+    complexFieldDefinitionsToExtract?: string[] | null,
+    translateWordHeadersFooters?: boolean | null,
+    translateWordGraphicName?: boolean | null,
+    translateWordGraphicDescription?: boolean | null,
+    ignoreWordFontColors?: boolean | null,
+    wordFontColorsMinIgnoranceThreshold?: string | null,
+    wordFontColorsMaxIgnoranceThreshold?: string | null,
+    excludeWordStyles?: string[] | null,
+    translateWordInExcludeStyleMode?: boolean | null,
+    wordHighlightColors?: string[] | null,
+    translateWordInExcludeHighlightMode?: boolean | null,
+    translateWordExcludeColors?: boolean | null,
+    wordExcludedColors?: string[] | null,
+    translateExcelCellsCopied?: boolean | null,
+    translateExcelSheetNames?: boolean | null,
+    excelExcludedColors?: string[] | null,
+    translateExcelDiagramData?: boolean | null,
+    translateExcelDrawings?: boolean | null,
+    allowWordStyleOptimization?: boolean | null,
+    translateExcelExcludeColors?: boolean | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    inlineHyperlinkText?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    type?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null,
+    exportQuotes?: string | null
+  } | {
+    convertIcu?: boolean | null,
+    addGenderArgument?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileFormatSettings.list
+
+`projects.fileFormatSettings.list`
+
+List Project File Format Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettings.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    format?: string | null,
+    extensions?: string[] | null,
+    settings?: {
+      exportPattern?: string & (string | null) | null,
+      escapeQuotes?: number | null,
+      escapeSpecialCharacters?: number | null
+    } | {
+      translateContent?: boolean | null,
+      translateAttributes?: boolean | null,
+      translatableElements?: string[] | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      inlineTags?: string[] | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      hideAttributeValues?: boolean | null,
+      inlineTags?: string[] | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      hideAttributeValues?: boolean | null,
+      inlineTags?: string[] | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludeIncludeDirectives?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      inlineTags?: string[] | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null,
+      excludedFrontMatterElements?: string[] | null,
+      excludeCodeBlocks?: boolean | null,
+      type?: string | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null,
+      excludedFrontMatterElements?: string[] | null,
+      excludeCodeBlocks?: boolean | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      hideAttributeValues?: boolean | null,
+      inlineTags?: string[] | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      cleanTagsAggressively?: boolean | null,
+      translateHiddenText?: boolean | null,
+      translateHyperlinkUrls?: boolean | null,
+      translateHiddenRowsAndColumns?: boolean | null,
+      importNotes?: boolean | null,
+      importHiddenSlides?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null,
+      translateDocProperties?: boolean | null,
+      translateComments?: boolean | null,
+      ignoreWhitespaceStyles?: boolean | null,
+      addTabAsCharacter?: boolean | null,
+      addLineSeparatorAsCharacter?: boolean | null,
+      lineSeparatorReplacement?: string | null,
+      replaceNoBreakHyphenTag?: boolean | null,
+      ignoreSoftHyphenTag?: boolean | null,
+      complexFieldDefinitionsToExtract?: string[] | null,
+      translateWordHeadersFooters?: boolean | null,
+      translateWordGraphicName?: boolean | null,
+      translateWordGraphicDescription?: boolean | null,
+      ignoreWordFontColors?: boolean | null,
+      wordFontColorsMinIgnoranceThreshold?: string | null,
+      wordFontColorsMaxIgnoranceThreshold?: string | null,
+      excludeWordStyles?: string[] | null,
+      translateWordInExcludeStyleMode?: boolean | null,
+      wordHighlightColors?: string[] | null,
+      translateWordInExcludeHighlightMode?: boolean | null,
+      translateWordExcludeColors?: boolean | null,
+      wordExcludedColors?: string[] | null,
+      translateExcelCellsCopied?: boolean | null,
+      translateExcelSheetNames?: boolean | null,
+      excelExcludedColors?: string[] | null,
+      translateExcelDiagramData?: boolean | null,
+      translateExcelDrawings?: boolean | null,
+      allowWordStyleOptimization?: boolean | null,
+      translateExcelExcludeColors?: boolean | null
+    } | {
+      cleanTagsAggressively?: boolean | null,
+      translateHyperlinkUrls?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      inlineHyperlinkText?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null,
+      type?: string | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      exportPattern?: string | null,
+      exportQuotes?: string | null
+    } | {
+      convertIcu?: boolean | null,
+      addGenderArgument?: boolean | null,
+      exportPattern?: string | null | null
+    } | {
+      exportPattern?: string | null | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileFormatSettings.update
+
+`projects.fileFormatSettings.update`
+
+Edit Project File Format Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettings.update({ projectId: 42, fileFormatSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /format | /settings
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  format?: string | null,
+  extensions?: string[] | null,
+  settings?: {
+    exportPattern?: string & (string | null) | null,
+    escapeQuotes?: number | null,
+    escapeSpecialCharacters?: number | null
+  } | {
+    translateContent?: boolean | null,
+    translateAttributes?: boolean | null,
+    translatableElements?: string[] | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeIncludeDirectives?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    type?: string | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    excludedFrontMatterElements?: string[] | null,
+    excludeCodeBlocks?: boolean | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    hideAttributeValues?: boolean | null,
+    inlineTags?: string[] | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHiddenText?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    translateHiddenRowsAndColumns?: boolean | null,
+    importNotes?: boolean | null,
+    importHiddenSlides?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    translateDocProperties?: boolean | null,
+    translateComments?: boolean | null,
+    ignoreWhitespaceStyles?: boolean | null,
+    addTabAsCharacter?: boolean | null,
+    addLineSeparatorAsCharacter?: boolean | null,
+    lineSeparatorReplacement?: string | null,
+    replaceNoBreakHyphenTag?: boolean | null,
+    ignoreSoftHyphenTag?: boolean | null,
+    complexFieldDefinitionsToExtract?: string[] | null,
+    translateWordHeadersFooters?: boolean | null,
+    translateWordGraphicName?: boolean | null,
+    translateWordGraphicDescription?: boolean | null,
+    ignoreWordFontColors?: boolean | null,
+    wordFontColorsMinIgnoranceThreshold?: string | null,
+    wordFontColorsMaxIgnoranceThreshold?: string | null,
+    excludeWordStyles?: string[] | null,
+    translateWordInExcludeStyleMode?: boolean | null,
+    wordHighlightColors?: string[] | null,
+    translateWordInExcludeHighlightMode?: boolean | null,
+    translateWordExcludeColors?: boolean | null,
+    wordExcludedColors?: string[] | null,
+    translateExcelCellsCopied?: boolean | null,
+    translateExcelSheetNames?: boolean | null,
+    excelExcludedColors?: string[] | null,
+    translateExcelDiagramData?: boolean | null,
+    translateExcelDrawings?: boolean | null,
+    allowWordStyleOptimization?: boolean | null,
+    translateExcelExcludeColors?: boolean | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    inlineHyperlinkText?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null,
+    type?: string | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null,
+    exportQuotes?: string | null
+  } | {
+    convertIcu?: boolean | null,
+    addGenderArgument?: boolean | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileFormatSettingsCustomSegmentations.delete
+
+`projects.fileFormatSettingsCustomSegmentations.delete`
+
+Reset Project File Format Settings Custom Segmentation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettingsCustomSegmentations.delete({ projectId: 42, fileFormatSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## fileFormatSettingsCustomSegmentations.get
+
+`projects.fileFormatSettingsCustomSegmentations.get`
+
+Download Project File Format Settings Custom Segmentation.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.fileFormatSettingsCustomSegmentations.get({ projectId: 42, fileFormatSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

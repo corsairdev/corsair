@@ -1,0 +1,2039 @@
+---
+title: "Pinterest API: Pins"
+sidebarTitle: "Pins"
+description: "Pinterest API reference for Pins: 13 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProductTags
+
+`pins.addProductTags`
+
+Add product tags to a pin. Product tags allow you to tag product pins onto a hero pin. - Maximum 24 product tags can be added in a single request. - Duplicate pin_ids in the request will result in an error. - If any product tag fails eligibility check, the entire request fails (all-or-nothing). - If a product tag is already tagged on the pin, it is treated as a no-op success.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.pins.addProductTags({
+	pin_id: '813744226420795884',
+	product_tags: [{ pin_id: '813744226420795884' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | Unique identifier of the hero pin that will receive product tags. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `product_tags` | `object[]` | Yes | List of product tags to add. Maximum 24 items allowed. |
+
+<AccordionGroup>
+<Accordion title="product_tags full type">
+
+```text
+{
+  pin_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_tags` | `object[] \| null` | No | List of product tags on the pin. |
+
+<AccordionGroup>
+<Accordion title="product_tags full type">
+
+```text
+{
+  pin_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`pins.create`
+
+Create a Pin on a board or board section owned by the "operation user_account". Note: If the current "operation user_account" (defined by the access token) has access to another user's Ad Accounts via Pinterest Business Access, you can modify your request to make use of the current operation_user_account's permissions to those Ad Accounts by including the ad_account_id in the path parameters for the request (e.g. .../?ad_account_id=12345&...).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.pins.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `ai_disclosures` | `object` | No | AI disclosure declarations the creator has made about this Pin. |
+| `alt_text` | `string \| null` | No | — |
+| `board_id` | `string` | No | The board to which this Pin belongs. |
+| `board_section_id` | `string \| null` | No | The board section to which this Pin belongs. |
+| `description` | `string \| null` | No | — |
+| `dominant_color` | `string \| null` | No | Dominant pin color. Hex number, e.g. `#6E7874`. |
+| `is_removable` | `boolean \| null` | No | If you set it to `true`, the Pin becomes ad-only and is automatically added to an "Ad-only Pins" board; so, you do not have to specify a `board_id`. **Note:** Ad-only pins cannot be repinned. |
+| `link` | `string \| null` | No | — |
+| `media_source` | `object` | No | Pin media source that can be an image, video, or a mix of both passed in as a request. |
+| `parent_pin_id` | `string \| null` | No | The source pin id if this pin was saved from another pin. [Learn more](https://help.pinterest.com/article/save-pins-on-pinterest). |
+| `sponsor_id` | `string \| null` | No | The sponsor account id to request paid partnership from. Currently the field is only available to a list of users in a closed beta. |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values: (AI_MODIFIED | SYNTHETIC_PERFORMER)[]
+}
+```
+</Accordion>
+
+<Accordion title="media_source full type">
+
+```text
+{
+  content_type: image/jpeg | image/png,
+  data: string,
+  is_standard?: boolean,
+  source_type: image_base64
+} | {
+  is_standard?: boolean,
+  source_type: image_url,
+  url: string
+} | {
+  cover_image_content_type?: image/jpeg | image/png,
+  cover_image_data?: string,
+  cover_image_key_frame_time?: number,
+  cover_image_url?: string,
+  is_standard?: boolean,
+  media_id: string,
+  source_type: video_id
+} | {
+  index?: number,
+  items: {
+    content_type: image/jpeg | image/png,
+    data: string,
+    description?: string,
+    link?: string,
+    title?: string
+  }[],
+  source_type: multiple_image_base64
+} | {
+  index?: number,
+  items: {
+    description?: string,
+    link?: string,
+    title?: string,
+    url: string
+  }[],
+  source_type: multiple_image_urls
+} | {
+  is_affiliate_link?: boolean,
+  source_type: pin_url
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_disclosures` | `object \| null` | No | AI disclosure declarations the creator has made about this Pin. |
+| `board_id` | `string \| null` | No | The board to which this Pin belongs. |
+| `board_owner` | `object \| null` | No | — |
+| `board_section_id` | `string \| null \| null` | No | The board section to which this Pin belongs. |
+| `created_at` | `string \| null` | No | — |
+| `creative_type` | `string \| null \| null` | No | Ad creative type enum. **Note:** SHOP_THE_PIN has been deprecated. Please use COLLECTION instead. |
+| `dominant_color` | `string \| null \| null` | No | Dominant pin color. Hex number, e.g. `#6E7874`. |
+| `has_been_promoted` | `boolean \| null` | No | Whether the Pin has been promoted or not. |
+| `id` | `string \| null` | No | — |
+| `is_owner` | `boolean \| null` | No | Whether the "operation user_account" is the Pin owner. |
+| `is_product` | `boolean \| null` | No | Whether the Pin is a product Pin. |
+| `is_removable` | `boolean \| null \| null` | No | If you set it to `true`, the Pin becomes ad-only and is automatically added to an "Ad-only Pins" board; so, you do not have to specify a `board_id`. **Note:** Ad-only pins cannot be repinned. |
+| `is_standard` | `boolean \| null` | No | Whether the Pin is standard or not. See documentation on [Changes to Pin creation](/docs/api-features/content-overview/) for more information. |
+| `media` | `object \| null` | No | Pin media that can be an image, video, or a mix of both. |
+| `parent_pin_id` | `string \| null \| null` | No | The source pin id if this pin was saved from another pin. [Learn more](https://help.pinterest.com/article/save-pins-on-pinterest). |
+| `pin_metrics` | `object \| null` | No | Pin metrics with associated time intervals if any. |
+| `alt_text` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="board_owner full type">
+
+```text
+{
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null
+} | {
+  cover_image_url?: string | null,
+  duration?: number | null | null,
+  height?: number | null | null,
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null,
+  video_url?: string | null | null,
+  video_url_hls?: string | null | null,
+  width?: number | null | null
+} | {
+  items?: {
+    description?: string | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    item_type?: string | null,
+    link?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    item_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: (
+    {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    } | {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }
+  )[] | null,
+  media_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pin_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pins.delete`
+
+Delete a Pins owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.pins.delete({ pin_id: '813744226420795884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | — |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ai_disclosures?: {
+    values?: string[] | null
+  } | null,
+  board_id?: string | null,
+  board_owner?: {
+    username?: string | null
+  } | null,
+  board_section_id?: string | null | null,
+  created_at?: string | null,
+  creative_type?: string | null | null,
+  dominant_color?: string | null | null,
+  has_been_promoted?: boolean | null,
+  id?: string | null,
+  is_owner?: boolean | null,
+  is_product?: boolean | null,
+  is_removable?: boolean | null | null,
+  is_standard?: boolean | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  parent_pin_id?: string | null | null,
+  pin_metrics?: {
+  } | null | null,
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  link?: string | null | null,
+  title?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteProductTags
+
+`pins.deleteProductTags`
+
+Delete product tags from a pin. - If a product tag is not found on the pin, it is treated as a no-op success.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.pins.deleteProductTags({
+	pin_id: '813744226420795884',
+	product_tags: [{ pin_id: '813744226420795884' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | Unique identifier of the hero pin that will receive product tags. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `product_tags` | `object[]` | Yes | List of product tags to delete. |
+
+<AccordionGroup>
+<Accordion title="product_tags full type">
+
+```text
+{
+  pin_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pinterest accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`pins.get`
+
+Get a Pin owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.get({ pin_id: '813744226420795884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | — |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `pin_metrics` | `boolean` | No | Specify whether to return 90d and lifetime Pin metrics. Total comments and total reactions are only available with lifetime Pin metrics. If Pin was created before `2023-03-20` lifetime metrics will only be available for Video and Idea Pin formats. Lifetime metrics are available for all Pin formats since then. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_disclosures` | `object \| null` | No | AI disclosure declarations the creator has made about this Pin. |
+| `board_id` | `string \| null` | No | The board to which this Pin belongs. |
+| `board_owner` | `object \| null` | No | — |
+| `board_section_id` | `string \| null \| null` | No | The board section to which this Pin belongs. |
+| `created_at` | `string \| null` | No | — |
+| `creative_type` | `string \| null \| null` | No | Ad creative type enum. **Note:** SHOP_THE_PIN has been deprecated. Please use COLLECTION instead. |
+| `dominant_color` | `string \| null \| null` | No | Dominant pin color. Hex number, e.g. `#6E7874`. |
+| `has_been_promoted` | `boolean \| null` | No | Whether the Pin has been promoted or not. |
+| `id` | `string \| null` | No | — |
+| `is_owner` | `boolean \| null` | No | Whether the "operation user_account" is the Pin owner. |
+| `is_product` | `boolean \| null` | No | Whether the Pin is a product Pin. |
+| `is_removable` | `boolean \| null \| null` | No | If you set it to `true`, the Pin becomes ad-only and is automatically added to an "Ad-only Pins" board; so, you do not have to specify a `board_id`. **Note:** Ad-only pins cannot be repinned. |
+| `is_standard` | `boolean \| null` | No | Whether the Pin is standard or not. See documentation on [Changes to Pin creation](/docs/api-features/content-overview/) for more information. |
+| `media` | `object \| null` | No | Pin media that can be an image, video, or a mix of both. |
+| `parent_pin_id` | `string \| null \| null` | No | The source pin id if this pin was saved from another pin. [Learn more](https://help.pinterest.com/article/save-pins-on-pinterest). |
+| `pin_metrics` | `object \| null` | No | Pin metrics with associated time intervals if any. |
+| `alt_text` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="board_owner full type">
+
+```text
+{
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null
+} | {
+  cover_image_url?: string | null,
+  duration?: number | null | null,
+  height?: number | null | null,
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null,
+  video_url?: string | null | null,
+  video_url_hls?: string | null | null,
+  width?: number | null | null
+} | {
+  items?: {
+    description?: string | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    item_type?: string | null,
+    link?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    item_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: (
+    {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    } | {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }
+  )[] | null,
+  media_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pin_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalytics
+
+`pins.getAnalytics`
+
+Get analytics for a Pin owned by the "operation user_account" - or on a group board that has been shared with this account. - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.getAnalytics({
+	pin_id: '813744226420795884',
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	metric_types: ['IMPRESSION'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | Unique identifier of a Pin. |
+| `start_date` | `string` | Yes | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days back from today. |
+| `end_date` | `string` | Yes | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days past start_date. |
+| `app_types` | `ALL \| MOBILE \| TABLET \| WEB` | No | Apps or devices to get data for, default is all. |
+| `metric_types` | `(IMPRESSION \| OUTBOUND_CLICK \| PIN_CLICK \| SAVE \| SAVE_RATE \| TOTAL_COMMENTS \| TOTAL_REACTIONS \| USER_FOLLOW \| PROFILE_VISIT \| IMPRESSION \| OUTBOUND_CLICK \| PIN_CLICK \| SAVE \| SAVE_RATE \| VIDEO_MRC_VIEW \| VIDEO_10S_VIEW \| QUARTILE_95_PERCENT_VIEW \| VIDEO_V50_WATCH_TIME \| VIDEO_START \| VIDEO_AVG_WATCH_TIME \| TOTAL_COMMENTS \| TOTAL_REACTIONS)[]` | Yes | Pin metric types to get data for. VIDEO_MRC_VIEW are Video views, VIDEO_V50_WATCH_TIME is Total play time. If Pin was created before `2023-03-20`, Profile visits and Follows will only be available for Idea Pins. These metrics are available for all Pin formats since then. Keep in mind this cannot have ALL if split_field is set to any value other than `NO_SPLIT`. |
+| `split_field` | `NO_SPLIT \| APP_TYPE` | No | How to split the data into groups. Not including this param means data won't be split. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  daily_metrics?: {
+    data_status?: string | null,
+    date?: string | null,
+    metrics?: Record<string, number> | null
+  }[] | null,
+  lifetime_metrics?: Record<string, number> | null,
+  summary_metrics?: Record<string, number> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManyAnalytics
+
+`pins.getManyAnalytics`
+
+This endpoint is currently in beta and not available to all apps. Get analytics for multiple pins owned by the "operation user_account" - or on a group board that has been shared with this account. - The maximum number of pins supported in a single request is 100. - By default, the "operation user_account" is the token user_account.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.getManyAnalytics({
+	pin_ids: ['813744226420795884'],
+	start_date: '2026-11-01',
+	end_date: '2026-11-30',
+	metric_types: ['IMPRESSION'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_ids` | `string[]` | Yes | List of Pin IDs. |
+| `start_date` | `string` | Yes | Metric report start date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days back from today. |
+| `end_date` | `string` | Yes | Metric report end date (UTC). Format: YYYY-MM-DD. Cannot be more than 90 days past start_date. |
+| `app_types` | `ALL \| MOBILE \| TABLET \| WEB` | No | Apps or devices to get data for, default is all. |
+| `metric_types` | `(IMPRESSION \| OUTBOUND_CLICK \| PIN_CLICK \| SAVE \| SAVE_RATE \| TOTAL_COMMENTS \| TOTAL_REACTIONS \| USER_FOLLOW \| PROFILE_VISIT \| VIDEO_MRC_VIEW \| VIDEO_10S_VIEW \| QUARTILE_95_PERCENT_VIEW \| VIDEO_V50_WATCH_TIME \| VIDEO_START \| VIDEO_AVG_WATCH_TIME)[]` | Yes | Pin metric types to get data for. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, Record<string, {
+  daily_metrics?: {
+    data_status?: string | null,
+    date?: string | null,
+    metrics?: Record<string, number> | null
+  }[] | null,
+  lifetime_metrics?: Record<string, number> | null,
+  summary_metrics?: Record<string, number> | null
+}>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`pins.list`
+
+Get a list of the Pins owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. - All Pins owned by the "operation user_account" are included, regardless of who owns the board they are on. Optional: Business Access: Specify an `ad_account_id` to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_filter` | `exclude_native \| exclude_repins \| has_been_promoted` | No | — |
+| `pin_metrics` | `boolean` | No | Specify whether to return 90d and lifetime Pin metrics. Total comments and total reactions are only available with lifetime Pin metrics. If Pin was created before `2023-03-20` lifetime metrics will only be available for Video and Idea Pin formats. Lifetime metrics are available for all Pin formats since then. |
+| `include_protected_pins` | `boolean` | No | Whether to include protected pins in the results |
+| `pin_type` | `PRIVATE` | No | — |
+| `creative_types` | `(REGULAR \| VIDEO \| SHOPPING \| CAROUSEL \| MAX_VIDEO \| SHOP_THE_PIN \| COLLECTION \| IDEA \| SHOWCASE \| QUIZ \| COLLAGE \| MAX_WIDTH_REGULAR_COLLECTION \| MAX_WIDTH_VIDEO_COLLECTION \| APP \| CTV_VIDEO \| SEARCH_TEXT_AD)[]` | No | Pin creative types filter. **Note:** SHOP_THE_PIN has been deprecated. Please use COLLECTION instead. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `domain` | `string` | No | Only return pins with links that match the exact domain. Domain should not include 'www.' prefix. For example, 'pinterest.com' is a valid domain, but 'www.pinterest.com' is not (will not match any pins). |
+| `domains` | `string[]` | No | Only return pins with links whose domain matches any value in the list. Values are joined comma-separated on the wire (e.g. `?domains=instagram.com,jcpenney.com`). |
+| `include_product_tag_obj` | `boolean` | No | Include product tag objects in the response with their associated links. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ai_disclosures?: {
+    values?: string[] | null
+  } | null,
+  board_id?: string | null,
+  board_owner?: {
+    username?: string | null
+  } | null,
+  board_section_id?: string | null | null,
+  created_at?: string | null,
+  creative_type?: string | null | null,
+  dominant_color?: string | null | null,
+  has_been_promoted?: boolean | null,
+  id?: string | null,
+  is_owner?: boolean | null,
+  is_product?: boolean | null,
+  is_removable?: boolean | null | null,
+  is_standard?: boolean | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  parent_pin_id?: string | null | null,
+  pin_metrics?: {
+  } | null | null,
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  link?: string | null | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProductTags
+
+`pins.listProductTags`
+
+Retrieve all product tags for a pin. - Returns an empty array if the pin has no product tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.listProductTags({ pin_id: '813744226420795884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | Unique identifier of the hero pin that will receive product tags. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_tags` | `object[] \| null` | No | List of product tags on the pin. |
+
+<AccordionGroup>
+<Accordion title="product_tags full type">
+
+```text
+{
+  pin_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`pins.save`
+
+Save a Pin on a board or board section owned by the "operation user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account".
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.pins.save({ pin_id: '813744226420795884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | Unique identifier of a Pin. |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `board_id` | `string \| null` | No | Unique identifier of the board to which the pin will be saved. |
+| `board_section_id` | `string \| null` | No | Unique identifier of the board section to which the pin will be saved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_disclosures` | `object \| null` | No | AI disclosure declarations the creator has made about this Pin. |
+| `board_id` | `string \| null` | No | The board to which this Pin belongs. |
+| `board_owner` | `object \| null` | No | — |
+| `board_section_id` | `string \| null \| null` | No | The board section to which this Pin belongs. |
+| `created_at` | `string \| null` | No | — |
+| `creative_type` | `string \| null \| null` | No | Ad creative type enum. **Note:** SHOP_THE_PIN has been deprecated. Please use COLLECTION instead. |
+| `dominant_color` | `string \| null \| null` | No | Dominant pin color. Hex number, e.g. `#6E7874`. |
+| `has_been_promoted` | `boolean \| null` | No | Whether the Pin has been promoted or not. |
+| `id` | `string \| null` | No | — |
+| `is_owner` | `boolean \| null` | No | Whether the "operation user_account" is the Pin owner. |
+| `is_product` | `boolean \| null` | No | Whether the Pin is a product Pin. |
+| `is_removable` | `boolean \| null \| null` | No | If you set it to `true`, the Pin becomes ad-only and is automatically added to an "Ad-only Pins" board; so, you do not have to specify a `board_id`. **Note:** Ad-only pins cannot be repinned. |
+| `is_standard` | `boolean \| null` | No | Whether the Pin is standard or not. See documentation on [Changes to Pin creation](/docs/api-features/content-overview/) for more information. |
+| `media` | `object \| null` | No | Pin media that can be an image, video, or a mix of both. |
+| `parent_pin_id` | `string \| null \| null` | No | The source pin id if this pin was saved from another pin. [Learn more](https://help.pinterest.com/article/save-pins-on-pinterest). |
+| `pin_metrics` | `object \| null` | No | Pin metrics with associated time intervals if any. |
+| `alt_text` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="board_owner full type">
+
+```text
+{
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null
+} | {
+  cover_image_url?: string | null,
+  duration?: number | null | null,
+  height?: number | null | null,
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null,
+  video_url?: string | null | null,
+  video_url_hls?: string | null | null,
+  width?: number | null | null
+} | {
+  items?: {
+    description?: string | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    item_type?: string | null,
+    link?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    item_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: (
+    {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    } | {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }
+  )[] | null,
+  media_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pin_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`pins.search`
+
+Search for pins for the "operation user_account". - By default, the "operation user_account" is the token user_account. If using Business Access: Specify an ad_account_id to use the owner of that ad_account as the "operation user_account". See Understanding Business Access for more information.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.search({ query: 'canvas tote' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `query` | `string` | Yes | Search query. Can contain pin description keywords or comma-separated pin IDs. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ai_disclosures?: {
+    values?: string[] | null
+  } | null,
+  board_id?: string | null,
+  board_owner?: {
+    username?: string | null
+  } | null,
+  board_section_id?: string | null | null,
+  created_at?: string | null,
+  creative_type?: string | null | null,
+  dominant_color?: string | null | null,
+  has_been_promoted?: boolean | null,
+  id?: string | null,
+  is_owner?: boolean | null,
+  is_product?: boolean | null,
+  is_removable?: boolean | null | null,
+  is_standard?: boolean | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  parent_pin_id?: string | null | null,
+  pin_metrics?: {
+  } | null | null,
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  link?: string | null | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPartner
+
+`pins.searchPartner`
+
+This endpoint is currently in beta and not available to all apps. Get the top 10 Pins by a given search term.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.pins.searchPartner({ term: 'northwind-term', country_code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | Search term to look up pins. |
+| `country_code` | `string` | Yes | Two letter ISO 3166-1 alpha-2 country code. Supported values: `AU`, `CA`, `GB`, `IE`, `NZ`, and `US`. Other codes are not currently supported. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `locale` | `string` | No | Search locale. |
+| `limit` | `number` | No | Max search result size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  alt_text?: string | null | null,
+  description?: string | null | null,
+  id?: string | null,
+  link?: string | null | null,
+  media?: {
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null
+  } | {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    media_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  } | {
+    items?: {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }[] | null,
+    media_type?: string | null
+  } | {
+    items?: (
+      {
+        description?: string | null | null,
+        images?: {
+          1200x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          150x150?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          400x300?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null,
+          600x?: {
+            height?: number | null | null,
+            url?: string | null,
+            width?: number | null | null
+          } | null
+        } | null,
+        item_type?: string | null,
+        link?: string | null | null,
+        title?: string | null | null
+      } | {
+        cover_image_url?: string | null,
+        duration?: number | null | null,
+        height?: number | null | null,
+        item_type?: string | null,
+        video_url?: string | null | null,
+        video_url_hls?: string | null | null,
+        width?: number | null | null
+      }
+    )[] | null,
+    media_type?: string | null
+  } | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pins.update`
+
+Update a pin owned by the "operating user_account". - By default, the "operation user_account" is the token user_account. Optional: Business Access: Specify an `ad_account_id` (obtained via List ad accounts) to use the owner of that ad_account as the "operation user_account". In order to do this, the token user_account must have one of the following Business Access roles on the ad_account: - For Pins on public or protected boards: Owner, Admin, Analyst, Campaign Manager.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.pins.update({ pin_id: '813744226420795884' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pin_id` | `string` | Yes | — |
+| `ad_account_id` | `string` | No | Unique identifier of an ad account. |
+| `ai_disclosures` | `object` | No | AI disclosure declarations the creator has made about this Pin. |
+| `alt_text` | `string \| null` | No | — |
+| `board_id` | `string` | No | The board to which this Pin belongs. |
+| `board_section_id` | `string \| null` | No | The board section to which this Pin belongs. |
+| `carousel_slots` | `object[]` | No | Carousel Pin slots data. |
+| `description` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values?: (AI_MODIFIED | SYNTHETIC_PERFORMER)[]
+}
+```
+</Accordion>
+
+<Accordion title="carousel_slots full type">
+
+```text
+{
+  description?: string,
+  link?: string,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_disclosures` | `object \| null` | No | AI disclosure declarations the creator has made about this Pin. |
+| `board_id` | `string \| null` | No | The board to which this Pin belongs. |
+| `board_owner` | `object \| null` | No | — |
+| `board_section_id` | `string \| null \| null` | No | The board section to which this Pin belongs. |
+| `created_at` | `string \| null` | No | — |
+| `creative_type` | `string \| null \| null` | No | Ad creative type enum. **Note:** SHOP_THE_PIN has been deprecated. Please use COLLECTION instead. |
+| `dominant_color` | `string \| null \| null` | No | Dominant pin color. Hex number, e.g. `#6E7874`. |
+| `has_been_promoted` | `boolean \| null` | No | Whether the Pin has been promoted or not. |
+| `id` | `string \| null` | No | — |
+| `is_owner` | `boolean \| null` | No | Whether the "operation user_account" is the Pin owner. |
+| `is_product` | `boolean \| null` | No | Whether the Pin is a product Pin. |
+| `is_removable` | `boolean \| null \| null` | No | If you set it to `true`, the Pin becomes ad-only and is automatically added to an "Ad-only Pins" board; so, you do not have to specify a `board_id`. **Note:** Ad-only pins cannot be repinned. |
+| `is_standard` | `boolean \| null` | No | Whether the Pin is standard or not. See documentation on [Changes to Pin creation](/docs/api-features/content-overview/) for more information. |
+| `media` | `object \| null` | No | Pin media that can be an image, video, or a mix of both. |
+| `parent_pin_id` | `string \| null \| null` | No | The source pin id if this pin was saved from another pin. [Learn more](https://help.pinterest.com/article/save-pins-on-pinterest). |
+| `pin_metrics` | `object \| null` | No | Pin metrics with associated time intervals if any. |
+| `alt_text` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `link` | `string \| null \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_disclosures full type">
+
+```text
+{
+  values?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="board_owner full type">
+
+```text
+{
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null
+} | {
+  cover_image_url?: string | null,
+  duration?: number | null | null,
+  height?: number | null | null,
+  images?: {
+    1200x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    150x150?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    400x300?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null,
+    600x?: {
+      height?: number | null | null,
+      url?: string | null,
+      width?: number | null | null
+    } | null
+  } | null,
+  media_type?: string | null,
+  video_url?: string | null | null,
+  video_url_hls?: string | null | null,
+  width?: number | null | null
+} | {
+  items?: {
+    description?: string | null | null,
+    images?: {
+      1200x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      150x150?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      400x300?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null,
+      600x?: {
+        height?: number | null | null,
+        url?: string | null,
+        width?: number | null | null
+      } | null
+    } | null,
+    item_type?: string | null,
+    link?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: {
+    cover_image_url?: string | null,
+    duration?: number | null | null,
+    height?: number | null | null,
+    item_type?: string | null,
+    video_url?: string | null | null,
+    video_url_hls?: string | null | null,
+    width?: number | null | null
+  }[] | null,
+  media_type?: string | null
+} | {
+  items?: (
+    {
+      description?: string | null | null,
+      images?: {
+        1200x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        150x150?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        400x300?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null,
+        600x?: {
+          height?: number | null | null,
+          url?: string | null,
+          width?: number | null | null
+        } | null
+      } | null,
+      item_type?: string | null,
+      link?: string | null | null,
+      title?: string | null | null
+    } | {
+      cover_image_url?: string | null,
+      duration?: number | null | null,
+      height?: number | null | null,
+      item_type?: string | null,
+      video_url?: string | null | null,
+      video_url_hls?: string | null | null,
+      width?: number | null | null
+    }
+  )[] | null,
+  media_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pin_metrics full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

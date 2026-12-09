@@ -1,0 +1,5093 @@
+---
+title: "Google Cloud API: Run, part 1 of 2"
+sidebarTitle: "Run (1/2)"
+description: "Google Cloud API reference for Run, part 1 of 2: 34 `googlecloud.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `run.locations.builds.submit` to `run.locations.operations.list`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## locations.builds.submit
+
+`run.locations.builds.submit`
+
+Submits a build in a given project
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.builds.submit({
+	parent: 'projects/demo-project/locations/us-central1',
+	storageSource: { bucket: 'demo-bucket', object: 'source.tgz' },
+	imageUri: 'us-central1-docker.pkg.dev/demo-project/docker/api:v1',
+	buildpackBuild: { functionTarget: 'resize' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The project and location to build in. Location must be a region, e.g., 'us-central1' or 'global' if the global builder is to be used. Format: `projects/{project}/locations/{location}` Format: `projects/<id>/locations/<id>`. |
+| `imageUri` | `string` | No | Required. Artifact Registry URI to store the built image. |
+| `dockerBuild` | `object` | No | Build the source using Docker. This means the source has a Dockerfile. |
+| `machineType` | `string` | No | Optional. The machine type from default pool to use for the build. If left blank, cloudbuild will use a sensible default. Currently only E2_HIGHCPU_8 is supported. If worker_pool is set, this field will be ignored. |
+| `workerPool` | `string` | No | Optional. Name of the Cloud Build private pool that should be used to build the function. The format of this field is `projects/{project}/locations/{region}/workerPools/{workerPool}` where `{project}` and `{region}` are the project id and region respectively where the worker pool is defined and `{workerPool}` is the short name of the worker pool. |
+| `serviceAccount` | `string` | No | Optional. The service account to use for the build. If not set, the default Cloud Build service account for the project will be used. |
+| `client` | `string` | No | Optional. The client that initiated the build request. |
+| `storageSource` | `object` | No | Location of the source in an archive file in Google Cloud Storage. |
+| `releaseTrack` | `LAUNCH_STAGE_UNSPECIFIED \| UNIMPLEMENTED \| PRELAUNCH \| EARLY_ACCESS \| ALPHA \| BETA \| GA \| DEPRECATED` | No | Optional. The release track of the client that initiated the build request. |
+| `buildpackBuild` | `object` | No | Build the source using Buildpacks. |
+| `tags` | `string[]` | No | Optional. Additional tags to annotate the build. |
+
+<AccordionGroup>
+<Accordion title="dockerBuild full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="storageSource full type">
+
+```text
+{
+  generation?: string | number,
+  bucket?: string,
+  object?: string
+}
+```
+</Accordion>
+
+<Accordion title="buildpackBuild full type">
+
+```text
+{
+  environmentVariables?: Record<string, string>,
+  projectDescriptor?: string,
+  enableAutomaticUpdates?: boolean,
+  functionTarget?: string,
+  cacheImageUri?: string,
+  runtime?: string,
+  baseImage?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `baseImageUri` | `string \| null` | No | URI of the base builder image in Artifact Registry being used in the build. Used to opt into automatic base image updates. |
+| `baseImageWarning` | `string \| null` | No | Warning message for the base image. |
+| `buildOperation` | `object \| null` | No | This resource represents a long-running operation that is the result of a network API call. |
+
+<AccordionGroup>
+<Accordion title="buildOperation full type">
+
+```text
+{
+  response?: Record<string, any> | null,
+  name?: string | null,
+  metadata?: Record<string, any> | null,
+  error?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  done?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.exportImage
+
+`run.locations.exportImage`
+
+Export image for a given resource
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.exportImage({ name: 'projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc', destinationRepo: 'us-central1-docker.pkg.dev/demo-project/docker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the resource of which image metadata should be exported. Format: `projects/{project_id_or_number}/locations/{location}/services/{service}/revisions/{revision}` for Revision `projects/{project_id_or_number}/locations/{location}/jobs/{job}/executions/{execution}` for Execution Format: `projects/<id>/locations/<id>/<path>`. |
+| `destinationRepo` | `string` | No | Required. The export destination url (the Artifact Registry repo). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operationId` | `string \| null` | No | An operation ID used to track the status of image exports tied to the original pod ID in the request. |
+
+
+
+---
+
+## locations.exportImageMetadata
+
+`run.locations.exportImageMetadata`
+
+Export image metadata for a given resource
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.exportImageMetadata({ name: 'projects/demo-project/locations/us-central1/services/api/revisions/api-00001-abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the resource of which image metadata should be exported. Format: `projects/{project_id_or_number}/locations/{location}/services/{service}/revisions/{revision}` for Revision `projects/{project_id_or_number}/locations/{location}/jobs/{job}/executions/{execution}` for Execution Format: `projects/<id>/locations/<id>/<path>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string \| null` | No | JSON encoded Google-generated Customer Metadata for a given resource/project. |
+
+
+
+---
+
+## locations.exportMetadata
+
+`run.locations.exportMetadata`
+
+Export generated customer metadata for a given resource
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.exportMetadata({ name: 'projects/demo-project/locations/us-central1/services/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the resource of which metadata should be exported. Format: `projects/{project_id_or_number}/locations/{location}/services/{service}` for Service `projects/{project_id_or_number}/locations/{location}/services/{service}/revisions/{revision}` for Revision `projects/{project_id_or_number}/locations/{location}/jobs/{job}/executions/{execution}` for Execution &#123;project_id_or_number&#125; may contains domain-scoped project IDs Format: `projects/<id>/locations/<id>/<path>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string \| null` | No | JSON encoded Google-generated Customer Metadata for a given resource/project. |
+
+
+
+---
+
+## locations.exportProjectMetadata
+
+`run.locations.exportProjectMetadata`
+
+Export generated customer metadata for a given project
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.exportProjectMetadata({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the project of which metadata should be exported. Format: `projects/{project_id_or_number}/locations/{location}` for Project in a given location. Format: `projects/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string \| null` | No | JSON encoded Google-generated Customer Metadata for a given resource/project. |
+
+
+
+---
+
+## locations.instances.create
+
+`run.locations.instances.create`
+
+Creates an Instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	instanceId: 'worker-1',
+	containers: [{ image: 'us-central1-docker.pkg.dev/demo-project/docker/api:v1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | No | Optional. The unique identifier for the Instance. It must begin with letter, and cannot end with hyphen; must contain fewer than 50 characters. The name of the instance becomes &#123;parent&#125;/instances/&#123;instance_id&#125;. If not provided, the server will generate a unique `instance_id`. |
+| `validateOnly` | `boolean` | No | Optional. Indicates that the request should be validated and default values populated, without persisting the request or creating any resources. |
+| `parent` | `string` | Yes | Required. The location and project in which this Instance should be created. Format: `projects/<id>/locations/<id>`. |
+| `iapEnabled` | `boolean` | No | Optional. IAP settings on the Instance. |
+| `invokerIamDisabled` | `boolean` | No | Optional. Disables IAM permission check for `run.routes.invoke` for callers of this Instance. For more information, visit https://cloud.google.com/run/docs/securing/managing-access#invoker_check. |
+| `encryptionKeyRevocationAction` | `ENCRYPTION_KEY_REVOCATION_ACTION_UNSPECIFIED \| PREVENT_NEW \| SHUTDOWN` | No | The action to take if the encryption key is revoked. |
+| `serviceAccount` | `string` | No | — |
+| `encryptionKeyShutdownDuration` | `string` | No | If `encryption_key_revocation_action` is `SHUTDOWN`, the duration before shutting down all instances. The minimum increment is 1 hour. |
+| `volumes` | `object[]` | No | A list of Volumes to make available to containers. |
+| `name` | `string` | No | The fully qualified name of this Instance. In `CreateInstanceRequest`, this field is ignored, and instead composed from `CreateInstanceRequest.parent` and `CreateInstanceRequest.instance_id`. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `labels` | `Record<string, string>` | No | — |
+| `launchStage` | `LAUNCH_STAGE_UNSPECIFIED \| UNIMPLEMENTED \| PRELAUNCH \| EARLY_ACCESS \| ALPHA \| BETA \| GA \| DEPRECATED` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, `GA` is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if `ALPHA` is provided as input, but only `BETA` and `GA`-level features are used, this field will be `BETA` on output. |
+| `client` | `string` | No | Arbitrary identifier for the API client. |
+| `defaultUriDisabled` | `boolean` | No | Optional. Disables public resolution of the default URI of this Instance. |
+| `containers` | `object[]` | No | Required. Holds the single container that defines the unit of execution for this Instance. |
+| `description` | `string` | No | User-provided description of the Instance. This field currently has a 512-character limit. |
+| `restartPolicy` | `RESTART_POLICY_UNSPECIFIED \| ALWAYS \| ON_FAILURE \| NEVER` | No | Optional. Restart policy for the Instance. |
+| `ingress` | `INGRESS_TRAFFIC_UNSPECIFIED \| INGRESS_TRAFFIC_ALL \| INGRESS_TRAFFIC_INTERNAL_ONLY \| INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER \| INGRESS_TRAFFIC_NONE` | No | Optional. Provides the ingress settings for this Instance. On output, returns the currently observed ingress settings, or `INGRESS_TRAFFIC_UNSPECIFIED` if no revision is active. |
+| `vpcAccess` | `object` | No | VPC Access settings. For more information on sending traffic to a VPC network, visit https://cloud.google.com/run/docs/configuring/connecting-vpc. |
+| `encryptionKey` | `string` | No | A reference to a customer managed encryption key (CMEK) to use to encrypt this container image. For more information, go to https://cloud.google.com/run/docs/securing/using-cmek |
+| `clientVersion` | `string` | No | Arbitrary version identifier for the API client. |
+| `sandboxes` | `object` | No | Configuration for sandboxes. |
+| `sshEnabled` | `boolean` | No | Optional. Enables SSH access to the Instance. |
+| `nodeSelector` | `object` | No | Hardware constraints configuration. |
+| `annotations` | `Record<string, string>` | No | — |
+| `binaryAuthorization` | `object` | No | Settings for Binary Authorization feature. |
+| `gpuZonalRedundancyDisabled` | `boolean` | No | Optional. True if GPU zonal redundancy is disabled on this instance. |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  secret?: {
+    items?: {
+      version?: string,
+      mode?: number,
+      path?: string
+    }[],
+    secret?: string,
+    defaultMode?: number
+  },
+  cloudSqlInstance?: {
+    instances?: string[]
+  },
+  name?: string,
+  nfs?: {
+    server?: string,
+    readOnly?: boolean,
+    path?: string
+  },
+  emptyDir?: {
+    medium?: MEDIUM_UNSPECIFIED | MEMORY | DISK,
+    sizeLimit?: string
+  },
+  gcs?: {
+    readOnly?: boolean,
+    bucket?: string,
+    mountOptions?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  dependsOn?: string[],
+  resources?: {
+    limits?: Record<string, string>,
+    cpuIdle?: boolean,
+    startupCpuBoost?: boolean
+  },
+  command?: string[],
+  readinessProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  startupProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  args?: string[],
+  buildConfig?: {
+    dockerBuild?: {
+    },
+    serviceAccount?: string,
+    workerConfiguration?: {
+      cloudBuildWorkerConfiguration?: {
+        workerPool?: string,
+        machineType?: string
+      }
+    },
+    buildpacksBuild?: {
+      environmentVariables?: Record<string, string>,
+      cacheImageUri?: string,
+      buildBaseImageUri?: string
+    },
+    imageRepositoryUri?: string,
+    tags?: string[],
+    environmentVariables?: {
+      name?: string,
+      value?: string,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string,
+          version?: string
+        }
+      }
+    }[]
+  },
+  ports?: {
+    name?: string,
+    containerPort?: number
+  }[],
+  name?: string,
+  sourceCode?: {
+    inlinedSource?: {
+      sources?: {
+        filename?: string,
+        content?: string
+      }[]
+    },
+    cloudStorageSource?: {
+      bucket?: string,
+      object?: string,
+      generation?: string | number
+    }
+  },
+  image?: string,
+  workingDir?: string,
+  livenessProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  env?: {
+    name?: string,
+    value?: string,
+    valueSource?: {
+      secretKeyRef?: {
+        secret?: string,
+        version?: string
+      }
+    }
+  }[],
+  volumeMounts?: {
+    subPath?: string,
+    mountPath?: string,
+    name?: string
+  }[],
+  sandboxLauncher?: boolean,
+  baseImageUri?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="vpcAccess full type">
+
+```text
+{
+  networkInterfaces?: {
+    network?: string,
+    tags?: string[],
+    subnetwork?: string
+  }[],
+  egress?: VPC_EGRESS_UNSPECIFIED | ALL_TRAFFIC | PRIVATE_RANGES_ONLY,
+  connector?: string
+}
+```
+</Accordion>
+
+<Accordion title="sandboxes full type">
+
+```text
+{
+  templates?: {
+    args?: string[],
+    image?: string,
+    command?: string[],
+    workingDir?: string,
+    volumeMounts?: {
+      subPath?: string,
+      mountPath?: string,
+      name?: string
+    }[],
+    name?: string,
+    env?: {
+      name?: string,
+      value?: string,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string,
+          version?: string
+        }
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="nodeSelector full type">
+
+```text
+{
+  accelerator?: string
+}
+```
+</Accordion>
+
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean,
+  policy?: string,
+  breakglassJustification?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.delete
+
+`run.locations.instances.delete`
+
+Deletes an Instance
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.delete({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `validateOnly` | `boolean` | No | Optional. Indicates that the request should be validated without actually deleting any resources. |
+| `name` | `string` | Yes | Required. The name of the Instance to delete. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.get
+
+`run.locations.instances.get`
+
+Gets an Instance
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.get({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the Instance to retrieve. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteTime` | `string \| null` | No | Output only. The deletion time. |
+| `iapEnabled` | `boolean \| null` | No | Optional. IAP settings on the Instance. |
+| `creator` | `string \| null` | No | Output only. Email address of the authenticated creator. |
+| `updateTime` | `string \| null` | No | Output only. The last-modified time. |
+| `invokerIamDisabled` | `boolean \| null` | No | Optional. Disables IAM permission check for `run.routes.invoke` for callers of this Instance. For more information, visit https://cloud.google.com/run/docs/securing/managing-access#invoker_check. |
+| `containerStatuses` | `object[] \| null` | No | Output only. Status information for each of the specified containers. The status includes the resolved digest for specified images. |
+| `createTime` | `string \| null` | No | Output only. The creation time. |
+| `expireTime` | `string \| null` | No | Output only. For a deleted resource, the time after which it will be permamently deleted. |
+| `observedGeneration` | `string \| number \| null` | No | Output only. The generation of this Instance currently serving traffic. See comments in `reconciling` for additional information on reconciliation process in Cloud Run. Please note that unlike v1, this is an `int64` value. As with most Google APIs, its JSON representation will be a `string` instead of an `integer`. |
+| `encryptionKeyRevocationAction` | `string \| null` | No | The action to take if the encryption key is revoked. |
+| `serviceAccount` | `string \| null` | No | — |
+| `uid` | `string \| null` | No | Output only. Server assigned unique identifier for the trigger. The value is a UUID4 string and guaranteed to remain unchanged until the resource is deleted. |
+| `encryptionKeyShutdownDuration` | `string \| null` | No | If `encryption_key_revocation_action` is `SHUTDOWN`, the duration before shutting down all instances. The minimum increment is 1 hour. |
+| `urls` | `string[] \| null` | No | Output only. All URLs serving traffic for this Instance. |
+| `volumes` | `object[] \| null` | No | A list of Volumes to make available to containers. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Reserved for future use. |
+| `name` | `string \| null` | No | The fully qualified name of this Instance. In `CreateInstanceRequest`, this field is ignored, and instead composed from `CreateInstanceRequest.parent` and `CreateInstanceRequest.instance_id`. |
+| `etag` | `string \| null` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `labels` | `Record<string, string> \| null` | No | — |
+| `launchStage` | `string \| null` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, `GA` is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if `ALPHA` is provided as input, but only `BETA` and `GA`-level features are used, this field will be `BETA` on output. |
+| `client` | `string \| null` | No | Arbitrary identifier for the API client. |
+| `defaultUriDisabled` | `boolean \| null` | No | Optional. Disables public resolution of the default URI of this Instance. |
+| `containers` | `object[] \| null` | No | Required. Holds the single container that defines the unit of execution for this Instance. |
+| `logUri` | `string \| null` | No | Output only. The Google Console URI to obtain logs for the Instance. |
+| `description` | `string \| null` | No | User-provided description of the Instance. This field currently has a 512-character limit. |
+| `restartPolicy` | `string \| null` | No | Optional. Restart policy for the Instance. |
+| `ingress` | `string \| null` | No | Optional. Provides the ingress settings for this Instance. On output, returns the currently observed ingress settings, or `INGRESS_TRAFFIC_UNSPECIFIED` if no revision is active. |
+| `vpcAccess` | `object \| null` | No | VPC Access settings. For more information on sending traffic to a VPC network, visit https://cloud.google.com/run/docs/configuring/connecting-vpc. |
+| `encryptionKey` | `string \| null` | No | A reference to a customer managed encryption key (CMEK) to use to encrypt this container image. For more information, go to https://cloud.google.com/run/docs/securing/using-cmek |
+| `terminalCondition` | `object \| null` | No | Defines a status condition for a resource. |
+| `clientVersion` | `string \| null` | No | Arbitrary version identifier for the API client. |
+| `sandboxes` | `object \| null` | No | Configuration for sandboxes. |
+| `sshEnabled` | `boolean \| null` | No | Optional. Enables SSH access to the Instance. |
+| `nodeSelector` | `object \| null` | No | Hardware constraints configuration. |
+| `lastModifier` | `string \| null` | No | Output only. Email address of the last authenticated modifier. |
+| `conditions` | `object[] \| null` | No | Output only. The Conditions of all other associated sub-resources. They contain additional diagnostics information in case the Instance does not reach its Serving state. See comments in `reconciling` for additional information on reconciliation process in Cloud Run. |
+| `annotations` | `Record<string, string> \| null` | No | — |
+| `generation` | `string \| number \| null` | No | Output only. A number that monotonically increases every time the user modifies the desired state. Please note that unlike v1, this is an `int64` value. As with most Google APIs, its JSON representation will be a `string` instead of an `integer`. |
+| `reconciling` | `boolean \| null` | No | Output only. Returns `true` if the Instance is currently being acted upon by the system to bring it into the desired state. When a new Instance is created, or an existing one is updated, Cloud Run will asynchronously perform all necessary steps to bring the Instance to the desired serving state. This process is called reconciliation. While reconciliation is in process, `observed_generation` will have a transient value that might mismatch the intended state. |
+| `binaryAuthorization` | `object \| null` | No | Settings for Binary Authorization feature. |
+| `gpuZonalRedundancyDisabled` | `boolean \| null` | No | Optional. True if GPU zonal redundancy is disabled on this instance. |
+
+<AccordionGroup>
+<Accordion title="containerStatuses full type">
+
+```text
+{
+  name?: string | null,
+  imageDigest?: string | null,
+  buildStatus?: {
+    message?: string | null,
+    cloudBuildLogUrl?: string | null,
+    status?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  secret?: {
+    items?: {
+      version?: string | null,
+      mode?: number | null,
+      path?: string | null
+    }[] | null,
+    secret?: string | null,
+    defaultMode?: number | null
+  } | null,
+  cloudSqlInstance?: {
+    instances?: string[] | null
+  } | null,
+  name?: string | null,
+  nfs?: {
+    server?: string | null,
+    readOnly?: boolean | null,
+    path?: string | null
+  } | null,
+  emptyDir?: {
+    medium?: string | null,
+    sizeLimit?: string | null
+  } | null,
+  gcs?: {
+    readOnly?: boolean | null,
+    bucket?: string | null,
+    mountOptions?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  dependsOn?: string[] | null,
+  resources?: {
+    limits?: Record<string, string> | null,
+    cpuIdle?: boolean | null,
+    startupCpuBoost?: boolean | null
+  } | null,
+  buildInfo?: {
+    functionTarget?: string | null,
+    sourceLocation?: string | null
+  } | null,
+  command?: string[] | null,
+  readinessProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  startupProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  args?: string[] | null,
+  buildConfig?: {
+    dockerBuild?: {
+    } | null,
+    serviceAccount?: string | null,
+    workerConfiguration?: {
+      cloudBuildWorkerConfiguration?: {
+        workerPool?: string | null,
+        machineType?: string | null
+      } | null
+    } | null,
+    buildpacksBuild?: {
+      environmentVariables?: Record<string, string> | null,
+      cacheImageUri?: string | null,
+      buildBaseImageUri?: string | null
+    } | null,
+    imageRepositoryUri?: string | null,
+    tags?: string[] | null,
+    environmentVariables?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  ports?: {
+    name?: string | null,
+    containerPort?: number | null
+  }[] | null,
+  name?: string | null,
+  sourceCode?: {
+    inlinedSource?: {
+      sources?: {
+        filename?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    cloudStorageSource?: {
+      bucket?: string | null,
+      object?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  image?: string | null,
+  workingDir?: string | null,
+  livenessProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  env?: {
+    name?: string | null,
+    value?: string | null,
+    valueSource?: {
+      secretKeyRef?: {
+        secret?: string | null,
+        version?: string | null
+      } | null
+    } | null
+  }[] | null,
+  volumeMounts?: {
+    subPath?: string | null,
+    mountPath?: string | null,
+    name?: string | null
+  }[] | null,
+  sandboxLauncher?: boolean | null,
+  baseImageUri?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vpcAccess full type">
+
+```text
+{
+  networkInterfaces?: {
+    network?: string | null,
+    tags?: string[] | null,
+    subnetwork?: string | null
+  }[] | null,
+  egress?: string | null,
+  connector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminalCondition full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sandboxes full type">
+
+```text
+{
+  templates?: {
+    args?: string[] | null,
+    image?: string | null,
+    command?: string[] | null,
+    workingDir?: string | null,
+    volumeMounts?: {
+      subPath?: string | null,
+      mountPath?: string | null,
+      name?: string | null
+    }[] | null,
+    name?: string | null,
+    env?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeSelector full type">
+
+```text
+{
+  accelerator?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean | null,
+  policy?: string | null,
+  breakglassJustification?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.getIamPolicy
+
+`run.locations.instances.getIamPolicy`
+
+Gets the IAM Access Control policy currently in effect for the given Instance. This result does not include any inherited policies
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/instances/worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `options.requestedPolicyVersion` | `number` | No | Optional. The maximum policy version that will be used to format the policy. Valid values are 0, 1, and 3. Requests specifying an invalid value will be rejected. Requests for policies with any conditional role bindings must specify version 3. Policies with no conditional role bindings may specify any valid value or leave the field unset. The policy in the response might use the policy version that you specified, or it might use a lower policy version. For example, if you specify version 3, but the policy has no conditional role bindings, the response uses version 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  role?: string | null,
+  condition?: {
+    title?: string | null,
+    location?: string | null,
+    description?: string | null,
+    expression?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null,
+  service?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.list
+
+`run.locations.instances.list`
+
+Lists Instances. Results are sorted by creation time, descending (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The location and project to list resources on. Format: `projects/<id>/locations/<id>`. |
+| `pageSize` | `number` | No | Optional. Maximum number of Instances to return in this call. |
+| `pageToken` | `string` | No | Optional. A page token received from a previous call to ListInstances. All other parameters must match. |
+| `showDeleted` | `boolean` | No | Optional. If true, returns deleted (but unexpired) resources along with active ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token indicating there are more items than page_size. Use it in the next ListInstances request to continue. |
+| `instances` | `object[] \| null` | No | The resulting list of Instances. |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  deleteTime?: string | null,
+  iapEnabled?: boolean | null,
+  creator?: string | null,
+  updateTime?: string | null,
+  invokerIamDisabled?: boolean | null,
+  containerStatuses?: {
+    name?: string | null,
+    imageDigest?: string | null,
+    buildStatus?: {
+      message?: string | null,
+      cloudBuildLogUrl?: string | null,
+      status?: string | null
+    } | null
+  }[] | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  observedGeneration?: string | number | null,
+  encryptionKeyRevocationAction?: string | null,
+  serviceAccount?: string | null,
+  uid?: string | null,
+  encryptionKeyShutdownDuration?: string | null,
+  urls?: string[] | null,
+  volumes?: {
+    secret?: {
+      items?: {
+        version?: string | null,
+        mode?: number | null,
+        path?: string | null
+      }[] | null,
+      secret?: string | null,
+      defaultMode?: number | null
+    } | null,
+    cloudSqlInstance?: {
+      instances?: string[] | null
+    } | null,
+    name?: string | null,
+    nfs?: {
+      server?: string | null,
+      readOnly?: boolean | null,
+      path?: string | null
+    } | null,
+    emptyDir?: {
+      medium?: string | null,
+      sizeLimit?: string | null
+    } | null,
+    gcs?: {
+      readOnly?: boolean | null,
+      bucket?: string | null,
+      mountOptions?: string[] | null
+    } | null
+  }[] | null,
+  satisfiesPzs?: boolean | null,
+  name?: string | null,
+  etag?: string | null,
+  labels?: Record<string, string> | null,
+  launchStage?: string | null,
+  client?: string | null,
+  defaultUriDisabled?: boolean | null,
+  containers?: {
+    dependsOn?: string[] | null,
+    resources?: {
+      limits?: Record<string, string> | null,
+      cpuIdle?: boolean | null,
+      startupCpuBoost?: boolean | null
+    } | null,
+    buildInfo?: {
+      functionTarget?: string | null,
+      sourceLocation?: string | null
+    } | null,
+    command?: string[] | null,
+    readinessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    startupProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    args?: string[] | null,
+    buildConfig?: {
+      dockerBuild?: {
+      } | null,
+      serviceAccount?: string | null,
+      workerConfiguration?: {
+        cloudBuildWorkerConfiguration?: {
+          workerPool?: string | null,
+          machineType?: string | null
+        } | null
+      } | null,
+      buildpacksBuild?: {
+        environmentVariables?: Record<string, string> | null,
+        cacheImageUri?: string | null,
+        buildBaseImageUri?: string | null
+      } | null,
+      imageRepositoryUri?: string | null,
+      tags?: string[] | null,
+      environmentVariables?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    } | null,
+    ports?: {
+      name?: string | null,
+      containerPort?: number | null
+    }[] | null,
+    name?: string | null,
+    sourceCode?: {
+      inlinedSource?: {
+        sources?: {
+          filename?: string | null,
+          content?: string | null
+        }[] | null
+      } | null,
+      cloudStorageSource?: {
+        bucket?: string | null,
+        object?: string | null,
+        generation?: string | number | null
+      } | null
+    } | null,
+    image?: string | null,
+    workingDir?: string | null,
+    livenessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    env?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null,
+    volumeMounts?: {
+      subPath?: string | null,
+      mountPath?: string | null,
+      name?: string | null
+    }[] | null,
+    sandboxLauncher?: boolean | null,
+    baseImageUri?: string | null
+  }[] | null,
+  logUri?: string | null,
+  description?: string | null,
+  restartPolicy?: string | null,
+  ingress?: string | null,
+  vpcAccess?: {
+    networkInterfaces?: {
+      network?: string | null,
+      tags?: string[] | null,
+      subnetwork?: string | null
+    }[] | null,
+    egress?: string | null,
+    connector?: string | null
+  } | null,
+  encryptionKey?: string | null,
+  terminalCondition?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  } | null,
+  clientVersion?: string | null,
+  sandboxes?: {
+    templates?: {
+      args?: string[] | null,
+      image?: string | null,
+      command?: string[] | null,
+      workingDir?: string | null,
+      volumeMounts?: {
+        subPath?: string | null,
+        mountPath?: string | null,
+        name?: string | null
+      }[] | null,
+      name?: string | null,
+      env?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  sshEnabled?: boolean | null,
+  nodeSelector?: {
+    accelerator?: string | null
+  } | null,
+  lastModifier?: string | null,
+  conditions?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  }[] | null,
+  annotations?: Record<string, string> | null,
+  generation?: string | number | null,
+  reconciling?: boolean | null,
+  binaryAuthorization?: {
+    useDefault?: boolean | null,
+    policy?: string | null,
+    breakglassJustification?: string | null
+  } | null,
+  gpuZonalRedundancyDisabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.patch
+
+`run.locations.instances.patch`
+
+Updates an Instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.patch({ name: 'projects/demo-project/locations/us-central1/instances/worker-1', description: 'Managed by Corsair', updateMask: 'description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | Optional. If set to `true`, and if the Instance does not exist, it will create a new one. The caller must have `run.instances.create` permissions if this is set to `true` and the Instance does not exist. |
+| `name` | `string` | Yes | The fully qualified name of this Instance. In `CreateInstanceRequest`, this field is ignored, and instead composed from `CreateInstanceRequest.parent` and `CreateInstanceRequest.instance_id`. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `validateOnly` | `boolean` | No | Optional. Indicates that the request should be validated and default values populated, without persisting the request or updating any resources. |
+| `updateMask` | `string` | No | Optional. The list of fields to be updated. |
+| `iapEnabled` | `boolean` | No | Optional. IAP settings on the Instance. |
+| `invokerIamDisabled` | `boolean` | No | Optional. Disables IAM permission check for `run.routes.invoke` for callers of this Instance. For more information, visit https://cloud.google.com/run/docs/securing/managing-access#invoker_check. |
+| `encryptionKeyRevocationAction` | `ENCRYPTION_KEY_REVOCATION_ACTION_UNSPECIFIED \| PREVENT_NEW \| SHUTDOWN` | No | The action to take if the encryption key is revoked. |
+| `serviceAccount` | `string` | No | — |
+| `encryptionKeyShutdownDuration` | `string` | No | If `encryption_key_revocation_action` is `SHUTDOWN`, the duration before shutting down all instances. The minimum increment is 1 hour. |
+| `volumes` | `object[]` | No | A list of Volumes to make available to containers. |
+| `body_name` | `string` | No | The fully qualified name of this Instance. In `CreateInstanceRequest`, this field is ignored, and instead composed from `CreateInstanceRequest.parent` and `CreateInstanceRequest.instance_id`. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `labels` | `Record<string, string>` | No | — |
+| `launchStage` | `LAUNCH_STAGE_UNSPECIFIED \| UNIMPLEMENTED \| PRELAUNCH \| EARLY_ACCESS \| ALPHA \| BETA \| GA \| DEPRECATED` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, `GA` is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if `ALPHA` is provided as input, but only `BETA` and `GA`-level features are used, this field will be `BETA` on output. |
+| `client` | `string` | No | Arbitrary identifier for the API client. |
+| `defaultUriDisabled` | `boolean` | No | Optional. Disables public resolution of the default URI of this Instance. |
+| `containers` | `object[]` | No | Required. Holds the single container that defines the unit of execution for this Instance. |
+| `description` | `string` | No | User-provided description of the Instance. This field currently has a 512-character limit. |
+| `restartPolicy` | `RESTART_POLICY_UNSPECIFIED \| ALWAYS \| ON_FAILURE \| NEVER` | No | Optional. Restart policy for the Instance. |
+| `ingress` | `INGRESS_TRAFFIC_UNSPECIFIED \| INGRESS_TRAFFIC_ALL \| INGRESS_TRAFFIC_INTERNAL_ONLY \| INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER \| INGRESS_TRAFFIC_NONE` | No | Optional. Provides the ingress settings for this Instance. On output, returns the currently observed ingress settings, or `INGRESS_TRAFFIC_UNSPECIFIED` if no revision is active. |
+| `vpcAccess` | `object` | No | VPC Access settings. For more information on sending traffic to a VPC network, visit https://cloud.google.com/run/docs/configuring/connecting-vpc. |
+| `encryptionKey` | `string` | No | A reference to a customer managed encryption key (CMEK) to use to encrypt this container image. For more information, go to https://cloud.google.com/run/docs/securing/using-cmek |
+| `clientVersion` | `string` | No | Arbitrary version identifier for the API client. |
+| `sandboxes` | `object` | No | Configuration for sandboxes. |
+| `sshEnabled` | `boolean` | No | Optional. Enables SSH access to the Instance. |
+| `nodeSelector` | `object` | No | Hardware constraints configuration. |
+| `annotations` | `Record<string, string>` | No | — |
+| `binaryAuthorization` | `object` | No | Settings for Binary Authorization feature. |
+| `gpuZonalRedundancyDisabled` | `boolean` | No | Optional. True if GPU zonal redundancy is disabled on this instance. |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  secret?: {
+    items?: {
+      version?: string,
+      mode?: number,
+      path?: string
+    }[],
+    secret?: string,
+    defaultMode?: number
+  },
+  cloudSqlInstance?: {
+    instances?: string[]
+  },
+  name?: string,
+  nfs?: {
+    server?: string,
+    readOnly?: boolean,
+    path?: string
+  },
+  emptyDir?: {
+    medium?: MEDIUM_UNSPECIFIED | MEMORY | DISK,
+    sizeLimit?: string
+  },
+  gcs?: {
+    readOnly?: boolean,
+    bucket?: string,
+    mountOptions?: string[]
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  dependsOn?: string[],
+  resources?: {
+    limits?: Record<string, string>,
+    cpuIdle?: boolean,
+    startupCpuBoost?: boolean
+  },
+  command?: string[],
+  readinessProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  startupProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  args?: string[],
+  buildConfig?: {
+    dockerBuild?: {
+    },
+    serviceAccount?: string,
+    workerConfiguration?: {
+      cloudBuildWorkerConfiguration?: {
+        workerPool?: string,
+        machineType?: string
+      }
+    },
+    buildpacksBuild?: {
+      environmentVariables?: Record<string, string>,
+      cacheImageUri?: string,
+      buildBaseImageUri?: string
+    },
+    imageRepositoryUri?: string,
+    tags?: string[],
+    environmentVariables?: {
+      name?: string,
+      value?: string,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string,
+          version?: string
+        }
+      }
+    }[]
+  },
+  ports?: {
+    name?: string,
+    containerPort?: number
+  }[],
+  name?: string,
+  sourceCode?: {
+    inlinedSource?: {
+      sources?: {
+        filename?: string,
+        content?: string
+      }[]
+    },
+    cloudStorageSource?: {
+      bucket?: string,
+      object?: string,
+      generation?: string | number
+    }
+  },
+  image?: string,
+  workingDir?: string,
+  livenessProbe?: {
+    tcpSocket?: {
+      port?: number
+    },
+    grpc?: {
+      port?: number,
+      service?: string
+    },
+    failureThreshold?: number,
+    periodSeconds?: number,
+    initialDelaySeconds?: number,
+    timeoutSeconds?: number,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string,
+        name?: string
+      }[],
+      port?: number,
+      path?: string
+    }
+  },
+  env?: {
+    name?: string,
+    value?: string,
+    valueSource?: {
+      secretKeyRef?: {
+        secret?: string,
+        version?: string
+      }
+    }
+  }[],
+  volumeMounts?: {
+    subPath?: string,
+    mountPath?: string,
+    name?: string
+  }[],
+  sandboxLauncher?: boolean,
+  baseImageUri?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="vpcAccess full type">
+
+```text
+{
+  networkInterfaces?: {
+    network?: string,
+    tags?: string[],
+    subnetwork?: string
+  }[],
+  egress?: VPC_EGRESS_UNSPECIFIED | ALL_TRAFFIC | PRIVATE_RANGES_ONLY,
+  connector?: string
+}
+```
+</Accordion>
+
+<Accordion title="sandboxes full type">
+
+```text
+{
+  templates?: {
+    args?: string[],
+    image?: string,
+    command?: string[],
+    workingDir?: string,
+    volumeMounts?: {
+      subPath?: string,
+      mountPath?: string,
+      name?: string
+    }[],
+    name?: string,
+    env?: {
+      name?: string,
+      value?: string,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string,
+          version?: string
+        }
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="nodeSelector full type">
+
+```text
+{
+  accelerator?: string
+}
+```
+</Accordion>
+
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean,
+  policy?: string,
+  breakglassJustification?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.setIamPolicy
+
+`run.locations.instances.setIamPolicy`
+
+Sets the IAM Access control policy for the specified Instance. Overwrites any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.setIamPolicy({
+	resource: 'projects/demo-project/locations/us-central1/instances/worker-1',
+	policy: {
+		bindings: [{
+			role: 'roles/run.invoker',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+| `updateMask` | `string` | No | OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used: `paths: "bindings, etag"` |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  bindings?: {
+    members?: string[],
+    role?: string,
+    condition?: {
+      title?: string,
+      location?: string,
+      description?: string,
+      expression?: string
+    }
+  }[],
+  etag?: string,
+  version?: number,
+  auditConfigs?: {
+    auditLogConfigs?: {
+      exemptedMembers?: string[],
+      logType?: LOG_TYPE_UNSPECIFIED | ADMIN_READ | DATA_WRITE | DATA_READ
+    }[],
+    service?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  role?: string | null,
+  condition?: {
+    title?: string | null,
+    location?: string | null,
+    description?: string | null,
+    expression?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null,
+  service?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.start
+
+`run.locations.instances.start`
+
+Starts an Instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.start({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the Instance to start. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `validateOnly` | `boolean` | No | Optional. Indicates that the request should be validated without actually stopping any resources. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. This may be used to detect modification conflict during updates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.stop
+
+`run.locations.instances.stop`
+
+Stops an Instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.stop({ name: 'projects/demo-project/locations/us-central1/instances/worker-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the Instance to stop. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `validateOnly` | `boolean` | No | Optional. Indicates that the request should be validated without actually stopping any resources. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. This may be used to detect modification conflict during updates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.instances.testIamPermissions
+
+`run.locations.instances.testIamPermissions`
+
+Returns permissions that a caller has on the specified Instance. There are no permissions required for making this API call
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.instances.testIamPermissions({
+	resource: 'projects/demo-project/locations/us-central1/instances/worker-1',
+	permissions: ['run.instances.get'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/instances/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+
+## locations.jobs.create
+
+`run.locations.jobs.create`
+
+Creates a Job
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.create({
+	parent: 'projects/demo-project/locations/us-central1',
+	jobId: 'nightly-report',
+	template: {
+		template: {
+			containers: [{ image: 'us-central1-docker.pkg.dev/demo-project/docker/api:v1' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | No | Optional. The unique identifier for the Job. The name of the job becomes &#123;parent&#125;/jobs/&#123;job_id&#125;. If not provided, the server will generate a unique `job_id`. |
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated and default values populated, without persisting the request or creating any resources. |
+| `parent` | `string` | Yes | Required. The location and project in which this Job should be created. Format: projects/&#123;project&#125;/locations/&#123;location&#125;, where &#123;project&#125; can be project id or number. Format: `projects/<id>/locations/<id>`. |
+| `annotations` | `Record<string, string>` | No | Unstructured key value map that may be set by external tools to store and arbitrary metadata. They are not queryable and should be preserved when modifying objects. Cloud Run API v2 does not support annotations with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected on new resources. All system annotations in v1 now have a corresponding field in v2 Job. This field follows Kubernetes annotations' namespacing, limits, and rules. |
+| `launchStage` | `LAUNCH_STAGE_UNSPECIFIED \| UNIMPLEMENTED \| PRELAUNCH \| EARLY_ACCESS \| ALPHA \| BETA \| GA \| DEPRECATED` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if ALPHA is provided as input, but only BETA and GA-level features are used, this field will be BETA on output. |
+| `startExecutionToken` | `string` | No | A unique string used as a suffix creating a new execution. The Job will become ready when the execution is successfully started. The sum of job name and token length must be fewer than 63 characters. |
+| `client` | `string` | No | Arbitrary identifier for the API client. |
+| `binaryAuthorization` | `object` | No | Settings for Binary Authorization feature. |
+| `template` | `object` | No | ExecutionTemplate describes the data an execution should have when created from a template. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `runExecutionToken` | `string` | No | A unique string used as a suffix for creating a new execution. The Job will become ready when the execution is successfully completed. The sum of job name and token length must be fewer than 63 characters. |
+| `name` | `string` | No | The fully qualified name of this Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125; |
+| `labels` | `Record<string, string>` | No | Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels. Cloud Run API v2 does not support labels with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected. |
+| `functionalType` | `FUNCTIONAL_TYPE_UNSPECIFIED \| FUNCTIONAL_TYPE_AGENT \| FUNCTIONAL_TYPE_MCP_SERVER` | No | Optional. The functional type of the Job. |
+| `clientVersion` | `string` | No | Arbitrary version identifier for the API client. |
+
+<AccordionGroup>
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean,
+  policy?: string,
+  breakglassJustification?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  parallelism?: number,
+  taskCount?: number,
+  clientVersion?: string,
+  template?: {
+    encryptionKey?: string,
+    timeout?: string,
+    gpuZonalRedundancyDisabled?: boolean,
+    executionEnvironment?: EXECUTION_ENVIRONMENT_UNSPECIFIED | EXECUTION_ENVIRONMENT_GEN1 | EXECUTION_ENVIRONMENT_GEN2,
+    vpcAccess?: {
+      networkInterfaces?: {
+        network?: string,
+        tags?: string[],
+        subnetwork?: string
+      }[],
+      egress?: VPC_EGRESS_UNSPECIFIED | ALL_TRAFFIC | PRIVATE_RANGES_ONLY,
+      connector?: string
+    },
+    volumes?: {
+      secret?: {
+        items?: {
+          version?: string,
+          mode?: number,
+          path?: string
+        }[],
+        secret?: string,
+        defaultMode?: number
+      },
+      cloudSqlInstance?: {
+        instances?: string[]
+      },
+      name?: string,
+      nfs?: {
+        server?: string,
+        readOnly?: boolean,
+        path?: string
+      },
+      emptyDir?: {
+        medium?: MEDIUM_UNSPECIFIED | MEMORY | DISK,
+        sizeLimit?: string
+      },
+      gcs?: {
+        readOnly?: boolean,
+        bucket?: string,
+        mountOptions?: string[]
+      }
+    }[],
+    serviceAccount?: string,
+    containers?: {
+      dependsOn?: string[],
+      resources?: {
+        limits?: Record<string, string>,
+        cpuIdle?: boolean,
+        startupCpuBoost?: boolean
+      },
+      command?: string[],
+      readinessProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      startupProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      args?: string[],
+      buildConfig?: {
+        dockerBuild?: {
+        },
+        serviceAccount?: string,
+        workerConfiguration?: {
+          cloudBuildWorkerConfiguration?: {
+            workerPool?: string,
+            machineType?: string
+          }
+        },
+        buildpacksBuild?: {
+          environmentVariables?: Record<string, string>,
+          cacheImageUri?: string,
+          buildBaseImageUri?: string
+        },
+        imageRepositoryUri?: string,
+        tags?: string[],
+        environmentVariables?: {
+          name?: string,
+          value?: string,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string,
+              version?: string
+            }
+          }
+        }[]
+      },
+      ports?: {
+        name?: string,
+        containerPort?: number
+      }[],
+      name?: string,
+      sourceCode?: {
+        inlinedSource?: {
+          sources?: {
+            filename?: string,
+            content?: string
+          }[]
+        },
+        cloudStorageSource?: {
+          bucket?: string,
+          object?: string,
+          generation?: string | number
+        }
+      },
+      image?: string,
+      workingDir?: string,
+      livenessProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      env?: {
+        name?: string,
+        value?: string,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string,
+            version?: string
+          }
+        }
+      }[],
+      volumeMounts?: {
+        subPath?: string,
+        mountPath?: string,
+        name?: string
+      }[],
+      sandboxLauncher?: boolean,
+      baseImageUri?: string
+    }[],
+    maxRetries?: number,
+    sandboxes?: {
+      templates?: {
+        args?: string[],
+        image?: string,
+        command?: string[],
+        workingDir?: string,
+        volumeMounts?: {
+          subPath?: string,
+          mountPath?: string,
+          name?: string
+        }[],
+        name?: string,
+        env?: {
+          name?: string,
+          value?: string,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string,
+              version?: string
+            }
+          }
+        }[]
+      }[]
+    },
+    workloadIdentityConfig?: {
+      identityType?: IDENTITY_TYPE_UNSPECIFIED | IDENTITY_TYPE_SERVICE_ACCOUNT | IDENTITY_TYPE_AGENT_IDENTITY,
+      identity?: string,
+      identityCertificateEnabled?: boolean
+    },
+    nodeSelector?: {
+      accelerator?: string
+    }
+  },
+  delayExecution?: boolean,
+  annotations?: Record<string, string>,
+  client?: string,
+  labels?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.delete
+
+`run.locations.jobs.delete`
+
+Deletes a Job
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.delete({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated without actually deleting any resources. |
+| `etag` | `string` | No | A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `name` | `string` | Yes | Required. The full name of the Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125;, where &#123;project&#125; can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.cancel
+
+`run.locations.jobs.executions.cancel`
+
+Cancels an Execution
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.cancel({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the Execution to cancel. Format: `projects/{project}/locations/{location}/jobs/{job}/executions/{execution}`, where `{project}` can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>`. |
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated without actually cancelling any resources. |
+| `etag` | `string` | No | A system-generated fingerprint for this version of the resource. This may be used to detect modification conflict during updates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.delete
+
+`run.locations.jobs.executions.delete`
+
+Deletes an Execution
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.delete({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the Execution to delete. Format: `projects/{project}/locations/{location}/jobs/{job}/executions/{execution}`, where `{project}` can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>`. |
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated without actually deleting any resources. |
+| `etag` | `string` | No | A system-generated fingerprint for this version of the resource. This may be used to detect modification conflict during updates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.exportStatus
+
+`run.locations.jobs.executions.exportStatus`
+
+Read the status of an image export operation
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.exportStatus({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12', operationId: 'operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the resource of which image export operation status has to be fetched. Format: `projects/{project_id_or_number}/locations/{location}/services/{service}/revisions/{revision}` for Revision `projects/{project_id_or_number}/locations/{location}/jobs/{job}/executions/{execution}` for Execution Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>`. |
+| `operationId` | `string` | Yes | Required. The operation id returned from ExportImage. Format: `<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageExportStatuses` | `object[] \| null` | No | The status of each image export job. |
+| `operationId` | `string \| null` | No | The operation id. |
+| `operationState` | `string \| null` | No | Output only. The state of the overall export operation. |
+
+<AccordionGroup>
+<Accordion title="imageExportStatuses full type">
+
+```text
+{
+  exportJobState?: string | null,
+  exportedImageDigest?: string | null,
+  tag?: string | null,
+  status?: {
+    messageSet?: {
+    } | null,
+    code?: number | null,
+    canonicalCode?: number | null,
+    message?: string | null,
+    space?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.get
+
+`run.locations.jobs.executions.get`
+
+Gets information about an Execution
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.get({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full name of the Execution. Format: `projects/{project}/locations/{location}/jobs/{job}/executions/{execution}`, where `{project}` can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `Record<string, string> \| null` | No | Output only. Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels |
+| `updateTime` | `string \| null` | No | Output only. The last-modified time. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Reserved for future use. |
+| `createTime` | `string \| null` | No | Output only. Represents time when the execution was acknowledged by the execution controller. It is not guaranteed to be set in happens-before order across separate operations. |
+| `expireTime` | `string \| null` | No | Output only. For a deleted resource, the time after which it will be permamently deleted. It is only populated as a response to a Delete request. |
+| `deleteTime` | `string \| null` | No | Output only. For a deleted resource, the deletion time. It is only populated as a response to a Delete request. |
+| `observedGeneration` | `string \| number \| null` | No | Output only. The generation of this Execution. See comments in `reconciling` for additional information on reconciliation process in Cloud Run. |
+| `completionTime` | `string \| null` | No | Output only. Represents time when the execution was completed. It is not guaranteed to be set in happens-before order across separate operations. |
+| `uid` | `string \| null` | No | Output only. Server assigned unique identifier for the Execution. The value is a UUID4 string and guaranteed to remain unchanged until the resource is deleted. |
+| `cancelledCount` | `number \| null` | No | Output only. The number of tasks which reached phase Cancelled. |
+| `template` | `object \| null` | No | TaskTemplate describes the data a task should have when created from a template. |
+| `succeededCount` | `number \| null` | No | Output only. The number of tasks which reached phase Succeeded. |
+| `clientVersion` | `string \| null` | No | Output only. Arbitrary version identifier for the API client. |
+| `taskCount` | `number \| null` | No | Output only. Specifies the desired number of tasks the execution should run. Setting to 1 means that parallelism is limited to 1 and the success of that task signals the success of the execution. |
+| `name` | `string \| null` | No | Output only. The unique name of this Execution. |
+| `startTime` | `string \| null` | No | Output only. Represents time when the execution started to run. It is not guaranteed to be set in happens-before order across separate operations. |
+| `failedCount` | `number \| null` | No | Output only. The number of tasks which reached phase Failed. |
+| `launchStage` | `string \| null` | No | The least stable launch stage needed to create this resource, as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. Note that this value might not be what was used as input. For example, if ALPHA was provided as input in the parent resource, but only BETA and GA-level features are used, this field will be BETA. |
+| `retriedCount` | `number \| null` | No | Output only. The number of tasks which have retried at least once. |
+| `parallelism` | `number \| null` | No | Output only. Specifies the maximum desired number of tasks the execution should run at any given time. Must be &lt;= task_count. The actual number of tasks running in steady state will be less than this number when ((.spec.task_count - .status.successful) &lt; .spec.parallelism), i.e. when the work left to do is less than max parallelism. |
+| `etag` | `string \| null` | No | Output only. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `creator` | `string \| null` | No | Output only. Email address of the authenticated creator. |
+| `generation` | `string \| number \| null` | No | Output only. A number that monotonically increases every time the user modifies the desired state. |
+| `job` | `string \| null` | No | Output only. The name of the parent Job. |
+| `reconciling` | `boolean \| null` | No | Output only. Indicates whether the resource's reconciliation is still in progress. See comments in `Job.reconciling` for additional information on reconciliation process in Cloud Run. |
+| `client` | `string \| null` | No | Output only. Arbitrary identifier for the API client. |
+| `runningCount` | `number \| null` | No | Output only. The number of actively running tasks. |
+| `logUri` | `string \| null` | No | Output only. URI where logs for this execution can be found in Cloud Console. |
+| `annotations` | `Record<string, string> \| null` | No | Output only. Unstructured key value map that may be set by external tools to store and arbitrary metadata. They are not queryable and should be preserved when modifying objects. |
+| `conditions` | `object[] \| null` | No | Output only. The Condition of this Execution, containing its readiness status, and detailed error information in case it did not reach the desired state. |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  encryptionKey?: string | null,
+  timeout?: string | null,
+  gpuZonalRedundancyDisabled?: boolean | null,
+  executionEnvironment?: string | null,
+  vpcAccess?: {
+    networkInterfaces?: {
+      network?: string | null,
+      tags?: string[] | null,
+      subnetwork?: string | null
+    }[] | null,
+    egress?: string | null,
+    connector?: string | null
+  } | null,
+  volumes?: {
+    secret?: {
+      items?: {
+        version?: string | null,
+        mode?: number | null,
+        path?: string | null
+      }[] | null,
+      secret?: string | null,
+      defaultMode?: number | null
+    } | null,
+    cloudSqlInstance?: {
+      instances?: string[] | null
+    } | null,
+    name?: string | null,
+    nfs?: {
+      server?: string | null,
+      readOnly?: boolean | null,
+      path?: string | null
+    } | null,
+    emptyDir?: {
+      medium?: string | null,
+      sizeLimit?: string | null
+    } | null,
+    gcs?: {
+      readOnly?: boolean | null,
+      bucket?: string | null,
+      mountOptions?: string[] | null
+    } | null
+  }[] | null,
+  serviceAccount?: string | null,
+  containers?: {
+    dependsOn?: string[] | null,
+    resources?: {
+      limits?: Record<string, string> | null,
+      cpuIdle?: boolean | null,
+      startupCpuBoost?: boolean | null
+    } | null,
+    buildInfo?: {
+      functionTarget?: string | null,
+      sourceLocation?: string | null
+    } | null,
+    command?: string[] | null,
+    readinessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    startupProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    args?: string[] | null,
+    buildConfig?: {
+      dockerBuild?: {
+      } | null,
+      serviceAccount?: string | null,
+      workerConfiguration?: {
+        cloudBuildWorkerConfiguration?: {
+          workerPool?: string | null,
+          machineType?: string | null
+        } | null
+      } | null,
+      buildpacksBuild?: {
+        environmentVariables?: Record<string, string> | null,
+        cacheImageUri?: string | null,
+        buildBaseImageUri?: string | null
+      } | null,
+      imageRepositoryUri?: string | null,
+      tags?: string[] | null,
+      environmentVariables?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    } | null,
+    ports?: {
+      name?: string | null,
+      containerPort?: number | null
+    }[] | null,
+    name?: string | null,
+    sourceCode?: {
+      inlinedSource?: {
+        sources?: {
+          filename?: string | null,
+          content?: string | null
+        }[] | null
+      } | null,
+      cloudStorageSource?: {
+        bucket?: string | null,
+        object?: string | null,
+        generation?: string | number | null
+      } | null
+    } | null,
+    image?: string | null,
+    workingDir?: string | null,
+    livenessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    env?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null,
+    volumeMounts?: {
+      subPath?: string | null,
+      mountPath?: string | null,
+      name?: string | null
+    }[] | null,
+    sandboxLauncher?: boolean | null,
+    baseImageUri?: string | null
+  }[] | null,
+  maxRetries?: number | null,
+  sandboxes?: {
+    templates?: {
+      args?: string[] | null,
+      image?: string | null,
+      command?: string[] | null,
+      workingDir?: string | null,
+      volumeMounts?: {
+        subPath?: string | null,
+        mountPath?: string | null,
+        name?: string | null
+      }[] | null,
+      name?: string | null,
+      env?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  workloadIdentityConfig?: {
+    identityType?: string | null,
+    identity?: string | null,
+    identityCertificateEnabled?: boolean | null
+  } | null,
+  nodeSelector?: {
+    accelerator?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.list
+
+`run.locations.jobs.executions.list`
+
+Lists Executions from a Job. Results are sorted by creation time, descending (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.list({ parent: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showDeleted` | `boolean` | No | If true, returns deleted (but unexpired) resources along with active ones. |
+| `pageToken` | `string` | No | A page token received from a previous call to ListExecutions. All other parameters must match. |
+| `pageSize` | `number` | No | Maximum number of Executions to return in this call. |
+| `parent` | `string` | Yes | Required. The Execution from which the Executions should be listed. To list all Executions across Jobs, use "-" instead of Job name. Format: `projects/{project}/locations/{location}/jobs/{job}`, where `{project}` can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executions` | `object[] \| null` | No | The resulting list of Executions. |
+| `nextPageToken` | `string \| null` | No | A token indicating there are more items than page_size. Use it in the next ListExecutions request to continue. |
+
+<AccordionGroup>
+<Accordion title="executions full type">
+
+```text
+{
+  labels?: Record<string, string> | null,
+  updateTime?: string | null,
+  satisfiesPzs?: boolean | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  deleteTime?: string | null,
+  observedGeneration?: string | number | null,
+  completionTime?: string | null,
+  uid?: string | null,
+  cancelledCount?: number | null,
+  template?: {
+    encryptionKey?: string | null,
+    timeout?: string | null,
+    gpuZonalRedundancyDisabled?: boolean | null,
+    executionEnvironment?: string | null,
+    vpcAccess?: {
+      networkInterfaces?: {
+        network?: string | null,
+        tags?: string[] | null,
+        subnetwork?: string | null
+      }[] | null,
+      egress?: string | null,
+      connector?: string | null
+    } | null,
+    volumes?: {
+      secret?: {
+        items?: {
+          version?: string | null,
+          mode?: number | null,
+          path?: string | null
+        }[] | null,
+        secret?: string | null,
+        defaultMode?: number | null
+      } | null,
+      cloudSqlInstance?: {
+        instances?: string[] | null
+      } | null,
+      name?: string | null,
+      nfs?: {
+        server?: string | null,
+        readOnly?: boolean | null,
+        path?: string | null
+      } | null,
+      emptyDir?: {
+        medium?: string | null,
+        sizeLimit?: string | null
+      } | null,
+      gcs?: {
+        readOnly?: boolean | null,
+        bucket?: string | null,
+        mountOptions?: string[] | null
+      } | null
+    }[] | null,
+    serviceAccount?: string | null,
+    containers?: {
+      dependsOn?: string[] | null,
+      resources?: {
+        limits?: Record<string, string> | null,
+        cpuIdle?: boolean | null,
+        startupCpuBoost?: boolean | null
+      } | null,
+      buildInfo?: {
+        functionTarget?: string | null,
+        sourceLocation?: string | null
+      } | null,
+      command?: string[] | null,
+      readinessProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      startupProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      args?: string[] | null,
+      buildConfig?: {
+        dockerBuild?: {
+        } | null,
+        serviceAccount?: string | null,
+        workerConfiguration?: {
+          cloudBuildWorkerConfiguration?: {
+            workerPool?: string | null,
+            machineType?: string | null
+          } | null
+        } | null,
+        buildpacksBuild?: {
+          environmentVariables?: Record<string, string> | null,
+          cacheImageUri?: string | null,
+          buildBaseImageUri?: string | null
+        } | null,
+        imageRepositoryUri?: string | null,
+        tags?: string[] | null,
+        environmentVariables?: {
+          name?: string | null,
+          value?: string | null,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string | null,
+              version?: string | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      ports?: {
+        name?: string | null,
+        containerPort?: number | null
+      }[] | null,
+      name?: string | null,
+      sourceCode?: {
+        inlinedSource?: {
+          sources?: {
+            filename?: string | null,
+            content?: string | null
+          }[] | null
+        } | null,
+        cloudStorageSource?: {
+          bucket?: string | null,
+          object?: string | null,
+          generation?: string | number | null
+        } | null
+      } | null,
+      image?: string | null,
+      workingDir?: string | null,
+      livenessProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      env?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null,
+      volumeMounts?: {
+        subPath?: string | null,
+        mountPath?: string | null,
+        name?: string | null
+      }[] | null,
+      sandboxLauncher?: boolean | null,
+      baseImageUri?: string | null
+    }[] | null,
+    maxRetries?: number | null,
+    sandboxes?: {
+      templates?: {
+        args?: string[] | null,
+        image?: string | null,
+        command?: string[] | null,
+        workingDir?: string | null,
+        volumeMounts?: {
+          subPath?: string | null,
+          mountPath?: string | null,
+          name?: string | null
+        }[] | null,
+        name?: string | null,
+        env?: {
+          name?: string | null,
+          value?: string | null,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string | null,
+              version?: string | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    workloadIdentityConfig?: {
+      identityType?: string | null,
+      identity?: string | null,
+      identityCertificateEnabled?: boolean | null
+    } | null,
+    nodeSelector?: {
+      accelerator?: string | null
+    } | null
+  } | null,
+  succeededCount?: number | null,
+  clientVersion?: string | null,
+  taskCount?: number | null,
+  name?: string | null,
+  startTime?: string | null,
+  failedCount?: number | null,
+  launchStage?: string | null,
+  retriedCount?: number | null,
+  parallelism?: number | null,
+  etag?: string | null,
+  creator?: string | null,
+  generation?: string | number | null,
+  job?: string | null,
+  reconciling?: boolean | null,
+  client?: string | null,
+  runningCount?: number | null,
+  logUri?: string | null,
+  annotations?: Record<string, string> | null,
+  conditions?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.tasks.get
+
+`run.locations.jobs.executions.tasks.get`
+
+Gets information about a Task
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.tasks.get({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12/tasks/task-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full name of the Task. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125;/executions/&#123;execution&#125;/tasks/&#123;task&#125; Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>/tasks/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string \| null` | No | Output only. The name of the parent Job. |
+| `volumes` | `object[] \| null` | No | A list of Volumes to make available to containers. |
+| `observedGeneration` | `string \| number \| null` | No | Output only. The generation of this Task. See comments in `Job.reconciling` for additional information on reconciliation process in Cloud Run. |
+| `updateTime` | `string \| null` | No | Output only. The last-modified time. |
+| `createTime` | `string \| null` | No | Output only. Represents time when the task was created by the system. It is not guaranteed to be set in happens-before order across separate operations. |
+| `expireTime` | `string \| null` | No | Output only. For a deleted resource, the time after which it will be permamently deleted. It is only populated as a response to a Delete request. |
+| `nodeSelector` | `object \| null` | No | Hardware constraints configuration. |
+| `deleteTime` | `string \| null` | No | Output only. For a deleted resource, the deletion time. It is only populated as a response to a Delete request. |
+| `labels` | `Record<string, string> \| null` | No | Output only. Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels |
+| `executionEnvironment` | `string \| null` | No | The execution environment being used to host this Task. |
+| `logUri` | `string \| null` | No | Output only. URI where logs for this execution can be found in Cloud Console. |
+| `annotations` | `Record<string, string> \| null` | No | Output only. Unstructured key value map that may be set by external tools to store and arbitrary metadata. They are not queryable and should be preserved when modifying objects. |
+| `vpcAccess` | `object \| null` | No | VPC Access settings. For more information on sending traffic to a VPC network, visit https://cloud.google.com/run/docs/configuring/connecting-vpc. |
+| `uid` | `string \| null` | No | Output only. Server assigned unique identifier for the Task. The value is a UUID4 string and guaranteed to remain unchanged until the resource is deleted. |
+| `timeout` | `string \| null` | No | Max allowed time duration the Task may be active before the system will actively try to mark it failed and kill associated containers. This applies per attempt of a task, meaning each retry can run for the full timeout. |
+| `generation` | `string \| number \| null` | No | Output only. A number that monotonically increases every time the user modifies the desired state. |
+| `index` | `number \| null` | No | Output only. Index of the Task, unique per execution, and beginning at 0. |
+| `reconciling` | `boolean \| null` | No | Output only. Indicates whether the resource's reconciliation is still in progress. See comments in `Job.reconciling` for additional information on reconciliation process in Cloud Run. |
+| `scheduledTime` | `string \| null` | No | Output only. Represents time when the task was scheduled to run by the system. It is not guaranteed to be set in happens-before order across separate operations. |
+| `conditions` | `object[] \| null` | No | Output only. The Condition of this Task, containing its readiness status, and detailed error information in case it did not reach the desired state. |
+| `maxRetries` | `number \| null` | No | Number of retries allowed per Task, before marking this Task failed. |
+| `gpuZonalRedundancyDisabled` | `boolean \| null` | No | Optional. Output only. True if GPU zonal redundancy is disabled on this task. |
+| `completionTime` | `string \| null` | No | Output only. Represents time when the Task was completed. It is not guaranteed to be set in happens-before order across separate operations. |
+| `execution` | `string \| null` | No | Output only. The name of the parent Execution. |
+| `serviceAccount` | `string \| null` | No | Email address of the IAM service account associated with the Task of a Job. The service account represents the identity of the running task, and determines what permissions the task has. If not provided, the task will use the project's default service account. |
+| `encryptionKey` | `string \| null` | No | Output only. A reference to a customer managed encryption key (CMEK) to use to encrypt this container image. For more information, go to https://cloud.google.com/run/docs/securing/using-cmek |
+| `name` | `string \| null` | No | Output only. The unique name of this Task. |
+| `sandboxes` | `object \| null` | No | Configuration for sandboxes. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Reserved for future use. |
+| `retried` | `number \| null` | No | Output only. The number of times this Task was retried. Tasks are retried when they fail up to the maxRetries limit. |
+| `etag` | `string \| null` | No | Output only. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `startTime` | `string \| null` | No | Output only. Represents time when the task started to run. It is not guaranteed to be set in happens-before order across separate operations. |
+| `containers` | `object[] \| null` | No | Holds the single container that defines the unit of execution for this task. |
+| `lastAttemptResult` | `object \| null` | No | Result of a task attempt. |
+| `workloadIdentityConfig` | `object \| null` | No | Workload identity settings. |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  secret?: {
+    items?: {
+      version?: string | null,
+      mode?: number | null,
+      path?: string | null
+    }[] | null,
+    secret?: string | null,
+    defaultMode?: number | null
+  } | null,
+  cloudSqlInstance?: {
+    instances?: string[] | null
+  } | null,
+  name?: string | null,
+  nfs?: {
+    server?: string | null,
+    readOnly?: boolean | null,
+    path?: string | null
+  } | null,
+  emptyDir?: {
+    medium?: string | null,
+    sizeLimit?: string | null
+  } | null,
+  gcs?: {
+    readOnly?: boolean | null,
+    bucket?: string | null,
+    mountOptions?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodeSelector full type">
+
+```text
+{
+  accelerator?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="vpcAccess full type">
+
+```text
+{
+  networkInterfaces?: {
+    network?: string | null,
+    tags?: string[] | null,
+    subnetwork?: string | null
+  }[] | null,
+  egress?: string | null,
+  connector?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sandboxes full type">
+
+```text
+{
+  templates?: {
+    args?: string[] | null,
+    image?: string | null,
+    command?: string[] | null,
+    workingDir?: string | null,
+    volumeMounts?: {
+      subPath?: string | null,
+      mountPath?: string | null,
+      name?: string | null
+    }[] | null,
+    name?: string | null,
+    env?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="containers full type">
+
+```text
+{
+  dependsOn?: string[] | null,
+  resources?: {
+    limits?: Record<string, string> | null,
+    cpuIdle?: boolean | null,
+    startupCpuBoost?: boolean | null
+  } | null,
+  buildInfo?: {
+    functionTarget?: string | null,
+    sourceLocation?: string | null
+  } | null,
+  command?: string[] | null,
+  readinessProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  startupProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  args?: string[] | null,
+  buildConfig?: {
+    dockerBuild?: {
+    } | null,
+    serviceAccount?: string | null,
+    workerConfiguration?: {
+      cloudBuildWorkerConfiguration?: {
+        workerPool?: string | null,
+        machineType?: string | null
+      } | null
+    } | null,
+    buildpacksBuild?: {
+      environmentVariables?: Record<string, string> | null,
+      cacheImageUri?: string | null,
+      buildBaseImageUri?: string | null
+    } | null,
+    imageRepositoryUri?: string | null,
+    tags?: string[] | null,
+    environmentVariables?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  ports?: {
+    name?: string | null,
+    containerPort?: number | null
+  }[] | null,
+  name?: string | null,
+  sourceCode?: {
+    inlinedSource?: {
+      sources?: {
+        filename?: string | null,
+        content?: string | null
+      }[] | null
+    } | null,
+    cloudStorageSource?: {
+      bucket?: string | null,
+      object?: string | null,
+      generation?: string | number | null
+    } | null
+  } | null,
+  image?: string | null,
+  workingDir?: string | null,
+  livenessProbe?: {
+    tcpSocket?: {
+      port?: number | null
+    } | null,
+    grpc?: {
+      port?: number | null,
+      service?: string | null
+    } | null,
+    failureThreshold?: number | null,
+    periodSeconds?: number | null,
+    initialDelaySeconds?: number | null,
+    timeoutSeconds?: number | null,
+    httpGet?: {
+      httpHeaders?: {
+        value?: string | null,
+        name?: string | null
+      }[] | null,
+      port?: number | null,
+      path?: string | null
+    } | null
+  } | null,
+  env?: {
+    name?: string | null,
+    value?: string | null,
+    valueSource?: {
+      secretKeyRef?: {
+        secret?: string | null,
+        version?: string | null
+      } | null
+    } | null
+  }[] | null,
+  volumeMounts?: {
+    subPath?: string | null,
+    mountPath?: string | null,
+    name?: string | null
+  }[] | null,
+  sandboxLauncher?: boolean | null,
+  baseImageUri?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lastAttemptResult full type">
+
+```text
+{
+  termSignal?: number | null,
+  status?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  exitCode?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workloadIdentityConfig full type">
+
+```text
+{
+  identityType?: string | null,
+  identity?: string | null,
+  identityCertificateEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.executions.tasks.list
+
+`run.locations.jobs.executions.tasks.list`
+
+Lists Tasks from an Execution of a Job (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.executions.tasks.list({ parent: 'projects/demo-project/locations/us-central1/jobs/nightly-report/executions/nightly-report-abc12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | A page token received from a previous call to ListTasks. All other parameters must match. |
+| `parent` | `string` | Yes | Required. The Execution from which the Tasks should be listed. To list all Tasks across Executions of a Job, use "-" instead of Execution name. To list all Tasks across Jobs, use "-" instead of Job name. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125;/executions/&#123;execution&#125; Format: `projects/<id>/locations/<id>/jobs/<id>/executions/<id>`. |
+| `showDeleted` | `boolean` | No | If true, returns deleted (but unexpired) resources along with active ones. |
+| `pageSize` | `number` | No | Maximum number of Tasks to return in this call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token indicating there are more items than page_size. Use it in the next ListTasks request to continue. |
+| `tasks` | `object[] \| null` | No | The resulting list of Tasks. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  job?: string | null,
+  volumes?: {
+    secret?: {
+      items?: {
+        version?: string | null,
+        mode?: number | null,
+        path?: string | null
+      }[] | null,
+      secret?: string | null,
+      defaultMode?: number | null
+    } | null,
+    cloudSqlInstance?: {
+      instances?: string[] | null
+    } | null,
+    name?: string | null,
+    nfs?: {
+      server?: string | null,
+      readOnly?: boolean | null,
+      path?: string | null
+    } | null,
+    emptyDir?: {
+      medium?: string | null,
+      sizeLimit?: string | null
+    } | null,
+    gcs?: {
+      readOnly?: boolean | null,
+      bucket?: string | null,
+      mountOptions?: string[] | null
+    } | null
+  }[] | null,
+  observedGeneration?: string | number | null,
+  updateTime?: string | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  nodeSelector?: {
+    accelerator?: string | null
+  } | null,
+  deleteTime?: string | null,
+  labels?: Record<string, string> | null,
+  executionEnvironment?: string | null,
+  logUri?: string | null,
+  annotations?: Record<string, string> | null,
+  vpcAccess?: {
+    networkInterfaces?: {
+      network?: string | null,
+      tags?: string[] | null,
+      subnetwork?: string | null
+    }[] | null,
+    egress?: string | null,
+    connector?: string | null
+  } | null,
+  uid?: string | null,
+  timeout?: string | null,
+  generation?: string | number | null,
+  index?: number | null,
+  reconciling?: boolean | null,
+  scheduledTime?: string | null,
+  conditions?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  }[] | null,
+  maxRetries?: number | null,
+  gpuZonalRedundancyDisabled?: boolean | null,
+  completionTime?: string | null,
+  execution?: string | null,
+  serviceAccount?: string | null,
+  encryptionKey?: string | null,
+  name?: string | null,
+  sandboxes?: {
+    templates?: {
+      args?: string[] | null,
+      image?: string | null,
+      command?: string[] | null,
+      workingDir?: string | null,
+      volumeMounts?: {
+        subPath?: string | null,
+        mountPath?: string | null,
+        name?: string | null
+      }[] | null,
+      name?: string | null,
+      env?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  satisfiesPzs?: boolean | null,
+  retried?: number | null,
+  etag?: string | null,
+  startTime?: string | null,
+  containers?: {
+    dependsOn?: string[] | null,
+    resources?: {
+      limits?: Record<string, string> | null,
+      cpuIdle?: boolean | null,
+      startupCpuBoost?: boolean | null
+    } | null,
+    buildInfo?: {
+      functionTarget?: string | null,
+      sourceLocation?: string | null
+    } | null,
+    command?: string[] | null,
+    readinessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    startupProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    args?: string[] | null,
+    buildConfig?: {
+      dockerBuild?: {
+      } | null,
+      serviceAccount?: string | null,
+      workerConfiguration?: {
+        cloudBuildWorkerConfiguration?: {
+          workerPool?: string | null,
+          machineType?: string | null
+        } | null
+      } | null,
+      buildpacksBuild?: {
+        environmentVariables?: Record<string, string> | null,
+        cacheImageUri?: string | null,
+        buildBaseImageUri?: string | null
+      } | null,
+      imageRepositoryUri?: string | null,
+      tags?: string[] | null,
+      environmentVariables?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null
+    } | null,
+    ports?: {
+      name?: string | null,
+      containerPort?: number | null
+    }[] | null,
+    name?: string | null,
+    sourceCode?: {
+      inlinedSource?: {
+        sources?: {
+          filename?: string | null,
+          content?: string | null
+        }[] | null
+      } | null,
+      cloudStorageSource?: {
+        bucket?: string | null,
+        object?: string | null,
+        generation?: string | number | null
+      } | null
+    } | null,
+    image?: string | null,
+    workingDir?: string | null,
+    livenessProbe?: {
+      tcpSocket?: {
+        port?: number | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null,
+      failureThreshold?: number | null,
+      periodSeconds?: number | null,
+      initialDelaySeconds?: number | null,
+      timeoutSeconds?: number | null,
+      httpGet?: {
+        httpHeaders?: {
+          value?: string | null,
+          name?: string | null
+        }[] | null,
+        port?: number | null,
+        path?: string | null
+      } | null
+    } | null,
+    env?: {
+      name?: string | null,
+      value?: string | null,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string | null,
+          version?: string | null
+        } | null
+      } | null
+    }[] | null,
+    volumeMounts?: {
+      subPath?: string | null,
+      mountPath?: string | null,
+      name?: string | null
+    }[] | null,
+    sandboxLauncher?: boolean | null,
+    baseImageUri?: string | null
+  }[] | null,
+  lastAttemptResult?: {
+    termSignal?: number | null,
+    status?: {
+      code?: number | null,
+      message?: string | null,
+      details?: Record<string, any>[] | null
+    } | null,
+    exitCode?: number | null
+  } | null,
+  workloadIdentityConfig?: {
+    identityType?: string | null,
+    identity?: string | null,
+    identityCertificateEnabled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.get
+
+`run.locations.jobs.get`
+
+Gets information about a Job
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.get({ name: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full name of the Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125;, where &#123;project&#125; can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| null` | No | Output only. Server assigned unique identifier for the Execution. The value is a UUID4 string and guaranteed to remain unchanged until the resource is deleted. |
+| `annotations` | `Record<string, string> \| null` | No | Unstructured key value map that may be set by external tools to store and arbitrary metadata. They are not queryable and should be preserved when modifying objects. Cloud Run API v2 does not support annotations with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected on new resources. All system annotations in v1 now have a corresponding field in v2 Job. This field follows Kubernetes annotations' namespacing, limits, and rules. |
+| `reconciling` | `boolean \| null` | No | Output only. Returns true if the Job is currently being acted upon by the system to bring it into the desired state. When a new Job is created, or an existing one is updated, Cloud Run will asynchronously perform all necessary steps to bring the Job to the desired state. This process is called reconciliation. |
+| `satisfiesPzs` | `boolean \| null` | No | Output only. Reserved for future use. |
+| `launchStage` | `string \| null` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if ALPHA is provided as input, but only BETA and GA-level features are used, this field will be BETA on output. |
+| `startExecutionToken` | `string \| null` | No | A unique string used as a suffix creating a new execution. The Job will become ready when the execution is successfully started. The sum of job name and token length must be fewer than 63 characters. |
+| `conditions` | `object[] \| null` | No | Output only. The Conditions of all other associated sub-resources. They contain additional diagnostics information in case the Job does not reach its desired state. See comments in `reconciling` for additional information on reconciliation process in Cloud Run. |
+| `client` | `string \| null` | No | Arbitrary identifier for the API client. |
+| `generation` | `string \| number \| null` | No | Output only. A number that monotonically increases every time the user modifies the desired state. |
+| `binaryAuthorization` | `object \| null` | No | Settings for Binary Authorization feature. |
+| `template` | `object \| null` | No | ExecutionTemplate describes the data an execution should have when created from a template. |
+| `deleteTime` | `string \| null` | No | Output only. The deletion time. It is only populated as a response to a Delete request. |
+| `etag` | `string \| null` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `runExecutionToken` | `string \| null` | No | A unique string used as a suffix for creating a new execution. The Job will become ready when the execution is successfully completed. The sum of job name and token length must be fewer than 63 characters. |
+| `createTime` | `string \| null` | No | Output only. The creation time. |
+| `expireTime` | `string \| null` | No | Output only. For a deleted resource, the time after which it will be permamently deleted. |
+| `updateTime` | `string \| null` | No | Output only. The last-modified time. |
+| `name` | `string \| null` | No | The fully qualified name of this Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125; |
+| `observedGeneration` | `string \| number \| null` | No | Output only. The generation of this Job. See comments in `reconciling` for additional information on reconciliation process in Cloud Run. |
+| `labels` | `Record<string, string> \| null` | No | Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels. Cloud Run API v2 does not support labels with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected. |
+| `executionCount` | `number \| null` | No | Output only. Number of executions created for this job. |
+| `functionalType` | `string \| null` | No | Optional. The functional type of the Job. |
+| `lastModifier` | `string \| null` | No | Output only. Email address of the last authenticated modifier. |
+| `clientVersion` | `string \| null` | No | Arbitrary version identifier for the API client. |
+| `creator` | `string \| null` | No | Output only. Email address of the authenticated creator. |
+| `terminalCondition` | `object \| null` | No | Defines a status condition for a resource. |
+| `latestCreatedExecution` | `object \| null` | No | Reference to an Execution. Use /Executions.GetExecution with the given name to get full execution including the latest status. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean | null,
+  policy?: string | null,
+  breakglassJustification?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  parallelism?: number | null,
+  taskCount?: number | null,
+  clientVersion?: string | null,
+  template?: {
+    encryptionKey?: string | null,
+    timeout?: string | null,
+    gpuZonalRedundancyDisabled?: boolean | null,
+    executionEnvironment?: string | null,
+    vpcAccess?: {
+      networkInterfaces?: {
+        network?: string | null,
+        tags?: string[] | null,
+        subnetwork?: string | null
+      }[] | null,
+      egress?: string | null,
+      connector?: string | null
+    } | null,
+    volumes?: {
+      secret?: {
+        items?: {
+          version?: string | null,
+          mode?: number | null,
+          path?: string | null
+        }[] | null,
+        secret?: string | null,
+        defaultMode?: number | null
+      } | null,
+      cloudSqlInstance?: {
+        instances?: string[] | null
+      } | null,
+      name?: string | null,
+      nfs?: {
+        server?: string | null,
+        readOnly?: boolean | null,
+        path?: string | null
+      } | null,
+      emptyDir?: {
+        medium?: string | null,
+        sizeLimit?: string | null
+      } | null,
+      gcs?: {
+        readOnly?: boolean | null,
+        bucket?: string | null,
+        mountOptions?: string[] | null
+      } | null
+    }[] | null,
+    serviceAccount?: string | null,
+    containers?: {
+      dependsOn?: string[] | null,
+      resources?: {
+        limits?: Record<string, string> | null,
+        cpuIdle?: boolean | null,
+        startupCpuBoost?: boolean | null
+      } | null,
+      buildInfo?: {
+        functionTarget?: string | null,
+        sourceLocation?: string | null
+      } | null,
+      command?: string[] | null,
+      readinessProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      startupProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      args?: string[] | null,
+      buildConfig?: {
+        dockerBuild?: {
+        } | null,
+        serviceAccount?: string | null,
+        workerConfiguration?: {
+          cloudBuildWorkerConfiguration?: {
+            workerPool?: string | null,
+            machineType?: string | null
+          } | null
+        } | null,
+        buildpacksBuild?: {
+          environmentVariables?: Record<string, string> | null,
+          cacheImageUri?: string | null,
+          buildBaseImageUri?: string | null
+        } | null,
+        imageRepositoryUri?: string | null,
+        tags?: string[] | null,
+        environmentVariables?: {
+          name?: string | null,
+          value?: string | null,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string | null,
+              version?: string | null
+            } | null
+          } | null
+        }[] | null
+      } | null,
+      ports?: {
+        name?: string | null,
+        containerPort?: number | null
+      }[] | null,
+      name?: string | null,
+      sourceCode?: {
+        inlinedSource?: {
+          sources?: {
+            filename?: string | null,
+            content?: string | null
+          }[] | null
+        } | null,
+        cloudStorageSource?: {
+          bucket?: string | null,
+          object?: string | null,
+          generation?: string | number | null
+        } | null
+      } | null,
+      image?: string | null,
+      workingDir?: string | null,
+      livenessProbe?: {
+        tcpSocket?: {
+          port?: number | null
+        } | null,
+        grpc?: {
+          port?: number | null,
+          service?: string | null
+        } | null,
+        failureThreshold?: number | null,
+        periodSeconds?: number | null,
+        initialDelaySeconds?: number | null,
+        timeoutSeconds?: number | null,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string | null,
+            name?: string | null
+          }[] | null,
+          port?: number | null,
+          path?: string | null
+        } | null
+      } | null,
+      env?: {
+        name?: string | null,
+        value?: string | null,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string | null,
+            version?: string | null
+          } | null
+        } | null
+      }[] | null,
+      volumeMounts?: {
+        subPath?: string | null,
+        mountPath?: string | null,
+        name?: string | null
+      }[] | null,
+      sandboxLauncher?: boolean | null,
+      baseImageUri?: string | null
+    }[] | null,
+    maxRetries?: number | null,
+    sandboxes?: {
+      templates?: {
+        args?: string[] | null,
+        image?: string | null,
+        command?: string[] | null,
+        workingDir?: string | null,
+        volumeMounts?: {
+          subPath?: string | null,
+          mountPath?: string | null,
+          name?: string | null
+        }[] | null,
+        name?: string | null,
+        env?: {
+          name?: string | null,
+          value?: string | null,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string | null,
+              version?: string | null
+            } | null
+          } | null
+        }[] | null
+      }[] | null
+    } | null,
+    workloadIdentityConfig?: {
+      identityType?: string | null,
+      identity?: string | null,
+      identityCertificateEnabled?: boolean | null
+    } | null,
+    nodeSelector?: {
+      accelerator?: string | null
+    } | null
+  } | null,
+  delayExecution?: boolean | null,
+  annotations?: Record<string, string> | null,
+  client?: string | null,
+  labels?: Record<string, string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminalCondition full type">
+
+```text
+{
+  state?: string | null,
+  lastTransitionTime?: string | null,
+  severity?: string | null,
+  revisionReason?: string | null,
+  instanceReason?: string | null,
+  reason?: string | null,
+  type?: string | null,
+  executionReason?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latestCreatedExecution full type">
+
+```text
+{
+  completionTime?: string | null,
+  deleteTime?: string | null,
+  completionStatus?: string | null,
+  createTime?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.getIamPolicy
+
+`run.locations.jobs.getIamPolicy`
+
+Gets the IAM Access Control policy currently in effect for the given Job. This result does not include any inherited policies
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.getIamPolicy({ resource: 'projects/demo-project/locations/us-central1/jobs/nightly-report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `options.requestedPolicyVersion` | `number` | No | Optional. The maximum policy version that will be used to format the policy. Valid values are 0, 1, and 3. Requests specifying an invalid value will be rejected. Requests for policies with any conditional role bindings must specify version 3. Policies with no conditional role bindings may specify any valid value or leave the field unset. The policy in the response might use the policy version that you specified, or it might use a lower policy version. For example, if you specify version 3, but the policy has no conditional role bindings, the response uses version 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  role?: string | null,
+  condition?: {
+    title?: string | null,
+    location?: string | null,
+    description?: string | null,
+    expression?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null,
+  service?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.list
+
+`run.locations.jobs.list`
+
+Lists Jobs. Results are sorted by creation time, descending (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.list({ parent: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showDeleted` | `boolean` | No | If true, returns deleted (but unexpired) resources along with active ones. |
+| `pageToken` | `string` | No | A page token received from a previous call to ListJobs. All other parameters must match. |
+| `pageSize` | `number` | No | Maximum number of Jobs to return in this call. |
+| `parent` | `string` | Yes | Required. The location and project to list resources on. Format: projects/&#123;project&#125;/locations/&#123;location&#125;, where &#123;project&#125; can be project id or number. Format: `projects/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | The resulting list of Jobs. |
+| `nextPageToken` | `string \| null` | No | A token indicating there are more items than page_size. Use it in the next ListJobs request to continue. |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  uid?: string | null,
+  annotations?: Record<string, string> | null,
+  reconciling?: boolean | null,
+  satisfiesPzs?: boolean | null,
+  launchStage?: string | null,
+  startExecutionToken?: string | null,
+  conditions?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  }[] | null,
+  client?: string | null,
+  generation?: string | number | null,
+  binaryAuthorization?: {
+    useDefault?: boolean | null,
+    policy?: string | null,
+    breakglassJustification?: string | null
+  } | null,
+  template?: {
+    parallelism?: number | null,
+    taskCount?: number | null,
+    clientVersion?: string | null,
+    template?: {
+      encryptionKey?: string | null,
+      timeout?: string | null,
+      gpuZonalRedundancyDisabled?: boolean | null,
+      executionEnvironment?: string | null,
+      vpcAccess?: {
+        networkInterfaces?: {
+          network?: string | null,
+          tags?: string[] | null,
+          subnetwork?: string | null
+        }[] | null,
+        egress?: string | null,
+        connector?: string | null
+      } | null,
+      volumes?: {
+        secret?: {
+          items?: {
+            version?: string | null,
+            mode?: number | null,
+            path?: string | null
+          }[] | null,
+          secret?: string | null,
+          defaultMode?: number | null
+        } | null,
+        cloudSqlInstance?: {
+          instances?: string[] | null
+        } | null,
+        name?: string | null,
+        nfs?: {
+          server?: string | null,
+          readOnly?: boolean | null,
+          path?: string | null
+        } | null,
+        emptyDir?: {
+          medium?: string | null,
+          sizeLimit?: string | null
+        } | null,
+        gcs?: {
+          readOnly?: boolean | null,
+          bucket?: string | null,
+          mountOptions?: string[] | null
+        } | null
+      }[] | null,
+      serviceAccount?: string | null,
+      containers?: {
+        dependsOn?: string[] | null,
+        resources?: {
+          limits?: Record<string, string> | null,
+          cpuIdle?: boolean | null,
+          startupCpuBoost?: boolean | null
+        } | null,
+        buildInfo?: {
+          functionTarget?: string | null,
+          sourceLocation?: string | null
+        } | null,
+        command?: string[] | null,
+        readinessProbe?: {
+          tcpSocket?: {
+            port?: number | null
+          } | null,
+          grpc?: {
+            port?: number | null,
+            service?: string | null
+          } | null,
+          failureThreshold?: number | null,
+          periodSeconds?: number | null,
+          initialDelaySeconds?: number | null,
+          timeoutSeconds?: number | null,
+          httpGet?: {
+            httpHeaders?: {
+              value?: string | null,
+              name?: string | null
+            }[] | null,
+            port?: number | null,
+            path?: string | null
+          } | null
+        } | null,
+        startupProbe?: {
+          tcpSocket?: {
+            port?: number | null
+          } | null,
+          grpc?: {
+            port?: number | null,
+            service?: string | null
+          } | null,
+          failureThreshold?: number | null,
+          periodSeconds?: number | null,
+          initialDelaySeconds?: number | null,
+          timeoutSeconds?: number | null,
+          httpGet?: {
+            httpHeaders?: {
+              value?: string | null,
+              name?: string | null
+            }[] | null,
+            port?: number | null,
+            path?: string | null
+          } | null
+        } | null,
+        args?: string[] | null,
+        buildConfig?: {
+          dockerBuild?: {
+          } | null,
+          serviceAccount?: string | null,
+          workerConfiguration?: {
+            cloudBuildWorkerConfiguration?: {
+              workerPool?: string | null,
+              machineType?: string | null
+            } | null
+          } | null,
+          buildpacksBuild?: {
+            environmentVariables?: Record<string, string> | null,
+            cacheImageUri?: string | null,
+            buildBaseImageUri?: string | null
+          } | null,
+          imageRepositoryUri?: string | null,
+          tags?: string[] | null,
+          environmentVariables?: {
+            name?: string | null,
+            value?: string | null,
+            valueSource?: {
+              secretKeyRef?: {
+                secret?: string | null,
+                version?: string | null
+              } | null
+            } | null
+          }[] | null
+        } | null,
+        ports?: {
+          name?: string | null,
+          containerPort?: number | null
+        }[] | null,
+        name?: string | null,
+        sourceCode?: {
+          inlinedSource?: {
+            sources?: {
+              filename?: string | null,
+              content?: string | null
+            }[] | null
+          } | null,
+          cloudStorageSource?: {
+            bucket?: string | null,
+            object?: string | null,
+            generation?: string | number | null
+          } | null
+        } | null,
+        image?: string | null,
+        workingDir?: string | null,
+        livenessProbe?: {
+          tcpSocket?: {
+            port?: number | null
+          } | null,
+          grpc?: {
+            port?: number | null,
+            service?: string | null
+          } | null,
+          failureThreshold?: number | null,
+          periodSeconds?: number | null,
+          initialDelaySeconds?: number | null,
+          timeoutSeconds?: number | null,
+          httpGet?: {
+            httpHeaders?: {
+              value?: string | null,
+              name?: string | null
+            }[] | null,
+            port?: number | null,
+            path?: string | null
+          } | null
+        } | null,
+        env?: {
+          name?: string | null,
+          value?: string | null,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string | null,
+              version?: string | null
+            } | null
+          } | null
+        }[] | null,
+        volumeMounts?: {
+          subPath?: string | null,
+          mountPath?: string | null,
+          name?: string | null
+        }[] | null,
+        sandboxLauncher?: boolean | null,
+        baseImageUri?: string | null
+      }[] | null,
+      maxRetries?: number | null,
+      sandboxes?: {
+        templates?: {
+          args?: string[] | null,
+          image?: string | null,
+          command?: string[] | null,
+          workingDir?: string | null,
+          volumeMounts?: {
+            subPath?: string | null,
+            mountPath?: string | null,
+            name?: string | null
+          }[] | null,
+          name?: string | null,
+          env?: {
+            name?: string | null,
+            value?: string | null,
+            valueSource?: {
+              secretKeyRef?: {
+                secret?: string | null,
+                version?: string | null
+              } | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      workloadIdentityConfig?: {
+        identityType?: string | null,
+        identity?: string | null,
+        identityCertificateEnabled?: boolean | null
+      } | null,
+      nodeSelector?: {
+        accelerator?: string | null
+      } | null
+    } | null,
+    delayExecution?: boolean | null,
+    annotations?: Record<string, string> | null,
+    client?: string | null,
+    labels?: Record<string, string> | null
+  } | null,
+  deleteTime?: string | null,
+  etag?: string | null,
+  runExecutionToken?: string | null,
+  createTime?: string | null,
+  expireTime?: string | null,
+  updateTime?: string | null,
+  name?: string | null,
+  observedGeneration?: string | number | null,
+  labels?: Record<string, string> | null,
+  executionCount?: number | null,
+  functionalType?: string | null,
+  lastModifier?: string | null,
+  clientVersion?: string | null,
+  creator?: string | null,
+  terminalCondition?: {
+    state?: string | null,
+    lastTransitionTime?: string | null,
+    severity?: string | null,
+    revisionReason?: string | null,
+    instanceReason?: string | null,
+    reason?: string | null,
+    type?: string | null,
+    executionReason?: string | null,
+    message?: string | null
+  } | null,
+  latestCreatedExecution?: {
+    completionTime?: string | null,
+    deleteTime?: string | null,
+    completionStatus?: string | null,
+    createTime?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.patch
+
+`run.locations.jobs.patch`
+
+Updates a Job
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.patch({
+	name: 'projects/demo-project/locations/us-central1/jobs/nightly-report',
+	template: {
+		template: {
+			containers: [{ image: 'us-central1-docker.pkg.dev/demo-project/docker/api:v2' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated and default values populated, without persisting the request or updating any resources. |
+| `name` | `string` | Yes | The fully qualified name of this Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125; Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `allowMissing` | `boolean` | No | Optional. If set to true, and if the Job does not exist, it will create a new one. Caller must have both create and update permissions for this call if this is set to true. |
+| `annotations` | `Record<string, string>` | No | Unstructured key value map that may be set by external tools to store and arbitrary metadata. They are not queryable and should be preserved when modifying objects. Cloud Run API v2 does not support annotations with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected on new resources. All system annotations in v1 now have a corresponding field in v2 Job. This field follows Kubernetes annotations' namespacing, limits, and rules. |
+| `launchStage` | `LAUNCH_STAGE_UNSPECIFIED \| UNIMPLEMENTED \| PRELAUNCH \| EARLY_ACCESS \| ALPHA \| BETA \| GA \| DEPRECATED` | No | The launch stage as defined by [Google Cloud Platform Launch Stages](https://cloud.google.com/terms/launch-stages). Cloud Run supports `ALPHA`, `BETA`, and `GA`. If no value is specified, GA is assumed. Set the launch stage to a preview stage on input to allow use of preview features in that stage. On read (or output), describes whether the resource uses preview features. For example, if ALPHA is provided as input, but only BETA and GA-level features are used, this field will be BETA on output. |
+| `startExecutionToken` | `string` | No | A unique string used as a suffix creating a new execution. The Job will become ready when the execution is successfully started. The sum of job name and token length must be fewer than 63 characters. |
+| `client` | `string` | No | Arbitrary identifier for the API client. |
+| `binaryAuthorization` | `object` | No | Settings for Binary Authorization feature. |
+| `template` | `object` | No | ExecutionTemplate describes the data an execution should have when created from a template. |
+| `etag` | `string` | No | Optional. A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `runExecutionToken` | `string` | No | A unique string used as a suffix for creating a new execution. The Job will become ready when the execution is successfully completed. The sum of job name and token length must be fewer than 63 characters. |
+| `body_name` | `string` | No | The fully qualified name of this Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125; |
+| `labels` | `Record<string, string>` | No | Unstructured key value map that can be used to organize and categorize objects. User-provided labels are shared with Google's billing system, so they can be used to filter, or break down billing charges by team, component, environment, state, etc. For more information, visit https://cloud.google.com/resource-manager/docs/creating-managing-labels or https://cloud.google.com/run/docs/configuring/labels. Cloud Run API v2 does not support labels with `run.googleapis.com`, `cloud.googleapis.com`, `serving.knative.dev`, or `autoscaling.knative.dev` namespaces, and they will be rejected. |
+| `functionalType` | `FUNCTIONAL_TYPE_UNSPECIFIED \| FUNCTIONAL_TYPE_AGENT \| FUNCTIONAL_TYPE_MCP_SERVER` | No | Optional. The functional type of the Job. |
+| `clientVersion` | `string` | No | Arbitrary version identifier for the API client. |
+
+<AccordionGroup>
+<Accordion title="binaryAuthorization full type">
+
+```text
+{
+  useDefault?: boolean,
+  policy?: string,
+  breakglassJustification?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  parallelism?: number,
+  taskCount?: number,
+  clientVersion?: string,
+  template?: {
+    encryptionKey?: string,
+    timeout?: string,
+    gpuZonalRedundancyDisabled?: boolean,
+    executionEnvironment?: EXECUTION_ENVIRONMENT_UNSPECIFIED | EXECUTION_ENVIRONMENT_GEN1 | EXECUTION_ENVIRONMENT_GEN2,
+    vpcAccess?: {
+      networkInterfaces?: {
+        network?: string,
+        tags?: string[],
+        subnetwork?: string
+      }[],
+      egress?: VPC_EGRESS_UNSPECIFIED | ALL_TRAFFIC | PRIVATE_RANGES_ONLY,
+      connector?: string
+    },
+    volumes?: {
+      secret?: {
+        items?: {
+          version?: string,
+          mode?: number,
+          path?: string
+        }[],
+        secret?: string,
+        defaultMode?: number
+      },
+      cloudSqlInstance?: {
+        instances?: string[]
+      },
+      name?: string,
+      nfs?: {
+        server?: string,
+        readOnly?: boolean,
+        path?: string
+      },
+      emptyDir?: {
+        medium?: MEDIUM_UNSPECIFIED | MEMORY | DISK,
+        sizeLimit?: string
+      },
+      gcs?: {
+        readOnly?: boolean,
+        bucket?: string,
+        mountOptions?: string[]
+      }
+    }[],
+    serviceAccount?: string,
+    containers?: {
+      dependsOn?: string[],
+      resources?: {
+        limits?: Record<string, string>,
+        cpuIdle?: boolean,
+        startupCpuBoost?: boolean
+      },
+      command?: string[],
+      readinessProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      startupProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      args?: string[],
+      buildConfig?: {
+        dockerBuild?: {
+        },
+        serviceAccount?: string,
+        workerConfiguration?: {
+          cloudBuildWorkerConfiguration?: {
+            workerPool?: string,
+            machineType?: string
+          }
+        },
+        buildpacksBuild?: {
+          environmentVariables?: Record<string, string>,
+          cacheImageUri?: string,
+          buildBaseImageUri?: string
+        },
+        imageRepositoryUri?: string,
+        tags?: string[],
+        environmentVariables?: {
+          name?: string,
+          value?: string,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string,
+              version?: string
+            }
+          }
+        }[]
+      },
+      ports?: {
+        name?: string,
+        containerPort?: number
+      }[],
+      name?: string,
+      sourceCode?: {
+        inlinedSource?: {
+          sources?: {
+            filename?: string,
+            content?: string
+          }[]
+        },
+        cloudStorageSource?: {
+          bucket?: string,
+          object?: string,
+          generation?: string | number
+        }
+      },
+      image?: string,
+      workingDir?: string,
+      livenessProbe?: {
+        tcpSocket?: {
+          port?: number
+        },
+        grpc?: {
+          port?: number,
+          service?: string
+        },
+        failureThreshold?: number,
+        periodSeconds?: number,
+        initialDelaySeconds?: number,
+        timeoutSeconds?: number,
+        httpGet?: {
+          httpHeaders?: {
+            value?: string,
+            name?: string
+          }[],
+          port?: number,
+          path?: string
+        }
+      },
+      env?: {
+        name?: string,
+        value?: string,
+        valueSource?: {
+          secretKeyRef?: {
+            secret?: string,
+            version?: string
+          }
+        }
+      }[],
+      volumeMounts?: {
+        subPath?: string,
+        mountPath?: string,
+        name?: string
+      }[],
+      sandboxLauncher?: boolean,
+      baseImageUri?: string
+    }[],
+    maxRetries?: number,
+    sandboxes?: {
+      templates?: {
+        args?: string[],
+        image?: string,
+        command?: string[],
+        workingDir?: string,
+        volumeMounts?: {
+          subPath?: string,
+          mountPath?: string,
+          name?: string
+        }[],
+        name?: string,
+        env?: {
+          name?: string,
+          value?: string,
+          valueSource?: {
+            secretKeyRef?: {
+              secret?: string,
+              version?: string
+            }
+          }
+        }[]
+      }[]
+    },
+    workloadIdentityConfig?: {
+      identityType?: IDENTITY_TYPE_UNSPECIFIED | IDENTITY_TYPE_SERVICE_ACCOUNT | IDENTITY_TYPE_AGENT_IDENTITY,
+      identity?: string,
+      identityCertificateEnabled?: boolean
+    },
+    nodeSelector?: {
+      accelerator?: string
+    }
+  },
+  delayExecution?: boolean,
+  annotations?: Record<string, string>,
+  client?: string,
+  labels?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.run
+
+`run.locations.jobs.run`
+
+Triggers creation of a new Execution of this Job
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.run({
+	name: 'projects/demo-project/locations/us-central1/jobs/nightly-report',
+	overrides: {
+		containerOverrides: [{
+			env: [{ name: 'DAY', value: '2026-12-02' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The full name of the Job. Format: projects/&#123;project&#125;/locations/&#123;location&#125;/jobs/&#123;job&#125;, where &#123;project&#125; can be project id or number. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `validateOnly` | `boolean` | No | Indicates that the request should be validated without actually deleting any resources. |
+| `etag` | `string` | No | A system-generated fingerprint for this version of the resource. May be used to detect modification conflict during updates. |
+| `overrides` | `object` | No | RunJob Overrides that contains Execution fields to be overridden. |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  delayExecution?: boolean,
+  containerOverrides?: {
+    name?: string,
+    clearArgs?: boolean,
+    args?: string[],
+    env?: {
+      name?: string,
+      value?: string,
+      valueSource?: {
+        secretKeyRef?: {
+          secret?: string,
+          version?: string
+        }
+      }
+    }[]
+  }[],
+  taskCount?: number,
+  timeout?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.setIamPolicy
+
+`run.locations.jobs.setIamPolicy`
+
+Sets the IAM Access control policy for the specified Job. Overwrites any existing policy
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.setIamPolicy({
+	resource: 'projects/demo-project/locations/us-central1/jobs/nightly-report',
+	policy: {
+		bindings: [{
+			role: 'roles/run.invoker',
+			members: ['user:ada@example.com'],
+		}],
+		etag: 'BwYzQ1w2X3Y=',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy is being specified. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `policy` | `object` | No | An Identity and Access Management (IAM) policy, which specifies access controls for Google Cloud resources. A `Policy` is a collection of `bindings`. A `binding` binds one or more `members`, or principals, to a single `role`. Principals can be user accounts, service accounts, Google groups, and domains (such as G Suite). A `role` is a named list of permissions; each `role` can be an IAM predefined role or a user-created custom role. |
+| `updateMask` | `string` | No | OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only the fields in the mask will be modified. If no mask is provided, the following default mask is used: `paths: "bindings, etag"` |
+
+<AccordionGroup>
+<Accordion title="policy full type">
+
+```text
+{
+  bindings?: {
+    members?: string[],
+    role?: string,
+    condition?: {
+      title?: string,
+      location?: string,
+      description?: string,
+      expression?: string
+    }
+  }[],
+  etag?: string,
+  version?: number,
+  auditConfigs?: {
+    auditLogConfigs?: {
+      exemptedMembers?: string[],
+      logType?: LOG_TYPE_UNSPECIFIED | ADMIN_READ | DATA_WRITE | DATA_READ
+    }[],
+    service?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | Associates a list of `members`, or principals, with a `role`. Optionally, may specify a `condition` that determines how and when the `bindings` are applied. Each of the `bindings` must contain at least one principal. The `bindings` in a `Policy` can refer to up to 1,500 principals; up to 250 of these principals can be Google groups. Each occurrence of a principal counts towards these limits. For example, if the `bindings` grant 50 different roles to `user:alice@example.com`, and not to any other principal, then you can add another 1,450 principals to the `bindings` in the `Policy`. |
+| `etag` | `string \| null` | No | `etag` is used for optimistic concurrency control as a way to help prevent simultaneous updates of a policy from overwriting each other. It is strongly suggested that systems make use of the `etag` in the read-modify-write cycle to perform policy updates in order to avoid race conditions: An `etag` is returned in the response to `getIamPolicy`, and systems are expected to put that etag in the request to `setIamPolicy` to ensure that their change will be applied to the same version of the policy. (base64) |
+| `version` | `number \| null` | No | Specifies the format of the policy. Valid values are `0`, `1`, and `3`. Requests that specify an invalid value are rejected. Any operation that affects conditional role bindings must specify version `3`. |
+| `auditConfigs` | `object[] \| null` | No | Specifies cloud audit logging configuration for this policy. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  members?: string[] | null,
+  role?: string | null,
+  condition?: {
+    title?: string | null,
+    location?: string | null,
+    description?: string | null,
+    expression?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auditConfigs full type">
+
+```text
+{
+  auditLogConfigs?: {
+    exemptedMembers?: string[] | null,
+    logType?: string | null
+  }[] | null,
+  service?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.jobs.testIamPermissions
+
+`run.locations.jobs.testIamPermissions`
+
+Returns permissions that a caller has on the specified Project. There are no permissions required for making this API call
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.jobs.testIamPermissions({
+	resource: 'projects/demo-project/locations/us-central1/jobs/nightly-report',
+	permissions: ['run.jobs.run'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string` | Yes | REQUIRED: The resource for which the policy detail is being requested. See [Resource names](https://cloud.google.com/apis/design/resource_names) for the appropriate value for this field. Format: `projects/<id>/locations/<id>/jobs/<id>`. |
+| `permissions` | `string[]` | No | The set of permissions to check for the `resource`. Permissions with wildcards (such as `*` or `storage.*`) are not allowed. For more information see [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | A subset of `TestPermissionsRequest.permissions` that the caller is allowed. |
+
+
+
+---
+
+## locations.operations.delete
+
+`run.locations.operations.delete`
+
+Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.googlecloud.api.run.locations.operations.delete({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be deleted. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## locations.operations.get
+
+`run.locations.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.operations.get({ name: 'projects/demo-project/locations/us-central1/operations/operation-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `projects/<id>/locations/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  message?: string | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locations.operations.list
+
+`run.locations.operations.list`
+
+Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.run.locations.operations.list({ name: 'projects/demo-project/locations/us-central1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnPartialSuccess` | `boolean` | No | When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `"projects/example/locations/-"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation. |
+| `pageSize` | `number` | No | The maximum number of records that should be returned. Requested page size cannot exceed 100. If not set or set to less than or equal to 0, the default page size is 100. . |
+| `pageToken` | `string` | No | Token identifying which result to start with, which is returned by a previous list call. |
+| `filter` | `string` | No | Optional. A filter for matching the completed or in-progress operations. The supported formats of *filter* are: To query for only completed operations: done:true To query for only ongoing operations: done:false Must be empty to query for all of the latest operations for the given parent project. |
+| `name` | `string` | Yes | Required. To query for all of the operations for a project. Format: `projects/<id>/locations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | A list of operations that matches the specified filter in the request. |
+| `unreachable` | `string[] \| null` | No | Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations. |
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  response?: Record<string, any> | null,
+  name?: string | null,
+  metadata?: Record<string, any> | null,
+  error?: {
+    code?: number | null,
+    message?: string | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  done?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

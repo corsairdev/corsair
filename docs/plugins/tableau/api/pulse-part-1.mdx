@@ -1,0 +1,4790 @@
+---
+title: "Tableau API: Pulse, part 1 of 4"
+sidebarTitle: "Pulse (1/4)"
+description: "Tableau API reference for Pulse, part 1 of 4: 5 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `pulse.alerts.list` to `pulse.definitions.getMany`. Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## alerts.list
+
+`pulse.alerts.list`
+
+List the alerts for the authorized user user on a specified site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.pulse.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | If `true`, only alerts that occur after the time of alert creation will be returned. If `false` , alerts from the previous 24 hours will be included in returns. Default is false if after is not set. |
+| `page_size` | `number` | No | Specifies the number of results in a paged response. Example: &gt; `GET ...//alerts?pageSize=50` Combining Path Parameters: A page_size expression can be combined with other path parameters using an ampersand (&) as a separator, and is typically used along with a page number expression. &lt;a href='https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_paging.htm' target='_blank'&gt;Learn more about paginating the response&lt;/a&gt;. |
+| `page_token` | `string` | No | Specifies the page of items to be returned from a requested list. The value of `page_token` for the next page of returns is found in the `next_page_token` of the current response. If there are no further items to return, the value of `next_page_token` will be empty. Example: &gt; `GET ...//alerts?pageToken={next_page_value}` Combining Path Parameters: A page_token expression can be combined with other path parameters using an ampersand (&) as a separator, and is typically used along with a page number expression. &lt;a href='https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_concepts_paging.htm' target='_blank'&gt;Learn more about paginating the response&lt;/a&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[] \| null` | No | The list of alerts. |
+| `next_page_token` | `string \| null` | No | The token to get the next page of alerts. |
+| `offset` | `number \| null` | No | The offset of the returned page of alerts in the count of. |
+| `total_available` | `number \| null` | No | If available, specifies the total number of items in a requested list |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  alert_info?: {
+    alert_type?: string | null,
+    metric_name?: string | null
+  } | null,
+  create_time?: string | null,
+  delivery_time?: string | null,
+  id?: string | null,
+  metric_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## definitions.create
+
+`pulse.definitions.create`
+
+Creates a metric definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.pulse.definitions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certification` | `object` | No | — |
+| `comparisons` | `object` | No | — |
+| `datasource_goals` | `object[]` | No | — |
+| `description` | `string` | No | The description of the metric definition. |
+| `extension_options` | `object` | No | — |
+| `insights_options` | `object` | No | — |
+| `name` | `string` | No | The name of the metric definition. |
+| `related_links` | `object[]` | No | — |
+| `representation_options` | `object` | No | — |
+| `specification` | `object` | No | — |
+| `tags` | `object[]` | No | The tags to apply to the metric definition. |
+
+<AccordionGroup>
+<Accordion title="certification full type">
+
+```text
+{
+  is_certified?: boolean,
+  modified_at?: string,
+  modified_by?: string
+}
+```
+</Accordion>
+
+<Accordion title="comparisons full type">
+
+```text
+{
+  comparisons?: {
+    compare_config?: {
+      comparison?: TIME_COMPARISON_UNSPECIFIED | TIME_COMPARISON_NONE | TIME_COMPARISON_PREVIOUS_PERIOD | TIME_COMPARISON_YEAR_AGO_PERIOD | TIME_COMPARISON_FISCAL_YEAR_AGO_PERIOD | TIME_COMPARISON_BY_CONFIG,
+      comparison_period_override?: {
+        comparison_time?: {
+          field?: string
+        },
+        granularity?: GRANULARITY_UNSPECIFIED | GRANULARITY_BY_YEAR | GRANULARITY_BY_QUARTER | GRANULARITY_BY_MONTH | GRANULARITY_BY_WEEK | GRANULARITY_BY_DAY | GRANULARITY_BY_FISCAL_YEAR | GRANULARITY_BY_FISCAL_QUARTER,
+        reference_time?: {
+          field?: string
+        }
+      }[],
+      specific_comparison?: {
+        date?: string,
+        end_date?: string
+      }
+    },
+    index?: string
+  }[],
+  nestedComparison?: {
+    compare_config?: {
+      comparison?: TIME_COMPARISON_UNSPECIFIED | TIME_COMPARISON_NONE | TIME_COMPARISON_PREVIOUS_PERIOD | TIME_COMPARISON_YEAR_AGO_PERIOD | TIME_COMPARISON_FISCAL_YEAR_AGO_PERIOD | TIME_COMPARISON_BY_CONFIG,
+      comparison_period_override?: {
+        comparison_time?: {
+          field?: string
+        },
+        granularity?: GRANULARITY_UNSPECIFIED | GRANULARITY_BY_YEAR | GRANULARITY_BY_QUARTER | GRANULARITY_BY_MONTH | GRANULARITY_BY_WEEK | GRANULARITY_BY_DAY | GRANULARITY_BY_FISCAL_YEAR | GRANULARITY_BY_FISCAL_QUARTER,
+        reference_time?: {
+          field?: string
+        }
+      }[],
+      specific_comparison?: {
+        date?: string,
+        end_date?: string
+      }
+    },
+    index?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="datasource_goals full type">
+
+```text
+{
+  basic_specification?: {
+    filters?: {
+      categorical_values?: {
+        bool_value?: boolean,
+        null_value?: NULL_VALUE,
+        string_value?: string
+      }[],
+      field?: string,
+      include_null?: boolean,
+      operator?: OPERATOR_UNSPECIFIED | OPERATOR_EQUAL | OPERATOR_NOT_EQUAL | OPERATOR_ADVANCED_CONFIG,
+      values?: string[],
+      condition_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        condition?: {
+          field_caption?: string,
+          function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE,
+          comparison?: string,
+          value?: {
+            real?: number,
+            integer?: number,
+            date?: string,
+            boolean?: boolean,
+            string?: string,
+            null?: NULL_VALUE
+          }
+        },
+        calculation?: string
+      },
+      match_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        contains?: string,
+        starts_with?: string,
+        ends_with?: string,
+        exclude?: boolean
+      },
+      quantitative_date_filter?: {
+        min_date?: string,
+        max_date?: string,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      quantitative_numerical_filter?: {
+        min?: number,
+        max?: number,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      relative_date_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        period_type?: PERIOD_TYPE_UNSPECIFIED | PERIOD_TYPE_MINUTES | PERIOD_TYPE_HOURS | PERIOD_TYPE_DAYS | PERIOD_TYPE_WEEKS | PERIOD_TYPE_MONTHS | PERIOD_TYPE_QUARTERS | PERIOD_TYPE_YEARS,
+        date_range_type?: DATE_RANGE_TYPE_ENUM_UNSPECIFIED | DATE_RANGE_TYPE_ENUM_CURRENT | DATE_RANGE_TYPE_ENUM_LAST | DATE_RANGE_TYPE_ENUM_LASTN | DATE_RANGE_TYPE_ENUM_NEXT | DATE_RANGE_TYPE_ENUM_NEXTN | DATE_RANGE_TYPE_ENUM_TODATE,
+        range_n?: number,
+        anchor_date?: string,
+        include_nulls?: boolean
+      },
+      set_filter?: {
+        values?: {
+          real?: number,
+          integer?: number,
+          date?: string,
+          boolean?: boolean,
+          string?: string,
+          null?: NULL_VALUE
+        }[],
+        exclude?: boolean,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean
+      },
+      top_n_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        direction?: DIRECTION_ENUM_UNSPECIFIED | DIRECTION_ENUM_TOP | DIRECTION_ENUM_BOTTOM,
+        how_many?: number,
+        field_to_measure?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        }
+      }
+    }[],
+    measure?: {
+      aggregation?: AGGREGATION_UNSPECIFIED | AGGREGATION_SUM | AGGREGATION_AVERAGE | AGGREGATION_MEDIAN | AGGREGATION_MAX | AGGREGATION_MIN | AGGREGATION_COUNT | AGGREGATION_COUNT_DISTINCT | AGGREGATION_USER,
+      field?: string
+    },
+    time_dimension?: {
+      field?: string
+    }
+  },
+  benchmark_sentiment_type?: BENCHMARK_SENTIMENT_TYPE_UNSPECIFIED | BENCHMARK_SENTIMENT_TYPE_NONE | BENCHMARK_SENTIMENT_TYPE_ABOVE_THRESHOLD_IS_UNFAVORABLE | BENCHMARK_SENTIMENT_TYPE_BELOW_THRESHOLD_IS_UNFAVORABLE,
+  minimum_granularity?: GRANULARITY_UNSPECIFIED | GRANULARITY_BY_YEAR | GRANULARITY_BY_QUARTER | GRANULARITY_BY_MONTH | GRANULARITY_BY_WEEK | GRANULARITY_BY_DAY | GRANULARITY_BY_FISCAL_YEAR | GRANULARITY_BY_FISCAL_QUARTER,
+  name?: string,
+  threshold_basic_specification?: {
+    filters?: {
+      categorical_values?: {
+        bool_value?: boolean,
+        null_value?: NULL_VALUE,
+        string_value?: string
+      }[],
+      field?: string,
+      include_null?: boolean,
+      operator?: OPERATOR_UNSPECIFIED | OPERATOR_EQUAL | OPERATOR_NOT_EQUAL | OPERATOR_ADVANCED_CONFIG,
+      values?: string[],
+      condition_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        condition?: {
+          field_caption?: string,
+          function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE,
+          comparison?: string,
+          value?: {
+            real?: number,
+            integer?: number,
+            date?: string,
+            boolean?: boolean,
+            string?: string,
+            null?: NULL_VALUE
+          }
+        },
+        calculation?: string
+      },
+      match_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        contains?: string,
+        starts_with?: string,
+        ends_with?: string,
+        exclude?: boolean
+      },
+      quantitative_date_filter?: {
+        min_date?: string,
+        max_date?: string,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      quantitative_numerical_filter?: {
+        min?: number,
+        max?: number,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      relative_date_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        period_type?: PERIOD_TYPE_UNSPECIFIED | PERIOD_TYPE_MINUTES | PERIOD_TYPE_HOURS | PERIOD_TYPE_DAYS | PERIOD_TYPE_WEEKS | PERIOD_TYPE_MONTHS | PERIOD_TYPE_QUARTERS | PERIOD_TYPE_YEARS,
+        date_range_type?: DATE_RANGE_TYPE_ENUM_UNSPECIFIED | DATE_RANGE_TYPE_ENUM_CURRENT | DATE_RANGE_TYPE_ENUM_LAST | DATE_RANGE_TYPE_ENUM_LASTN | DATE_RANGE_TYPE_ENUM_NEXT | DATE_RANGE_TYPE_ENUM_NEXTN | DATE_RANGE_TYPE_ENUM_TODATE,
+        range_n?: number,
+        anchor_date?: string,
+        include_nulls?: boolean
+      },
+      set_filter?: {
+        values?: {
+          real?: number,
+          integer?: number,
+          date?: string,
+          boolean?: boolean,
+          string?: string,
+          null?: NULL_VALUE
+        }[],
+        exclude?: boolean,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean
+      },
+      top_n_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        direction?: DIRECTION_ENUM_UNSPECIFIED | DIRECTION_ENUM_TOP | DIRECTION_ENUM_BOTTOM,
+        how_many?: number,
+        field_to_measure?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        }
+      }
+    }[],
+    measure?: {
+      aggregation?: AGGREGATION_UNSPECIFIED | AGGREGATION_SUM | AGGREGATION_AVERAGE | AGGREGATION_MEDIAN | AGGREGATION_MAX | AGGREGATION_MIN | AGGREGATION_COUNT | AGGREGATION_COUNT_DISTINCT | AGGREGATION_USER,
+      field?: string
+    },
+    time_dimension?: {
+      field?: string
+    }
+  },
+  threshold_viz_state_specification?: {
+    viz_state_string?: string
+  },
+  viz_state_specification?: {
+    viz_state_string?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="extension_options full type">
+
+```text
+{
+  allowed_dimensions?: string[],
+  allowed_granularities?: (GRANULARITY_UNSPECIFIED | GRANULARITY_BY_YEAR | GRANULARITY_BY_QUARTER | GRANULARITY_BY_MONTH | GRANULARITY_BY_WEEK | GRANULARITY_BY_DAY | GRANULARITY_BY_FISCAL_YEAR | GRANULARITY_BY_FISCAL_QUARTER)[],
+  correlation_candidate_definition_ids?: string[],
+  custom_calendar?: {
+    day_of_year_field?: string,
+    month_name_field?: string,
+    month_of_year_field?: string,
+    quarter_field?: string,
+    reference_date_field?: string,
+    week_of_year_field?: string,
+    year_field?: string
+  },
+  items?: GRANULARITY_UNSPECIFIED | GRANULARITY_BY_YEAR | GRANULARITY_BY_QUARTER | GRANULARITY_BY_MONTH | GRANULARITY_BY_WEEK | GRANULARITY_BY_DAY | GRANULARITY_BY_FISCAL_YEAR | GRANULARITY_BY_FISCAL_QUARTER,
+  offset_from_today?: number,
+  use_dynamic_offset?: boolean,
+  dimension_links?: {
+    field_id?: string,
+    name?: string,
+    urls?: {
+      literal_value?: string,
+      field_id?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="insights_options full type">
+
+```text
+{
+  nestedInsightSetting?: {
+    benchmark_breakdown_options?: {
+      limit?: number
+    },
+    contributors_options?: {
+      limit?: number
+    },
+    disabled?: boolean,
+    type?: INSIGHT_TYPE_UNSPECIFIED | INSIGHT_TYPE_RISKY_MONOPOLY | INSIGHT_TYPE_TOP_DRIVERS | INSIGHT_TYPE_RECORD_LEVEL_OUTLIERS | INSIGHT_TYPE_CURRENT_TREND | INSIGHT_TYPE_NEW_TREND | INSIGHT_TYPE_TOP_DIMENSION_MEMBER_MOVERS | INSIGHT_TYPE_METRIC_FORECAST | INSIGHT_TYPE_BOTTOM_CONTRIBUTORS | INSIGHT_TYPE_TOP_DETRACTORS | INSIGHT_TYPE_UNUSUAL_CHANGE | INSIGHT_TYPE_BENCHMARK_BREAKDOWN | INSIGHT_TYPE_CORRELATED_METRIC | INSIGHT_TYPE_TOP_CONTRIBUTORS | INSIGHT_TYPE_PACE_TO_GOAL
+  },
+  settings?: {
+    benchmark_breakdown_options?: {
+      limit?: number
+    },
+    contributors_options?: {
+      limit?: number
+    },
+    disabled?: boolean,
+    type?: INSIGHT_TYPE_UNSPECIFIED | INSIGHT_TYPE_RISKY_MONOPOLY | INSIGHT_TYPE_TOP_DRIVERS | INSIGHT_TYPE_RECORD_LEVEL_OUTLIERS | INSIGHT_TYPE_CURRENT_TREND | INSIGHT_TYPE_NEW_TREND | INSIGHT_TYPE_TOP_DIMENSION_MEMBER_MOVERS | INSIGHT_TYPE_METRIC_FORECAST | INSIGHT_TYPE_BOTTOM_CONTRIBUTORS | INSIGHT_TYPE_TOP_DETRACTORS | INSIGHT_TYPE_UNUSUAL_CHANGE | INSIGHT_TYPE_BENCHMARK_BREAKDOWN | INSIGHT_TYPE_CORRELATED_METRIC | INSIGHT_TYPE_TOP_CONTRIBUTORS | INSIGHT_TYPE_PACE_TO_GOAL
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="related_links full type">
+
+```text
+{
+  link_name?: string,
+  link_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="representation_options full type">
+
+```text
+{
+  currency_code?: CURRENCY_CODE_UNSPECIFIED | CURRENCY_CODE_AED | CURRENCY_CODE_AFN | CURRENCY_CODE_ALL | CURRENCY_CODE_AMD | CURRENCY_CODE_ARS | CURRENCY_CODE_AUD | CURRENCY_CODE_AZN | CURRENCY_CODE_BAM | CURRENCY_CODE_BDT | CURRENCY_CODE_BGN | CURRENCY_CODE_BHD | CURRENCY_CODE_BND | CURRENCY_CODE_BOB | CURRENCY_CODE_BRL | CURRENCY_CODE_BTN | CURRENCY_CODE_BWP | CURRENCY_CODE_BYN | CURRENCY_CODE_BZD | CURRENCY_CODE_CAD | CURRENCY_CODE_CDF | CURRENCY_CODE_CHF | CURRENCY_CODE_CLP | CURRENCY_CODE_CNY | CURRENCY_CODE_COP | CURRENCY_CODE_CRC | CURRENCY_CODE_CUP | CURRENCY_CODE_CZK | CURRENCY_CODE_DKK | CURRENCY_CODE_DOP | CURRENCY_CODE_DZD | CURRENCY_CODE_EGP | CURRENCY_CODE_ERN | CURRENCY_CODE_ETB | CURRENCY_CODE_EUR | CURRENCY_CODE_GBP | CURRENCY_CODE_GEL | CURRENCY_CODE_GTQ | CURRENCY_CODE_HKD | CURRENCY_CODE_HNL | CURRENCY_CODE_HTG | CURRENCY_CODE_HUF | CURRENCY_CODE_IDR | CURRENCY_CODE_ILS | CURRENCY_CODE_INR | CURRENCY_CODE_IQD | CURRENCY_CODE_IRR | CURRENCY_CODE_ISK | CURRENCY_CODE_JMD | CURRENCY_CODE_JOD | CURRENCY_CODE_JPY | CURRENCY_CODE_KES | CURRENCY_CODE_KGS | CURRENCY_CODE_KHR | CURRENCY_CODE_KRW | CURRENCY_CODE_KWD | CURRENCY_CODE_KZT | CURRENCY_CODE_LAK | CURRENCY_CODE_LBP | CURRENCY_CODE_LKR | CURRENCY_CODE_LYD | CURRENCY_CODE_MAD | CURRENCY_CODE_MDL | CURRENCY_CODE_MKD | CURRENCY_CODE_MMK | CURRENCY_CODE_MNT | CURRENCY_CODE_MVR | CURRENCY_CODE_MXN | CURRENCY_CODE_MYR | CURRENCY_CODE_NAD | CURRENCY_CODE_NGN | CURRENCY_CODE_NIO | CURRENCY_CODE_NOK | CURRENCY_CODE_NPR | CURRENCY_CODE_NZD | CURRENCY_CODE_OMR | CURRENCY_CODE_PAB | CURRENCY_CODE_PEN | CURRENCY_CODE_PHP | CURRENCY_CODE_PKR | CURRENCY_CODE_PLN | CURRENCY_CODE_PYG | CURRENCY_CODE_QAR | CURRENCY_CODE_RON | CURRENCY_CODE_RSD | CURRENCY_CODE_RUB | CURRENCY_CODE_RWF | CURRENCY_CODE_SAR | CURRENCY_CODE_SEK | CURRENCY_CODE_SGD | CURRENCY_CODE_SOS | CURRENCY_CODE_SYP | CURRENCY_CODE_THB | CURRENCY_CODE_TMT | CURRENCY_CODE_TND | CURRENCY_CODE_TRY | CURRENCY_CODE_TTD | CURRENCY_CODE_UAH | CURRENCY_CODE_USD | CURRENCY_CODE_UYU | CURRENCY_CODE_UZS | CURRENCY_CODE_VED | CURRENCY_CODE_VND | CURRENCY_CODE_XAF | CURRENCY_CODE_XOF | CURRENCY_CODE_YER | CURRENCY_CODE_ZAR | CURRENCY_CODE_ANG | CURRENCY_CODE_AOA | CURRENCY_CODE_AWG | CURRENCY_CODE_BBD | CURRENCY_CODE_BIF | CURRENCY_CODE_BMD | CURRENCY_CODE_BOV | CURRENCY_CODE_BSD | CURRENCY_CODE_CHE | CURRENCY_CODE_CHW | CURRENCY_CODE_CLF | CURRENCY_CODE_COU | CURRENCY_CODE_CUC | CURRENCY_CODE_CVE | CURRENCY_CODE_DJF | CURRENCY_CODE_FJD | CURRENCY_CODE_FKP | CURRENCY_CODE_GHS | CURRENCY_CODE_GIP | CURRENCY_CODE_GMD | CURRENCY_CODE_GNF | CURRENCY_CODE_GYD | CURRENCY_CODE_KMF | CURRENCY_CODE_KPW | CURRENCY_CODE_KYD | CURRENCY_CODE_LRD | CURRENCY_CODE_LSL | CURRENCY_CODE_MGA | CURRENCY_CODE_MOP | CURRENCY_CODE_MRU | CURRENCY_CODE_MUR | CURRENCY_CODE_MWK | CURRENCY_CODE_MXV | CURRENCY_CODE_MZN | CURRENCY_CODE_PGK | CURRENCY_CODE_SBD | CURRENCY_CODE_SCR | CURRENCY_CODE_SDG | CURRENCY_CODE_SHP | CURRENCY_CODE_SLE | CURRENCY_CODE_SRD | CURRENCY_CODE_SSP | CURRENCY_CODE_STN | CURRENCY_CODE_SVC | CURRENCY_CODE_SZL | CURRENCY_CODE_TJS | CURRENCY_CODE_TOP | CURRENCY_CODE_TWD | CURRENCY_CODE_TZS | CURRENCY_CODE_UGX | CURRENCY_CODE_USN | CURRENCY_CODE_UYI | CURRENCY_CODE_UYW | CURRENCY_CODE_VES | CURRENCY_CODE_VUV | CURRENCY_CODE_WST | CURRENCY_CODE_XCD | CURRENCY_CODE_XPF | CURRENCY_CODE_ZMW | CURRENCY_CODE_ZWL,
+  decimal_places?: number,
+  nestedNumberUnits?: {
+    plural_noun?: string,
+    singular_noun?: string
+  },
+  nestedRowLevelEntityNames?: {
+    entity_name_plural?: string,
+    entity_name_singular?: string
+  },
+  nestedRowLevelIDField?: {
+    identifier_col?: string,
+    identifier_label?: string
+  },
+  nestedRowLevelNameField?: {
+    name_col?: string
+  },
+  number_units?: {
+    plural_noun?: string,
+    singular_noun?: string
+  },
+  positive_only?: boolean,
+  row_level_entity_names?: {
+    entity_name_plural?: string,
+    entity_name_singular?: string
+  },
+  row_level_id_field?: {
+    identifier_col?: string,
+    identifier_label?: string
+  },
+  row_level_name_field?: {
+    name_col?: string
+  },
+  sentiment_type?: SENTIMENT_TYPE_UNSPECIFIED | SENTIMENT_TYPE_NONE | SENTIMENT_TYPE_UP_IS_GOOD | SENTIMENT_TYPE_DOWN_IS_GOOD,
+  type?: NUMBER_FORMAT_TYPE_UNSPECIFIED | NUMBER_FORMAT_TYPE_NUMBER | NUMBER_FORMAT_TYPE_PERCENT | NUMBER_FORMAT_TYPE_CURRENCY
+}
+```
+</Accordion>
+
+<Accordion title="specification full type">
+
+```text
+{
+  abstract_query_specification?: {
+    abstract_query_string?: string
+  },
+  basic_specification?: {
+    filters?: {
+      categorical_values?: {
+        bool_value?: boolean,
+        null_value?: NULL_VALUE,
+        string_value?: string
+      }[],
+      field?: string,
+      include_null?: boolean,
+      operator?: OPERATOR_UNSPECIFIED | OPERATOR_EQUAL | OPERATOR_NOT_EQUAL | OPERATOR_ADVANCED_CONFIG,
+      values?: string[],
+      condition_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        condition?: {
+          field_caption?: string,
+          function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE,
+          comparison?: string,
+          value?: {
+            real?: number,
+            integer?: number,
+            date?: string,
+            boolean?: boolean,
+            string?: string,
+            null?: NULL_VALUE
+          }
+        },
+        calculation?: string
+      },
+      match_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        contains?: string,
+        starts_with?: string,
+        ends_with?: string,
+        exclude?: boolean
+      },
+      quantitative_date_filter?: {
+        min_date?: string,
+        max_date?: string,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      quantitative_numerical_filter?: {
+        min?: number,
+        max?: number,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        quantitative_filter_type?: QUANTITATIVE_FILTER_TYPE_ENUM_UNSPECIFIED | QUANTITATIVE_FILTER_TYPE_ENUM_RANGE | QUANTITATIVE_FILTER_TYPE_ENUM_MIN | QUANTITATIVE_FILTER_TYPE_ENUM_MAX | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NULL | QUANTITATIVE_FILTER_TYPE_ENUM_ONLY_NON_NULL,
+        include_nulls?: boolean
+      },
+      relative_date_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        period_type?: PERIOD_TYPE_UNSPECIFIED | PERIOD_TYPE_MINUTES | PERIOD_TYPE_HOURS | PERIOD_TYPE_DAYS | PERIOD_TYPE_WEEKS | PERIOD_TYPE_MONTHS | PERIOD_TYPE_QUARTERS | PERIOD_TYPE_YEARS,
+        date_range_type?: DATE_RANGE_TYPE_ENUM_UNSPECIFIED | DATE_RANGE_TYPE_ENUM_CURRENT | DATE_RANGE_TYPE_ENUM_LAST | DATE_RANGE_TYPE_ENUM_LASTN | DATE_RANGE_TYPE_ENUM_NEXT | DATE_RANGE_TYPE_ENUM_NEXTN | DATE_RANGE_TYPE_ENUM_TODATE,
+        range_n?: number,
+        anchor_date?: string,
+        include_nulls?: boolean
+      },
+      set_filter?: {
+        values?: {
+          real?: number,
+          integer?: number,
+          date?: string,
+          boolean?: boolean,
+          string?: string,
+          null?: NULL_VALUE
+        }[],
+        exclude?: boolean,
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean
+      },
+      top_n_filter?: {
+        field?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        },
+        context?: boolean,
+        direction?: DIRECTION_ENUM_UNSPECIFIED | DIRECTION_ENUM_TOP | DIRECTION_ENUM_BOTTOM,
+        how_many?: number,
+        field_to_measure?: {
+          dimension_filter_field?: {
+            field_caption?: string
+          },
+          measure_filter_field?: {
+            field_caption?: string,
+            function?: FUNCTION_UNSPECIFIED | FUNCTION_SUM | FUNCTION_AVG | FUNCTION_MEDIAN | FUNCTION_COUNT | FUNCTION_COUNTD | FUNCTION_MIN | FUNCTION_MAX | FUNCTION_STDEV | FUNCTION_VAR | FUNCTION_COLLECT | FUNCTION_YEAR | FUNCTION_QUARTER | FUNCTION_MONTH | FUNCTION_WEEK | FUNCTION_DAY | FUNCTION_TRUNC_YEAR | FUNCTION_TRUNC_QUARTER | FUNCTION_TRUNC_MONTH | FUNCTION_TRUNC_WEEK | FUNCTION_TRUNC_DAY | FUNCTION_AGG | FUNCTION_NONE
+          },
+          calculated_filter_field?: {
+            calculation?: string
+          }
+        }
+      }
+    }[],
+    measure?: {
+      aggregation?: AGGREGATION_UNSPECIFIED | AGGREGATION_SUM | AGGREGATION_AVERAGE | AGGREGATION_MEDIAN | AGGREGATION_MAX | AGGREGATION_MIN | AGGREGATION_COUNT | AGGREGATION_COUNT_DISTINCT | AGGREGATION_USER,
+      field?: string
+    },
+    time_dimension?: {
+      field?: string
+    }
+  },
+  datasource?: {
+    id?: string,
+    id_type?: DATASOURCE_ID_TYPE_UNSPECIFIED | DATASOURCE_ID_TYPE_LUID | DATASOURCE_ID_TYPE_WORKBOOK_DATASOURCE,
+    vizql_session_id?: string
+  },
+  is_running_total?: boolean,
+  viz_state_specification?: {
+    viz_state_string?: string
+  },
+  temporality?: TEMPORALITY_UNSPECIFIED | TEMPORALITY_OVER_TIME | TEMPORALITY_LATEST_POINT_IN_TIME
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  certification?: {
+    is_certified?: boolean | null,
+    modified_at?: string | null,
+    modified_by?: string | null
+  } | null,
+  comparisons?: {
+    comparisons?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    }[] | null,
+    nestedComparison?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    } | null
+  } | null,
+  datasource_goals?: {
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    benchmark_sentiment_type?: string | null,
+    minimum_granularity?: string | null,
+    name?: string | null,
+    threshold_basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    threshold_viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null
+  }[] | null,
+  extension_options?: {
+    allowed_dimensions?: string[] | null,
+    allowed_granularities?: string[] | null,
+    correlation_candidate_definition_ids?: string[] | null,
+    custom_calendar?: {
+      day_of_year_field?: string | null,
+      month_name_field?: string | null,
+      month_of_year_field?: string | null,
+      quarter_field?: string | null,
+      reference_date_field?: string | null,
+      week_of_year_field?: string | null,
+      year_field?: string | null
+    } | null,
+    items?: string | null,
+    offset_from_today?: number | null,
+    use_dynamic_offset?: boolean | null,
+    dimension_links?: {
+      field_id?: string | null,
+      name?: string | null,
+      urls?: {
+        literal_value?: string | null,
+        field_id?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  insights_options?: {
+    nestedInsightSetting?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    } | null,
+    settings?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  metadata?: {
+    created_at?: string | null,
+    definition_version?: string | null,
+    description?: string | null,
+    id?: string | null,
+    last_updated_user?: {
+      id?: string | null
+    } | null,
+    metric_version?: string | null,
+    name?: string | null,
+    nestedUser?: {
+      id?: string | null
+    } | null,
+    related_links?: {
+      link_name?: string | null,
+      link_url?: string | null
+    }[] | null,
+    schema_version?: string | null
+  } | null,
+  metrics?: {
+    datasource_luid?: string | null,
+    definition_id?: string | null,
+    goals?: {
+      target?: {
+        name?: string | null,
+        value?: number | null
+      } | null,
+      threshold?: {
+        name?: string | null,
+        threshold_sentiment_type?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    is_followed?: boolean | null,
+    metric_version?: string | null,
+    schema_version?: string | null,
+    specification?: {
+      comparison?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measurement_period?: {
+        granularity?: string | null,
+        last_x_period?: {
+          include_current_period?: boolean | null,
+          period?: number | null,
+          period_type?: string | null
+        } | null,
+        range?: string | null,
+        specific_period?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null
+    } | null,
+    tags?: {
+      category?: string | null,
+      created_at?: string | null,
+      created_by?: string | null,
+      id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  representation_options?: {
+    currency_code?: string | null,
+    decimal_places?: number | null,
+    nestedNumberUnits?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    nestedRowLevelEntityNames?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    nestedRowLevelIDField?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    nestedRowLevelNameField?: {
+      name_col?: string | null
+    } | null,
+    number_units?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    positive_only?: boolean | null,
+    row_level_entity_names?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    row_level_id_field?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    row_level_name_field?: {
+      name_col?: string | null
+    } | null,
+    sentiment_type?: string | null,
+    type?: string | null
+  } | null,
+  specification?: {
+    abstract_query_specification?: {
+      abstract_query_string?: string | null
+    } | null,
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    datasource?: {
+      id?: string | null,
+      id_type?: string | null,
+      vizql_session_id?: string | null
+    } | null,
+    is_running_total?: boolean | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    temporality?: string | null
+  } | null,
+  total_metrics?: string | null,
+  tags?: {
+    category?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## definitions.delete
+
+`pulse.definitions.delete`
+
+Deletes a metric definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.pulse.definitions.delete({ definition_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_id` | `string` | Yes | _(Required)_ The LUID of the metric definition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## definitions.get
+
+`pulse.definitions.get`
+
+Gets a metric definition and optionally metrics it contains.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.pulse.definitions.get({ definition_id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_id` | `string` | Yes | _(Required)_ The LUID of the metric definition. |
+| `number_of_metrics` | `number` | No | _(Required if `view` is `DEFINITION_VIEW_FULL`)_ The number of metrics to return. |
+| `view` | `DEFINITION_VIEW_UNSPECIFIED \| DEFINITION_VIEW_BASIC \| DEFINITION_VIEW_FULL \| DEFINITION_VIEW_DEFAULT` | No | The range of metrics to return for a definition. The default is `DEFINITION_VIEW_BASIC` if not specified. - `DEFINITION_VIEW_BASIC` - Return only the specified metric definition. - `DEFINITION_VIEW_FULL` - Return the metric definition and the specified number of metrics. - `DEFINITION_VIEW_DEFAULT` - Return the metric definition and the default metric." |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_definitions` | `object[] \| null` | No | A list of the candidate definitions of the metric. |
+| `definition` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidate_definitions full type">
+
+```text
+{
+  certification?: {
+    is_certified?: boolean | null,
+    modified_at?: string | null,
+    modified_by?: string | null
+  } | null,
+  comparisons?: {
+    comparisons?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    }[] | null,
+    nestedComparison?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    } | null
+  } | null,
+  datasource_goals?: {
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    benchmark_sentiment_type?: string | null,
+    minimum_granularity?: string | null,
+    name?: string | null,
+    threshold_basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    threshold_viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null
+  }[] | null,
+  extension_options?: {
+    allowed_dimensions?: string[] | null,
+    allowed_granularities?: string[] | null,
+    correlation_candidate_definition_ids?: string[] | null,
+    custom_calendar?: {
+      day_of_year_field?: string | null,
+      month_name_field?: string | null,
+      month_of_year_field?: string | null,
+      quarter_field?: string | null,
+      reference_date_field?: string | null,
+      week_of_year_field?: string | null,
+      year_field?: string | null
+    } | null,
+    items?: string | null,
+    offset_from_today?: number | null,
+    use_dynamic_offset?: boolean | null,
+    dimension_links?: {
+      field_id?: string | null,
+      name?: string | null,
+      urls?: {
+        literal_value?: string | null,
+        field_id?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  insights_options?: {
+    nestedInsightSetting?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    } | null,
+    settings?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  metadata?: {
+    created_at?: string | null,
+    definition_version?: string | null,
+    description?: string | null,
+    id?: string | null,
+    last_updated_user?: {
+      id?: string | null
+    } | null,
+    metric_version?: string | null,
+    name?: string | null,
+    nestedUser?: {
+      id?: string | null
+    } | null,
+    related_links?: {
+      link_name?: string | null,
+      link_url?: string | null
+    }[] | null,
+    schema_version?: string | null
+  } | null,
+  metrics?: {
+    datasource_luid?: string | null,
+    definition_id?: string | null,
+    goals?: {
+      target?: {
+        name?: string | null,
+        value?: number | null
+      } | null,
+      threshold?: {
+        name?: string | null,
+        threshold_sentiment_type?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    is_followed?: boolean | null,
+    metric_version?: string | null,
+    schema_version?: string | null,
+    specification?: {
+      comparison?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measurement_period?: {
+        granularity?: string | null,
+        last_x_period?: {
+          include_current_period?: boolean | null,
+          period?: number | null,
+          period_type?: string | null
+        } | null,
+        range?: string | null,
+        specific_period?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null
+    } | null,
+    tags?: {
+      category?: string | null,
+      created_at?: string | null,
+      created_by?: string | null,
+      id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  representation_options?: {
+    currency_code?: string | null,
+    decimal_places?: number | null,
+    nestedNumberUnits?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    nestedRowLevelEntityNames?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    nestedRowLevelIDField?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    nestedRowLevelNameField?: {
+      name_col?: string | null
+    } | null,
+    number_units?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    positive_only?: boolean | null,
+    row_level_entity_names?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    row_level_id_field?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    row_level_name_field?: {
+      name_col?: string | null
+    } | null,
+    sentiment_type?: string | null,
+    type?: string | null
+  } | null,
+  specification?: {
+    abstract_query_specification?: {
+      abstract_query_string?: string | null
+    } | null,
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    datasource?: {
+      id?: string | null,
+      id_type?: string | null,
+      vizql_session_id?: string | null
+    } | null,
+    is_running_total?: boolean | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    temporality?: string | null
+  } | null,
+  total_metrics?: string | null,
+  tags?: {
+    category?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    id?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="definition full type">
+
+```text
+{
+  certification?: {
+    is_certified?: boolean | null,
+    modified_at?: string | null,
+    modified_by?: string | null
+  } | null,
+  comparisons?: {
+    comparisons?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    }[] | null,
+    nestedComparison?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    } | null
+  } | null,
+  datasource_goals?: {
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    benchmark_sentiment_type?: string | null,
+    minimum_granularity?: string | null,
+    name?: string | null,
+    threshold_basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    threshold_viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null
+  }[] | null,
+  extension_options?: {
+    allowed_dimensions?: string[] | null,
+    allowed_granularities?: string[] | null,
+    correlation_candidate_definition_ids?: string[] | null,
+    custom_calendar?: {
+      day_of_year_field?: string | null,
+      month_name_field?: string | null,
+      month_of_year_field?: string | null,
+      quarter_field?: string | null,
+      reference_date_field?: string | null,
+      week_of_year_field?: string | null,
+      year_field?: string | null
+    } | null,
+    items?: string | null,
+    offset_from_today?: number | null,
+    use_dynamic_offset?: boolean | null,
+    dimension_links?: {
+      field_id?: string | null,
+      name?: string | null,
+      urls?: {
+        literal_value?: string | null,
+        field_id?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  insights_options?: {
+    nestedInsightSetting?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    } | null,
+    settings?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  metadata?: {
+    created_at?: string | null,
+    definition_version?: string | null,
+    description?: string | null,
+    id?: string | null,
+    last_updated_user?: {
+      id?: string | null
+    } | null,
+    metric_version?: string | null,
+    name?: string | null,
+    nestedUser?: {
+      id?: string | null
+    } | null,
+    related_links?: {
+      link_name?: string | null,
+      link_url?: string | null
+    }[] | null,
+    schema_version?: string | null
+  } | null,
+  metrics?: {
+    datasource_luid?: string | null,
+    definition_id?: string | null,
+    goals?: {
+      target?: {
+        name?: string | null,
+        value?: number | null
+      } | null,
+      threshold?: {
+        name?: string | null,
+        threshold_sentiment_type?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    is_followed?: boolean | null,
+    metric_version?: string | null,
+    schema_version?: string | null,
+    specification?: {
+      comparison?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measurement_period?: {
+        granularity?: string | null,
+        last_x_period?: {
+          include_current_period?: boolean | null,
+          period?: number | null,
+          period_type?: string | null
+        } | null,
+        range?: string | null,
+        specific_period?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null
+    } | null,
+    tags?: {
+      category?: string | null,
+      created_at?: string | null,
+      created_by?: string | null,
+      id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  representation_options?: {
+    currency_code?: string | null,
+    decimal_places?: number | null,
+    nestedNumberUnits?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    nestedRowLevelEntityNames?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    nestedRowLevelIDField?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    nestedRowLevelNameField?: {
+      name_col?: string | null
+    } | null,
+    number_units?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    positive_only?: boolean | null,
+    row_level_entity_names?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    row_level_id_field?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    row_level_name_field?: {
+      name_col?: string | null
+    } | null,
+    sentiment_type?: string | null,
+    type?: string | null
+  } | null,
+  specification?: {
+    abstract_query_specification?: {
+      abstract_query_string?: string | null
+    } | null,
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    datasource?: {
+      id?: string | null,
+      id_type?: string | null,
+      vizql_session_id?: string | null
+    } | null,
+    is_running_total?: boolean | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    temporality?: string | null
+  } | null,
+  total_metrics?: string | null,
+  tags?: {
+    category?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    id?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## definitions.getMany
+
+`pulse.definitions.getMany`
+
+Gets the details of a batch of definitions specified in a comma delimited list of LUIDs. This method is optimized for batches with large numbers of definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.pulse.definitions.getMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_ids` | `string[]` | No | — |
+| `number_of_metrics` | `number` | No | — |
+| `view` | `DEFINITION_VIEW_UNSPECIFIED \| DEFINITION_VIEW_BASIC \| DEFINITION_VIEW_FULL \| DEFINITION_VIEW_DEFAULT` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definitions` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="definitions full type">
+
+```text
+{
+  certification?: {
+    is_certified?: boolean | null,
+    modified_at?: string | null,
+    modified_by?: string | null
+  } | null,
+  comparisons?: {
+    comparisons?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    }[] | null,
+    nestedComparison?: {
+      compare_config?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      index?: string | null
+    } | null
+  } | null,
+  datasource_goals?: {
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    benchmark_sentiment_type?: string | null,
+    minimum_granularity?: string | null,
+    name?: string | null,
+    threshold_basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    threshold_viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null
+  }[] | null,
+  extension_options?: {
+    allowed_dimensions?: string[] | null,
+    allowed_granularities?: string[] | null,
+    correlation_candidate_definition_ids?: string[] | null,
+    custom_calendar?: {
+      day_of_year_field?: string | null,
+      month_name_field?: string | null,
+      month_of_year_field?: string | null,
+      quarter_field?: string | null,
+      reference_date_field?: string | null,
+      week_of_year_field?: string | null,
+      year_field?: string | null
+    } | null,
+    items?: string | null,
+    offset_from_today?: number | null,
+    use_dynamic_offset?: boolean | null,
+    dimension_links?: {
+      field_id?: string | null,
+      name?: string | null,
+      urls?: {
+        literal_value?: string | null,
+        field_id?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  insights_options?: {
+    nestedInsightSetting?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    } | null,
+    settings?: {
+      benchmark_breakdown_options?: {
+        limit?: number | null
+      } | null,
+      contributors_options?: {
+        limit?: number | null
+      } | null,
+      disabled?: boolean | null,
+      type?: string | null
+    }[] | null
+  } | null,
+  metadata?: {
+    created_at?: string | null,
+    definition_version?: string | null,
+    description?: string | null,
+    id?: string | null,
+    last_updated_user?: {
+      id?: string | null
+    } | null,
+    metric_version?: string | null,
+    name?: string | null,
+    nestedUser?: {
+      id?: string | null
+    } | null,
+    related_links?: {
+      link_name?: string | null,
+      link_url?: string | null
+    }[] | null,
+    schema_version?: string | null
+  } | null,
+  metrics?: {
+    datasource_luid?: string | null,
+    definition_id?: string | null,
+    goals?: {
+      target?: {
+        name?: string | null,
+        value?: number | null
+      } | null,
+      threshold?: {
+        name?: string | null,
+        threshold_sentiment_type?: string | null,
+        value?: number | null
+      } | null
+    } | null,
+    id?: string | null,
+    is_default?: boolean | null,
+    is_followed?: boolean | null,
+    metric_version?: string | null,
+    schema_version?: string | null,
+    specification?: {
+      comparison?: {
+        comparison?: string | null,
+        comparison_period_override?: {
+          comparison_time?: {
+            field?: string | null
+          } | null,
+          granularity?: string | null,
+          reference_time?: {
+            field?: string | null
+          } | null
+        }[] | null,
+        specific_comparison?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null,
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measurement_period?: {
+        granularity?: string | null,
+        last_x_period?: {
+          include_current_period?: boolean | null,
+          period?: number | null,
+          period_type?: string | null
+        } | null,
+        range?: string | null,
+        specific_period?: {
+          date?: string | null,
+          end_date?: string | null
+        } | null
+      } | null
+    } | null,
+    tags?: {
+      category?: string | null,
+      created_at?: string | null,
+      created_by?: string | null,
+      id?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  representation_options?: {
+    currency_code?: string | null,
+    decimal_places?: number | null,
+    nestedNumberUnits?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    nestedRowLevelEntityNames?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    nestedRowLevelIDField?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    nestedRowLevelNameField?: {
+      name_col?: string | null
+    } | null,
+    number_units?: {
+      plural_noun?: string | null,
+      singular_noun?: string | null
+    } | null,
+    positive_only?: boolean | null,
+    row_level_entity_names?: {
+      entity_name_plural?: string | null,
+      entity_name_singular?: string | null
+    } | null,
+    row_level_id_field?: {
+      identifier_col?: string | null,
+      identifier_label?: string | null
+    } | null,
+    row_level_name_field?: {
+      name_col?: string | null
+    } | null,
+    sentiment_type?: string | null,
+    type?: string | null
+  } | null,
+  specification?: {
+    abstract_query_specification?: {
+      abstract_query_string?: string | null
+    } | null,
+    basic_specification?: {
+      filters?: {
+        categorical_values?: {
+          bool_value?: boolean | null,
+          null_value?: string | null,
+          string_value?: string | null
+        }[] | null,
+        field?: string | null,
+        include_null?: boolean | null,
+        operator?: string | null,
+        values?: string[] | null,
+        condition_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          condition?: {
+            field_caption?: string | null,
+            function?: string | null,
+            comparison?: string | null,
+            value?: {
+              real?: number | null,
+              integer?: number | null,
+              date?: string | null,
+              boolean?: boolean | null,
+              string?: string | null,
+              null?: string | null
+            } | null
+          } | null,
+          calculation?: string | null
+        } | null,
+        match_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          contains?: string | null,
+          starts_with?: string | null,
+          ends_with?: string | null,
+          exclude?: boolean | null
+        } | null,
+        quantitative_date_filter?: {
+          min_date?: string | null,
+          max_date?: string | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        quantitative_numerical_filter?: {
+          min?: number | null,
+          max?: number | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          quantitative_filter_type?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        relative_date_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          period_type?: string | null,
+          date_range_type?: string | null,
+          range_n?: number | null,
+          anchor_date?: string | null,
+          include_nulls?: boolean | null
+        } | null,
+        set_filter?: {
+          values?: {
+            real?: number | null,
+            integer?: number | null,
+            date?: string | null,
+            boolean?: boolean | null,
+            string?: string | null,
+            null?: string | null
+          }[] | null,
+          exclude?: boolean | null,
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null
+        } | null,
+        top_n_filter?: {
+          field?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null,
+          context?: boolean | null,
+          direction?: string | null,
+          how_many?: number | null,
+          field_to_measure?: {
+            dimension_filter_field?: {
+              field_caption?: string | null
+            } | null,
+            measure_filter_field?: {
+              field_caption?: string | null,
+              function?: string | null
+            } | null,
+            calculated_filter_field?: {
+              calculation?: string | null
+            } | null
+          } | null
+        } | null
+      }[] | null,
+      measure?: {
+        aggregation?: string | null,
+        field?: string | null
+      } | null,
+      time_dimension?: {
+        field?: string | null
+      } | null
+    } | null,
+    datasource?: {
+      id?: string | null,
+      id_type?: string | null,
+      vizql_session_id?: string | null
+    } | null,
+    is_running_total?: boolean | null,
+    viz_state_specification?: {
+      viz_state_string?: string | null
+    } | null,
+    temporality?: string | null
+  } | null,
+  total_metrics?: string | null,
+  tags?: {
+    category?: string | null,
+    created_at?: string | null,
+    created_by?: string | null,
+    id?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

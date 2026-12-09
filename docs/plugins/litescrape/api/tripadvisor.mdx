@@ -1,0 +1,492 @@
+---
+title: "LiteScrape API: Tripadvisor"
+sidebarTitle: "Tripadvisor"
+description: "LiteScrape API reference for Tripadvisor: 3 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## place
+
+`tripadvisor.place`
+
+Get Tripadvisor place details by place ID
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.tripadvisor.place({ place_id: 437641 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `place_id` | `number` | Yes | Required positive Tripadvisor place identifier. |
+| `tripadvisor_domain` | `string` | No | Supported localized Tripadvisor hostname. |
+| `locale` | `string` | No | Language or language-COUNTRY code. |
+| `currency` | `string` | No | Three-letter ISO currency for price fields. |
+| `geo_id` | `number \| null` | No | Optional positive parent geography identifier. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `place_results` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  place_id?: number | null | null,
+  tripadvisor_domain?: string | null | null,
+  locale?: string | null | null,
+  currency?: string | null | null,
+  geo_id?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="place_results full type">
+
+```text
+{
+  place_id?: string | null | null,
+  title?: string | null | null,
+  link?: string | null | null,
+  type?: string | null | null,
+  geo_id?: number | null | null,
+  gps_coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null,
+  rating?: number | null | null,
+  max_rating?: number | null | null,
+  reviews?: number | null | null,
+  thumbnail?: string | null | null,
+  image?: {
+    thumbnail?: string | null | null,
+    url_template?: string | null | null,
+    max_width?: number | null | null,
+    max_height?: number | null | null,
+    caption?: string | null | null
+  } | null | null,
+  place_api_link?: string | null | null,
+  reviews_api_link?: string | null | null,
+  description?: string | null | null,
+  address?: string | null | null,
+  structured_address?: {
+    street1?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postal_code?: string | null | null,
+    country_code?: string | null | null
+  } | null | null,
+  phone?: string | null | null,
+  email?: string | null | null,
+  website?: string | null | null,
+  menu?: {
+    available?: boolean | null | null
+  } | null | null,
+  geo_name?: string | null | null,
+  neighborhoods?: string[] | null | null,
+  subratings?: {
+    atmosphere?: number | number | null | null,
+    food?: number | null | null,
+    service?: number | null | null,
+    value?: number | null | null
+  } | null | null,
+  ranking?: {
+    text?: string | null | null,
+    link?: string | null | null
+  } | null | null,
+  categories?: {
+    cuisines?: {
+      id?: number | null | null,
+      link?: string | null | null,
+      name?: string | null | null
+    }[] | null | null
+  } | null | null,
+  price?: string | null | null,
+  price_range?: {
+    currency?: string | null | null,
+    minimum?: number | null | null,
+    maximum?: number | null | null
+  } | null | null,
+  open_state?: string | null | null,
+  open_state_secondary?: string | null | null,
+  is_open?: boolean | null | null,
+  is_permanently_closed?: boolean | null | null,
+  weekly_hours?: {
+    monday?: string[] | null | null
+  } | null | null,
+  localized_weekly_hours?: {
+    monday?: string[] | null | null
+  } | null | null,
+  claimed?: boolean | null | null,
+  is_owner?: boolean | null | null,
+  is_premium?: boolean | null | null,
+  update_listing_link?: string | null | null,
+  list_link?: string | null | null,
+  nearby_links?: {
+    restaurants?: string | null | null,
+    hotels?: string | null | null,
+    attractions?: string | null | null
+  } | null | null,
+  awards?: {
+    type?: string | null | null,
+    year?: number | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews
+
+`tripadvisor.reviews`
+
+Get Tripadvisor reviews sorted by recency or relevance
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.tripadvisor.reviews({ place_id: 437641, num: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `place_id` | `number` | Yes | Required positive Tripadvisor place identifier. |
+| `tripadvisor_domain` | `string` | No | Supported localized Tripadvisor hostname. |
+| `locale` | `string` | No | Language or language-COUNTRY code. |
+| `start` | `number` | No | Zero-based review offset. Set start=20 with num=20 for the second page, or follow pagination.next. |
+| `num` | `number` | No | Number of reviews to return, up to 20 per request. |
+| `sort_by` | `recent \| relevance` | No | Chronological or machine-ranked ordering. |
+| `translate` | `boolean` | No | Request Tripadvisor machine translation. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `sort` | `object \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  place_id?: number | null | null,
+  tripadvisor_domain?: string | null | null,
+  locale?: string | null | null,
+  start?: number | null | null,
+  num?: number | null | null,
+  sort_by?: string | null | null,
+  translate?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null | null,
+  results_on_page?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  type?: string | null | null,
+  by?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  position?: number | null | null,
+  id?: string | null | null,
+  link?: string | null | null,
+  status?: string | null | null,
+  rating?: number | null | null,
+  max_rating?: number | null | null,
+  title?: string | null | null,
+  text?: string | null | null,
+  created_date?: string | null | null,
+  published_date?: string | null | null,
+  language?: string | null | null,
+  original_language?: string | null | null,
+  platform?: string | null | null,
+  helpful_votes?: number | null | null,
+  user?: {
+    id?: string | null | null,
+    name?: string | null | null,
+    username?: string | null | null,
+    verified?: boolean | null | null,
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    hometown?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    contributions?: number | null | null
+  } | null | null,
+  trip?: {
+    date?: string | null | null,
+    type?: string | null | null
+  } | null | null,
+  place?: {
+    place_id?: string | null | null,
+    title?: string | null | null,
+    type?: string | null | null,
+    link?: string | null | null
+  } | null | null,
+  photos?: {
+    thumbnail?: string | null | null,
+    url_template?: string | null | null,
+    max_width?: number | null | null,
+    max_height?: number | null | null,
+    id?: string | null | null
+  }[] | null | null,
+  additional_ratings?: {
+    name?: string | null | null,
+    rating?: number | null | null,
+    max_rating?: number | null | null
+  }[] | null | null,
+  labels?: string[] | null | null,
+  owner_response?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    published_date?: string | null | null,
+    author?: string | null | null
+  } | null | null,
+  featured?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tripadvisor.search`
+
+Search Tripadvisor hotels, restaurants and attractions
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.tripadvisor.search({ q: 'coffee Austin Texas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Use pagination.next_page_token with the next start offset and the same search settings to fetch the next page directly. Follow pagination.next to preserve all pagination parameters automatically. Some searches may require another lookup before a continuation token is available. |
+| `q` | `string` | Yes | Required search text, up to 500 characters. |
+| `tripadvisor_domain` | `string` | No | Supported localized Tripadvisor hostname. |
+| `locale` | `string` | No | Language or language-COUNTRY code. |
+| `geo_id` | `number \| null` | No | Optional positive Tripadvisor geography identifier. |
+| `lat` | `number \| null` | No | Optional search-center latitude; requires lon. |
+| `lon` | `number \| null` | No | Optional search-center longitude; requires lat. |
+| `place_type` | `all \| accommodation \| attraction \| attraction_product \| eatery \| geo` | No | Result entity type. |
+| `start` | `number` | No | Zero-based result offset. Follow pagination.next for the next page, or pass its start and page_token together to continue the same search. |
+| `num` | `number` | No | Number of results to return, up to 20 per request. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `search_results` | `object[] \| null` | No | — |
+| `map_previews` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  page_token?: string | null | null,
+  q?: string | null | null,
+  tripadvisor_domain?: string | null | null,
+  locale?: string | null | null,
+  lat?: number | null | null,
+  lon?: number | null | null,
+  place_type?: string | null | null,
+  start?: number | null | null,
+  num?: number | null | null,
+  geo_id?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null | null,
+  results_on_page?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_results full type">
+
+```text
+{
+  position?: number | null | null,
+  position_in_page?: number | null | null,
+  place_id?: string | null | null,
+  link?: string | null | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  location?: string | null | null,
+  type?: string | null | null,
+  detail_type?: string | null | null,
+  rating?: number | null | null,
+  max_rating?: number | null | null,
+  reviews?: number | null | null,
+  snippet?: string | null | null,
+  highlighted_spans?: {
+    offset?: number | null | null,
+    length?: number | null | null
+  }[] | null | null,
+  mention_count?: number | null | null,
+  thumbnail?: string | null | null,
+  image?: {
+    thumbnail?: string | null | null,
+    url_template?: string | null | null,
+    max_width?: number | null | null,
+    max_height?: number | null | null
+  } | null | null,
+  place_api_link?: string | null | null,
+  reviews_api_link?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="map_previews full type">
+
+```text
+{
+  title?: string | null | null,
+  content_type?: string | null | null,
+  gps_coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null,
+  link?: string | null | null,
+  tags?: {
+    categoryId?: number | null | null,
+    tagId?: number | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null | null,
+  next_page_token?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

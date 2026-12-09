@@ -1,0 +1,160 @@
+---
+title: "Printful API: Shipping"
+sidebarTitle: "Shipping"
+description: "Printful API reference for Shipping: 1 `printful.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Printful API reference](/plugins/printful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateRates
+
+`shipping.calculateRates`
+
+Calculate Shipping Rates. Printful POST /v2/shipping-rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.printful.api.shipping.calculateRates({
+	recipient: { country_code: 'US' },
+	order_items: [{ catalog_variant_id: 1, quantity: 1, source: 'catalog' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | No | Use this to specify which store you want to use (required only for account level token). The store IDs can be retrieved with the [Get basic information about stores](#tag/Stores-v2/operation/getStores) endpoint. |
+| `language` | `string` | No | Use this to specify which locale you would like to use in the responses, for some endpoints this can affect translations. |
+| `store_id` | `number` | No | Store to calculate rates for. Only used with an account-level token, and only when neither the `X-PF-Store-Id` header nor `store_id` in the JSON body is sent. Ignored for store-level tokens. |
+| `recipient` | `object` | Yes | The recipient data. |
+| `order_items` | `object[]` | Yes | Array of the items being shipped, at most 100 entries. |
+| `currency` | `string` | No | Currency code in which the rate is returned. If not provided will use the default currency for the store. |
+| `bodyStore_id` | `number` | No | Store to calculate rates for. Only used with an account-level token and only when the `X-PF-Store-Id` header is not sent. Takes precedence over the `store_id` query parameter. Ignored for store-level tokens. |
+
+<AccordionGroup>
+<Accordion title="recipient full type">
+
+```text
+{
+  name?: string | null,
+  company?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state_code?: string | null,
+  zip?: string | null,
+  country_code: string,
+  phone?: string | null,
+  email?: string | null,
+  tax_number?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="order_items full type">
+
+```text
+(
+  {
+    source: catalog,
+    quantity: number,
+    catalog_variant_id: number,
+    retail_price?: string,
+    placements?: {
+      placement: string,
+      technique: string,
+      print_area_type?: simple | advanced,
+      placement_options?: (
+        {
+          name: unlimited_color,
+          value: boolean
+        } | {
+          name: inside_label_type,
+          value: native | custom
+        }
+      )[]
+    }[],
+    product_options?: (
+      {
+        name: inside_pocket,
+        value: boolean
+      } | {
+        name: stitch_color,
+        value: string
+      } | {
+        name: notes,
+        value: string
+      } | {
+        name: lifelike,
+        value: boolean
+      } | {
+        name: custom_border_color,
+        value: string
+      } | {
+        name: base_color,
+        value: #090909 | #404040 | #563c33 | #d52213 | #6e5242 | #7f6a53 | #cd5e38 | #b57648 | #d1773b | #d68785 | #c6b5a7 | #d6c6b4 | #dcd3cc | #edd9d9 | #e2dfdc | #fdfafa | #999996 | #dda032 | #d1c6ae | #eddea4 | #48542e | #6e8c4b | #c0c1bd | #243f33 | #c5d1d0 | #175387 | #237d96 | #787979 | #343d55 | #4e59be | #566e99 | #504372 | #4c1c29 | #f66274 | #eda6b4 | #ddabc8
+      } | {
+        name: trim_color,
+        value: #090909 | #404040 | #563c33 | #d52213 | #6e5242 | #7f6a53 | #cd5e38 | #b57648 | #d1773b | #d68785 | #c6b5a7 | #d6c6b4 | #dcd3cc | #edd9d9 | #e2dfdc | #fdfafa | #999996 | #dda032 | #d1c6ae | #eddea4 | #48542e | #6e8c4b | #c0c1bd | #243f33 | #c5d1d0 | #175387 | #237d96 | #787979 | #343d55 | #4e59be | #566e99 | #504372 | #4c1c29 | #f66274 | #eda6b4 | #ddabc8
+      } | {
+        name: color_reduction_mode,
+        value: solid | pixelated
+      } | {
+        name: license_type,
+        value: (CLC | AFFINITY | BR | EX | NCAA | FAN | BCOMPLY | TAG | DLH | CORE81)[]
+      }
+    )[]
+  } | {
+    source: warehouse,
+    quantity: number,
+    warehouse_variant_id: number,
+    retail_price?: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per available shipping service. |
+| `extra` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shipping?: string | null,
+  shipping_method_name?: string | null,
+  rate?: string | null,
+  currency?: string | null,
+  min_delivery_days?: number | null,
+  max_delivery_days?: number | null,
+  min_delivery_date?: string | null,
+  max_delivery_date?: string | null,
+  shipments?: {
+    departure_country?: string | null | null,
+    shipment_items?: {
+      catalog_variant_id?: number | null,
+      quantity?: number | null
+    }[] | null,
+    customs_fees_possible?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

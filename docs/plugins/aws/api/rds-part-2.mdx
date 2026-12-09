@@ -1,0 +1,5365 @@
+---
+title: "AWS API: Rds, part 2 of 4"
+sidebarTitle: "Rds (2/4)"
+description: "AWS API reference for Rds, part 2 of 4: 63 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `rds.deleteIntegration` to `rds.modifyDBCapacityReservation`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteIntegration
+
+`rds.deleteIntegration`
+
+Deletes a zero-ETL integration with Amazon Redshift.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.rds.deleteIntegration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IntegrationIdentifier` | `string` | Yes | The unique identifier of the integration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the database used as the source for replication. |
+| `TargetArn` | `string \| null` | No | The ARN of the Redshift data warehouse used as the target for replication. |
+| `IntegrationName` | `string \| null` | No | The name of the integration. |
+| `IntegrationArn` | `string \| null` | No | The ARN of the integration. |
+| `KMSKeyId` | `string \| null` | No | The Amazon Web Services Key Management System (Amazon Web Services KMS) key identifier for the key used to to encrypt the integration. |
+| `AdditionalEncryptionContext` | `Record<string, string \| null> \| null` | No | The encryption context for the integration. For more information, see Encryption context in the Amazon Web Services Key Management Service Developer G… |
+| `Status` | `string \| null` | No | The current status of the integration. One of: creating, active, modifying, failed, deleting, syncing, needs_attention. |
+| `Tags` | `object[] \| null` | No | — |
+| `DataFilter` | `string \| null` | No | Data filters for the integration. These filters determine which tables from the source database are sent to the target Amazon Redshift data warehouse. |
+| `Description` | `string \| null` | No | A description of the integration. |
+| `CreateTime` | `string \| null` | No | The time when the integration was created, in Universal Coordinated Time (UTC). ISO 8601 date-time. |
+| `Errors` | `object[] \| null` | No | Any errors associated with the integration. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    ErrorCode?: string | null,
+    ErrorMessage?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOptionGroup
+
+`rds.deleteOptionGroup`
+
+Deletes an existing option group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.rds.deleteOptionGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OptionGroupName` | `string` | Yes | The name of the option group to be deleted. You can't delete default option groups. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTenantDatabase
+
+`rds.deleteTenantDatabase`
+
+Deletes a tenant database from your DB instance. This command only applies to RDS for Oracle container database (CDB) instances. You can't delete a tenant database when it is the only tenant in the DB instance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.rds.deleteTenantDatabase({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The user-supplied identifier for the DB instance that contains the tenant database that you want to delete. |
+| `TenantDBName` | `string` | Yes | The user-supplied name of the tenant database that you want to remove from your DB instance. Amazon RDS deletes the tenant database with this name. |
+| `SkipFinalSnapshot` | `boolean` | No | Specifies whether to skip the creation of a final DB snapshot before removing the tenant database from your DB instance. |
+| `FinalDBSnapshotIdentifier` | `string` | No | The DBSnapshotIdentifier of the new DBSnapshot created when the SkipFinalSnapshot parameter is disabled. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TenantDatabase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TenantDatabase full type">
+
+```text
+{
+  TenantDatabaseCreateTime?: string | null,
+  DBInstanceIdentifier?: string | null,
+  TenantDBName?: string | null,
+  Status?: string | null,
+  MasterUsername?: string | null,
+  DbiResourceId?: string | null,
+  TenantDatabaseResourceId?: string | null,
+  TenantDatabaseARN?: string | null,
+  CharacterSetName?: string | null,
+  NcharCharacterSetName?: string | null,
+  DeletionProtection?: boolean | null,
+  PendingModifiedValues?: {
+    MasterUserPassword?: string | null,
+    TenantDBName?: string | null
+  } | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deregisterDBProxyTargets
+
+`rds.deregisterDBProxyTargets`
+
+Remove the association between one or more DBProxyTarget data structures and a DBProxyTargetGroup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.deregisterDBProxyTargets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyName` | `string` | Yes | The identifier of the DBProxy that is associated with the DBProxyTargetGroup. |
+| `TargetGroupName` | `string` | No | The identifier of the DBProxyTargetGroup. |
+| `DBInstanceIdentifiers` | `string[]` | No | One or more DB instance identifiers. |
+| `DBClusterIdentifiers` | `string[]` | No | One or more DB cluster identifiers. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## describeAccountAttributes
+
+`rds.describeAccountAttributes`
+
+Lists all of the attributes for a customer account. The attributes include Amazon RDS quotas for the account, such as the number of DB instances allowed. The description for a quota includes the quota name, current usage toward that quota, and the quota's maximum value.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeAccountAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountQuotas` | `object[] \| null` | No | A list of AccountQuota objects. Within this list, each quota has a name, a count of usage toward the quota maximum, and a maximum value for the quota. |
+
+<AccordionGroup>
+<Accordion title="AccountQuotas full type">
+
+```text
+(
+  {
+    AccountQuotaName?: string | null,
+    Used?: number | null,
+    Max?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeBlueGreenDeployments
+
+`rds.describeBlueGreenDeployments`
+
+Describes one or more blue/green deployments. For more information, see Using Amazon RDS Blue/Green Deployments for database updates in the Amazon RDS User Guide and Using Amazon RDS Blue/Green Deployments for database updates in the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeBlueGreenDeployments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlueGreenDeploymentIdentifier` | `string` | No | The blue/green deployment identifier. If you specify this parameter, the response only includes information about the specific blue/green deployment. |
+| `Filters` | `object[]` | No | A filter that specifies one or more blue/green deployments to describe. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeBlueGreenDeployments request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BlueGreenDeployments` | `object[] \| null` | No | A list of blue/green deployments in the current account and Amazon Web Services Region. |
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeBlueGreenDeployments request. |
+
+<AccordionGroup>
+<Accordion title="BlueGreenDeployments full type">
+
+```text
+(
+  {
+    BlueGreenDeploymentIdentifier?: string | null,
+    BlueGreenDeploymentName?: string | null,
+    Source?: string | null,
+    Target?: string | null,
+    SwitchoverDetails?: (
+      {
+        SourceMember?: string | null,
+        TargetMember?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    Tasks?: (
+      {
+        Name?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    CreateTime?: string | null,
+    DeleteTime?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeCertificates
+
+`rds.describeCertificates`
+
+Lists the set of certificate authority (CA) certificates provided by Amazon RDS for this Amazon Web Services account. For more information, see Using SSL/TLS to encrypt a connection to a DB instance in the Amazon RDS User Guide and Using SSL/TLS to encrypt a connection to a DB cluster in the Amazon…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeCertificates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CertificateIdentifier` | `string` | No | The user-supplied certificate identifier. If this parameter is specified, information for only the identified certificate is returned. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeCertificates request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DefaultCertificateForNewLaunches` | `string \| null` | No | The default root CA for new databases created by your Amazon Web Services account. |
+| `Certificates` | `object[] \| null` | No | The list of Certificate objects for the Amazon Web Services account. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeCertificates request. |
+
+<AccordionGroup>
+<Accordion title="Certificates full type">
+
+```text
+(
+  {
+    CertificateIdentifier?: string | null,
+    CertificateType?: string | null,
+    Thumbprint?: string | null,
+    ValidFrom?: string | null,
+    ValidTill?: string | null,
+    CertificateArn?: string | null,
+    CustomerOverride?: boolean | null,
+    CustomerOverrideValidTill?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBCapacityReservations
+
+`rds.describeDBCapacityReservations`
+
+Describes one or more DB capacity reservations. A DB capacity reservation reserves capacity for Amazon RDS DB instances in one or more Availability Zones.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBCapacityReservations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCapacityReservationIdentifier` | `string` | No | The identifier or the name of the DB capacity reservation to describe. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBCapacityReservations request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Filters` | `object[]` | No | A filter that specifies which DB capacity reservations to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCapacityReservations` | `object[] \| null` | No | A list of DB capacity reservations. |
+| `Marker` | `string \| null` | No | A pagination token that you can use in a later DescribeDBCapacityReservations request. |
+
+<AccordionGroup>
+<Accordion title="DBCapacityReservations full type">
+
+```text
+(
+  {
+    DBCapacityReservationName?: string | null,
+    DBInstanceClass?: string | null,
+    Engine?: string | null,
+    LicenseModel?: string | null,
+    ReservedCapacityPerAvailabilityZone?: number | null,
+    AvailableCapacityPerAvailabilityZoneList?: (
+      {
+        AvailabilityZone?: string | null,
+        AvailableCapacity?: number | null
+      } | null
+    )[] | null,
+    EndDate?: string | null,
+    CreateDate?: string | null,
+    StartDate?: string | null,
+    CommitmentInfo?: {
+      CommittedCapacityPerAvailabilityZone?: number | null,
+      CommitmentEndDate?: string | null
+    } | null,
+    State?: string | null,
+    DBCapacityReservationArn?: string | null,
+    DBCapacityReservationIdentifier?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterAutomatedBackups
+
+`rds.describeDBClusterAutomatedBackups`
+
+Displays backups for both current and deleted DB clusters. For example, use this operation to find details about automated backups for previously deleted clusters. Current clusters are returned for both the DescribeDBClusterAutomatedBackups and DescribeDBClusters operations.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterAutomatedBackups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DbClusterResourceId` | `string` | No | The resource ID of the DB cluster that is the source of the automated backup. This parameter isn't case-sensitive. |
+| `DBClusterIdentifier` | `string` | No | (Optional) The user-supplied DB cluster identifier. If this parameter is specified, it must match the identifier of an existing DB cluster. |
+| `Filters` | `object[]` | No | A filter that specifies which resources to return based on status. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | The pagination token provided in the previous request. If this parameter is specified the response includes only records beyond the marker, up to MaxR… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | The pagination token provided in the previous request. If this parameter is specified the response includes only records beyond the marker, up to MaxR… |
+| `DBClusterAutomatedBackups` | `object[] \| null` | No | A list of DBClusterAutomatedBackup backups. |
+
+<AccordionGroup>
+<Accordion title="DBClusterAutomatedBackups full type">
+
+```text
+(
+  {
+    Engine?: string | null,
+    VpcId?: string | null,
+    DBClusterAutomatedBackupsArn?: string | null,
+    DBClusterIdentifier?: string | null,
+    RestoreWindow?: {
+      EarliestTime?: string | null,
+      LatestTime?: string | null
+    } | null,
+    MasterUsername?: string | null,
+    DbClusterResourceId?: string | null,
+    Region?: string | null,
+    LicenseModel?: string | null,
+    Status?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    ClusterCreateTime?: string | null,
+    StorageEncrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    AllocatedStorage?: number | null,
+    EngineVersion?: string | null,
+    DBClusterArn?: string | null,
+    BackupRetentionPeriod?: number | null,
+    PreferredBackupWindow?: string | null,
+    EngineMode?: string | null,
+    AvailabilityZones?: (string | null)[] | null,
+    Port?: number | null,
+    KmsKeyId?: string | null,
+    StorageType?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    AwsBackupRecoveryPointArn?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterBacktracks
+
+`rds.describeDBClusterBacktracks`
+
+Returns information about backtracks for a DB cluster. For more information on Amazon Aurora, see What is Amazon Aurora? in the Amazon Aurora User Guide . This action only applies to Aurora MySQL DB clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterBacktracks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | Yes | The DB cluster identifier of the DB cluster to be described. This parameter is stored as a lowercase string. |
+| `BacktrackIdentifier` | `string` | No | If specified, this value is the backtrack identifier of the backtrack to be described. |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB clusters to describe. Supported filters include the following: db-cluster-backtrack-id - Accepts backtrack iden… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusterBacktracks request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeDBClusterBacktracks request. |
+| `DBClusterBacktracks` | `object[] \| null` | No | Contains a list of backtracks for the user. |
+
+<AccordionGroup>
+<Accordion title="DBClusterBacktracks full type">
+
+```text
+(
+  {
+    DBClusterIdentifier?: string | null,
+    BacktrackIdentifier?: string | null,
+    BacktrackTo?: string | null,
+    BacktrackedFrom?: string | null,
+    BacktrackRequestCreationTime?: string | null,
+    Status?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterEndpoints
+
+`rds.describeDBClusterEndpoints`
+
+Returns information about endpoints for an Amazon Aurora DB cluster. This action only applies to Aurora DB clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | No | The DB cluster identifier of the DB cluster associated with the endpoint. This parameter is stored as a lowercase string. |
+| `DBClusterEndpointIdentifier` | `string` | No | The identifier of the endpoint to describe. This parameter is stored as a lowercase string. |
+| `Filters` | `object[]` | No | A set of name-value pairs that define which endpoints to include in the output. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusterEndpoints request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeDBClusterEndpoints request. |
+| `DBClusterEndpoints` | `object[] \| null` | No | Contains the details of the endpoints associated with the cluster and matching any filter conditions. |
+
+<AccordionGroup>
+<Accordion title="DBClusterEndpoints full type">
+
+```text
+(
+  {
+    DBClusterEndpointIdentifier?: string | null,
+    DBClusterIdentifier?: string | null,
+    DBClusterEndpointResourceIdentifier?: string | null,
+    Endpoint?: string | null,
+    Status?: string | null,
+    EndpointType?: string | null,
+    CustomEndpointType?: string | null,
+    StaticMembers?: (string | null)[] | null,
+    ExcludedMembers?: (string | null)[] | null,
+    DBClusterEndpointArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterParameterGroups
+
+`rds.describeDBClusterParameterGroups`
+
+Returns a list of DBClusterParameterGroup descriptions. If a DBClusterParameterGroupName parameter is specified, the list will contain only the description of the specified DB cluster parameter group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterParameterGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterParameterGroupName` | `string` | No | The name of a specific DB cluster parameter group to return details for. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusterParameterGroups request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeDBClusterParameterGroups request. |
+| `DBClusterParameterGroups` | `object[] \| null` | No | A list of DB cluster parameter groups. |
+
+<AccordionGroup>
+<Accordion title="DBClusterParameterGroups full type">
+
+```text
+(
+  {
+    DBClusterParameterGroupName?: string | null,
+    DBParameterGroupFamily?: string | null,
+    Description?: string | null,
+    DBClusterParameterGroupArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterParameters
+
+`rds.describeDBClusterParameters`
+
+Returns the detailed parameter list for a particular DB cluster parameter group. For more information on Amazon Aurora, see What is Amazon Aurora? in the Amazon Aurora User Guide . For more information on Multi-AZ DB clusters, see Multi-AZ DB cluster deployments in the Amazon RDS User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterParameterGroupName` | `string` | Yes | The name of a specific DB cluster parameter group to return parameter details for. |
+| `Source` | `string` | No | A specific source to return parameters for. Valid Values: engine-default system user |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB cluster parameters to describe. The only supported filter is parameter-name. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusterParameters request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | Provides a list of parameters for the DB cluster parameter group. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeDBClusterParameters request. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterName?: string | null,
+    ParameterValue?: string | null,
+    Description?: string | null,
+    Source?: string | null,
+    ApplyType?: string | null,
+    DataType?: string | null,
+    AllowedValues?: string | null,
+    IsModifiable?: boolean | null,
+    MinimumEngineVersion?: string | null,
+    ApplyMethod?: string | null,
+    SupportedEngineModes?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusters
+
+`rds.describeDBClusters`
+
+Describes existing Amazon Aurora DB clusters and Multi-AZ DB clusters. This API supports pagination. For more information on Amazon Aurora DB clusters, see What is Amazon Aurora? in the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | No | The user-supplied DB cluster identifier or the Amazon Resource Name (ARN) of the DB cluster. |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB clusters to describe. Supported Filters: clone-group-id - Accepts clone group identifiers. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusters request. |
+| `IncludeShared` | `boolean` | No | Specifies whether the output includes information about clusters shared from other Amazon Web Services accounts. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeDBClusters request. |
+| `DBClusters` | `object[] \| null` | No | Contains a list of DB clusters for the user. |
+
+<AccordionGroup>
+<Accordion title="DBClusters full type">
+
+```text
+(
+  {
+    AllocatedStorage?: number | null,
+    AvailabilityZones?: (string | null)[] | null,
+    BackupRetentionPeriod?: number | null,
+    CharacterSetName?: string | null,
+    DatabaseName?: string | null,
+    DBClusterIdentifier?: string | null,
+    DBClusterParameterGroup?: string | null,
+    DBSubnetGroup?: string | null,
+    Status?: string | null,
+    PercentProgress?: string | null,
+    EarliestRestorableTime?: string | null,
+    Endpoint?: string | null,
+    ReaderEndpoint?: string | null,
+    CustomEndpoints?: (string | null)[] | null,
+    MultiAZ?: boolean | null,
+    Engine?: string | null,
+    EngineVersion?: string | null,
+    LatestRestorableTime?: string | null,
+    Port?: number | null,
+    MasterUsername?: string | null,
+    DBClusterOptionGroupMemberships?: (
+      {
+        DBClusterOptionGroupName?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    PreferredBackupWindow?: string | null,
+    PreferredMaintenanceWindow?: string | null,
+    UpgradeRolloutOrder?: string | null,
+    ReplicationSourceIdentifier?: string | null,
+    ReadReplicaIdentifiers?: (string | null)[] | null,
+    StatusInfos?: (
+      {
+        StatusType?: string | null,
+        Normal?: boolean | null,
+        Status?: string | null,
+        Message?: string | null
+      } | null
+    )[] | null,
+    DBClusterMembers?: (
+      {
+        DBInstanceIdentifier?: string | null,
+        IsClusterWriter?: boolean | null,
+        DBClusterParameterGroupStatus?: string | null,
+        PromotionTier?: number | null
+      } | null
+    )[] | null,
+    VpcSecurityGroups?: (
+      {
+        VpcSecurityGroupId?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    HostedZoneId?: string | null,
+    StorageEncrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    KmsKeyId?: string | null,
+    DbClusterResourceId?: string | null,
+    DBClusterArn?: string | null,
+    AssociatedRoles?: (
+      {
+        RoleArn?: string | null,
+        Status?: string | null,
+        FeatureName?: string | null
+      } | null
+    )[] | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    CloneGroupId?: string | null,
+    ClusterCreateTime?: string | null,
+    EarliestBacktrackTime?: string | null,
+    BacktrackWindow?: number | null,
+    BacktrackConsumedChangeRecords?: number | null,
+    EnabledCloudwatchLogsExports?: (string | null)[] | null,
+    Capacity?: number | null,
+    PendingModifiedValues?: {
+      PendingCloudwatchLogsExports?: {
+        LogTypesToEnable?: (string | null)[] | null,
+        LogTypesToDisable?: (string | null)[] | null
+      } | null,
+      DBClusterIdentifier?: string | null,
+      MasterUserPassword?: string | null,
+      IAMDatabaseAuthenticationEnabled?: boolean | null,
+      EngineVersion?: string | null,
+      BackupRetentionPeriod?: number | null,
+      StorageType?: string | null,
+      AllocatedStorage?: number | null,
+      RdsCustomClusterConfiguration?: {
+        InterconnectSubnetId?: string | null,
+        TransitGatewayMulticastDomainId?: string | null,
+        ReplicaMode?: string | null
+      } | null,
+      Iops?: number | null,
+      CertificateDetails?: {
+        CAIdentifier?: string | null,
+        ValidTill?: string | null
+      } | null,
+      VPCNetworkingEnabled?: boolean | null,
+      InternetAccessGatewayEnabled?: boolean | null
+    } | null,
+    EngineMode?: string | null,
+    ScalingConfigurationInfo?: {
+      MinCapacity?: number | null,
+      MaxCapacity?: number | null,
+      AutoPause?: boolean | null,
+      SecondsUntilAutoPause?: number | null,
+      TimeoutAction?: string | null,
+      SecondsBeforeTimeout?: number | null
+    } | null,
+    RdsCustomClusterConfiguration?: {
+      InterconnectSubnetId?: string | null,
+      TransitGatewayMulticastDomainId?: string | null,
+      ReplicaMode?: string | null
+    } | null,
+    DBClusterInstanceClass?: string | null,
+    StorageType?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    IOOptimizedNextAllowedModificationTime?: string | null,
+    PubliclyAccessible?: boolean | null,
+    AutoMinorVersionUpgrade?: boolean | null,
+    DeletionProtection?: boolean | null,
+    HttpEndpointEnabled?: boolean | null,
+    ActivityStreamMode?: string | null,
+    ActivityStreamStatus?: string | null,
+    ActivityStreamKmsKeyId?: string | null,
+    ActivityStreamKinesisStreamName?: string | null,
+    CopyTagsToSnapshot?: boolean | null,
+    CrossAccountClone?: boolean | null,
+    DomainMemberships?: (
+      {
+        Domain?: string | null,
+        Status?: string | null,
+        FQDN?: string | null,
+        IAMRoleName?: string | null,
+        OU?: string | null,
+        AuthSecretArn?: string | null,
+        DnsIps?: (string | null)[] | null
+      } | null
+    )[] | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    GlobalClusterIdentifier?: string | null,
+    GlobalWriteForwardingStatus?: string | null,
+    GlobalWriteForwardingRequested?: boolean | null,
+    NetworkType?: string | null,
+    AutomaticRestartTime?: string | null,
+    ServerlessV2ScalingConfiguration?: {
+      MinCapacity?: number | null,
+      MaxCapacity?: number | null,
+      SecondsUntilAutoPause?: number | null
+    } | null,
+    ServerlessV2PlatformVersion?: string | null,
+    MonitoringInterval?: number | null,
+    MonitoringRoleArn?: string | null,
+    DatabaseInsightsMode?: string | null,
+    PerformanceInsightsEnabled?: boolean | null,
+    PerformanceInsightsKMSKeyId?: string | null,
+    PerformanceInsightsRetentionPeriod?: number | null,
+    DBSystemId?: string | null,
+    MasterUserSecret?: {
+      SecretArn?: string | null,
+      SecretStatus?: string | null,
+      KmsKeyId?: string | null
+    } | null,
+    LocalWriteForwardingStatus?: string | null,
+    AwsBackupRecoveryPointArn?: string | null,
+    LimitlessDatabase?: {
+      Status?: string | null,
+      MinRequiredACU?: number | null
+    } | null,
+    ClusterScalabilityType?: string | null,
+    CertificateDetails?: {
+      CAIdentifier?: string | null,
+      ValidTill?: string | null
+    } | null,
+    EngineLifecycleSupport?: string | null,
+    VPCNetworkingEnabled?: boolean | null,
+    InternetAccessGatewayEnabled?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterSnapshotAttributes
+
+`rds.describeDBClusterSnapshotAttributes`
+
+Returns a list of DB cluster snapshot attribute names and values for a manual DB cluster snapshot. When sharing snapshots with other Amazon Web Services accounts, DescribeDBClusterSnapshotAttributes returns the restore attribute and a list of IDs for the Amazon Web Services accounts that are authori…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterSnapshotAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterSnapshotIdentifier` | `string` | Yes | The identifier for the DB cluster snapshot to describe the attributes for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterSnapshotAttributesResult` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBClusterSnapshotAttributesResult full type">
+
+```text
+{
+  DBClusterSnapshotIdentifier?: string | null,
+  DBClusterSnapshotAttributes?: (
+    {
+      AttributeName?: string | null,
+      AttributeValues?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBClusterSnapshots
+
+`rds.describeDBClusterSnapshots`
+
+Returns information about DB cluster snapshots. This API action supports pagination. For more information on Amazon Aurora DB clusters, see What is Amazon Aurora? in the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBClusterSnapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | No | The ID of the DB cluster to retrieve the list of DB cluster snapshots for. |
+| `DBClusterSnapshotIdentifier` | `string` | No | A specific DB cluster snapshot identifier to describe. This parameter can't be used in conjunction with the DBClusterIdentifier parameter. |
+| `SnapshotType` | `string` | No | The type of DB cluster snapshots to be returned. You can specify one of the following values: automated - Return all DB cluster snapshots that have be… |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB cluster snapshots to describe. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBClusterSnapshots request. |
+| `IncludeShared` | `boolean` | No | Specifies whether to include shared manual DB cluster snapshots from other Amazon Web Services accounts that this Amazon Web Services account has been… |
+| `IncludePublic` | `boolean` | No | Specifies whether to include manual DB cluster snapshots that are public and can be copied or restored by any Amazon Web Services account. |
+| `DbClusterResourceId` | `string` | No | A specific DB cluster resource ID to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeDBClusterSnapshots request. |
+| `DBClusterSnapshots` | `object[] \| null` | No | Provides a list of DB cluster snapshots for the user. |
+
+<AccordionGroup>
+<Accordion title="DBClusterSnapshots full type">
+
+```text
+(
+  {
+    AvailabilityZones?: (string | null)[] | null,
+    DBClusterSnapshotIdentifier?: string | null,
+    DBClusterIdentifier?: string | null,
+    SnapshotCreateTime?: string | null,
+    Engine?: string | null,
+    EngineMode?: string | null,
+    AllocatedStorage?: number | null,
+    Status?: string | null,
+    Port?: number | null,
+    VpcId?: string | null,
+    ClusterCreateTime?: string | null,
+    MasterUsername?: string | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    SnapshotType?: string | null,
+    PercentProgress?: number | null,
+    StorageEncrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    BackupRetentionPeriod?: number | null,
+    PreferredBackupWindow?: string | null,
+    KmsKeyId?: string | null,
+    DBClusterSnapshotArn?: string | null,
+    SourceDBClusterSnapshotArn?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    StorageType?: string | null,
+    StorageThroughput?: number | null,
+    DbClusterResourceId?: string | null,
+    DBSystemId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBEngineVersions
+
+`rds.describeDBEngineVersions`
+
+Describes the properties of specific versions of DB engines.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBEngineVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Engine` | `string` | No | The database engine to return version details for. Valid Values: aurora-mysql aurora-postgresql custom-oracle-ee custom-oracle-ee-cdb custom-oracle-se… |
+| `EngineVersion` | `string` | No | A specific database engine version to return details for. Example: 5.1.49 |
+| `DBParameterGroupFamily` | `string` | No | The name of a specific DB parameter group family to return details for. Constraints: If supplied, must match an existing DB parameter group family. |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB engine versions to describe. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more than the MaxRecords value is available, a pagination token called a marker is includ… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DefaultOnly` | `boolean` | No | Specifies whether to return only the default version of the specified engine or the engine and major version combination. |
+| `ListSupportedCharacterSets` | `boolean` | No | Specifies whether to list the supported character sets for each engine version. |
+| `ListSupportedTimezones` | `boolean` | No | Specifies whether to list the supported time zones for each engine version. |
+| `IncludeAll` | `boolean` | No | Specifies whether to also list the engine versions that aren't available. The default is to list only available engine versions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBEngineVersions` | `object[] \| null` | No | A list of DBEngineVersion elements. |
+
+<AccordionGroup>
+<Accordion title="DBEngineVersions full type">
+
+```text
+(
+  {
+    Engine?: string | null,
+    MajorEngineVersion?: string | null,
+    EngineVersion?: string | null,
+    DatabaseInstallationFilesS3BucketName?: string | null,
+    DatabaseInstallationFilesS3Prefix?: string | null,
+    DatabaseInstallationFiles?: (string | null)[] | null,
+    CustomDBEngineVersionManifest?: string | null,
+    DBParameterGroupFamily?: string | null,
+    DBEngineDescription?: string | null,
+    DBEngineVersionArn?: string | null,
+    DBEngineVersionDescription?: string | null,
+    DefaultCharacterSet?: {
+      CharacterSetName?: string | null,
+      CharacterSetDescription?: string | null
+    } | null,
+    FailureReason?: string | null,
+    Image?: {
+      ImageId?: string | null,
+      Status?: string | null
+    } | null,
+    DBEngineMediaType?: string | null,
+    KMSKeyId?: string | null,
+    CreateTime?: string | null,
+    SupportedCharacterSets?: (
+      {
+        CharacterSetName?: string | null,
+        CharacterSetDescription?: string | null
+      } | null
+    )[] | null,
+    SupportedNcharCharacterSets?: (
+      {
+        CharacterSetName?: string | null,
+        CharacterSetDescription?: string | null
+      } | null
+    )[] | null,
+    ValidUpgradeTarget?: (
+      {
+        Engine?: string | null,
+        EngineVersion?: string | null,
+        Description?: string | null,
+        AutoUpgrade?: boolean | null,
+        IsMajorVersionUpgrade?: boolean | null,
+        SupportedEngineModes?: (string | null)[] | null,
+        SupportsParallelQuery?: boolean | null,
+        SupportsGlobalDatabases?: boolean | null,
+        SupportsBabelfish?: boolean | null,
+        SupportsLimitlessDatabase?: boolean | null,
+        SupportsLocalWriteForwarding?: boolean | null,
+        SupportsIntegrations?: boolean | null
+      } | null
+    )[] | null,
+    SupportedTimezones?: (
+      {
+        TimezoneName?: string | null
+      } | null
+    )[] | null,
+    ExportableLogTypes?: (string | null)[] | null,
+    SupportsLogExportsToCloudwatchLogs?: boolean | null,
+    SupportsReadReplica?: boolean | null,
+    SupportedEngineModes?: (string | null)[] | null,
+    SupportedFeatureNames?: (string | null)[] | null,
+    Status?: string | null,
+    SupportsParallelQuery?: boolean | null,
+    SupportsGlobalDatabases?: boolean | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    SupportsBabelfish?: boolean | null,
+    SupportsLimitlessDatabase?: boolean | null,
+    SupportsCertificateRotationWithoutRestart?: boolean | null,
+    SupportedCACertificateIdentifiers?: (string | null)[] | null,
+    SupportsLocalWriteForwarding?: boolean | null,
+    SupportsIntegrations?: boolean | null,
+    ServerlessV2FeaturesSupport?: {
+      MinCapacity?: number | null,
+      MaxCapacity?: number | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBInstanceAutomatedBackups
+
+`rds.describeDBInstanceAutomatedBackups`
+
+Displays backups for both current and deleted instances. For example, use this operation to find details about automated backups for previously deleted instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBInstanceAutomatedBackups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DbiResourceId` | `string` | No | The resource ID of the DB instance that is the source of the automated backup. This parameter isn't case-sensitive. |
+| `DBInstanceIdentifier` | `string` | No | (Optional) The user-supplied instance identifier. If this parameter is specified, it must match the identifier of an existing DB instance. |
+| `Filters` | `object[]` | No | A filter that specifies which resources to return based on status. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | The pagination token provided in the previous request. If this parameter is specified the response includes only records beyond the marker, up to MaxR… |
+| `DBInstanceAutomatedBackupsArn` | `string` | No | The Amazon Resource Name (ARN) of the replicated automated backups, for example, arn:aws:rds:us-east-1:123456789012:auto-backup:ab-L2IJCEXJP7XQ7HOJ4SI… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBInstanceAutomatedBackups` | `object[] \| null` | No | A list of DBInstanceAutomatedBackup instances. |
+
+<AccordionGroup>
+<Accordion title="DBInstanceAutomatedBackups full type">
+
+```text
+(
+  {
+    DBInstanceArn?: string | null,
+    DbiResourceId?: string | null,
+    Region?: string | null,
+    DBInstanceIdentifier?: string | null,
+    RestoreWindow?: {
+      EarliestTime?: string | null,
+      LatestTime?: string | null
+    } | null,
+    AllocatedStorage?: number | null,
+    Status?: string | null,
+    Port?: number | null,
+    AvailabilityZone?: string | null,
+    VpcId?: string | null,
+    InstanceCreateTime?: string | null,
+    MasterUsername?: string | null,
+    Engine?: string | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    OptionGroupName?: string | null,
+    TdeCredentialArn?: string | null,
+    Encrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    StorageType?: string | null,
+    KmsKeyId?: string | null,
+    Timezone?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    BackupRetentionPeriod?: number | null,
+    PreferredBackupWindow?: string | null,
+    DBInstanceAutomatedBackupsArn?: string | null,
+    DBInstanceAutomatedBackupsReplications?: (
+      {
+        DBInstanceAutomatedBackupsArn?: string | null
+      } | null
+    )[] | null,
+    BackupTarget?: string | null,
+    MultiTenant?: boolean | null,
+    AwsBackupRecoveryPointArn?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    DedicatedLogVolume?: boolean | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBInstances
+
+`rds.describeDBInstances`
+
+Describes provisioned RDS instances. This API supports pagination. This operation can also return information for Amazon Neptune DB instances and Amazon DocumentDB instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBInstances({ MaxRecords: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | No | The user-supplied instance identifier or the Amazon Resource Name (ARN) of the DB instance. |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB instances to describe. Supported Filters: db-cluster-id - Accepts DB cluster identifiers and DB cluster Amazon… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBInstances request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBInstances` | `object[] \| null` | No | A list of DBInstance instances. |
+
+<AccordionGroup>
+<Accordion title="DBInstances full type">
+
+```text
+(
+  {
+    DBInstanceIdentifier?: string | null,
+    DBInstanceClass?: string | null,
+    Engine?: string | null,
+    DBInstanceStatus?: string | null,
+    MasterUsername?: string | null,
+    DBName?: string | null,
+    Endpoint?: {
+      Address?: string | null,
+      Port?: number | null,
+      HostedZoneId?: string | null
+    } | null,
+    PrimaryEndpoint?: {
+      Address?: string | null,
+      HostedZoneId?: string | null
+    } | null,
+    AllocatedStorage?: number | null,
+    InstanceCreateTime?: string | null,
+    PreferredBackupWindow?: string | null,
+    BackupRetentionPeriod?: number | null,
+    DBSecurityGroups?: (
+      {
+        DBSecurityGroupName?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    VpcSecurityGroups?: (
+      {
+        VpcSecurityGroupId?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    DBParameterGroups?: (
+      {
+        DBParameterGroupName?: string | null,
+        ParameterApplyStatus?: string | null
+      } | null
+    )[] | null,
+    AvailabilityZone?: string | null,
+    DBSubnetGroup?: {
+      DBSubnetGroupName?: string | null,
+      DBSubnetGroupDescription?: string | null,
+      VpcId?: string | null,
+      SubnetGroupStatus?: string | null,
+      Subnets?: (
+        {
+          SubnetIdentifier?: string | null,
+          SubnetAvailabilityZone?: {
+            Name?: string | null
+          } | null,
+          SubnetOutpost?: {
+            Arn?: string | null
+          } | null,
+          SubnetStatus?: string | null
+        } | null
+      )[] | null,
+      DBSubnetGroupArn?: string | null,
+      SupportedNetworkTypes?: (string | null)[] | null
+    } | null,
+    PreferredMaintenanceWindow?: string | null,
+    UpgradeRolloutOrder?: string | null,
+    PendingModifiedValues?: {
+      DBInstanceClass?: string | null,
+      AllocatedStorage?: number | null,
+      MasterUserPassword?: string | null,
+      Port?: number | null,
+      BackupRetentionPeriod?: number | null,
+      MultiAZ?: boolean | null,
+      EngineVersion?: string | null,
+      LicenseModel?: string | null,
+      Iops?: number | null,
+      StorageThroughput?: number | null,
+      DBInstanceIdentifier?: string | null,
+      StorageType?: string | null,
+      CACertificateIdentifier?: string | null,
+      DBSubnetGroupName?: string | null,
+      PendingCloudwatchLogsExports?: {
+        LogTypesToEnable?: (string | null)[] | null,
+        LogTypesToDisable?: (string | null)[] | null
+      } | null,
+      ProcessorFeatures?: (
+        {
+          Name?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null,
+      AutomationMode?: string | null,
+      ResumeFullAutomationModeTime?: string | null,
+      MultiTenant?: boolean | null,
+      IAMDatabaseAuthenticationEnabled?: boolean | null,
+      DedicatedLogVolume?: boolean | null,
+      Engine?: string | null,
+      AdditionalStorageVolumes?: (
+        {
+          VolumeName?: string | null,
+          AllocatedStorage?: number | null,
+          IOPS?: number | null,
+          MaxAllocatedStorage?: number | null,
+          StorageThroughput?: number | null,
+          StorageType?: string | null
+        } | null
+      )[] | null,
+      DBCapacityReservationIdentifier?: string | null
+    } | null,
+    LatestRestorableTime?: string | null,
+    MultiAZ?: boolean | null,
+    EngineVersion?: string | null,
+    AutoMinorVersionUpgrade?: boolean | null,
+    ReadReplicaSourceDBInstanceIdentifier?: string | null,
+    ReadReplicaDBInstanceIdentifiers?: (string | null)[] | null,
+    ReadReplicaDBClusterIdentifiers?: (string | null)[] | null,
+    ReplicaMode?: string | null,
+    LicenseModel?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    OptionGroupMemberships?: (
+      {
+        OptionGroupName?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    CharacterSetName?: string | null,
+    NcharCharacterSetName?: string | null,
+    SecondaryAvailabilityZone?: string | null,
+    PubliclyAccessible?: boolean | null,
+    StatusInfos?: (
+      {
+        StatusType?: string | null,
+        Normal?: boolean | null,
+        Status?: string | null,
+        Message?: string | null
+      } | null
+    )[] | null,
+    StorageType?: string | null,
+    StorageEncryptionType?: string | null,
+    TdeCredentialArn?: string | null,
+    DbInstancePort?: number | null,
+    DBClusterIdentifier?: string | null,
+    StorageEncrypted?: boolean | null,
+    KmsKeyId?: string | null,
+    DbiResourceId?: string | null,
+    CACertificateIdentifier?: string | null,
+    DomainMemberships?: (
+      {
+        Domain?: string | null,
+        Status?: string | null,
+        FQDN?: string | null,
+        IAMRoleName?: string | null,
+        OU?: string | null,
+        AuthSecretArn?: string | null,
+        DnsIps?: (string | null)[] | null
+      } | null
+    )[] | null,
+    CopyTagsToSnapshot?: boolean | null,
+    MonitoringInterval?: number | null,
+    EnhancedMonitoringResourceArn?: string | null,
+    MonitoringRoleArn?: string | null,
+    PromotionTier?: number | null,
+    DBInstanceArn?: string | null,
+    Timezone?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    DatabaseInsightsMode?: string | null,
+    PerformanceInsightsEnabled?: boolean | null,
+    PerformanceInsightsKMSKeyId?: string | null,
+    PerformanceInsightsRetentionPeriod?: number | null,
+    EnabledCloudwatchLogsExports?: (string | null)[] | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    DeletionProtection?: boolean | null,
+    AssociatedRoles?: (
+      {
+        RoleArn?: string | null,
+        FeatureName?: string | null,
+        Status?: string | null
+      } | null
+    )[] | null,
+    ListenerEndpoint?: {
+      Address?: string | null,
+      Port?: number | null,
+      HostedZoneId?: string | null
+    } | null,
+    MaxAllocatedStorage?: number | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    AutomationMode?: string | null,
+    ResumeFullAutomationModeTime?: string | null,
+    CustomerOwnedIpEnabled?: boolean | null,
+    NetworkType?: string | null,
+    ActivityStreamStatus?: string | null,
+    ActivityStreamKmsKeyId?: string | null,
+    ActivityStreamKinesisStreamName?: string | null,
+    ActivityStreamMode?: string | null,
+    ActivityStreamEngineNativeAuditFieldsIncluded?: boolean | null,
+    AwsBackupRecoveryPointArn?: string | null,
+    DBInstanceAutomatedBackupsReplications?: (
+      {
+        DBInstanceAutomatedBackupsArn?: string | null
+      } | null
+    )[] | null,
+    BackupTarget?: string | null,
+    AutomaticRestartTime?: string | null,
+    CustomIamInstanceProfile?: string | null,
+    ActivityStreamPolicyStatus?: string | null,
+    CertificateDetails?: {
+      CAIdentifier?: string | null,
+      ValidTill?: string | null
+    } | null,
+    DBSystemId?: string | null,
+    MasterUserSecret?: {
+      SecretArn?: string | null,
+      SecretStatus?: string | null,
+      KmsKeyId?: string | null
+    } | null,
+    ReadReplicaSourceDBClusterIdentifier?: string | null,
+    PercentProgress?: string | null,
+    MultiTenant?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    IsStorageConfigUpgradeAvailable?: boolean | null,
+    EngineLifecycleSupport?: string | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        StorageVolumeStatus?: string | null,
+        StorageOperationStatus?: string | null,
+        StorageOperationPercentProgress?: number | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    StorageVolumeStatus?: string | null,
+    StorageOperationStatus?: string | null,
+    StorageOperationPercentProgress?: number | null,
+    DBCapacityReservationIdentifier?: string | null,
+    VPCNetworkingEnabled?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBLogFiles
+
+`rds.describeDBLogFiles`
+
+Returns a list of DB log files for the DB instance. This command doesn't apply to RDS Custom.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBLogFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The customer-assigned name of the DB instance that contains the log files you want to list. |
+| `FilenameContains` | `string` | No | Filters the available log files for log file names that contain the specified string. |
+| `FileLastWritten` | `number` | No | Filters the available log files for files written since the specified date, in POSIX timestamp format with milliseconds. |
+| `FileSize` | `number` | No | Filters the available log files for files larger than the specified size. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | The pagination token provided in the previous request. If this parameter is specified the response includes only records beyond the marker, up to MaxR… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DescribeDBLogFiles` | `object[] \| null` | No | The DB log files returned. |
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeDBLogFiles request. |
+
+<AccordionGroup>
+<Accordion title="DescribeDBLogFiles full type">
+
+```text
+(
+  {
+    LogFileName?: string | null,
+    LastWritten?: number | null,
+    Size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBMajorEngineVersions
+
+`rds.describeDBMajorEngineVersions`
+
+Describes the properties of specific major versions of DB engines.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBMajorEngineVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Engine` | `string` | No | The database engine to return major version details for. Valid Values: aurora-mysql aurora-postgresql custom-sqlserver-ee custom-sqlserver-se custom-s… |
+| `MajorEngineVersion` | `string` | No | A specific database major engine version to return details for. Example: 8.4 |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more than the MaxRecords value is available, a pagination token called a marker is includ… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBMajorEngineVersions` | `object[] \| null` | No | A list of DBMajorEngineVersion elements. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="DBMajorEngineVersions full type">
+
+```text
+(
+  {
+    Engine?: string | null,
+    MajorEngineVersion?: string | null,
+    SupportedEngineLifecycles?: (
+      {
+        LifecycleSupportName?: string | null,
+        LifecycleSupportStartDate?: string | null,
+        LifecycleSupportEndDate?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBParameterGroups
+
+`rds.describeDBParameterGroups`
+
+Returns a list of DBParameterGroup descriptions. If a DBParameterGroupName is specified, the list will contain only the description of the specified DB parameter group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBParameterGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBParameterGroupName` | `string` | No | The name of a specific DB parameter group to return details for. Constraints: If supplied, must match the name of an existing DBClusterParameterGroup. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBParameterGroups request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBParameterGroups` | `object[] \| null` | No | A list of DBParameterGroup instances. |
+
+<AccordionGroup>
+<Accordion title="DBParameterGroups full type">
+
+```text
+(
+  {
+    DBParameterGroupName?: string | null,
+    DBParameterGroupFamily?: string | null,
+    Description?: string | null,
+    DBParameterGroupArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBParameters
+
+`rds.describeDBParameters`
+
+Returns the detailed parameter list for a particular DB parameter group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBParameterGroupName` | `string` | Yes | The name of a specific DB parameter group to return details for. Constraints: If supplied, must match the name of an existing DBParameterGroup. |
+| `Source` | `string` | No | The parameter types to return. Default: All parameter types returned Valid Values: user \| system \| engine-default |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB parameters to describe. The only supported filter is parameter-name. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBParameters request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of Parameter values. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterName?: string | null,
+    ParameterValue?: string | null,
+    Description?: string | null,
+    Source?: string | null,
+    ApplyType?: string | null,
+    DataType?: string | null,
+    AllowedValues?: string | null,
+    IsModifiable?: boolean | null,
+    MinimumEngineVersion?: string | null,
+    ApplyMethod?: string | null,
+    SupportedEngineModes?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBProxies
+
+`rds.describeDBProxies`
+
+Returns information about DB proxies.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBProxies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyName` | `string` | No | The name of the DB proxy. If you omit this parameter, the output includes information about all DB proxies owned by your Amazon Web Services account I… |
+| `Filters` | `object[]` | No | This parameter is not currently supported. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxies` | `object[] \| null` | No | A return value representing an arbitrary number of DBProxy data structures. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="DBProxies full type">
+
+```text
+(
+  {
+    DBProxyName?: string | null,
+    DBProxyArn?: string | null,
+    Status?: string | null,
+    EngineFamily?: string | null,
+    VpcId?: string | null,
+    VpcSecurityGroupIds?: (string | null)[] | null,
+    VpcSubnetIds?: (string | null)[] | null,
+    DefaultAuthScheme?: string | null,
+    Auth?: (
+      {
+        Description?: string | null,
+        UserName?: string | null,
+        AuthScheme?: string | null,
+        SecretArn?: string | null,
+        IAMAuth?: string | null,
+        ClientPasswordAuthType?: string | null
+      } | null
+    )[] | null,
+    RoleArn?: string | null,
+    Endpoint?: string | null,
+    RequireTLS?: boolean | null,
+    IdleClientTimeout?: number | null,
+    DebugLogging?: boolean | null,
+    CreatedDate?: string | null,
+    UpdatedDate?: string | null,
+    EndpointNetworkType?: string | null,
+    TargetConnectionNetworkType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBProxyEndpoints
+
+`rds.describeDBProxyEndpoints`
+
+Returns information about DB proxy endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBProxyEndpoints({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyName` | `string` | No | The name of the DB proxy whose endpoints you want to describe. |
+| `DBProxyEndpointName` | `string` | No | The name of a DB proxy endpoint to describe. If you omit this parameter, the output includes information about all DB proxy endpoints associated with… |
+| `Filters` | `object[]` | No | This parameter is not currently supported. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyEndpoints` | `object[] \| null` | No | The list of ProxyEndpoint objects returned by the API operation. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="DBProxyEndpoints full type">
+
+```text
+(
+  {
+    DBProxyEndpointName?: string | null,
+    DBProxyEndpointArn?: string | null,
+    DBProxyName?: string | null,
+    Status?: string | null,
+    VpcId?: string | null,
+    VpcSecurityGroupIds?: (string | null)[] | null,
+    VpcSubnetIds?: (string | null)[] | null,
+    Endpoint?: string | null,
+    CreatedDate?: string | null,
+    TargetRole?: string | null,
+    IsDefault?: boolean | null,
+    EndpointNetworkType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBProxyTargetGroups
+
+`rds.describeDBProxyTargetGroups`
+
+Returns information about DB proxy target groups, represented by DBProxyTargetGroup data structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBProxyTargetGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyName` | `string` | Yes | The identifier of the DBProxy associated with the target group. |
+| `TargetGroupName` | `string` | No | The identifier of the DBProxyTargetGroup to describe. |
+| `Filters` | `object[]` | No | This parameter is not currently supported. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetGroups` | `object[] \| null` | No | An arbitrary number of DBProxyTargetGroup objects, containing details of the corresponding target groups. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="TargetGroups full type">
+
+```text
+(
+  {
+    DBProxyName?: string | null,
+    TargetGroupName?: string | null,
+    TargetGroupArn?: string | null,
+    IsDefault?: boolean | null,
+    Status?: string | null,
+    ConnectionPoolConfig?: {
+      MaxConnectionsPercent?: number | null,
+      MaxIdleConnectionsPercent?: number | null,
+      ConnectionBorrowTimeout?: number | null,
+      SessionPinningFilters?: (string | null)[] | null,
+      InitQuery?: string | null
+    } | null,
+    CreatedDate?: string | null,
+    UpdatedDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBProxyTargets
+
+`rds.describeDBProxyTargets`
+
+Returns information about DBProxyTarget objects. This API supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBProxyTargets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBProxyName` | `string` | Yes | The identifier of the DBProxyTarget to describe. |
+| `TargetGroupName` | `string` | No | The identifier of the DBProxyTargetGroup to describe. |
+| `Filters` | `object[]` | No | This parameter is not currently supported. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Targets` | `object[] \| null` | No | An arbitrary number of DBProxyTarget objects, containing details of the corresponding targets. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+(
+  {
+    TargetArn?: string | null,
+    Endpoint?: string | null,
+    TrackedClusterId?: string | null,
+    RdsResourceId?: string | null,
+    Port?: number | null,
+    Type?: string | null,
+    Role?: string | null,
+    TargetHealth?: {
+      State?: string | null,
+      Reason?: string | null,
+      Description?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBRecommendations
+
+`rds.describeDBRecommendations`
+
+Describes the recommendations to resolve the issues for your DB instances, DB clusters, and DB parameter groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBRecommendations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LastUpdatedAfter` | `string \| number \| Date` | No | A filter to include only the recommendations that were updated after this specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `LastUpdatedBefore` | `string \| number \| Date` | No | A filter to include only the recommendations that were updated before this specified time. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Locale` | `string` | No | The language that you choose to return the list of recommendations. Valid values: en en_UK de es fr id it ja ko pt_BR zh_TW zh_CN |
+| `Filters` | `object[]` | No | A filter that specifies one or more recommendations to describe. Supported Filters: recommendation-id - Accepts a list of recommendation identifiers. |
+| `MaxRecords` | `number` | No | The maximum number of recommendations to include in the response. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBRecommendations request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBRecommendations` | `object[] \| null` | No | A list of recommendations which is returned from DescribeDBRecommendations API request. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DBRecommendationsMessage request. |
+
+<AccordionGroup>
+<Accordion title="DBRecommendations full type">
+
+```text
+(
+  {
+    RecommendationId?: string | null,
+    TypeId?: string | null,
+    Severity?: string | null,
+    ResourceArn?: string | null,
+    Status?: string | null,
+    CreatedTime?: string | null,
+    UpdatedTime?: string | null,
+    Detection?: string | null,
+    Recommendation?: string | null,
+    Description?: string | null,
+    Reason?: string | null,
+    RecommendedActions?: (
+      {
+        ActionId?: string | null,
+        Title?: string | null,
+        Description?: string | null,
+        Operation?: string | null,
+        Parameters?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          } | null
+        )[] | null,
+        ApplyModes?: (string | null)[] | null,
+        Status?: string | null,
+        IssueDetails?: {
+          PerformanceIssueDetails?: {
+            StartTime?: string | null,
+            EndTime?: string | null,
+            Metrics?: (
+              {
+                Name?: string | null,
+                References?: (
+                  {
+                    Name?: string | null,
+                    ReferenceDetails?: {
+                      ScalarReferenceDetails?: {
+                        Value?: number | null
+                      } | null
+                    } | null
+                  } | null
+                )[] | null,
+                StatisticsDetails?: string | null,
+                MetricQuery?: {
+                  PerformanceInsightsMetricQuery?: {
+                    GroupBy?: {
+                      Dimensions?: (string | null)[] | null,
+                      Group?: string | null,
+                      Limit?: number | null
+                    } | null,
+                    Metric?: string | null
+                  } | null
+                } | null
+              } | null
+            )[] | null,
+            Analysis?: string | null
+          } | null
+        } | null,
+        ContextAttributes?: (
+          {
+            Key?: string | null,
+            Value?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    Category?: string | null,
+    Source?: string | null,
+    TypeDetection?: string | null,
+    TypeRecommendation?: string | null,
+    Impact?: string | null,
+    AdditionalInfo?: string | null,
+    Links?: (
+      {
+        Text?: string | null,
+        Url?: string | null
+      } | null
+    )[] | null,
+    IssueDetails?: {
+      PerformanceIssueDetails?: {
+        StartTime?: string | null,
+        EndTime?: string | null,
+        Metrics?: (
+          {
+            Name?: string | null,
+            References?: (
+              {
+                Name?: string | null,
+                ReferenceDetails?: {
+                  ScalarReferenceDetails?: {
+                    Value?: number | null
+                  } | null
+                } | null
+              } | null
+            )[] | null,
+            StatisticsDetails?: string | null,
+            MetricQuery?: {
+              PerformanceInsightsMetricQuery?: {
+                GroupBy?: {
+                  Dimensions?: (string | null)[] | null,
+                  Group?: string | null,
+                  Limit?: number | null
+                } | null,
+                Metric?: string | null
+              } | null
+            } | null
+          } | null
+        )[] | null,
+        Analysis?: string | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBSecurityGroups
+
+`rds.describeDBSecurityGroups`
+
+Returns a list of DBSecurityGroup descriptions. If a DBSecurityGroupName is specified, the list will contain only the descriptions of the specified DB security group. EC2-Classic was retired on August 15, 2022.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBSecurityGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSecurityGroupName` | `string` | No | The name of the DB security group to return details for. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBSecurityGroups request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBSecurityGroups` | `object[] \| null` | No | A list of DBSecurityGroup instances. |
+
+<AccordionGroup>
+<Accordion title="DBSecurityGroups full type">
+
+```text
+(
+  {
+    OwnerId?: string | null,
+    DBSecurityGroupName?: string | null,
+    DBSecurityGroupDescription?: string | null,
+    VpcId?: string | null,
+    EC2SecurityGroups?: (
+      {
+        Status?: string | null,
+        EC2SecurityGroupName?: string | null,
+        EC2SecurityGroupId?: string | null,
+        EC2SecurityGroupOwnerId?: string | null
+      } | null
+    )[] | null,
+    IPRanges?: (
+      {
+        Status?: string | null,
+        CIDRIP?: string | null
+      } | null
+    )[] | null,
+    DBSecurityGroupArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBShardGroups
+
+`rds.describeDBShardGroups`
+
+Describes existing Aurora Limitless Database DB shard groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBShardGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBShardGroupIdentifier` | `string` | No | The user-supplied DB shard group identifier. If this parameter is specified, information for only the specific DB shard group is returned. |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB shard groups to describe. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBShardGroups request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBShardGroups` | `object[] \| null` | No | Contains a list of DB shard groups for the user. |
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeDBClusters request. |
+
+<AccordionGroup>
+<Accordion title="DBShardGroups full type">
+
+```text
+(
+  {
+    DBShardGroupResourceId?: string | null,
+    DBShardGroupIdentifier?: string | null,
+    DBClusterIdentifier?: string | null,
+    MaxACU?: number | null,
+    MinACU?: number | null,
+    ComputeRedundancy?: number | null,
+    Status?: string | null,
+    PubliclyAccessible?: boolean | null,
+    Endpoint?: string | null,
+    DBShardGroupArn?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBSnapshotAttributes
+
+`rds.describeDBSnapshotAttributes`
+
+Returns a list of DB snapshot attribute names and values for a manual DB snapshot. When sharing snapshots with other Amazon Web Services accounts, DescribeDBSnapshotAttributes returns the restore attribute and a list of IDs for the Amazon Web Services accounts that are authorized to copy or restore…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBSnapshotAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSnapshotIdentifier` | `string` | Yes | The identifier for the DB snapshot to describe the attributes for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSnapshotAttributesResult` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBSnapshotAttributesResult full type">
+
+```text
+{
+  DBSnapshotIdentifier?: string | null,
+  DBSnapshotAttributes?: (
+    {
+      AttributeName?: string | null,
+      AttributeValues?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBSnapshots
+
+`rds.describeDBSnapshots`
+
+Returns information about DB snapshots. This API action supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBSnapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | No | The ID of the DB instance to retrieve the list of DB snapshots for. This parameter isn't case-sensitive. |
+| `DBSnapshotIdentifier` | `string` | No | A specific DB snapshot identifier to describe. This value is stored as a lowercase string. |
+| `SnapshotType` | `string` | No | The type of snapshots to be returned. You can specify one of the following values: automated - Return all DB snapshots that have been automatically ta… |
+| `Filters` | `object[]` | No | A filter that specifies one or more DB snapshots to describe. Supported filters: db-instance-id - Accepts DB instance identifiers and DB instance Amaz… |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBSnapshots request. |
+| `IncludeShared` | `boolean` | No | Specifies whether to include shared manual DB cluster snapshots from other Amazon Web Services accounts that this Amazon Web Services account has been… |
+| `IncludePublic` | `boolean` | No | Specifies whether to include manual DB cluster snapshots that are public and can be copied or restored by any Amazon Web Services account. |
+| `DbiResourceId` | `string` | No | A specific DB resource ID to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBSnapshots` | `object[] \| null` | No | A list of DBSnapshot instances. |
+
+<AccordionGroup>
+<Accordion title="DBSnapshots full type">
+
+```text
+(
+  {
+    DBSnapshotIdentifier?: string | null,
+    DBInstanceIdentifier?: string | null,
+    SnapshotCreateTime?: string | null,
+    Engine?: string | null,
+    AllocatedStorage?: number | null,
+    Status?: string | null,
+    Port?: number | null,
+    AvailabilityZone?: string | null,
+    VpcId?: string | null,
+    InstanceCreateTime?: string | null,
+    MasterUsername?: string | null,
+    EngineVersion?: string | null,
+    LicenseModel?: string | null,
+    SnapshotType?: string | null,
+    Iops?: number | null,
+    StorageThroughput?: number | null,
+    OptionGroupName?: string | null,
+    PercentProgress?: number | null,
+    SourceRegion?: string | null,
+    SourceDBSnapshotIdentifier?: string | null,
+    StorageType?: string | null,
+    TdeCredentialArn?: string | null,
+    Encrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    BackupRetentionPeriod?: number | null,
+    PreferredBackupWindow?: string | null,
+    KmsKeyId?: string | null,
+    DBSnapshotArn?: string | null,
+    Timezone?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    ProcessorFeatures?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    DbiResourceId?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    SnapshotTarget?: string | null,
+    OriginalSnapshotCreateTime?: string | null,
+    SnapshotDatabaseTime?: string | null,
+    DBSystemId?: string | null,
+    MultiTenant?: boolean | null,
+    DedicatedLogVolume?: boolean | null,
+    AdditionalStorageVolumes?: (
+      {
+        VolumeName?: string | null,
+        AllocatedStorage?: number | null,
+        IOPS?: number | null,
+        MaxAllocatedStorage?: number | null,
+        StorageThroughput?: number | null,
+        StorageType?: string | null
+      } | null
+    )[] | null,
+    SnapshotAvailabilityZone?: string | null,
+    FullSnapshotSizeInBytes?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBSnapshotTenantDatabases
+
+`rds.describeDBSnapshotTenantDatabases`
+
+Describes the tenant databases that exist in a DB snapshot. This command only applies to RDS for Oracle DB instances in the multi-tenant configuration. You can use this command to inspect the tenant databases within a snapshot before restoring it.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBSnapshotTenantDatabases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | No | The ID of the DB instance used to create the DB snapshots. This parameter isn't case-sensitive. |
+| `DBSnapshotIdentifier` | `string` | No | The ID of a DB snapshot that contains the tenant databases to describe. This value is stored as a lowercase string. |
+| `SnapshotType` | `string` | No | The type of DB snapshots to be returned. You can specify one of the following values: automated – All DB snapshots that have been automatically taken… |
+| `Filters` | `object[]` | No | A filter that specifies one or more tenant databases to describe. Supported filters: tenant-db-name - Tenant database names. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBSnapshotTenantDatabases request. |
+| `DbiResourceId` | `string` | No | A specific DB resource identifier to describe. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBSnapshotTenantDatabases` | `object[] \| null` | No | A list of DB snapshot tenant databases. |
+
+<AccordionGroup>
+<Accordion title="DBSnapshotTenantDatabases full type">
+
+```text
+(
+  {
+    DBSnapshotIdentifier?: string | null,
+    DBInstanceIdentifier?: string | null,
+    DbiResourceId?: string | null,
+    EngineName?: string | null,
+    SnapshotType?: string | null,
+    TenantDatabaseCreateTime?: string | null,
+    TenantDBName?: string | null,
+    MasterUsername?: string | null,
+    TenantDatabaseResourceId?: string | null,
+    CharacterSetName?: string | null,
+    DBSnapshotTenantDatabaseARN?: string | null,
+    NcharCharacterSetName?: string | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDBSubnetGroups
+
+`rds.describeDBSubnetGroups`
+
+Returns a list of DBSubnetGroup descriptions. If a DBSubnetGroupName is specified, the list will contain only the descriptions of the specified DBSubnetGroup. For an overview of CIDR ranges, go to the Wikipedia Tutorial.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeDBSubnetGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBSubnetGroupName` | `string` | No | The name of the DB subnet group to return details for. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeDBSubnetGroups request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `DBSubnetGroups` | `object[] \| null` | No | A list of DBSubnetGroup instances. |
+
+<AccordionGroup>
+<Accordion title="DBSubnetGroups full type">
+
+```text
+(
+  {
+    DBSubnetGroupName?: string | null,
+    DBSubnetGroupDescription?: string | null,
+    VpcId?: string | null,
+    SubnetGroupStatus?: string | null,
+    Subnets?: (
+      {
+        SubnetIdentifier?: string | null,
+        SubnetAvailabilityZone?: {
+          Name?: string | null
+        } | null,
+        SubnetOutpost?: {
+          Arn?: string | null
+        } | null,
+        SubnetStatus?: string | null
+      } | null
+    )[] | null,
+    DBSubnetGroupArn?: string | null,
+    SupportedNetworkTypes?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEngineDefaultClusterParameters
+
+`rds.describeEngineDefaultClusterParameters`
+
+Returns the default engine and system parameter information for the cluster database engine. For more information on Amazon Aurora, see What is Amazon Aurora? in the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeEngineDefaultClusterParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBParameterGroupFamily` | `string` | Yes | The name of the DB cluster parameter group family to return engine parameter information for. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeEngineDefaultClusterParameters request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EngineDefaults` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EngineDefaults full type">
+
+```text
+{
+  DBParameterGroupFamily?: string | null,
+  Marker?: string | null,
+  Parameters?: (
+    {
+      ParameterName?: string | null,
+      ParameterValue?: string | null,
+      Description?: string | null,
+      Source?: string | null,
+      ApplyType?: string | null,
+      DataType?: string | null,
+      AllowedValues?: string | null,
+      IsModifiable?: boolean | null,
+      MinimumEngineVersion?: string | null,
+      ApplyMethod?: string | null,
+      SupportedEngineModes?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEngineDefaultParameters
+
+`rds.describeEngineDefaultParameters`
+
+Returns the default engine and system parameter information for the specified database engine.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeEngineDefaultParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBParameterGroupFamily` | `string` | Yes | The name of the DB parameter group family. Valid Values: aurora-mysql5.7 aurora-mysql8.0 aurora-postgresql10 aurora-postgresql11 aurora-postgresql12 a… |
+| `Filters` | `object[]` | No | A filter that specifies one or more parameters to describe. The only supported filter is parameter-name. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeEngineDefaultParameters request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EngineDefaults` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="EngineDefaults full type">
+
+```text
+{
+  DBParameterGroupFamily?: string | null,
+  Marker?: string | null,
+  Parameters?: (
+    {
+      ParameterName?: string | null,
+      ParameterValue?: string | null,
+      Description?: string | null,
+      Source?: string | null,
+      ApplyType?: string | null,
+      DataType?: string | null,
+      AllowedValues?: string | null,
+      IsModifiable?: boolean | null,
+      MinimumEngineVersion?: string | null,
+      ApplyMethod?: string | null,
+      SupportedEngineModes?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEventCategories
+
+`rds.describeEventCategories`
+
+Displays a list of categories for all event source types, or, if specified, for a specified source type. You can also see this list in the "Amazon RDS event categories and event messages" section of the Amazon RDS User Guide or the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeEventCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceType` | `string` | No | The type of source that is generating the events. For RDS Proxy events, specify db-proxy. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventCategoriesMapList` | `object[] \| null` | No | A list of EventCategoriesMap data types. |
+
+<AccordionGroup>
+<Accordion title="EventCategoriesMapList full type">
+
+```text
+(
+  {
+    SourceType?: string | null,
+    EventCategories?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEvents
+
+`rds.describeEvents`
+
+Returns events related to DB instances, DB clusters, DB parameter groups, DB security groups, DB snapshots, DB cluster snapshots, and RDS Proxies for the past 14 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceIdentifier` | `string` | No | The identifier of the event source for which events are returned. If not specified, then all sources are included in the response. |
+| `SourceType` | `string` | No | The event source to retrieve events for. If no value is specified, all events are returned. One of: db-instance, db-parameter-group, db-security-group, db-snapshot, db-cluster, db-cluster-snapshot, custom-engine-version, db-proxy, blue-green-deployment, db-shard-group, zero-etl. |
+| `StartTime` | `string \| number \| Date` | No | The beginning of the time interval to retrieve events for, specified in ISO 8601 format. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndTime` | `string \| number \| Date` | No | The end of the time interval for which to retrieve events, specified in ISO 8601 format. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Duration` | `number` | No | The number of minutes to retrieve events for. Default: 60 |
+| `EventCategories` | `string[]` | No | A list of event categories that trigger notifications for a event notification subscription. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeEvents request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous Events request. |
+| `Events` | `object[] \| null` | No | A list of Event instances. |
+
+<AccordionGroup>
+<Accordion title="Events full type">
+
+```text
+(
+  {
+    SourceIdentifier?: string | null,
+    SourceType?: string | null,
+    Message?: string | null,
+    EventCategories?: (string | null)[] | null,
+    Date?: string | null,
+    SourceArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEventSubscriptions
+
+`rds.describeEventSubscriptions`
+
+Lists all the subscription descriptions for a customer account. The description for a subscription includes SubscriptionName, SNSTopicARN, CustomerID, SourceType, SourceID, CreationTime, and Status. If you specify a SubscriptionName, lists the description for that subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeEventSubscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionName` | `string` | No | The name of the RDS event notification subscription you want to describe. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeOrderableDBInstanceOptions request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeOrderableDBInstanceOptions request. |
+| `EventSubscriptionsList` | `object[] \| null` | No | A list of EventSubscriptions data types. |
+
+<AccordionGroup>
+<Accordion title="EventSubscriptionsList full type">
+
+```text
+(
+  {
+    CustomerAwsId?: string | null,
+    CustSubscriptionId?: string | null,
+    SnsTopicArn?: string | null,
+    Status?: string | null,
+    SubscriptionCreationTime?: string | null,
+    SourceType?: string | null,
+    SourceIdsList?: (string | null)[] | null,
+    EventCategoriesList?: (string | null)[] | null,
+    Enabled?: boolean | null,
+    EventSubscriptionArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeExportTasks
+
+`rds.describeExportTasks`
+
+Returns information about a snapshot or cluster export to Amazon S3. This API operation supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeExportTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportTaskIdentifier` | `string` | No | The identifier of the snapshot or cluster export task to be described. |
+| `SourceArn` | `string` | No | The Amazon Resource Name (ARN) of the snapshot or cluster exported to Amazon S3. |
+| `Filters` | `object[]` | No | Filters specify one or more snapshot or cluster exports to describe. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeExportTasks request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified value, a pagination token called a marker is includ… |
+| `SourceType` | `string` | No | The type of source for the export. One of: SNAPSHOT, CLUSTER. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeExportTasks request. |
+| `ExportTasks` | `object[] \| null` | No | Information about an export of a snapshot or cluster to Amazon S3. |
+
+<AccordionGroup>
+<Accordion title="ExportTasks full type">
+
+```text
+(
+  {
+    ExportTaskIdentifier?: string | null,
+    SourceArn?: string | null,
+    ExportOnly?: (string | null)[] | null,
+    SnapshotTime?: string | null,
+    TaskStartTime?: string | null,
+    TaskEndTime?: string | null,
+    S3Bucket?: string | null,
+    S3Prefix?: string | null,
+    IamRoleArn?: string | null,
+    KmsKeyId?: string | null,
+    Status?: string | null,
+    PercentProgress?: number | null,
+    TotalExtractedDataInGB?: number | null,
+    FailureCause?: string | null,
+    WarningMessage?: string | null,
+    SourceType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeGlobalClusters
+
+`rds.describeGlobalClusters`
+
+Returns information about Aurora global database clusters. This API supports pagination. For more information on Amazon Aurora, see What is Amazon Aurora? in the Amazon Aurora User Guide . This action only applies to Aurora DB clusters.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeGlobalClusters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalClusterIdentifier` | `string` | No | The user-supplied DB cluster identifier. If this parameter is specified, information from only the specific DB cluster is returned. |
+| `Filters` | `object[]` | No | A filter that specifies one or more global database clusters to describe. This parameter is case-sensitive. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeGlobalClusters request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeGlobalClusters request. |
+| `GlobalClusters` | `object[] \| null` | No | The list of global clusters returned by this request. |
+
+<AccordionGroup>
+<Accordion title="GlobalClusters full type">
+
+```text
+(
+  {
+    GlobalClusterIdentifier?: string | null,
+    GlobalClusterResourceId?: string | null,
+    GlobalClusterArn?: string | null,
+    Status?: string | null,
+    Engine?: string | null,
+    EngineVersion?: string | null,
+    EngineLifecycleSupport?: string | null,
+    DatabaseName?: string | null,
+    StorageEncrypted?: boolean | null,
+    StorageEncryptionType?: string | null,
+    DeletionProtection?: boolean | null,
+    GlobalClusterMembers?: (
+      {
+        DBClusterArn?: string | null,
+        Readers?: (string | null)[] | null,
+        IsWriter?: boolean | null,
+        GlobalWriteForwardingStatus?: string | null,
+        SynchronizationStatus?: string | null
+      } | null
+    )[] | null,
+    Endpoint?: string | null,
+    FailoverState?: {
+      Status?: string | null,
+      FromDbClusterArn?: string | null,
+      ToDbClusterArn?: string | null,
+      IsDataLossAllowed?: boolean | null
+    } | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeIntegrations
+
+`rds.describeIntegrations`
+
+Describe one or more zero-ETL integrations with Amazon Redshift.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IntegrationIdentifier` | `string` | No | The unique identifier of the integration. |
+| `Filters` | `object[]` | No | A filter that specifies one or more resources to return. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeIntegrations request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DescribeIntegrations request. |
+| `Integrations` | `object[] \| null` | No | A list of integrations. |
+
+<AccordionGroup>
+<Accordion title="Integrations full type">
+
+```text
+(
+  {
+    SourceArn?: string | null,
+    TargetArn?: string | null,
+    IntegrationName?: string | null,
+    IntegrationArn?: string | null,
+    KMSKeyId?: string | null,
+    AdditionalEncryptionContext?: Record<string, string | null> | null,
+    Status?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    DataFilter?: string | null,
+    Description?: string | null,
+    CreateTime?: string | null,
+    Errors?: (
+      {
+        ErrorCode?: string | null,
+        ErrorMessage?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOptionGroupOptions
+
+`rds.describeOptionGroupOptions`
+
+Describes all available options for the specified engine.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeOptionGroupOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EngineName` | `string` | Yes | The name of the engine to describe options for. Valid Values: db2-ae db2-ce db2-se mariadb mysql oracle-ee oracle-ee-cdb oracle-se2 oracle-se2-cdb pos… |
+| `MajorEngineVersion` | `string` | No | If specified, filters the results to include only options for the specified major engine version. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OptionGroupOptions` | `object[] \| null` | No | — |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="OptionGroupOptions full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Description?: string | null,
+    EngineName?: string | null,
+    MajorEngineVersion?: string | null,
+    MinimumRequiredMinorEngineVersion?: string | null,
+    PortRequired?: boolean | null,
+    DefaultPort?: number | null,
+    OptionsDependedOn?: (string | null)[] | null,
+    OptionsConflictsWith?: (string | null)[] | null,
+    Persistent?: boolean | null,
+    Permanent?: boolean | null,
+    RequiresAutoMinorEngineVersionUpgrade?: boolean | null,
+    VpcOnly?: boolean | null,
+    SupportsOptionVersionDowngrade?: boolean | null,
+    OptionGroupOptionSettings?: (
+      {
+        SettingName?: string | null,
+        SettingDescription?: string | null,
+        DefaultValue?: string | null,
+        ApplyType?: string | null,
+        AllowedValues?: string | null,
+        IsModifiable?: boolean | null,
+        IsRequired?: boolean | null,
+        MinimumEngineVersionPerAllowedValue?: (
+          {
+            AllowedValue?: string | null,
+            MinimumEngineVersion?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    OptionGroupOptionVersions?: (
+      {
+        Version?: string | null,
+        IsDefault?: boolean | null
+      } | null
+    )[] | null,
+    CopyableCrossAccount?: boolean | null,
+    CopyableCrossRegion?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOptionGroups
+
+`rds.describeOptionGroups`
+
+Describes the available option groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeOptionGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OptionGroupName` | `string` | No | The name of the option group to describe. Can't be supplied together with EngineName or MajorEngineVersion. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeOptionGroups request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `EngineName` | `string` | No | A filter to only include option groups associated with this database engine. |
+| `MajorEngineVersion` | `string` | No | Filters the list of option groups to only include groups associated with a specific database engine version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OptionGroupsList` | `object[] \| null` | No | List of option groups. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+
+<AccordionGroup>
+<Accordion title="OptionGroupsList full type">
+
+```text
+(
+  {
+    OptionGroupName?: string | null,
+    OptionGroupDescription?: string | null,
+    EngineName?: string | null,
+    MajorEngineVersion?: string | null,
+    Options?: (
+      {
+        OptionName?: string | null,
+        OptionDescription?: string | null,
+        Persistent?: boolean | null,
+        Permanent?: boolean | null,
+        Port?: number | null,
+        OptionVersion?: string | null,
+        OptionSettings?: (
+          {
+            Name?: string | null,
+            Value?: string | null,
+            DefaultValue?: string | null,
+            Description?: string | null,
+            ApplyType?: string | null,
+            DataType?: string | null,
+            AllowedValues?: string | null,
+            IsModifiable?: boolean | null,
+            IsCollection?: boolean | null
+          } | null
+        )[] | null,
+        DBSecurityGroupMemberships?: (
+          {
+            DBSecurityGroupName?: string | null,
+            Status?: string | null
+          } | null
+        )[] | null,
+        VpcSecurityGroupMemberships?: (
+          {
+            VpcSecurityGroupId?: string | null,
+            Status?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    AllowsVpcAndNonVpcInstanceMemberships?: boolean | null,
+    VpcId?: string | null,
+    OptionGroupArn?: string | null,
+    SourceOptionGroup?: string | null,
+    SourceAccountId?: string | null,
+    CopyTimestamp?: string | null,
+    SourceRegion?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOrderableDBInstanceOptions
+
+`rds.describeOrderableDBInstanceOptions`
+
+Describes the orderable DB instance options for a specified DB engine.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeOrderableDBInstanceOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Engine` | `string` | Yes | The name of the database engine to describe DB instance options for. |
+| `EngineVersion` | `string` | No | A filter to include only the available options for the specified engine version. |
+| `DBInstanceClass` | `string` | No | A filter to include only the available options for the specified DB instance class. |
+| `LicenseModel` | `string` | No | A filter to include only the available options for the specified license model. RDS Custom supports only the BYOL licensing model. |
+| `AvailabilityZoneGroup` | `string` | No | The Availability Zone group associated with a Local Zone. Specify this parameter to retrieve available options for the Local Zones in the group. |
+| `Vpc` | `boolean` | No | Specifies whether to show only VPC or non-VPC offerings. RDS Custom supports only VPC offerings. RDS Custom supports only VPC offerings. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeOrderableDBInstanceOptions request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrderableDBInstanceOptions` | `object[] \| null` | No | An OrderableDBInstanceOption structure containing information about orderable options for the DB instance. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous OrderableDBInstanceOptions request. |
+
+<AccordionGroup>
+<Accordion title="OrderableDBInstanceOptions full type">
+
+```text
+(
+  {
+    Engine?: string | null,
+    EngineVersion?: string | null,
+    DBInstanceClass?: string | null,
+    LicenseModel?: string | null,
+    AvailabilityZoneGroup?: string | null,
+    AvailabilityZones?: (
+      {
+        Name?: string | null
+      } | null
+    )[] | null,
+    MultiAZCapable?: boolean | null,
+    ReadReplicaCapable?: boolean | null,
+    Vpc?: boolean | null,
+    SupportsStorageEncryption?: boolean | null,
+    StorageType?: string | null,
+    SupportsIops?: boolean | null,
+    SupportsStorageThroughput?: boolean | null,
+    SupportsEnhancedMonitoring?: boolean | null,
+    SupportsIAMDatabaseAuthentication?: boolean | null,
+    SupportsPerformanceInsights?: boolean | null,
+    MinStorageSize?: number | null,
+    MaxStorageSize?: number | null,
+    MinIopsPerDbInstance?: number | null,
+    MaxIopsPerDbInstance?: number | null,
+    MinIopsPerGib?: number | null,
+    MaxIopsPerGib?: number | null,
+    MinStorageThroughputPerDbInstance?: number | null,
+    MaxStorageThroughputPerDbInstance?: number | null,
+    MinStorageThroughputPerIops?: number | null,
+    MaxStorageThroughputPerIops?: number | null,
+    AvailableProcessorFeatures?: (
+      {
+        Name?: string | null,
+        DefaultValue?: string | null,
+        AllowedValues?: string | null
+      } | null
+    )[] | null,
+    SupportedEngineModes?: (string | null)[] | null,
+    SupportsStorageAutoscaling?: boolean | null,
+    SupportsKerberosAuthentication?: boolean | null,
+    OutpostCapable?: boolean | null,
+    SupportedActivityStreamModes?: (string | null)[] | null,
+    SupportsGlobalDatabases?: boolean | null,
+    SupportedNetworkTypes?: (string | null)[] | null,
+    SupportsClusters?: boolean | null,
+    SupportsDedicatedLogVolume?: boolean | null,
+    SupportsAdditionalStorageVolumes?: boolean | null,
+    SupportsHttpEndpoint?: boolean | null,
+    AvailableAdditionalStorageVolumesOptions?: (
+      {
+        SupportsStorageAutoscaling?: boolean | null,
+        SupportsStorageThroughput?: boolean | null,
+        SupportsIops?: boolean | null,
+        StorageType?: string | null,
+        MinStorageSize?: number | null,
+        MaxStorageSize?: number | null,
+        MinIops?: number | null,
+        MaxIops?: number | null,
+        MinIopsPerGib?: number | null,
+        MaxIopsPerGib?: number | null,
+        MinStorageThroughput?: number | null,
+        MaxStorageThroughput?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePendingMaintenanceActions
+
+`rds.describePendingMaintenanceActions`
+
+Returns a list of resources (for example, DB instances) that have at least one pending maintenance action. This API follows an eventual consistency model. This means that the result of the DescribePendingMaintenanceActions command might not be immediately visible to all subsequent RDS commands.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describePendingMaintenanceActions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceIdentifier` | `string` | No | The ARN of a resource to return pending maintenance actions for. |
+| `Filters` | `object[]` | No | A filter that specifies one or more resources to return pending maintenance actions for. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribePendingMaintenanceActions request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PendingMaintenanceActions` | `object[] \| null` | No | A list of the pending maintenance actions for the resource. |
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribePendingMaintenanceActions request. |
+
+<AccordionGroup>
+<Accordion title="PendingMaintenanceActions full type">
+
+```text
+(
+  {
+    ResourceIdentifier?: string | null,
+    PendingMaintenanceActionDetails?: (
+      {
+        Action?: string | null,
+        AutoAppliedAfterDate?: string | null,
+        ForcedApplyDate?: string | null,
+        OptInStatus?: string | null,
+        CurrentApplyDate?: string | null,
+        Description?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedDBInstances
+
+`rds.describeReservedDBInstances`
+
+Returns information about reserved DB instances for this account, or about a specified reserved DB instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeReservedDBInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedDBInstanceId` | `string` | No | The reserved DB instance identifier filter value. Specify this parameter to show only the reservation that matches the specified reservation ID. |
+| `ReservedDBInstancesOfferingId` | `string` | No | The offering identifier filter value. Specify this parameter to show only purchased reservations matching the specified offering identifier. |
+| `DBInstanceClass` | `string` | No | The DB instance class filter value. Specify this parameter to show only those reservations matching the specified DB instances class. |
+| `Duration` | `string` | No | The duration filter value, specified in years or seconds. Specify this parameter to show only reservations for this duration. |
+| `ProductDescription` | `string` | No | The product description filter value. Specify this parameter to show only those reservations matching the specified product description. |
+| `OfferingType` | `string` | No | The offering type filter value. Specify this parameter to show only the available offerings matching the specified offering type. |
+| `MultiAZ` | `boolean` | No | Specifies whether to show only those reservations that support Multi-AZ. |
+| `LeaseId` | `string` | No | The lease identifier filter value. Specify this parameter to show only the reservation that matches the specified lease ID. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more than the MaxRecords value is available, a pagination token called a marker is includ… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `ReservedDBInstances` | `object[] \| null` | No | A list of reserved DB instances. |
+
+<AccordionGroup>
+<Accordion title="ReservedDBInstances full type">
+
+```text
+(
+  {
+    ReservedDBInstanceId?: string | null,
+    ReservedDBInstancesOfferingId?: string | null,
+    DBInstanceClass?: string | null,
+    StartTime?: string | null,
+    Duration?: number | null,
+    FixedPrice?: number | null,
+    UsagePrice?: number | null,
+    CurrencyCode?: string | null,
+    DBInstanceCount?: number | null,
+    ProductDescription?: string | null,
+    OfferingType?: string | null,
+    MultiAZ?: boolean | null,
+    State?: string | null,
+    RecurringCharges?: (
+      {
+        RecurringChargeAmount?: number | null,
+        RecurringChargeFrequency?: string | null
+      } | null
+    )[] | null,
+    ReservedDBInstanceArn?: string | null,
+    LeaseId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeReservedDBInstancesOfferings
+
+`rds.describeReservedDBInstancesOfferings`
+
+Lists available reserved DB instance offerings.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeReservedDBInstancesOfferings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReservedDBInstancesOfferingId` | `string` | No | The offering identifier filter value. Specify this parameter to show only the available offering that matches the specified reservation identifier. |
+| `DBInstanceClass` | `string` | No | The DB instance class filter value. Specify this parameter to show only the available offerings matching the specified DB instance class. |
+| `Duration` | `string` | No | Duration filter value, specified in years or seconds. Specify this parameter to show only reservations for this duration. |
+| `ProductDescription` | `string` | No | Product description filter value. Specify this parameter to show only the available offerings that contain the specified product description. |
+| `OfferingType` | `string` | No | The offering type filter value. Specify this parameter to show only the available offerings matching the specified offering type. |
+| `MultiAZ` | `boolean` | No | Specifies whether to show only those reservations that support Multi-AZ. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more than the MaxRecords value is available, a pagination token called a marker is includ… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `ReservedDBInstancesOfferings` | `object[] \| null` | No | A list of reserved DB instance offerings. |
+
+<AccordionGroup>
+<Accordion title="ReservedDBInstancesOfferings full type">
+
+```text
+(
+  {
+    ReservedDBInstancesOfferingId?: string | null,
+    DBInstanceClass?: string | null,
+    Duration?: number | null,
+    FixedPrice?: number | null,
+    UsagePrice?: number | null,
+    CurrencyCode?: string | null,
+    ProductDescription?: string | null,
+    OfferingType?: string | null,
+    MultiAZ?: boolean | null,
+    RecurringCharges?: (
+      {
+        RecurringChargeAmount?: number | null,
+        RecurringChargeFrequency?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeServerlessV2PlatformVersions
+
+`rds.describeServerlessV2PlatformVersions`
+
+Describes the properties of specific platform versions for Aurora Serverless v2.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeServerlessV2PlatformVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServerlessV2PlatformVersion` | `string` | No | A specific platform version to return details for. Example: 3 |
+| `Engine` | `string` | No | The database engine to return platform version details for. Valid Values: aurora-mysql aurora-postgresql |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `DefaultOnly` | `boolean` | No | Specifies whether to return only the default platform versions for each engine. The default platform version is the version used for new DB clusters. |
+| `IncludeAll` | `boolean` | No | Specifies whether to also include platform versions which are no longer in use. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more than the MaxRecords value is available, a pagination token called a marker is includ… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `ServerlessV2PlatformVersions` | `object[] \| null` | No | A list of ServerlessV2PlatformVersionInfo elements. |
+
+<AccordionGroup>
+<Accordion title="ServerlessV2PlatformVersions full type">
+
+```text
+(
+  {
+    ServerlessV2PlatformVersion?: string | null,
+    ServerlessV2PlatformVersionDescription?: string | null,
+    Engine?: string | null,
+    ServerlessV2FeaturesSupport?: {
+      MinCapacity?: number | null,
+      MaxCapacity?: number | null
+    } | null,
+    Status?: string | null,
+    IsDefault?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeSourceRegions
+
+`rds.describeSourceRegions`
+
+Returns a list of the source Amazon Web Services Regions where the current Amazon Web Services Region can create a read replica, copy a DB snapshot from, or replicate automated backups from.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeSourceRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RegionName` | `string` | No | The source Amazon Web Services Region name. For example, us-east-1. Constraints: Must specify a valid Amazon Web Services Region name. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeSourceRegions request. |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous request. If this parameter is specified, the response includes only records beyond the marker, up… |
+| `SourceRegions` | `object[] \| null` | No | A list of SourceRegion instances that contains each source Amazon Web Services Region that the current Amazon Web Services Region can get a read repli… |
+
+<AccordionGroup>
+<Accordion title="SourceRegions full type">
+
+```text
+(
+  {
+    RegionName?: string | null,
+    Endpoint?: string | null,
+    Status?: string | null,
+    SupportsDBInstanceAutomatedBackupsReplication?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeTenantDatabases
+
+`rds.describeTenantDatabases`
+
+Describes the tenant databases in a DB instance that uses the multi-tenant configuration. Only RDS for Oracle CDB instances are supported.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeTenantDatabases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | No | The user-supplied DB instance identifier, which must match the identifier of an existing instance owned by the Amazon Web Services account. |
+| `TenantDBName` | `string` | No | The user-supplied tenant database name, which must match the name of an existing tenant database on the specified DB instance owned by your Amazon Web… |
+| `Filters` | `object[]` | No | A filter that specifies one or more database tenants to describe. Supported filters: tenant-db-name - Tenant database names. |
+| `Marker` | `string` | No | An optional pagination token provided by a previous DescribeTenantDatabases request. |
+| `MaxRecords` | `number` | No | The maximum number of records to include in the response. If more records exist than the specified MaxRecords value, a pagination token called a marke… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Marker` | `string \| null` | No | An optional pagination token provided by a previous DescribeTenantDatabases request. |
+| `TenantDatabases` | `object[] \| null` | No | An array of the tenant databases requested by the DescribeTenantDatabases operation. |
+
+<AccordionGroup>
+<Accordion title="TenantDatabases full type">
+
+```text
+(
+  {
+    TenantDatabaseCreateTime?: string | null,
+    DBInstanceIdentifier?: string | null,
+    TenantDBName?: string | null,
+    Status?: string | null,
+    MasterUsername?: string | null,
+    DbiResourceId?: string | null,
+    TenantDatabaseResourceId?: string | null,
+    TenantDatabaseARN?: string | null,
+    CharacterSetName?: string | null,
+    NcharCharacterSetName?: string | null,
+    DeletionProtection?: boolean | null,
+    PendingModifiedValues?: {
+      MasterUserPassword?: string | null,
+      TenantDBName?: string | null
+    } | null,
+    MasterUserSecret?: {
+      SecretArn?: string | null,
+      SecretStatus?: string | null,
+      KmsKeyId?: string | null
+    } | null,
+    TagList?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeValidDBInstanceModifications
+
+`rds.describeValidDBInstanceModifications`
+
+You can call DescribeValidDBInstanceModifications to learn what modifications you can make to your DB instance. You can use this information when you call ModifyDBInstance. This command doesn't apply to RDS Custom.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.describeValidDBInstanceModifications({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The customer identifier or the ARN of your DB instance. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ValidDBInstanceModificationsMessage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ValidDBInstanceModificationsMessage full type">
+
+```text
+{
+  Storage?: (
+    {
+      StorageType?: string | null,
+      StorageSize?: (
+        {
+          From?: number | null,
+          To?: number | null,
+          Step?: number | null
+        } | null
+      )[] | null,
+      ProvisionedIops?: (
+        {
+          From?: number | null,
+          To?: number | null,
+          Step?: number | null
+        } | null
+      )[] | null,
+      IopsToStorageRatio?: (
+        {
+          From?: number | null,
+          To?: number | null
+        } | null
+      )[] | null,
+      ProvisionedStorageThroughput?: (
+        {
+          From?: number | null,
+          To?: number | null,
+          Step?: number | null
+        } | null
+      )[] | null,
+      StorageThroughputToIopsRatio?: (
+        {
+          From?: number | null,
+          To?: number | null
+        } | null
+      )[] | null,
+      SupportsStorageAutoscaling?: boolean | null
+    } | null
+  )[] | null,
+  ValidProcessorFeatures?: (
+    {
+      Name?: string | null,
+      DefaultValue?: string | null,
+      AllowedValues?: string | null
+    } | null
+  )[] | null,
+  SupportsDedicatedLogVolume?: boolean | null,
+  AdditionalStorage?: {
+    SupportsAdditionalStorageVolumes?: boolean | null,
+    Volumes?: (
+      {
+        VolumeName?: string | null,
+        Storage?: (
+          {
+            StorageType?: string | null,
+            StorageSize?: (
+              {
+                From?: number | null,
+                To?: number | null,
+                Step?: number | null
+              } | null
+            )[] | null,
+            ProvisionedIops?: (
+              {
+                From?: number | null,
+                To?: number | null,
+                Step?: number | null
+              } | null
+            )[] | null,
+            IopsToStorageRatio?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            ProvisionedStorageThroughput?: (
+              {
+                From?: number | null,
+                To?: number | null,
+                Step?: number | null
+              } | null
+            )[] | null,
+            StorageThroughputToIopsRatio?: (
+              {
+                From?: number | null,
+                To?: number | null
+              } | null
+            )[] | null,
+            SupportsStorageAutoscaling?: boolean | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableHttpEndpoint
+
+`rds.disableHttpEndpoint`
+
+Disables the HTTP endpoint for the specified DB cluster. Disabling this endpoint disables RDS Data API. For more information, see Using RDS Data API in the Amazon Aurora User Guide . This operation applies only to Aurora Serverless v2 and provisioned DB clusters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.disableHttpEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DB cluster. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string \| null` | No | The ARN of the DB cluster. |
+| `HttpEndpointEnabled` | `boolean \| null` | No | Indicates whether the HTTP endpoint is enabled or disabled for the DB cluster. |
+
+
+
+---
+
+## downloadDBLogFilePortion
+
+`rds.downloadDBLogFilePortion`
+
+Downloads all or a portion of the specified log file, up to 1 MB in size. This command doesn't apply to RDS Custom. This operation uses resources on database instances. Because of this, we recommend publishing database logs to CloudWatch and then using the GetLogEvents operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.downloadDBLogFilePortion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBInstanceIdentifier` | `string` | Yes | The customer-assigned name of the DB instance that contains the log files you want to list. |
+| `LogFileName` | `string` | Yes | The name of the log file to be downloaded. |
+| `Marker` | `string` | No | The pagination token provided in the previous request or "0". If the Marker parameter is specified the response includes only records beyond the marke… |
+| `NumberOfLines` | `number` | No | The number of lines to download. If the number of lines specified results in a file over 1 MB in size, the file is truncated at 1 MB in size. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LogFileData` | `string \| null` | No | Entries from the specified log file. |
+| `Marker` | `string \| null` | No | A pagination token that can be used in a later DownloadDBLogFilePortion request. |
+| `AdditionalDataPending` | `boolean \| null` | No | A Boolean value that, if true, indicates there is more data to be downloaded. |
+
+
+
+---
+
+## enableHttpEndpoint
+
+`rds.enableHttpEndpoint`
+
+Enables the HTTP endpoint for the DB cluster. By default, the HTTP endpoint isn't enabled. When enabled, this endpoint provides a connectionless web service API (RDS Data API) for running SQL queries on the Aurora DB cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.enableHttpEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the DB cluster. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string \| null` | No | The ARN of the DB cluster. |
+| `HttpEndpointEnabled` | `boolean \| null` | No | Indicates whether the HTTP endpoint is enabled or disabled for the DB cluster. |
+
+
+
+---
+
+## failoverDBCluster
+
+`rds.failoverDBCluster`
+
+Forces a failover for a DB cluster. For an Aurora DB cluster, failover for a DB cluster promotes one of the Aurora Replicas (read-only instances) in the DB cluster to be the primary DB instance (the cluster writer).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.failoverDBCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | Yes | The identifier of the DB cluster to force a failover for. This parameter isn't case-sensitive. |
+| `TargetDBInstanceIdentifier` | `string` | No | The name of the DB instance to promote to the primary DB instance. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCluster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DBCluster full type">
+
+```text
+{
+  AllocatedStorage?: number | null,
+  AvailabilityZones?: (string | null)[] | null,
+  BackupRetentionPeriod?: number | null,
+  CharacterSetName?: string | null,
+  DatabaseName?: string | null,
+  DBClusterIdentifier?: string | null,
+  DBClusterParameterGroup?: string | null,
+  DBSubnetGroup?: string | null,
+  Status?: string | null,
+  PercentProgress?: string | null,
+  EarliestRestorableTime?: string | null,
+  Endpoint?: string | null,
+  ReaderEndpoint?: string | null,
+  CustomEndpoints?: (string | null)[] | null,
+  MultiAZ?: boolean | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  LatestRestorableTime?: string | null,
+  Port?: number | null,
+  MasterUsername?: string | null,
+  DBClusterOptionGroupMemberships?: (
+    {
+      DBClusterOptionGroupName?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  PreferredBackupWindow?: string | null,
+  PreferredMaintenanceWindow?: string | null,
+  UpgradeRolloutOrder?: string | null,
+  ReplicationSourceIdentifier?: string | null,
+  ReadReplicaIdentifiers?: (string | null)[] | null,
+  StatusInfos?: (
+    {
+      StatusType?: string | null,
+      Normal?: boolean | null,
+      Status?: string | null,
+      Message?: string | null
+    } | null
+  )[] | null,
+  DBClusterMembers?: (
+    {
+      DBInstanceIdentifier?: string | null,
+      IsClusterWriter?: boolean | null,
+      DBClusterParameterGroupStatus?: string | null,
+      PromotionTier?: number | null
+    } | null
+  )[] | null,
+  VpcSecurityGroups?: (
+    {
+      VpcSecurityGroupId?: string | null,
+      Status?: string | null
+    } | null
+  )[] | null,
+  HostedZoneId?: string | null,
+  StorageEncrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  KmsKeyId?: string | null,
+  DbClusterResourceId?: string | null,
+  DBClusterArn?: string | null,
+  AssociatedRoles?: (
+    {
+      RoleArn?: string | null,
+      Status?: string | null,
+      FeatureName?: string | null
+    } | null
+  )[] | null,
+  IAMDatabaseAuthenticationEnabled?: boolean | null,
+  CloneGroupId?: string | null,
+  ClusterCreateTime?: string | null,
+  EarliestBacktrackTime?: string | null,
+  BacktrackWindow?: number | null,
+  BacktrackConsumedChangeRecords?: number | null,
+  EnabledCloudwatchLogsExports?: (string | null)[] | null,
+  Capacity?: number | null,
+  PendingModifiedValues?: {
+    PendingCloudwatchLogsExports?: {
+      LogTypesToEnable?: (string | null)[] | null,
+      LogTypesToDisable?: (string | null)[] | null
+    } | null,
+    DBClusterIdentifier?: string | null,
+    MasterUserPassword?: string | null,
+    IAMDatabaseAuthenticationEnabled?: boolean | null,
+    EngineVersion?: string | null,
+    BackupRetentionPeriod?: number | null,
+    StorageType?: string | null,
+    AllocatedStorage?: number | null,
+    RdsCustomClusterConfiguration?: {
+      InterconnectSubnetId?: string | null,
+      TransitGatewayMulticastDomainId?: string | null,
+      ReplicaMode?: string | null
+    } | null,
+    Iops?: number | null,
+    CertificateDetails?: {
+      CAIdentifier?: string | null,
+      ValidTill?: string | null
+    } | null,
+    VPCNetworkingEnabled?: boolean | null,
+    InternetAccessGatewayEnabled?: boolean | null
+  } | null,
+  EngineMode?: string | null,
+  ScalingConfigurationInfo?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    AutoPause?: boolean | null,
+    SecondsUntilAutoPause?: number | null,
+    TimeoutAction?: string | null,
+    SecondsBeforeTimeout?: number | null
+  } | null,
+  RdsCustomClusterConfiguration?: {
+    InterconnectSubnetId?: string | null,
+    TransitGatewayMulticastDomainId?: string | null,
+    ReplicaMode?: string | null
+  } | null,
+  DBClusterInstanceClass?: string | null,
+  StorageType?: string | null,
+  Iops?: number | null,
+  StorageThroughput?: number | null,
+  IOOptimizedNextAllowedModificationTime?: string | null,
+  PubliclyAccessible?: boolean | null,
+  AutoMinorVersionUpgrade?: boolean | null,
+  DeletionProtection?: boolean | null,
+  HttpEndpointEnabled?: boolean | null,
+  ActivityStreamMode?: string | null,
+  ActivityStreamStatus?: string | null,
+  ActivityStreamKmsKeyId?: string | null,
+  ActivityStreamKinesisStreamName?: string | null,
+  CopyTagsToSnapshot?: boolean | null,
+  CrossAccountClone?: boolean | null,
+  DomainMemberships?: (
+    {
+      Domain?: string | null,
+      Status?: string | null,
+      FQDN?: string | null,
+      IAMRoleName?: string | null,
+      OU?: string | null,
+      AuthSecretArn?: string | null,
+      DnsIps?: (string | null)[] | null
+    } | null
+  )[] | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  GlobalClusterIdentifier?: string | null,
+  GlobalWriteForwardingStatus?: string | null,
+  GlobalWriteForwardingRequested?: boolean | null,
+  NetworkType?: string | null,
+  AutomaticRestartTime?: string | null,
+  ServerlessV2ScalingConfiguration?: {
+    MinCapacity?: number | null,
+    MaxCapacity?: number | null,
+    SecondsUntilAutoPause?: number | null
+  } | null,
+  ServerlessV2PlatformVersion?: string | null,
+  MonitoringInterval?: number | null,
+  MonitoringRoleArn?: string | null,
+  DatabaseInsightsMode?: string | null,
+  PerformanceInsightsEnabled?: boolean | null,
+  PerformanceInsightsKMSKeyId?: string | null,
+  PerformanceInsightsRetentionPeriod?: number | null,
+  DBSystemId?: string | null,
+  MasterUserSecret?: {
+    SecretArn?: string | null,
+    SecretStatus?: string | null,
+    KmsKeyId?: string | null
+  } | null,
+  LocalWriteForwardingStatus?: string | null,
+  AwsBackupRecoveryPointArn?: string | null,
+  LimitlessDatabase?: {
+    Status?: string | null,
+    MinRequiredACU?: number | null
+  } | null,
+  ClusterScalabilityType?: string | null,
+  CertificateDetails?: {
+    CAIdentifier?: string | null,
+    ValidTill?: string | null
+  } | null,
+  EngineLifecycleSupport?: string | null,
+  VPCNetworkingEnabled?: boolean | null,
+  InternetAccessGatewayEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## failoverGlobalCluster
+
+`rds.failoverGlobalCluster`
+
+Promotes the specified secondary DB cluster to be the primary DB cluster in the global database cluster to fail over or switch over a global database.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.rds.failoverGlobalCluster({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalClusterIdentifier` | `string` | Yes | The identifier of the global database cluster (Aurora global database) this operation should apply to. |
+| `TargetDbClusterIdentifier` | `string` | Yes | The identifier of the secondary Aurora DB cluster that you want to promote to the primary for the global database cluster. |
+| `AllowDataLoss` | `boolean` | No | Specifies whether to allow data loss for this global database cluster operation. Allowing data loss triggers a global failover operation. |
+| `Switchover` | `boolean` | No | Specifies whether to switch over this global database cluster. Constraints: Can't be specified together with the AllowDataLoss parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GlobalCluster` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="GlobalCluster full type">
+
+```text
+{
+  GlobalClusterIdentifier?: string | null,
+  GlobalClusterResourceId?: string | null,
+  GlobalClusterArn?: string | null,
+  Status?: string | null,
+  Engine?: string | null,
+  EngineVersion?: string | null,
+  EngineLifecycleSupport?: string | null,
+  DatabaseName?: string | null,
+  StorageEncrypted?: boolean | null,
+  StorageEncryptionType?: string | null,
+  DeletionProtection?: boolean | null,
+  GlobalClusterMembers?: (
+    {
+      DBClusterArn?: string | null,
+      Readers?: (string | null)[] | null,
+      IsWriter?: boolean | null,
+      GlobalWriteForwardingStatus?: string | null,
+      SynchronizationStatus?: string | null
+    } | null
+  )[] | null,
+  Endpoint?: string | null,
+  FailoverState?: {
+    Status?: string | null,
+    FromDbClusterArn?: string | null,
+    ToDbClusterArn?: string | null,
+    IsDataLossAllowed?: boolean | null
+  } | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`rds.listTagsForResource`
+
+Lists all tags on an Amazon RDS resource. For an overview on tagging an Amazon RDS resource, see Tagging Amazon RDS Resources in the Amazon RDS User Guide or Tagging Amazon Aurora and Amazon RDS Resources in the Amazon Aurora User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.rds.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceName` | `string` | Yes | The Amazon RDS resource with tags to be listed. This value is an Amazon Resource Name (ARN). |
+| `Filters` | `object[]` | No | This parameter isn't currently supported. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Name: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TagList` | `object[] \| null` | No | List of tags returned by the ListTagsForResource operation. |
+
+<AccordionGroup>
+<Accordion title="TagList full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyActivityStream
+
+`rds.modifyActivityStream`
+
+Changes the audit policy state of a database activity stream to either locked (default) or unlocked. A locked policy is read-only, whereas an unlocked policy is read/write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.modifyActivityStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | No | The Amazon Resource Name (ARN) of the RDS for Oracle or Microsoft SQL Server DB instance. |
+| `AuditPolicyState` | `string` | No | The audit policy state. When a policy is unlocked, it is read/write. When it is locked, it is read-only. One of: locked, unlocked. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KmsKeyId` | `string \| null` | No | The Amazon Web Services KMS key identifier for encryption of messages in the database activity stream. |
+| `KinesisStreamName` | `string \| null` | No | The name of the Amazon Kinesis data stream to be used for the database activity stream. |
+| `Status` | `string \| null` | No | The status of the modification to the database activity stream. One of: stopped, starting, started, stopping. |
+| `Mode` | `string \| null` | No | The mode of the database activity stream. One of: sync, async. |
+| `EngineNativeAuditFieldsIncluded` | `boolean \| null` | No | Indicates whether engine-native audit fields are included in the database activity stream. |
+| `PolicyStatus` | `string \| null` | No | The status of the modification to the policy state of the database activity stream. One of: locked, unlocked, locking-policy, unlocking-policy. |
+
+
+
+---
+
+## modifyCertificates
+
+`rds.modifyCertificates`
+
+Override the system-default Secure Sockets Layer/Transport Layer Security (SSL/TLS) certificate for Amazon RDS for new DB instances, or remove the override.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.modifyCertificates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CertificateIdentifier` | `string` | No | The new default certificate identifier to override the current one with. |
+| `RemoveCustomerOverride` | `boolean` | No | Specifies whether to remove the override for the default certificate. If the override is removed, the default certificate is the system default. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Certificate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Certificate full type">
+
+```text
+{
+  CertificateIdentifier?: string | null,
+  CertificateType?: string | null,
+  Thumbprint?: string | null,
+  ValidFrom?: string | null,
+  ValidTill?: string | null,
+  CertificateArn?: string | null,
+  CustomerOverride?: boolean | null,
+  CustomerOverrideValidTill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyCurrentDBClusterCapacity
+
+`rds.modifyCurrentDBClusterCapacity`
+
+Set the capacity of an Aurora Serverless v1 DB cluster to a specific value. Aurora Serverless v1 scales seamlessly based on the workload on the DB cluster. In some cases, the capacity might not scale fast enough to meet a sudden change in workload, such as a large number of new transactions.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.modifyCurrentDBClusterCapacity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string` | Yes | The DB cluster identifier for the cluster being modified. This parameter isn't case-sensitive. |
+| `Capacity` | `number` | No | The DB cluster capacity. When you change the capacity of a paused Aurora Serverless v1 DB cluster, it automatically resumes. |
+| `SecondsBeforeTimeout` | `number` | No | The amount of time, in seconds, that Aurora Serverless v1 tries to find a scaling point to perform seamless scaling before enforcing the timeout actio… |
+| `TimeoutAction` | `string` | No | The action to take when the timeout is reached, either ForceApplyCapacityChange or RollbackCapacityChange. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBClusterIdentifier` | `string \| null` | No | A user-supplied DB cluster identifier. This identifier is the unique key that identifies a DB cluster. |
+| `PendingCapacity` | `number \| null` | No | A value that specifies the capacity that the DB cluster scales to next. |
+| `CurrentCapacity` | `number \| null` | No | The current capacity of the DB cluster. |
+| `SecondsBeforeTimeout` | `number \| null` | No | The number of seconds before a call to ModifyCurrentDBClusterCapacity times out. |
+| `TimeoutAction` | `string \| null` | No | The timeout action of a call to ModifyCurrentDBClusterCapacity, either ForceApplyCapacityChange or RollbackCapacityChange. |
+
+
+
+---
+
+## modifyCustomDBEngineVersion
+
+`rds.modifyCustomDBEngineVersion`
+
+Modifies the status of a custom engine version (CEV). You can find CEVs to modify by calling DescribeDBEngineVersions. The MediaImport service that imports files from Amazon S3 to create CEVs isn't integrated with Amazon Web Services CloudTrail.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.modifyCustomDBEngineVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Engine` | `string` | Yes | The database engine. RDS Custom for Oracle supports the following values: custom-oracle-ee custom-oracle-ee-cdb custom-oracle-se2 custom-oracle-se2-cd… |
+| `EngineVersion` | `string` | Yes | The custom engine version (CEV) that you want to modify. This option is required for RDS Custom for Oracle, but optional for Amazon RDS. |
+| `Description` | `string` | No | An optional description of your CEV. |
+| `Status` | `string` | No | The availability status to be assigned to the CEV. Valid values are as follows: available You can use this CEV to create a new RDS Custom DB instance.… One of: available, inactive, inactive-except-restore. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Engine` | `string \| null` | No | The name of the database engine. |
+| `MajorEngineVersion` | `string \| null` | No | The major engine version of the CEV. |
+| `EngineVersion` | `string \| null` | No | The version number of the database engine. |
+| `DatabaseInstallationFilesS3BucketName` | `string \| null` | No | The name of the Amazon S3 bucket that contains your database installation files. |
+| `DatabaseInstallationFilesS3Prefix` | `string \| null` | No | The Amazon S3 directory that contains the database installation files. If not specified, then no prefix is assumed. |
+| `DatabaseInstallationFiles` | `(string \| null)[] \| null` | No | The database installation files (ISO and EXE) that were uploaded to Amazon S3 and used to import the database engine version to Amazon RDS. |
+| `CustomDBEngineVersionManifest` | `string \| null` | No | JSON string that lists the installation files and parameters that RDS Custom uses to create a custom engine version (CEV). |
+| `DBParameterGroupFamily` | `string \| null` | No | The name of the DB parameter group family for the database engine. |
+| `DBEngineDescription` | `string \| null` | No | The description of the database engine. |
+| `DBEngineVersionArn` | `string \| null` | No | The ARN of the custom engine version. |
+| `DBEngineVersionDescription` | `string \| null` | No | The description of the database engine version. |
+| `DefaultCharacterSet` | `object \| null` | No | The default character set for new instances of this engine version, if the CharacterSetName parameter of the CreateDBInstance API isn't specified. |
+| `FailureReason` | `string \| null` | No | The reason that the custom engine version creation failed with an incompatible-installation-media status. |
+| `Image` | `object \| null` | No | The EC2 image |
+| `DBEngineMediaType` | `string \| null` | No | The source of the installation media for this engine version. A value of Customer Provided indicates that the engine version was created from customer… |
+| `KMSKeyId` | `string \| null` | No | The Amazon Web Services KMS key identifier for an encrypted CEV. This parameter is required for RDS Custom, but optional for Amazon RDS. |
+| `CreateTime` | `string \| null` | No | The creation time of the DB engine version. ISO 8601 date-time. |
+| `SupportedCharacterSets` | `object[] \| null` | No | A list of the character sets supported by this engine for the CharacterSetName parameter of the CreateDBInstance operation. |
+| `SupportedNcharCharacterSets` | `object[] \| null` | No | A list of the character sets supported by the Oracle DB engine for the NcharCharacterSetName parameter of the CreateDBInstance operation. |
+| `ValidUpgradeTarget` | `object[] \| null` | No | A list of engine versions that this database engine version can be upgraded to. |
+| `SupportedTimezones` | `object[] \| null` | No | A list of the time zones supported by this engine for the Timezone parameter of the CreateDBInstance action. |
+| `ExportableLogTypes` | `(string \| null)[] \| null` | No | The types of logs that the database engine has available for export to CloudWatch Logs. |
+| `SupportsLogExportsToCloudwatchLogs` | `boolean \| null` | No | Indicates whether the engine version supports exporting the log types specified by ExportableLogTypes to CloudWatch Logs. |
+| `SupportsReadReplica` | `boolean \| null` | No | Indicates whether the database engine version supports read replicas. |
+| `SupportedEngineModes` | `(string \| null)[] \| null` | No | A list of the supported DB engine modes. |
+| `SupportedFeatureNames` | `(string \| null)[] \| null` | No | A list of features supported by the DB engine. The supported features vary by DB engine and DB engine version. |
+| `Status` | `string \| null` | No | The status of the DB engine version, either available or deprecated. |
+| `SupportsParallelQuery` | `boolean \| null` | No | Indicates whether you can use Aurora parallel query with a specific DB engine version. |
+| `SupportsGlobalDatabases` | `boolean \| null` | No | Indicates whether you can use Aurora global databases with a specific DB engine version. |
+| `TagList` | `object[] \| null` | No | — |
+| `SupportsBabelfish` | `boolean \| null` | No | Indicates whether the engine version supports Babelfish for Aurora PostgreSQL. |
+| `SupportsLimitlessDatabase` | `boolean \| null` | No | Indicates whether the DB engine version supports Aurora Limitless Database. |
+| `SupportsCertificateRotationWithoutRestart` | `boolean \| null` | No | Indicates whether the engine version supports rotating the server certificate without rebooting the DB instance. |
+| `SupportedCACertificateIdentifiers` | `(string \| null)[] \| null` | No | A list of the supported CA certificate identifiers. For more information, see Using SSL/TLS to encrypt a connection to a DB instance in the Amazon RDS… |
+| `SupportsLocalWriteForwarding` | `boolean \| null` | No | Indicates whether the DB engine version supports forwarding write operations from reader DB instances to the writer DB instance in the DB cluster. |
+| `SupportsIntegrations` | `boolean \| null` | No | Indicates whether the DB engine version supports zero-ETL integrations with Amazon Redshift. |
+| `ServerlessV2FeaturesSupport` | `object \| null` | No | Specifies any Aurora Serverless v2 properties or limits that differ between Aurora engine versions. |
+
+<AccordionGroup>
+<Accordion title="DefaultCharacterSet full type">
+
+```text
+{
+  CharacterSetName?: string | null,
+  CharacterSetDescription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Image full type">
+
+```text
+{
+  ImageId?: string | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SupportedCharacterSets full type">
+
+```text
+(
+  {
+    CharacterSetName?: string | null,
+    CharacterSetDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SupportedNcharCharacterSets full type">
+
+```text
+(
+  {
+    CharacterSetName?: string | null,
+    CharacterSetDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ValidUpgradeTarget full type">
+
+```text
+(
+  {
+    Engine?: string | null,
+    EngineVersion?: string | null,
+    Description?: string | null,
+    AutoUpgrade?: boolean | null,
+    IsMajorVersionUpgrade?: boolean | null,
+    SupportedEngineModes?: (string | null)[] | null,
+    SupportsParallelQuery?: boolean | null,
+    SupportsGlobalDatabases?: boolean | null,
+    SupportsBabelfish?: boolean | null,
+    SupportsLimitlessDatabase?: boolean | null,
+    SupportsLocalWriteForwarding?: boolean | null,
+    SupportsIntegrations?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="SupportedTimezones full type">
+
+```text
+(
+  {
+    TimezoneName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="TagList full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ServerlessV2FeaturesSupport full type">
+
+```text
+{
+  MinCapacity?: number | null,
+  MaxCapacity?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## modifyDBCapacityReservation
+
+`rds.modifyDBCapacityReservation`
+
+Modifies a DB capacity reservation. You can change the reserved capacity in each Availability Zone of the reservation, and you can change the end date of the reservation. You can't change the Availability Zones of an existing reservation. The reservation must be in the active state.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.rds.modifyDBCapacityReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCapacityReservationIdentifier` | `string` | Yes | The identifier or the name of the DB capacity reservation to modify. |
+| `CapacityPerAvailabilityZone` | `number` | No | The new number of DB instances to reserve in each Availability Zone of the reservation. |
+| `EndDateType` | `string` | No | The end date type for the reservation. Valid Values: limited - The reservation has a specific end date. You must also specify EndDate. One of: unlimited, limited. |
+| `EndDate` | `string \| number \| Date` | No | The new end date for the reservation, in Universal Coordinated Time (UTC). Required when EndDateType is limited. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DBCapacityReservation` | `object \| null` | No | Contains the details of the modified DB capacity reservation. |
+
+<AccordionGroup>
+<Accordion title="DBCapacityReservation full type">
+
+```text
+{
+  DBCapacityReservationName?: string | null,
+  DBInstanceClass?: string | null,
+  Engine?: string | null,
+  LicenseModel?: string | null,
+  ReservedCapacityPerAvailabilityZone?: number | null,
+  AvailableCapacityPerAvailabilityZoneList?: (
+    {
+      AvailabilityZone?: string | null,
+      AvailableCapacity?: number | null
+    } | null
+  )[] | null,
+  EndDate?: string | null,
+  CreateDate?: string | null,
+  StartDate?: string | null,
+  CommitmentInfo?: {
+    CommittedCapacityPerAvailabilityZone?: number | null,
+    CommitmentEndDate?: string | null
+  } | null,
+  State?: string | null,
+  DBCapacityReservationArn?: string | null,
+  DBCapacityReservationIdentifier?: string | null,
+  TagList?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

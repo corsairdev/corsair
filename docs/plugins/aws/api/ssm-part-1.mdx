@@ -1,0 +1,5914 @@
+---
+title: "AWS API: Ssm, part 1 of 2"
+sidebarTitle: "Ssm (1/2)"
+description: "AWS API reference for Ssm, part 1 of 2: 86 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `ssm.addTagsToResource` to `ssm.getOpsSummary`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTagsToResource
+
+`ssm.addTagsToResource`
+
+Adds or overwrites one or more tags for the specified resource. Tags are metadata that you can assign to your automations, documents, managed nodes, maintenance windows, Parameter Store parameters, and patch baselines.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.addTagsToResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceType` | `string` | Yes | Specifies the type of resource you are tagging. The ManagedInstance type for this API operation is for on-premises managed nodes. One of: Document, ManagedInstance, MaintenanceWindow, Parameter, PatchBaseline, OpsItem, OpsMetadata, Automation, Association, CloudConnector. |
+| `ResourceId` | `string` | Yes | The resource ID you want to tag. Use the ID of the resource. Here are some examples: MaintenanceWindow: mw-012345abcde PatchBaseline: pb-012345abcde A… |
+| `Tags` | `object[]` | Yes | One or more tags. The value parameter is required. Don't enter personally identifiable information in this field. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## associateOpsItemRelatedItem
+
+`ssm.associateOpsItemRelatedItem`
+
+Associates a related item to a Systems Manager OpsCenter OpsItem. For example, you can associate an Incident Manager incident or analysis with an OpsItem. Incident Manager and OpsCenter are tools in Amazon Web Services Systems Manager.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.associateOpsItemRelatedItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemId` | `string` | Yes | The ID of the OpsItem to which you want to associate a resource as a related item. |
+| `AssociationType` | `string` | Yes | The type of association that you want to create between an OpsItem and a resource. OpsCenter supports IsParentOf and RelatesTo association types. |
+| `ResourceType` | `string` | Yes | The type of resource that you want to associate with an OpsItem. |
+| `ResourceUri` | `string` | Yes | The Amazon Resource Name (ARN) of the Amazon Web Services resource that you want to associate with the OpsItem. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationId` | `string \| null` | No | The association ID. |
+
+
+
+---
+
+## cancelCommand
+
+`ssm.cancelCommand`
+
+Attempts to cancel the command specified by the Command ID. There is no guarantee that the command will be terminated and the underlying process stopped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.cancelCommand({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandId` | `string` | Yes | The ID of the command you want to cancel. |
+| `InstanceIds` | `string[]` | No | (Optional) A list of managed node IDs on which you want to cancel the command. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cancelMaintenanceWindowExecution
+
+`ssm.cancelMaintenanceWindowExecution`
+
+Stops a maintenance window execution that is already in progress and cancels any tasks in the window that haven't already starting running. Tasks already in progress will continue to completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.cancelMaintenanceWindowExecution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution to stop. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string \| null` | No | The ID of the maintenance window execution that has been stopped. |
+
+
+
+---
+
+## createActivation
+
+`ssm.createActivation`
+
+Generates an activation code and activation ID you can use to register your on-premises servers, edge devices, or virtual machine (VM) with Amazon Web Services Systems Manager. Registering these machines with Systems Manager makes it possible to manage them using Systems Manager tools.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createActivation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | A user-defined description of the resource that you want to register with Systems Manager. |
+| `DefaultInstanceName` | `string` | No | The name of the registered, managed node as it will appear in the Amazon Web Services Systems Manager console or when you use the Amazon Web Services… |
+| `IamRole` | `string` | Yes | The name of the Identity and Access Management (IAM) role that you want to assign to the managed node. |
+| `RegistrationLimit` | `number` | No | Specify the maximum number of managed nodes you want to register. The default value is 1. |
+| `ExpirationDate` | `string \| number \| Date` | No | The date by which this activation request should expire, in timestamp format, such as "2024-07-07T00:00:00". An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags enable you to categorize a resource in different ways, such as by purpose, owner, or environment… |
+| `RegistrationMetadata` | `object[]` | No | Reserved for internal use. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="RegistrationMetadata full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivationId` | `string \| null` | No | The ID number generated by the system when it processed the activation. The activation ID functions like a user name. |
+| `ActivationCode` | `string \| null` | No | The code the system generates when it processes the activation. The activation code functions like a password to validate the activation ID. |
+
+
+
+---
+
+## createAssociation
+
+`ssm.createAssociation`
+
+A State Manager association defines the state that you want to maintain on your managed nodes. For example, an association can specify that anti-virus software must be installed and running on your managed nodes, or that certain ports must be closed.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the SSM Command document or Automation runbook that contains the configuration information for the managed node. |
+| `DocumentVersion` | `string` | No | The document version you want to associate with the targets. Can be a specific version or the default version. |
+| `InstanceId` | `string` | No | The managed node ID. InstanceId has been deprecated. To specify a managed node ID for an association, use the Targets parameter. |
+| `Parameters` | `Record<string, string[]>` | No | The parameters for the runtime configuration of the document. |
+| `Targets` | `object[]` | No | The targets for the association. You can target managed nodes by using tags, Amazon Web Services resource groups, all managed nodes in an Amazon Web S… |
+| `ScheduleExpression` | `string` | No | A cron expression when the association will be applied to the targets. |
+| `OutputLocation` | `object` | No | An Amazon Simple Storage Service (Amazon S3) bucket where you want to store the output details of the request. |
+| `AssociationName` | `string` | No | Specify a descriptive name for the association. |
+| `AutomationTargetParameterName` | `string` | No | Choose the parameter that will define how your automation will branch out. |
+| `MaxErrors` | `string` | No | The number of errors that are allowed before the system stops sending requests to run the association on additional targets. |
+| `MaxConcurrency` | `string` | No | The maximum number of targets allowed to run the association at the same time. |
+| `ComplianceSeverity` | `string` | No | The severity level to assign to the association. One of: CRITICAL, HIGH, MEDIUM, LOW, UNSPECIFIED. |
+| `SyncCompliance` | `string` | No | The mode for generating association compliance. You can specify AUTO or MANUAL. One of: AUTO, MANUAL. |
+| `ApplyOnlyAtCronInterval` | `boolean` | No | By default, when you create a new association, the system runs it immediately after it is created and then according to the schedule you specified and… |
+| `CalendarNames` | `string[]` | No | The names of Amazon Resource Names (ARNs) of the Change Calendar type documents you want to gate your associations under. |
+| `TargetLocations` | `object[]` | No | A location is a combination of Amazon Web Services Regions and Amazon Web Services accounts where you want to run the association. |
+| `ScheduleOffset` | `number` | No | Number of days to wait after the scheduled day to run an association. |
+| `Duration` | `number` | No | The number of hours the association can run before it is canceled. |
+| `TargetMaps` | `Record<string, string[]>[]` | No | A key-value mapping of document parameters to target resources. Both Targets and TargetMaps can't be specified together. |
+| `Tags` | `object[]` | No | Adds or overwrites one or more tags for a State Manager association. Tags are metadata that you can assign to your Amazon Web Services resources. |
+| `AlarmConfiguration` | `object` | No | — |
+| `AssociationDispatchAssumeRole` | `string` | No | A role used by association to take actions on your behalf. State Manager will assume this role and call required APIs when dispatching configurations… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="OutputLocation full type">
+
+```text
+{
+  S3Location?: {
+    OutputS3Region?: string,
+    OutputS3BucketName?: string,
+    OutputS3KeyPrefix?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="TargetLocations full type">
+
+```text
+{
+  Accounts?: string[],
+  Regions?: string[],
+  TargetLocationMaxConcurrency?: string,
+  TargetLocationMaxErrors?: string,
+  ExecutionRoleName?: string,
+  TargetLocationAlarmConfiguration?: {
+    IgnorePollAlarmFailure?: boolean,
+    Alarms: {
+      Name: string
+    }[]
+  },
+  IncludeChildOrganizationUnits?: boolean,
+  ExcludeAccounts?: string[],
+  Targets?: {
+    Key?: string,
+    Values?: string[]
+  }[],
+  TargetsMaxConcurrency?: string,
+  TargetsMaxErrors?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="AlarmConfiguration full type">
+
+```text
+{
+  IgnorePollAlarmFailure?: boolean,
+  Alarms: {
+    Name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationDescription` | `object \| null` | No | Information about the association. |
+
+<AccordionGroup>
+<Accordion title="AssociationDescription full type">
+
+```text
+{
+  Name?: string | null,
+  InstanceId?: string | null,
+  AssociationVersion?: string | null,
+  Date?: string | null,
+  LastUpdateAssociationDate?: string | null,
+  Status?: {
+    Date?: string | null,
+    Name?: string | null,
+    Message?: string | null,
+    AdditionalInfo?: string | null
+  } | null,
+  Overview?: {
+    Status?: string | null,
+    DetailedStatus?: string | null,
+    AssociationStatusAggregatedCount?: Record<string, number | null> | null
+  } | null,
+  DocumentVersion?: string | null,
+  AutomationTargetParameterName?: string | null,
+  Parameters?: Record<string, (string | null)[] | null> | null,
+  AssociationId?: string | null,
+  Targets?: (
+    {
+      Key?: string | null,
+      Values?: (string | null)[] | null
+    } | null
+  )[] | null,
+  ScheduleExpression?: string | null,
+  OutputLocation?: {
+    S3Location?: {
+      OutputS3Region?: string | null,
+      OutputS3BucketName?: string | null,
+      OutputS3KeyPrefix?: string | null
+    } | null
+  } | null,
+  LastExecutionDate?: string | null,
+  LastSuccessfulExecutionDate?: string | null,
+  AssociationName?: string | null,
+  MaxErrors?: string | null,
+  MaxConcurrency?: string | null,
+  ComplianceSeverity?: string | null,
+  SyncCompliance?: string | null,
+  ApplyOnlyAtCronInterval?: boolean | null,
+  CalendarNames?: (string | null)[] | null,
+  TargetLocations?: (
+    {
+      Accounts?: (string | null)[] | null,
+      Regions?: (string | null)[] | null,
+      TargetLocationMaxConcurrency?: string | null,
+      TargetLocationMaxErrors?: string | null,
+      ExecutionRoleName?: string | null,
+      TargetLocationAlarmConfiguration?: {
+        IgnorePollAlarmFailure?: boolean | null,
+        Alarms?: (
+          {
+            Name?: string | null
+          } | null
+        )[] | null
+      } | null,
+      IncludeChildOrganizationUnits?: boolean | null,
+      ExcludeAccounts?: (string | null)[] | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetsMaxConcurrency?: string | null,
+      TargetsMaxErrors?: string | null
+    } | null
+  )[] | null,
+  ScheduleOffset?: number | null,
+  Duration?: number | null,
+  TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+  AlarmConfiguration?: {
+    IgnorePollAlarmFailure?: boolean | null,
+    Alarms?: (
+      {
+        Name?: string | null
+      } | null
+    )[] | null
+  } | null,
+  TriggeredAlarms?: (
+    {
+      Name?: string | null,
+      State?: string | null
+    } | null
+  )[] | null,
+  AssociationDispatchAssumeRole?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAssociationBatch
+
+`ssm.createAssociationBatch`
+
+Associates the specified Amazon Web Services Systems Manager document (SSM document) with the specified managed nodes or targets.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createAssociationBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entries` | `object[]` | Yes | One or more associations. |
+| `AssociationDispatchAssumeRole` | `string` | No | A role used by association to take actions on your behalf. State Manager will assume this role and call required APIs when dispatching configurations… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+{
+  Name: string,
+  InstanceId?: string,
+  Parameters?: Record<string, string[]>,
+  AutomationTargetParameterName?: string,
+  DocumentVersion?: string,
+  Targets?: {
+    Key?: string,
+    Values?: string[]
+  }[],
+  ScheduleExpression?: string,
+  OutputLocation?: {
+    S3Location?: {
+      OutputS3Region?: string,
+      OutputS3BucketName?: string,
+      OutputS3KeyPrefix?: string
+    }
+  },
+  AssociationName?: string,
+  MaxErrors?: string,
+  MaxConcurrency?: string,
+  ComplianceSeverity?: string,
+  SyncCompliance?: string,
+  ApplyOnlyAtCronInterval?: boolean,
+  CalendarNames?: string[],
+  TargetLocations?: {
+    Accounts?: string[],
+    Regions?: string[],
+    TargetLocationMaxConcurrency?: string,
+    TargetLocationMaxErrors?: string,
+    ExecutionRoleName?: string,
+    TargetLocationAlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean,
+      Alarms: {
+        Name: string
+      }[]
+    },
+    IncludeChildOrganizationUnits?: boolean,
+    ExcludeAccounts?: string[],
+    Targets?: {
+      Key?: string,
+      Values?: string[]
+    }[],
+    TargetsMaxConcurrency?: string,
+    TargetsMaxErrors?: string
+  }[],
+  ScheduleOffset?: number,
+  Duration?: number,
+  TargetMaps?: Record<string, string[]>[],
+  AlarmConfiguration?: {
+    IgnorePollAlarmFailure?: boolean,
+    Alarms: {
+      Name: string
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `object[] \| null` | No | Information about the associations that succeeded. |
+| `Failed` | `object[] \| null` | No | Information about the associations that failed. |
+
+<AccordionGroup>
+<Accordion title="Successful full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    InstanceId?: string | null,
+    AssociationVersion?: string | null,
+    Date?: string | null,
+    LastUpdateAssociationDate?: string | null,
+    Status?: {
+      Date?: string | null,
+      Name?: string | null,
+      Message?: string | null,
+      AdditionalInfo?: string | null
+    } | null,
+    Overview?: {
+      Status?: string | null,
+      DetailedStatus?: string | null,
+      AssociationStatusAggregatedCount?: Record<string, number | null> | null
+    } | null,
+    DocumentVersion?: string | null,
+    AutomationTargetParameterName?: string | null,
+    Parameters?: Record<string, (string | null)[] | null> | null,
+    AssociationId?: string | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    ScheduleExpression?: string | null,
+    OutputLocation?: {
+      S3Location?: {
+        OutputS3Region?: string | null,
+        OutputS3BucketName?: string | null,
+        OutputS3KeyPrefix?: string | null
+      } | null
+    } | null,
+    LastExecutionDate?: string | null,
+    LastSuccessfulExecutionDate?: string | null,
+    AssociationName?: string | null,
+    MaxErrors?: string | null,
+    MaxConcurrency?: string | null,
+    ComplianceSeverity?: string | null,
+    SyncCompliance?: string | null,
+    ApplyOnlyAtCronInterval?: boolean | null,
+    CalendarNames?: (string | null)[] | null,
+    TargetLocations?: (
+      {
+        Accounts?: (string | null)[] | null,
+        Regions?: (string | null)[] | null,
+        TargetLocationMaxConcurrency?: string | null,
+        TargetLocationMaxErrors?: string | null,
+        ExecutionRoleName?: string | null,
+        TargetLocationAlarmConfiguration?: {
+          IgnorePollAlarmFailure?: boolean | null,
+          Alarms?: (
+            {
+              Name?: string | null
+            } | null
+          )[] | null
+        } | null,
+        IncludeChildOrganizationUnits?: boolean | null,
+        ExcludeAccounts?: (string | null)[] | null,
+        Targets?: (
+          {
+            Key?: string | null,
+            Values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        TargetsMaxConcurrency?: string | null,
+        TargetsMaxErrors?: string | null
+      } | null
+    )[] | null,
+    ScheduleOffset?: number | null,
+    Duration?: number | null,
+    TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null,
+    AssociationDispatchAssumeRole?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    Entry?: {
+      Name?: string | null,
+      InstanceId?: string | null,
+      Parameters?: Record<string, (string | null)[] | null> | null,
+      AutomationTargetParameterName?: string | null,
+      DocumentVersion?: string | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      ScheduleExpression?: string | null,
+      OutputLocation?: {
+        S3Location?: {
+          OutputS3Region?: string | null,
+          OutputS3BucketName?: string | null,
+          OutputS3KeyPrefix?: string | null
+        } | null
+      } | null,
+      AssociationName?: string | null,
+      MaxErrors?: string | null,
+      MaxConcurrency?: string | null,
+      ComplianceSeverity?: string | null,
+      SyncCompliance?: string | null,
+      ApplyOnlyAtCronInterval?: boolean | null,
+      CalendarNames?: (string | null)[] | null,
+      TargetLocations?: (
+        {
+          Accounts?: (string | null)[] | null,
+          Regions?: (string | null)[] | null,
+          TargetLocationMaxConcurrency?: string | null,
+          TargetLocationMaxErrors?: string | null,
+          ExecutionRoleName?: string | null,
+          TargetLocationAlarmConfiguration?: {
+            IgnorePollAlarmFailure?: boolean | null,
+            Alarms?: (
+              {
+                Name?: string | null
+              } | null
+            )[] | null
+          } | null,
+          IncludeChildOrganizationUnits?: boolean | null,
+          ExcludeAccounts?: (string | null)[] | null,
+          Targets?: (
+            {
+              Key?: string | null,
+              Values?: (string | null)[] | null
+            } | null
+          )[] | null,
+          TargetsMaxConcurrency?: string | null,
+          TargetsMaxErrors?: string | null
+        } | null
+      )[] | null,
+      ScheduleOffset?: number | null,
+      Duration?: number | null,
+      TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+      AlarmConfiguration?: {
+        IgnorePollAlarmFailure?: boolean | null,
+        Alarms?: (
+          {
+            Name?: string | null
+          } | null
+        )[] | null
+      } | null
+    } | null,
+    Message?: string | null,
+    Fault?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCloudConnector
+
+`ssm.createCloudConnector`
+
+Creates a cloud connector that establishes a connection between Systems Manager and a third-party cloud environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createCloudConnector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DisplayName` | `string` | Yes | A friendly name for the cloud connector. |
+| `RoleArn` | `string` | Yes | The Amazon Resource Name (ARN) of the IAM role that the cloud connector uses to communicate with the third-party cloud environment. |
+| `Description` | `string` | No | A description for the cloud connector. |
+| `Configuration` | `object` | Yes | The configuration details for connecting to the third-party cloud environment. Exactly one of: AzureConfiguration, GcpConfiguration. |
+| `ConfigConnectorArn` | `string` | No | The ARN of the Amazon Web Services Config connector to associate with this cloud connector. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags enable you to categorize a resource in different ways, such as by purpose, owner, or environment… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Configuration full type">
+
+```text
+{
+  AzureConfiguration?: {
+    TenantId: string,
+    TenantDisplayName?: string,
+    ApplicationId: string,
+    ApplicationDisplayName?: string,
+    Targets?: {
+      Subscriptions?: {
+        Id: string,
+        DisplayName?: string
+      }[]
+    }
+  },
+  GcpConfiguration?: {
+    OrganizationId?: string,
+    WorkloadIdentityPoolProvider: string,
+    ServiceAccountEmail: string,
+    Targets?: {
+      Projects?: {
+        ProjectId: string,
+        ProjectDisplayName?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectorId` | `string \| null` | No | The ID of the cloud connector that was created. |
+
+
+
+---
+
+## createDocument
+
+`ssm.createDocument`
+
+Creates a Amazon Web Services Systems Manager (SSM document). An SSM document defines the actions that Systems Manager performs on your managed nodes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Content` | `string` | Yes | The content for the new SSM document in JSON or YAML format. The content of the document must not exceed 64KB. |
+| `Requires` | `object[]` | No | A list of SSM documents required by a document. This parameter is used exclusively by AppConfig. |
+| `Attachments` | `object[]` | No | A list of key-value pairs that describe attachments to a version of a document. |
+| `Name` | `string` | Yes | A name for the SSM document. You can't use the following strings as document name prefixes. |
+| `DisplayName` | `string` | No | An optional field where you can specify a friendly name for the SSM document. This value can differ for each version of the document. |
+| `VersionName` | `string` | No | An optional field specifying the version of the artifact you are creating with the document. For example, Release12.1. |
+| `DocumentType` | `string` | No | The type of document to create. The DeploymentStrategy document type is an internal-use-only document type reserved for AppConfig. One of: Command, Policy, Automation, Session, Package, ApplicationConfiguration, ApplicationConfigurationSchema, DeploymentStrategy, ChangeCalendar, Automation.ChangeTemplate, ProblemAnalysis, ProblemAnalysisTemplate, CloudFormation, ConformancePackTemplate, QuickSetup, ManualApprovalPolicy, AutoApprovalPolicy. |
+| `DocumentFormat` | `string` | No | Specify the document format for the request. The document format can be JSON, YAML, or TEXT. JSON is the default format. One of: YAML, JSON, TEXT. |
+| `TargetType` | `string` | No | Specify a target type to define the kinds of resources the document can run on. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags enable you to categorize a resource in different ways, such as by purpose, owner, or environment… |
+| `CloudProviders` | `string[]` | No | The cloud providers that the document can run against. Valid values include the following: AWS - The document runs against Amazon Web Services resourc… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Requires full type">
+
+```text
+{
+  Name: string,
+  Version?: string,
+  RequireType?: string,
+  VersionName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Attachments full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[],
+  Name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DocumentDescription` | `object \| null` | No | Information about the SSM document. |
+
+<AccordionGroup>
+<Accordion title="DocumentDescription full type">
+
+```text
+{
+  Sha1?: string | null,
+  Hash?: string | null,
+  HashType?: string | null,
+  Name?: string | null,
+  DisplayName?: string | null,
+  VersionName?: string | null,
+  Owner?: string | null,
+  CreatedDate?: string | null,
+  Status?: string | null,
+  StatusInformation?: string | null,
+  DocumentVersion?: string | null,
+  Description?: string | null,
+  Parameters?: (
+    {
+      Name?: string | null,
+      Type?: string | null,
+      Description?: string | null,
+      DefaultValue?: string | null
+    } | null
+  )[] | null,
+  PlatformTypes?: (string | null)[] | null,
+  DocumentType?: string | null,
+  SchemaVersion?: string | null,
+  LatestVersion?: string | null,
+  DefaultVersion?: string | null,
+  DocumentFormat?: string | null,
+  TargetType?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AttachmentsInformation?: (
+    {
+      Name?: string | null
+    } | null
+  )[] | null,
+  Requires?: (
+    {
+      Name?: string | null,
+      Version?: string | null,
+      RequireType?: string | null,
+      VersionName?: string | null
+    } | null
+  )[] | null,
+  Author?: string | null,
+  ReviewInformation?: (
+    {
+      ReviewedTime?: string | null,
+      Status?: string | null,
+      Reviewer?: string | null
+    } | null
+  )[] | null,
+  ApprovedVersion?: string | null,
+  PendingReviewVersion?: string | null,
+  ReviewStatus?: string | null,
+  Category?: (string | null)[] | null,
+  CategoryEnum?: (string | null)[] | null,
+  CloudProviders?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMaintenanceWindow
+
+`ssm.createMaintenanceWindow`
+
+Creates a new maintenance window. The value you specify for Duration determines the specific end time for the maintenance window based on the time it begins. No maintenance window tasks are permitted to start after the resulting endtime minus the number of hours you specify for Cutoff.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createMaintenanceWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the maintenance window. |
+| `Description` | `string` | No | An optional description for the maintenance window. We recommend specifying a description to help you organize your maintenance windows. |
+| `StartDate` | `string` | No | The date and time, in ISO-8601 Extended format, for when you want the maintenance window to become active. |
+| `EndDate` | `string` | No | The date and time, in ISO-8601 Extended format, for when you want the maintenance window to become inactive. |
+| `Schedule` | `string` | Yes | The schedule of the maintenance window in the form of a cron or rate expression. |
+| `ScheduleTimezone` | `string` | No | The time zone that the scheduled maintenance window executions are based on, in Internet Assigned Numbers Authority (IANA) format. |
+| `ScheduleOffset` | `number` | No | The number of days to wait after the date and time specified by a cron expression before running the maintenance window. |
+| `Duration` | `number` | Yes | The duration of the maintenance window in hours. |
+| `Cutoff` | `number` | No | The number of hours before the end of the maintenance window that Amazon Web Services Systems Manager stops scheduling new tasks for execution. |
+| `AllowUnassociatedTargets` | `boolean` | No | Enables a maintenance window task to run on managed nodes, even if you haven't registered those nodes as targets. |
+| `ClientToken` | `string` | No | User-provided idempotency token. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags enable you to categorize a resource in different ways, such as by purpose, owner, or environment… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The ID of the created maintenance window. |
+
+
+
+---
+
+## createOpsItem
+
+`ssm.createOpsItem`
+
+Creates a new OpsItem. You must have permission in Identity and Access Management (IAM) to create a new OpsItem. For more information, see Set up OpsCenter in the Amazon Web Services Systems Manager User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createOpsItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | Yes | User-defined text that contains information about the OpsItem, in Markdown format. |
+| `OpsItemType` | `string` | No | The type of OpsItem to create. Systems Manager supports the following types of OpsItems: /aws/issue This type of OpsItem is used for default OpsItems… |
+| `OperationalData` | `object` | No | Operational data is custom data that provides useful reference details about the OpsItem. |
+| `Notifications` | `object[]` | No | The Amazon Resource Name (ARN) of an SNS topic where notifications are sent when this OpsItem is edited or changed. |
+| `Priority` | `number` | No | The importance of this OpsItem in relation to other OpsItems in the system. |
+| `RelatedOpsItems` | `object[]` | No | One or more OpsItems that share something in common with the current OpsItems. |
+| `Source` | `string` | Yes | The origin of the OpsItem, such as Amazon EC2 or Systems Manager. The source name can't contain the following strings: aws, amazon, and amzn. |
+| `Title` | `string` | Yes | A short heading that describes the nature of the OpsItem and the impacted resource. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags use a key-value pair. |
+| `Category` | `string` | No | Specify a category to assign to an OpsItem. |
+| `Severity` | `string` | No | Specify a severity to assign to an OpsItem. |
+| `ActualStartTime` | `string \| number \| Date` | No | The time a runbook workflow started. Currently reported only for the OpsItem type /aws/changerequest. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ActualEndTime` | `string \| number \| Date` | No | The time a runbook workflow ended. Currently reported only for the OpsItem type /aws/changerequest. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `PlannedStartTime` | `string \| number \| Date` | No | The time specified in a change request for a runbook workflow to start. Currently supported only for the OpsItem type /aws/changerequest. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `PlannedEndTime` | `string \| number \| Date` | No | The time specified in a change request for a runbook workflow to end. Currently supported only for the OpsItem type /aws/changerequest. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `AccountId` | `string` | No | The target Amazon Web Services account where you want to create an OpsItem. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OperationalData full type">
+
+```text
+Record<string, {
+  Value?: string,
+  Type?: string
+}>
+```
+</Accordion>
+
+<Accordion title="Notifications full type">
+
+```text
+{
+  Arn?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="RelatedOpsItems full type">
+
+```text
+{
+  OpsItemId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemId` | `string \| null` | No | The ID of the OpsItem. |
+| `OpsItemArn` | `string \| null` | No | The OpsItem Amazon Resource Name (ARN). |
+
+
+
+---
+
+## createOpsMetadata
+
+`ssm.createOpsMetadata`
+
+If you create a new application in Application Manager, Amazon Web Services Systems Manager calls this API operation to specify information about the new application, including the application type.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createOpsMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceId` | `string` | Yes | A resource ID for a new Application Manager application. |
+| `Metadata` | `object` | No | Metadata for a new Application Manager application. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. You can specify a maximum of five tags for an OpsMetadata object. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Metadata full type">
+
+```text
+Record<string, {
+  Value?: string
+}>
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsMetadataArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the OpsMetadata Object or blob created by the call. |
+
+
+
+---
+
+## createPatchBaseline
+
+`ssm.createPatchBaseline`
+
+Creates a patch baseline. For information about valid key-value pairs in PatchFilters for each supported operating system type, see PatchFilter .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createPatchBaseline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperatingSystem` | `string` | No | Defines the operating system the patch baseline applies to. The default value is WINDOWS. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+| `Name` | `string` | Yes | The name of the patch baseline. |
+| `GlobalFilters` | `object` | No | A set of global filters used to include patches in the baseline. |
+| `ApprovalRules` | `object` | No | A set of rules used to include patches in the baseline. |
+| `ApprovedPatches` | `string[]` | No | A list of explicitly approved patches for the baseline. For information about accepted formats for lists of approved patches and rejected patches, see… |
+| `ApprovedPatchesComplianceLevel` | `string` | No | Defines the compliance level for approved patches. When an approved patch is reported as missing, this value describes the severity of the compliance… One of: CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL, UNSPECIFIED. |
+| `ApprovedPatchesEnableNonSecurity` | `boolean` | No | Indicates whether the list of approved patches includes non-security updates that should be applied to the managed nodes. The default value is false. |
+| `RejectedPatches` | `string[]` | No | A list of explicitly rejected patches for the baseline. For information about accepted formats for lists of approved patches and rejected patches, see… |
+| `RejectedPatchesAction` | `string` | No | The action for Patch Manager to take on patches included in the RejectedPackages list. One of: ALLOW_AS_DEPENDENCY, BLOCK. |
+| `Description` | `string` | No | A description of the patch baseline. |
+| `Sources` | `object[]` | No | Information about the patches to use to update the managed nodes, including target operating systems and source repositories. |
+| `AvailableSecurityUpdatesComplianceStatus` | `string` | No | Indicates the status you want to assign to security patches that are available but not approved because they don't meet the installation criteria spec… One of: COMPLIANT, NON_COMPLIANT. |
+| `ClientToken` | `string` | No | User-provided idempotency token. |
+| `Tags` | `object[]` | No | Optional metadata that you assign to a resource. Tags enable you to categorize a resource in different ways, such as by purpose, owner, or environment… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="GlobalFilters full type">
+
+```text
+{
+  PatchFilters: {
+    Key: string,
+    Values: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ApprovalRules full type">
+
+```text
+{
+  PatchRules: {
+    PatchFilterGroup: {
+      PatchFilters: {
+        Key: string,
+        Values: string[]
+      }[]
+    },
+    ComplianceLevel?: string,
+    ApproveAfterDays?: number,
+    ApproveUntilDate?: string,
+    EnableNonSecurity?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="Sources full type">
+
+```text
+{
+  Name: string,
+  Products: string[],
+  Configuration: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the created patch baseline. |
+
+
+
+---
+
+## createResourceDataSync
+
+`ssm.createResourceDataSync`
+
+A resource data sync helps you view data from multiple sources in a single location. Amazon Web Services Systems Manager offers two types of resource data sync: SyncToDestination and SyncFromSource.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.createResourceDataSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SyncName` | `string` | Yes | A name for the configuration. |
+| `S3Destination` | `object` | No | Amazon S3 configuration details for the sync. This parameter is required if the SyncType value is SyncToDestination. |
+| `SyncType` | `string` | No | Specify SyncToDestination to create a resource data sync that synchronizes data to an S3 bucket for Inventory. |
+| `SyncSource` | `object` | No | Specify information about the data sources to synchronize. This parameter is required if the SyncType value is SyncFromSource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="S3Destination full type">
+
+```text
+{
+  BucketName: string,
+  Prefix?: string,
+  SyncFormat: string,
+  Region: string,
+  AWSKMSKeyARN?: string,
+  DestinationDataSharing?: {
+    DestinationDataSharingType?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="SyncSource full type">
+
+```text
+{
+  SourceType: string,
+  AwsOrganizationsSource?: {
+    OrganizationSourceType: string,
+    OrganizationalUnits?: {
+      OrganizationalUnitId?: string
+    }[]
+  },
+  SourceRegions: string[],
+  IncludeFutureRegions?: boolean,
+  EnableAllOpsDataSources?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteActivation
+
+`ssm.deleteActivation`
+
+Deletes an activation. You aren't required to delete an activation. If you delete an activation, you can no longer use it to register additional managed nodes. Deleting an activation doesn't de-register managed nodes. You must manually de-register managed nodes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteActivation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivationId` | `string` | Yes | The ID of the activation that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAssociation
+
+`ssm.deleteAssociation`
+
+Disassociates the specified Amazon Web Services Systems Manager document (SSM document) from the specified managed node. If you created the association by using the Targets parameter, then you must delete the association by using the association ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | The name of the SSM document. |
+| `InstanceId` | `string` | No | The managed node ID. InstanceId has been deprecated. To specify a managed node ID for an association, use the Targets parameter. |
+| `AssociationId` | `string` | No | The association ID that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteCloudConnector
+
+`ssm.deleteCloudConnector`
+
+Deletes a cloud connector.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteCloudConnector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectorId` | `string` | Yes | The ID of the cloud connector to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectorId` | `string \| null` | No | The ID of the cloud connector that was deleted. |
+
+
+
+---
+
+## deleteDocument
+
+`ssm.deleteDocument`
+
+Deletes the Amazon Web Services Systems Manager document (SSM document) and all managed node associations to the document. Before you delete the document, we recommend that you use DeleteAssociation to disassociate all managed nodes that are associated with the document.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the document. |
+| `DocumentVersion` | `string` | No | The version of the document that you want to delete. If not provided, all versions of the document are deleted. |
+| `VersionName` | `string` | No | The version name of the document that you want to delete. If not provided, all versions of the document are deleted. |
+| `Force` | `boolean` | No | Some SSM document types require that you specify a Force flag before you can delete the document. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteInventory
+
+`ssm.deleteInventory`
+
+Delete a custom inventory type or the data associated with a custom Inventory type. Deleting a custom inventory type is also referred to as deleting a custom inventory schema.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteInventory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeName` | `string` | Yes | The name of the custom inventory type for which you want to delete either all previously collected data or the inventory type itself. |
+| `SchemaDeleteOption` | `string` | No | Use the SchemaDeleteOption to delete a custom inventory type (schema). One of: DisableSchema, DeleteSchema. |
+| `DryRun` | `boolean` | No | Use this option to view a summary of the deletion request without deleting any data or the data type. |
+| `ClientToken` | `string` | No | User-provided idempotency token. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionId` | `string \| null` | No | Every DeleteInventory operation is assigned a unique ID. This option returns a unique ID. |
+| `TypeName` | `string \| null` | No | The name of the inventory data type specified in the request. |
+| `DeletionSummary` | `object \| null` | No | A summary of the delete operation. For more information about this summary, see Deleting custom inventory in the Amazon Web Services Systems Manager U… |
+
+<AccordionGroup>
+<Accordion title="DeletionSummary full type">
+
+```text
+{
+  TotalCount?: number | null,
+  RemainingCount?: number | null,
+  SummaryItems?: (
+    {
+      Version?: string | null,
+      Count?: number | null,
+      RemainingCount?: number | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMaintenanceWindow
+
+`ssm.deleteMaintenanceWindow`
+
+Deletes a maintenance window.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteMaintenanceWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The ID of the deleted maintenance window. |
+
+
+
+---
+
+## deleteOpsItem
+
+`ssm.deleteOpsItem`
+
+Delete an OpsItem. You must have permission in Identity and Access Management (IAM) to delete an OpsItem. Note the following important information about this operation. Deleting an OpsItem is irreversible. You can't restore a deleted OpsItem.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteOpsItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemId` | `string` | Yes | The ID of the OpsItem that you want to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteOpsMetadata
+
+`ssm.deleteOpsMetadata`
+
+Delete OpsMetadata related to an application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteOpsMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsMetadataArn` | `string` | Yes | The Amazon Resource Name (ARN) of an OpsMetadata Object to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteParameter
+
+`ssm.deleteParameter`
+
+Delete a parameter from the system. After deleting a parameter, wait for at least 30 seconds to create a parameter with the same name. This operation is authorized against the ssm:DeleteParameter action.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteParameter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the parameter to delete. You can't enter the Amazon Resource Name (ARN) for a parameter, only the parameter name itself. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteParameters
+
+`ssm.deleteParameters`
+
+Delete a list of parameters. After deleting a parameter, wait for at least 30 seconds to create a parameter with the same name. This operation is authorized against the ssm:DeleteParameters action, not against ssm:DeleteParameter.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Names` | `string[]` | Yes | The names of the parameters to delete. After deleting a parameter, wait for at least 30 seconds to create a parameter with the same name. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletedParameters` | `(string \| null)[] \| null` | No | The names of the deleted parameters. |
+| `InvalidParameters` | `(string \| null)[] \| null` | No | The names of parameters that weren't deleted because the parameters aren't valid. |
+
+
+
+---
+
+## deletePatchBaseline
+
+`ssm.deletePatchBaseline`
+
+Deletes a patch baseline.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deletePatchBaseline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string` | Yes | The ID of the patch baseline to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the deleted patch baseline. |
+
+
+
+---
+
+## deleteResourceDataSync
+
+`ssm.deleteResourceDataSync`
+
+Deletes a resource data sync configuration. After the configuration is deleted, changes to data on managed nodes are no longer synced to or from the target. Deleting a sync configuration doesn't delete data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteResourceDataSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SyncName` | `string` | Yes | The name of the configuration to delete. |
+| `SyncType` | `string` | No | Specify the type of resource data sync to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteResourcePolicy
+
+`ssm.deleteResourcePolicy`
+
+Deletes a Systems Manager resource policy. A resource policy helps you to define the IAM entity (for example, an Amazon Web Services account) that can manage your Systems Manager resources. The following resources support Systems Manager resource policies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ssm.deleteResourcePolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | Amazon Resource Name (ARN) of the resource to which the policies are attached. |
+| `PolicyId` | `string` | Yes | The policy ID. |
+| `PolicyHash` | `string` | Yes | ID of the current policy version. The hash helps to prevent multiple calls from attempting to overwrite a policy. |
+| `DeletionMode` | `string` | No | Specifies the intended outcome of the operation. Applies only to the Document resource type. One of: RemoveSharing, RollbackMigration. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deregisterDefaultHostManagementConfiguration
+
+`ssm.deregisterDefaultHostManagementConfiguration`
+
+Removes the Default Host Management Configuration (DHMC) for an Amazon Web Services account and Amazon Web Services Region. After you deregister DHMC, Amazon EC2 instances are no longer automatically managed as managed nodes by Amazon Web Services Systems Manager.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.deregisterDefaultHostManagementConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deregisterManagedInstance
+
+`ssm.deregisterManagedInstance`
+
+Removes the server or virtual machine from the list of registered servers. If you want to reregister an on-premises server, edge device, or VM, you must use a different Activation Code and Activation ID than used to register the machine previously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.deregisterManagedInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The ID assigned to the managed node when you registered it using the activation process. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deregisterPatchBaselineForPatchGroup
+
+`ssm.deregisterPatchBaselineForPatchGroup`
+
+Removes a patch group from a patch baseline.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.deregisterPatchBaselineForPatchGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string` | Yes | The ID of the patch baseline to deregister the patch group from. |
+| `PatchGroup` | `string` | Yes | The name of the patch group that should be deregistered from the patch baseline. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the patch baseline the patch group was deregistered from. |
+| `PatchGroup` | `string \| null` | No | The name of the patch group deregistered from the patch baseline. |
+
+
+
+---
+
+## deregisterTargetFromMaintenanceWindow
+
+`ssm.deregisterTargetFromMaintenanceWindow`
+
+Removes a target from a maintenance window.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.deregisterTargetFromMaintenanceWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window the target should be removed from. |
+| `WindowTargetId` | `string` | Yes | The ID of the target definition to remove. |
+| `Safe` | `boolean` | No | The system checks if the target is being referenced by a task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The ID of the maintenance window the target was removed from. |
+| `WindowTargetId` | `string \| null` | No | The ID of the removed target definition. |
+
+
+
+---
+
+## deregisterTaskFromMaintenanceWindow
+
+`ssm.deregisterTaskFromMaintenanceWindow`
+
+Removes a task from a maintenance window.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.deregisterTaskFromMaintenanceWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window the task should be removed from. |
+| `WindowTaskId` | `string` | Yes | The ID of the task to remove from the maintenance window. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The ID of the maintenance window the task was removed from. |
+| `WindowTaskId` | `string \| null` | No | The ID of the task removed from the maintenance window. |
+
+
+
+---
+
+## describeActivations
+
+`ssm.describeActivations`
+
+Describes details about the activation, such as the date and time the activation was created, its expiration date, the Identity and Access Management (IAM) role assigned to the managed nodes in the activation, and the number of nodes registered by using this activation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeActivations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | A filter to view information about your activations. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  FilterKey?: string,
+  FilterValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivationList` | `object[] \| null` | No | A list of activations for your Amazon Web Services account. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="ActivationList full type">
+
+```text
+(
+  {
+    ActivationId?: string | null,
+    Description?: string | null,
+    DefaultInstanceName?: string | null,
+    IamRole?: string | null,
+    RegistrationLimit?: number | null,
+    RegistrationsCount?: number | null,
+    ExpirationDate?: string | null,
+    Expired?: boolean | null,
+    CreatedDate?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAssociation
+
+`ssm.describeAssociation`
+
+Describes the association for the specified target or managed node. If you created the association by using the Targets parameter, then you must retrieve the association by using the association ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | The name of the SSM document. |
+| `InstanceId` | `string` | No | The managed node ID. |
+| `AssociationId` | `string` | No | The association ID for which you want information. |
+| `AssociationVersion` | `string` | No | Specify the association version to retrieve. To view the latest version, either specify $LATEST for this parameter, or omit this parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationDescription` | `object \| null` | No | Information about the association. |
+
+<AccordionGroup>
+<Accordion title="AssociationDescription full type">
+
+```text
+{
+  Name?: string | null,
+  InstanceId?: string | null,
+  AssociationVersion?: string | null,
+  Date?: string | null,
+  LastUpdateAssociationDate?: string | null,
+  Status?: {
+    Date?: string | null,
+    Name?: string | null,
+    Message?: string | null,
+    AdditionalInfo?: string | null
+  } | null,
+  Overview?: {
+    Status?: string | null,
+    DetailedStatus?: string | null,
+    AssociationStatusAggregatedCount?: Record<string, number | null> | null
+  } | null,
+  DocumentVersion?: string | null,
+  AutomationTargetParameterName?: string | null,
+  Parameters?: Record<string, (string | null)[] | null> | null,
+  AssociationId?: string | null,
+  Targets?: (
+    {
+      Key?: string | null,
+      Values?: (string | null)[] | null
+    } | null
+  )[] | null,
+  ScheduleExpression?: string | null,
+  OutputLocation?: {
+    S3Location?: {
+      OutputS3Region?: string | null,
+      OutputS3BucketName?: string | null,
+      OutputS3KeyPrefix?: string | null
+    } | null
+  } | null,
+  LastExecutionDate?: string | null,
+  LastSuccessfulExecutionDate?: string | null,
+  AssociationName?: string | null,
+  MaxErrors?: string | null,
+  MaxConcurrency?: string | null,
+  ComplianceSeverity?: string | null,
+  SyncCompliance?: string | null,
+  ApplyOnlyAtCronInterval?: boolean | null,
+  CalendarNames?: (string | null)[] | null,
+  TargetLocations?: (
+    {
+      Accounts?: (string | null)[] | null,
+      Regions?: (string | null)[] | null,
+      TargetLocationMaxConcurrency?: string | null,
+      TargetLocationMaxErrors?: string | null,
+      ExecutionRoleName?: string | null,
+      TargetLocationAlarmConfiguration?: {
+        IgnorePollAlarmFailure?: boolean | null,
+        Alarms?: (
+          {
+            Name?: string | null
+          } | null
+        )[] | null
+      } | null,
+      IncludeChildOrganizationUnits?: boolean | null,
+      ExcludeAccounts?: (string | null)[] | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetsMaxConcurrency?: string | null,
+      TargetsMaxErrors?: string | null
+    } | null
+  )[] | null,
+  ScheduleOffset?: number | null,
+  Duration?: number | null,
+  TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+  AlarmConfiguration?: {
+    IgnorePollAlarmFailure?: boolean | null,
+    Alarms?: (
+      {
+        Name?: string | null
+      } | null
+    )[] | null
+  } | null,
+  TriggeredAlarms?: (
+    {
+      Name?: string | null,
+      State?: string | null
+    } | null
+  )[] | null,
+  AssociationDispatchAssumeRole?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAssociationExecutions
+
+`ssm.describeAssociationExecutions`
+
+Views all executions for a specific association ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAssociationExecutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationId` | `string` | Yes | The association ID for which you want to view execution history details. |
+| `Filters` | `object[]` | No | Filters for the request. You can specify the following filters and values. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Value: string,
+  Type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationExecutions` | `object[] \| null` | No | A list of the executions for the specified association ID. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="AssociationExecutions full type">
+
+```text
+(
+  {
+    AssociationId?: string | null,
+    AssociationVersion?: string | null,
+    ExecutionId?: string | null,
+    Status?: string | null,
+    DetailedStatus?: string | null,
+    CreatedTime?: string | null,
+    LastExecutionDate?: string | null,
+    ResourceCountByStatus?: string | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAssociationExecutionTargets
+
+`ssm.describeAssociationExecutionTargets`
+
+Views information about a specific execution of a specific association.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAssociationExecutionTargets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationId` | `string` | Yes | The association ID that includes the execution for which you want to view details. |
+| `ExecutionId` | `string` | Yes | The execution ID for which you want to view details. |
+| `Filters` | `object[]` | No | Filters for the request. You can specify the following filters and values. Status (EQUAL) ResourceId (EQUAL) ResourceType (EQUAL) |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationExecutionTargets` | `object[] \| null` | No | Information about the execution. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="AssociationExecutionTargets full type">
+
+```text
+(
+  {
+    AssociationId?: string | null,
+    AssociationVersion?: string | null,
+    ExecutionId?: string | null,
+    ResourceId?: string | null,
+    ResourceType?: string | null,
+    Status?: string | null,
+    DetailedStatus?: string | null,
+    LastExecutionDate?: string | null,
+    OutputSource?: {
+      OutputSourceId?: string | null,
+      OutputSourceType?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAutomationExecutions
+
+`ssm.describeAutomationExecutions`
+
+Provides details about all active and terminated Automation executions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAutomationExecutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | Filters used to limit the scope of executions that are requested. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutomationExecutionMetadataList` | `object[] \| null` | No | The list of details about each automation execution which has occurred which matches the filter specification, if any. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="AutomationExecutionMetadataList full type">
+
+```text
+(
+  {
+    AutomationExecutionId?: string | null,
+    DocumentName?: string | null,
+    DocumentVersion?: string | null,
+    AutomationExecutionStatus?: string | null,
+    ExecutionStartTime?: string | null,
+    ExecutionEndTime?: string | null,
+    ExecutedBy?: string | null,
+    LogFile?: string | null,
+    Outputs?: Record<string, (string | null)[] | null> | null,
+    Mode?: string | null,
+    ParentAutomationExecutionId?: string | null,
+    CurrentStepName?: string | null,
+    CurrentAction?: string | null,
+    FailureMessage?: string | null,
+    WarningMessage?: string | null,
+    TargetParameterName?: string | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+    ResolvedTargets?: {
+      ParameterValues?: (string | null)[] | null,
+      Truncated?: boolean | null
+    } | null,
+    MaxConcurrency?: string | null,
+    MaxErrors?: string | null,
+    Target?: string | null,
+    AutomationType?: string | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null,
+    TargetLocationsURL?: string | null,
+    AutomationSubtype?: string | null,
+    ScheduledTime?: string | null,
+    Runbooks?: (
+      {
+        DocumentName?: string | null,
+        DocumentVersion?: string | null,
+        Parameters?: Record<string, (string | null)[] | null> | null,
+        TargetParameterName?: string | null,
+        Targets?: (
+          {
+            Key?: string | null,
+            Values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+        MaxConcurrency?: string | null,
+        MaxErrors?: string | null,
+        TargetLocations?: (
+          {
+            Accounts?: (string | null)[] | null,
+            Regions?: (string | null)[] | null,
+            TargetLocationMaxConcurrency?: string | null,
+            TargetLocationMaxErrors?: string | null,
+            ExecutionRoleName?: string | null,
+            TargetLocationAlarmConfiguration?: {
+              IgnorePollAlarmFailure?: boolean | null,
+              Alarms?: (
+                {
+                  Name?: string | null
+                } | null
+              )[] | null
+            } | null,
+            IncludeChildOrganizationUnits?: boolean | null,
+            ExcludeAccounts?: (string | null)[] | null,
+            Targets?: (
+              {
+                Key?: string | null,
+                Values?: (string | null)[] | null
+              } | null
+            )[] | null,
+            TargetsMaxConcurrency?: string | null,
+            TargetsMaxErrors?: string | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null,
+    OpsItemId?: string | null,
+    AssociationId?: string | null,
+    ChangeRequestName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAutomationStepExecutions
+
+`ssm.describeAutomationStepExecutions`
+
+Information about all active and terminated step executions in an Automation workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAutomationStepExecutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutomationExecutionId` | `string` | Yes | The Automation execution ID for which you want step execution descriptions. |
+| `Filters` | `object[]` | No | One or more filters to limit the number of step executions returned by the request. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `ReverseOrder` | `boolean` | No | Indicates whether to list step executions in reverse order by start time. The default value is 'false'. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StepExecutions` | `object[] \| null` | No | A list of details about the current state of all steps that make up an execution. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="StepExecutions full type">
+
+```text
+(
+  {
+    StepName?: string | null,
+    Action?: string | null,
+    TimeoutSeconds?: number | null,
+    OnFailure?: string | null,
+    MaxAttempts?: number | null,
+    ExecutionStartTime?: string | null,
+    ExecutionEndTime?: string | null,
+    StepStatus?: string | null,
+    ResponseCode?: string | null,
+    Inputs?: Record<string, string | null> | null,
+    Outputs?: Record<string, (string | null)[] | null> | null,
+    Response?: string | null,
+    FailureMessage?: string | null,
+    WarningMessage?: string | null,
+    FailureDetails?: {
+      FailureStage?: string | null,
+      FailureType?: string | null,
+      Details?: Record<string, (string | null)[] | null> | null
+    } | null,
+    StepExecutionId?: string | null,
+    OverriddenParameters?: Record<string, (string | null)[] | null> | null,
+    IsEnd?: boolean | null,
+    NextStep?: string | null,
+    IsCritical?: boolean | null,
+    ValidNextSteps?: (string | null)[] | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    TargetLocation?: {
+      Accounts?: (string | null)[] | null,
+      Regions?: (string | null)[] | null,
+      TargetLocationMaxConcurrency?: string | null,
+      TargetLocationMaxErrors?: string | null,
+      ExecutionRoleName?: string | null,
+      TargetLocationAlarmConfiguration?: {
+        IgnorePollAlarmFailure?: boolean | null,
+        Alarms?: (
+          {
+            Name?: string | null
+          } | null
+        )[] | null
+      } | null,
+      IncludeChildOrganizationUnits?: boolean | null,
+      ExcludeAccounts?: (string | null)[] | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetsMaxConcurrency?: string | null,
+      TargetsMaxErrors?: string | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null,
+    ParentStepDetails?: {
+      StepExecutionId?: string | null,
+      StepName?: string | null,
+      Action?: string | null,
+      Iteration?: number | null,
+      IteratorValue?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAvailablePatches
+
+`ssm.describeAvailablePatches`
+
+Lists all patches eligible to be included in a patch baseline. Currently, DescribeAvailablePatches supports only the Amazon Linux 1, Amazon Linux 2, and Windows Server operating systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeAvailablePatches({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | Each element in the array is a structure containing a key-value pair. |
+| `MaxResults` | `number` | No | The maximum number of patches to return (per page). |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Patches` | `object[] \| null` | No | An array of patches. Each entry in the array is a patch structure. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Patches full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    ReleaseDate?: string | null,
+    Title?: string | null,
+    Description?: string | null,
+    ContentUrl?: string | null,
+    Vendor?: string | null,
+    ProductFamily?: string | null,
+    Product?: string | null,
+    Classification?: string | null,
+    MsrcSeverity?: string | null,
+    KbNumber?: string | null,
+    MsrcNumber?: string | null,
+    Language?: string | null,
+    AdvisoryIds?: (string | null)[] | null,
+    BugzillaIds?: (string | null)[] | null,
+    CVEIds?: (string | null)[] | null,
+    Name?: string | null,
+    Epoch?: number | null,
+    Version?: string | null,
+    Release?: string | null,
+    Arch?: string | null,
+    Severity?: string | null,
+    Repository?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDocument
+
+`ssm.describeDocument`
+
+Describes the specified Amazon Web Services Systems Manager document (SSM document).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the SSM document. If you're calling a shared SSM document from a different Amazon Web Services account, Name is the full Amazon Resource N… |
+| `DocumentVersion` | `string` | No | The document version for which you want information. Can be a specific version or the default version. |
+| `VersionName` | `string` | No | An optional field specifying the version of the artifact associated with the document. For example, 12.6. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Document` | `object \| null` | No | Information about the SSM document. |
+
+<AccordionGroup>
+<Accordion title="Document full type">
+
+```text
+{
+  Sha1?: string | null,
+  Hash?: string | null,
+  HashType?: string | null,
+  Name?: string | null,
+  DisplayName?: string | null,
+  VersionName?: string | null,
+  Owner?: string | null,
+  CreatedDate?: string | null,
+  Status?: string | null,
+  StatusInformation?: string | null,
+  DocumentVersion?: string | null,
+  Description?: string | null,
+  Parameters?: (
+    {
+      Name?: string | null,
+      Type?: string | null,
+      Description?: string | null,
+      DefaultValue?: string | null
+    } | null
+  )[] | null,
+  PlatformTypes?: (string | null)[] | null,
+  DocumentType?: string | null,
+  SchemaVersion?: string | null,
+  LatestVersion?: string | null,
+  DefaultVersion?: string | null,
+  DocumentFormat?: string | null,
+  TargetType?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AttachmentsInformation?: (
+    {
+      Name?: string | null
+    } | null
+  )[] | null,
+  Requires?: (
+    {
+      Name?: string | null,
+      Version?: string | null,
+      RequireType?: string | null,
+      VersionName?: string | null
+    } | null
+  )[] | null,
+  Author?: string | null,
+  ReviewInformation?: (
+    {
+      ReviewedTime?: string | null,
+      Status?: string | null,
+      Reviewer?: string | null
+    } | null
+  )[] | null,
+  ApprovedVersion?: string | null,
+  PendingReviewVersion?: string | null,
+  ReviewStatus?: string | null,
+  Category?: (string | null)[] | null,
+  CategoryEnum?: (string | null)[] | null,
+  CloudProviders?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeDocumentPermission
+
+`ssm.describeDocumentPermission`
+
+Describes the permissions for a Amazon Web Services Systems Manager document (SSM document). If you created the document, you are the owner. If a document is shared, it can either be shared privately (by specifying a user's Amazon Web Services account ID) or publicly ( All ).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeDocumentPermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the document for which you are the owner. |
+| `PermissionType` | `string` | Yes | The permission type for the document. The permission type can be Share . One of: Share. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccountIds` | `(string \| null)[] \| null` | No | The account IDs that have permission to use this document. The ID can be either an Amazon Web Services account number or all. |
+| `AccountSharingInfoList` | `object[] \| null` | No | A list of Amazon Web Services accounts where the current document is shared and the version shared with each account. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="AccountSharingInfoList full type">
+
+```text
+(
+  {
+    AccountId?: string | null,
+    SharedDocumentVersion?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEffectiveInstanceAssociations
+
+`ssm.describeEffectiveInstanceAssociations`
+
+All associations for the managed nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeEffectiveInstanceAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The managed node ID for which you want to view all associations. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Associations` | `object[] \| null` | No | The associations for the requested managed node. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    AssociationId?: string | null,
+    InstanceId?: string | null,
+    Content?: string | null,
+    AssociationVersion?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeEffectivePatchesForPatchBaseline
+
+`ssm.describeEffectivePatchesForPatchBaseline`
+
+Retrieves the current effective patches (the patch and the approval state) for the specified patch baseline. Applies to patch baselines for Windows only.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeEffectivePatchesForPatchBaseline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string` | Yes | The ID of the patch baseline to retrieve the effective patches for. |
+| `MaxResults` | `number` | No | The maximum number of patches to return (per page). |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EffectivePatches` | `object[] \| null` | No | An array of patches and patch status. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="EffectivePatches full type">
+
+```text
+(
+  {
+    Patch?: {
+      Id?: string | null,
+      ReleaseDate?: string | null,
+      Title?: string | null,
+      Description?: string | null,
+      ContentUrl?: string | null,
+      Vendor?: string | null,
+      ProductFamily?: string | null,
+      Product?: string | null,
+      Classification?: string | null,
+      MsrcSeverity?: string | null,
+      KbNumber?: string | null,
+      MsrcNumber?: string | null,
+      Language?: string | null,
+      AdvisoryIds?: (string | null)[] | null,
+      BugzillaIds?: (string | null)[] | null,
+      CVEIds?: (string | null)[] | null,
+      Name?: string | null,
+      Epoch?: number | null,
+      Version?: string | null,
+      Release?: string | null,
+      Arch?: string | null,
+      Severity?: string | null,
+      Repository?: string | null
+    } | null,
+    PatchStatus?: {
+      DeploymentStatus?: string | null,
+      ComplianceLevel?: string | null,
+      ApprovalDate?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstanceAssociationsStatus
+
+`ssm.describeInstanceAssociationsStatus`
+
+The status of the associations for the managed nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstanceAssociationsStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The managed node IDs for which you want association status information. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceAssociationStatusInfos` | `object[] \| null` | No | Status information about the association. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="InstanceAssociationStatusInfos full type">
+
+```text
+(
+  {
+    AssociationId?: string | null,
+    Name?: string | null,
+    DocumentVersion?: string | null,
+    AssociationVersion?: string | null,
+    InstanceId?: string | null,
+    ExecutionDate?: string | null,
+    Status?: string | null,
+    DetailedStatus?: string | null,
+    ExecutionSummary?: string | null,
+    ErrorCode?: string | null,
+    OutputUrl?: {
+      S3OutputUrl?: {
+        OutputUrl?: string | null
+      } | null
+    } | null,
+    AssociationName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstanceInformation
+
+`ssm.describeInstanceInformation`
+
+Provides information about one or more of your managed nodes, including the operating system platform, SSM Agent version, association status, and IP address. This operation does not return information for nodes that are either Stopped or Terminated.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstanceInformation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceInformationFilterList` | `object[]` | No | This is a legacy method. We recommend that you don't use this method. Instead, use the Filters data type. |
+| `Filters` | `object[]` | No | One or more filters. Use a filter to return a more specific list of managed nodes. You can filter based on tags applied to your managed nodes. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InstanceInformationFilterList full type">
+
+```text
+{
+  key: string,
+  valueSet: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceInformationList` | `object[] \| null` | No | The managed node information list. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="InstanceInformationList full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    PingStatus?: string | null,
+    LastPingDateTime?: string | null,
+    AgentVersion?: string | null,
+    IsLatestVersion?: boolean | null,
+    PlatformType?: string | null,
+    PlatformName?: string | null,
+    PlatformVersion?: string | null,
+    ActivationId?: string | null,
+    IamRole?: string | null,
+    RegistrationDate?: string | null,
+    ResourceType?: string | null,
+    Name?: string | null,
+    IPAddress?: string | null,
+    ComputerName?: string | null,
+    AssociationStatus?: string | null,
+    LastAssociationExecutionDate?: string | null,
+    LastSuccessfulAssociationExecutionDate?: string | null,
+    AssociationOverview?: {
+      DetailedStatus?: string | null,
+      InstanceAssociationStatusAggregatedCount?: Record<string, number | null> | null
+    } | null,
+    SourceId?: string | null,
+    SourceType?: string | null,
+    SourceLocation?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstancePatches
+
+`ssm.describeInstancePatches`
+
+Retrieves information about the patches on the specified managed node and their state relative to the patch baseline being used for the node.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstancePatches({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The ID of the managed node whose patch state information should be retrieved. |
+| `Filters` | `object[]` | No | Each element in the array is a structure containing a key-value pair. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of patches to return (per page). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Patches` | `object[] \| null` | No | Each entry in the array is a structure containing: Title (string) KBId (string) Classification (string) Severity (string) State (string, such as "INST… |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Patches full type">
+
+```text
+(
+  {
+    Title?: string | null,
+    KBId?: string | null,
+    Classification?: string | null,
+    Severity?: string | null,
+    State?: string | null,
+    InstalledTime?: string | null,
+    CVEIds?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstancePatchStates
+
+`ssm.describeInstancePatchStates`
+
+Retrieves the high-level patch state of one or more managed nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstancePatchStates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The ID of the managed node for which patch state information should be retrieved. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of managed nodes to return (per page). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstancePatchStates` | `object[] \| null` | No | The high-level patch state for the requested managed nodes. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="InstancePatchStates full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    PatchGroup?: string | null,
+    BaselineId?: string | null,
+    SnapshotId?: string | null,
+    InstallOverrideList?: string | null,
+    OwnerInformation?: string | null,
+    InstalledCount?: number | null,
+    InstalledOtherCount?: number | null,
+    InstalledPendingRebootCount?: number | null,
+    InstalledRejectedCount?: number | null,
+    MissingCount?: number | null,
+    FailedCount?: number | null,
+    UnreportedNotApplicableCount?: number | null,
+    NotApplicableCount?: number | null,
+    AvailableSecurityUpdateCount?: number | null,
+    OperationStartTime?: string | null,
+    OperationEndTime?: string | null,
+    Operation?: string | null,
+    LastNoRebootInstallOperationTime?: string | null,
+    RebootOption?: string | null,
+    CriticalNonCompliantCount?: number | null,
+    SecurityNonCompliantCount?: number | null,
+    OtherNonCompliantCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstancePatchStatesForPatchGroup
+
+`ssm.describeInstancePatchStatesForPatchGroup`
+
+Retrieves the high-level patch state for the managed nodes in the specified patch group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstancePatchStatesForPatchGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PatchGroup` | `string` | Yes | The name of the patch group for which the patch state information should be retrieved. |
+| `Filters` | `object[]` | No | Each entry in the array is a structure containing: Key (string between 1 and 200 characters) Values (array containing a single string) Type (string "E… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of patches to return (per page). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[],
+  Type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstancePatchStates` | `object[] \| null` | No | The high-level patch state for the requested managed nodes. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="InstancePatchStates full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    PatchGroup?: string | null,
+    BaselineId?: string | null,
+    SnapshotId?: string | null,
+    InstallOverrideList?: string | null,
+    OwnerInformation?: string | null,
+    InstalledCount?: number | null,
+    InstalledOtherCount?: number | null,
+    InstalledPendingRebootCount?: number | null,
+    InstalledRejectedCount?: number | null,
+    MissingCount?: number | null,
+    FailedCount?: number | null,
+    UnreportedNotApplicableCount?: number | null,
+    NotApplicableCount?: number | null,
+    AvailableSecurityUpdateCount?: number | null,
+    OperationStartTime?: string | null,
+    OperationEndTime?: string | null,
+    Operation?: string | null,
+    LastNoRebootInstallOperationTime?: string | null,
+    RebootOption?: string | null,
+    CriticalNonCompliantCount?: number | null,
+    SecurityNonCompliantCount?: number | null,
+    OtherNonCompliantCount?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInstanceProperties
+
+`ssm.describeInstanceProperties`
+
+An API operation used by the Systems Manager console to display information about Systems Manager managed nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInstanceProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstancePropertyFilterList` | `object[]` | No | An array of instance property filters. |
+| `FiltersWithOperator` | `object[]` | No | The request filters to use with the operator. |
+| `MaxResults` | `number` | No | The maximum number of items to return for the call. The call also returns a token that you can specify in a subsequent call to get the next set of res… |
+| `NextToken` | `string` | No | The token provided by a previous request to use to return the next set of properties. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InstancePropertyFilterList full type">
+
+```text
+{
+  key: string,
+  valueSet: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="FiltersWithOperator full type">
+
+```text
+{
+  Key: string,
+  Values: string[],
+  Operator?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceProperties` | `object[] \| null` | No | Properties for the managed instances. |
+| `NextToken` | `string \| null` | No | The token for the next set of properties to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="InstanceProperties full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    InstanceId?: string | null,
+    InstanceType?: string | null,
+    InstanceRole?: string | null,
+    KeyName?: string | null,
+    InstanceState?: string | null,
+    Architecture?: string | null,
+    IPAddress?: string | null,
+    LaunchTime?: string | null,
+    PingStatus?: string | null,
+    LastPingDateTime?: string | null,
+    AgentVersion?: string | null,
+    PlatformType?: string | null,
+    PlatformName?: string | null,
+    PlatformVersion?: string | null,
+    ActivationId?: string | null,
+    IamRole?: string | null,
+    RegistrationDate?: string | null,
+    ResourceType?: string | null,
+    ComputerName?: string | null,
+    AssociationStatus?: string | null,
+    LastAssociationExecutionDate?: string | null,
+    LastSuccessfulAssociationExecutionDate?: string | null,
+    AssociationOverview?: {
+      DetailedStatus?: string | null,
+      InstanceAssociationStatusAggregatedCount?: Record<string, number | null> | null
+    } | null,
+    SourceId?: string | null,
+    SourceType?: string | null,
+    SourceLocation?: string | null,
+    AvailabilityZone?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInventoryDeletions
+
+`ssm.describeInventoryDeletions`
+
+Describes a specific delete inventory operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeInventoryDeletions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletionId` | `string` | No | Specify the delete inventory ID for which you want information. This ID was returned by the DeleteInventory operation. |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InventoryDeletions` | `object[] \| null` | No | A list of status items for deleted inventory. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="InventoryDeletions full type">
+
+```text
+(
+  {
+    DeletionId?: string | null,
+    TypeName?: string | null,
+    DeletionStartTime?: string | null,
+    LastStatus?: string | null,
+    LastStatusMessage?: string | null,
+    DeletionSummary?: {
+      TotalCount?: number | null,
+      RemainingCount?: number | null,
+      SummaryItems?: (
+        {
+          Version?: string | null,
+          Count?: number | null,
+          RemainingCount?: number | null
+        } | null
+      )[] | null
+    } | null,
+    LastStatusUpdateTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowExecutions
+
+`ssm.describeMaintenanceWindowExecutions`
+
+Lists the executions of a maintenance window. This includes information about when the maintenance window was scheduled to be active, and information about tasks registered and run with the maintenance window.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowExecutions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window whose executions should be retrieved. |
+| `Filters` | `object[]` | No | Each entry in the array is a structure containing: Key. A string between 1 and 128 characters. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutions` | `object[] \| null` | No | Information about the maintenance window executions. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="WindowExecutions full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    WindowExecutionId?: string | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowExecutionTaskInvocations
+
+`ssm.describeMaintenanceWindowExecutionTaskInvocations`
+
+Retrieves the individual task executions (one per target) for a particular task run as part of a maintenance window execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowExecutionTaskInvocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution the task is part of. |
+| `TaskId` | `string` | Yes | The ID of the specific task in the maintenance window task that should be retrieved. |
+| `Filters` | `object[]` | No | Optional filters used to scope down the returned task invocations. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionTaskInvocationIdentities` | `object[] \| null` | No | Information about the task invocation results per invocation. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="WindowExecutionTaskInvocationIdentities full type">
+
+```text
+(
+  {
+    WindowExecutionId?: string | null,
+    TaskExecutionId?: string | null,
+    InvocationId?: string | null,
+    ExecutionId?: string | null,
+    TaskType?: string | null,
+    Parameters?: string | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    OwnerInformation?: string | null,
+    WindowTargetId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowExecutionTasks
+
+`ssm.describeMaintenanceWindowExecutionTasks`
+
+For a given maintenance window execution, lists the tasks that were run.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowExecutionTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution whose task executions should be retrieved. |
+| `Filters` | `object[]` | No | Optional filters used to scope down the returned tasks. The supported filter key is STATUS with the corresponding values PENDING, IN_PROGRESS, SUCCESS… |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionTaskIdentities` | `object[] \| null` | No | Information about the task executions. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="WindowExecutionTaskIdentities full type">
+
+```text
+(
+  {
+    WindowExecutionId?: string | null,
+    TaskExecutionId?: string | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    TaskArn?: string | null,
+    TaskType?: string | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindows
+
+`ssm.describeMaintenanceWindows`
+
+Retrieves the maintenance windows in an Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | Optional filters used to narrow down the scope of the returned maintenance windows. Supported filter keys are Name and Enabled. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowIdentities` | `object[] \| null` | No | Information about the maintenance windows. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="WindowIdentities full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    Name?: string | null,
+    Description?: string | null,
+    Enabled?: boolean | null,
+    Duration?: number | null,
+    Cutoff?: number | null,
+    Schedule?: string | null,
+    ScheduleTimezone?: string | null,
+    ScheduleOffset?: number | null,
+    EndDate?: string | null,
+    StartDate?: string | null,
+    NextExecutionTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowSchedule
+
+`ssm.describeMaintenanceWindowSchedule`
+
+Retrieves information about upcoming executions of a maintenance window.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | No | The ID of the maintenance window to retrieve information about. |
+| `Targets` | `object[]` | No | The managed node ID or key-value pair to retrieve information about. |
+| `ResourceType` | `string` | No | The type of resource you want to retrieve information about. For example, INSTANCE. One of: INSTANCE, RESOURCE_GROUP. |
+| `Filters` | `object[]` | No | Filters used to limit the range of results. For example, you can limit maintenance window executions to only those scheduled before or after a certain… |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ScheduledWindowExecutions` | `object[] \| null` | No | Information about maintenance window executions scheduled for the specified time range. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. (You use this token in the next call.) |
+
+<AccordionGroup>
+<Accordion title="ScheduledWindowExecutions full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    Name?: string | null,
+    ExecutionTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowsForTarget
+
+`ssm.describeMaintenanceWindowsForTarget`
+
+Retrieves information about the maintenance window targets or tasks that a managed node is associated with.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowsForTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Targets` | `object[]` | Yes | The managed node ID or key-value pair to retrieve information about. |
+| `ResourceType` | `string` | Yes | The type of resource you want to retrieve information about. For example, INSTANCE. One of: INSTANCE, RESOURCE_GROUP. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowIdentities` | `object[] \| null` | No | Information about the maintenance window targets and tasks a managed node is associated with. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. (You use this token in the next call.) |
+
+<AccordionGroup>
+<Accordion title="WindowIdentities full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    Name?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowTargets
+
+`ssm.describeMaintenanceWindowTargets`
+
+Lists the targets registered with the maintenance window.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowTargets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window whose targets should be retrieved. |
+| `Filters` | `object[]` | No | Optional filters that can be used to narrow down the scope of the returned window targets. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Targets` | `object[] \| null` | No | Information about the targets in the maintenance window. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    WindowTargetId?: string | null,
+    ResourceType?: string | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    OwnerInformation?: string | null,
+    Name?: string | null,
+    Description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeMaintenanceWindowTasks
+
+`ssm.describeMaintenanceWindowTasks`
+
+Lists the tasks in a maintenance window. For maintenance window tasks without a specified target, you can't supply values for --max-errors and --max-concurrency. Instead, the system inserts a placeholder value of 1, which may be reported in the response to this command.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeMaintenanceWindowTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window whose tasks should be retrieved. |
+| `Filters` | `object[]` | No | Optional filters used to narrow down the scope of the returned tasks. The supported filter keys are WindowTaskId, TaskArn, Priority, and TaskType. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tasks` | `object[] \| null` | No | Information about the tasks in the maintenance window. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Tasks full type">
+
+```text
+(
+  {
+    WindowId?: string | null,
+    WindowTaskId?: string | null,
+    TaskArn?: string | null,
+    Type?: string | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    TaskParameters?: Record<string, {
+      Values?: (string | null)[] | null
+    } | null> | null,
+    Priority?: number | null,
+    LoggingInfo?: {
+      S3BucketName?: string | null,
+      S3KeyPrefix?: string | null,
+      S3Region?: string | null
+    } | null,
+    ServiceRoleArn?: string | null,
+    MaxConcurrency?: string | null,
+    MaxErrors?: string | null,
+    Name?: string | null,
+    Description?: string | null,
+    CutoffBehavior?: string | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeOpsItems
+
+`ssm.describeOpsItems`
+
+Query a set of OpsItems. You must have permission in Identity and Access Management (IAM) to query a list of OpsItems. For more information, see Set up OpsCenter in the Amazon Web Services Systems Manager User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeOpsItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemFilters` | `object[]` | No | One or more filters to limit the response. Key: CreatedTime Operations: GreaterThan, LessThan Key: LastModifiedBy Operations: Contains, Equals Key: La… |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OpsItemFilters full type">
+
+```text
+{
+  Key: string,
+  Values: string[],
+  Operator: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+| `OpsItemSummaries` | `object[] \| null` | No | A list of OpsItems. |
+
+<AccordionGroup>
+<Accordion title="OpsItemSummaries full type">
+
+```text
+(
+  {
+    CreatedBy?: string | null,
+    CreatedTime?: string | null,
+    LastModifiedBy?: string | null,
+    LastModifiedTime?: string | null,
+    Priority?: number | null,
+    Source?: string | null,
+    Status?: string | null,
+    OpsItemId?: string | null,
+    Title?: string | null,
+    OperationalData?: Record<string, {
+      Value?: string | null,
+      Type?: string | null
+    } | null> | null,
+    Category?: string | null,
+    Severity?: string | null,
+    OpsItemType?: string | null,
+    ActualStartTime?: string | null,
+    ActualEndTime?: string | null,
+    PlannedStartTime?: string | null,
+    PlannedEndTime?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeParameters
+
+`ssm.describeParameters`
+
+Lists the parameters in your Amazon Web Services account or the parameters shared with you when you enable the Shared option. Request results are returned on a best-effort basis. If you specify MaxResults in the request, the response includes information up to the limit specified.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | This data type is deprecated. Instead, use ParameterFilters. |
+| `ParameterFilters` | `object[]` | No | Filters to limit the request results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `Shared` | `boolean` | No | Lists parameters that are shared with you. By default when using this option, the command returns parameters that have been shared using a standard Re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ParameterFilters full type">
+
+```text
+{
+  Key: string,
+  Option?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | Parameters returned by the request. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    ARN?: string | null,
+    Type?: string | null,
+    KeyId?: string | null,
+    LastModifiedDate?: string | null,
+    LastModifiedUser?: string | null,
+    Description?: string | null,
+    AllowedPattern?: string | null,
+    Version?: number | null,
+    Tier?: string | null,
+    Policies?: (
+      {
+        PolicyText?: string | null,
+        PolicyType?: string | null,
+        PolicyStatus?: string | null
+      } | null
+    )[] | null,
+    DataType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePatchBaselines
+
+`ssm.describePatchBaselines`
+
+Lists the patch baselines in your Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describePatchBaselines({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | Each element in the array is a structure containing a key-value pair. |
+| `MaxResults` | `number` | No | The maximum number of patch baselines to return (per page). |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineIdentities` | `object[] \| null` | No | An array of PatchBaselineIdentity elements. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="BaselineIdentities full type">
+
+```text
+(
+  {
+    BaselineId?: string | null,
+    BaselineName?: string | null,
+    OperatingSystem?: string | null,
+    BaselineDescription?: string | null,
+    DefaultBaseline?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePatchGroups
+
+`ssm.describePatchGroups`
+
+Lists all patch groups that have been registered with patch baselines.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describePatchGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResults` | `number` | No | The maximum number of patch groups to return (per page). |
+| `Filters` | `object[]` | No | Each element in the array is a structure containing a key-value pair. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Mappings` | `object[] \| null` | No | Each entry in the array contains: PatchGroup: string (between 1 and 256 characters. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Mappings full type">
+
+```text
+(
+  {
+    PatchGroup?: string | null,
+    BaselineIdentity?: {
+      BaselineId?: string | null,
+      BaselineName?: string | null,
+      OperatingSystem?: string | null,
+      BaselineDescription?: string | null,
+      DefaultBaseline?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describePatchGroupState
+
+`ssm.describePatchGroupState`
+
+Returns high-level aggregated patch compliance state information for a patch group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describePatchGroupState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PatchGroup` | `string` | Yes | The name of the patch group whose patch snapshot should be retrieved. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Instances` | `number \| null` | No | The number of managed nodes in the patch group. |
+| `InstancesWithInstalledPatches` | `number \| null` | No | The number of managed nodes with installed patches. |
+| `InstancesWithInstalledOtherPatches` | `number \| null` | No | The number of managed nodes with patches installed that aren't defined in the patch baseline. |
+| `InstancesWithInstalledPendingRebootPatches` | `number \| null` | No | The number of managed nodes with patches installed by Patch Manager that haven't been rebooted after the patch installation. |
+| `InstancesWithInstalledRejectedPatches` | `number \| null` | No | The number of managed nodes with patches installed that are specified in a RejectedPatches list. |
+| `InstancesWithMissingPatches` | `number \| null` | No | The number of managed nodes with missing patches from the patch baseline. |
+| `InstancesWithFailedPatches` | `number \| null` | No | The number of managed nodes with patches from the patch baseline that failed to install. |
+| `InstancesWithNotApplicablePatches` | `number \| null` | No | The number of managed nodes with patches that aren't applicable. |
+| `InstancesWithUnreportedNotApplicablePatches` | `number \| null` | No | The number of managed nodes with NotApplicable patches beyond the supported limit, which aren't reported by name to Inventory. |
+| `InstancesWithCriticalNonCompliantPatches` | `number \| null` | No | The number of managed nodes where patches that are specified as Critical for compliance reporting in the patch baseline aren't installed. |
+| `InstancesWithSecurityNonCompliantPatches` | `number \| null` | No | The number of managed nodes where patches that are specified as Security in a patch advisory aren't installed. |
+| `InstancesWithOtherNonCompliantPatches` | `number \| null` | No | The number of managed nodes with patches installed that are specified as other than Critical or Security but aren't compliant with the patch baseline.… |
+| `InstancesWithAvailableSecurityUpdates` | `number \| null` | No | The number of managed nodes for which security-related patches are available but not approved because because they didn't meet the patch baseline requ… |
+
+
+
+---
+
+## describePatchProperties
+
+`ssm.describePatchProperties`
+
+Lists the properties of available patches organized by product, product family, classification, severity, and other properties of available patches.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describePatchProperties({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperatingSystem` | `string` | Yes | The operating system type for which to list patches. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+| `Property` | `string` | Yes | The patch property for which you want to view patch details. One of: PRODUCT, PRODUCT_FAMILY, CLASSIFICATION, MSRC_SEVERITY, PRIORITY, SEVERITY. |
+| `PatchSet` | `string` | No | Indicates whether to list patches for the Windows operating system or for applications released by Microsoft. One of: OS, APPLICATION. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Properties` | `(Record<string, string \| null> \| null)[] \| null` | No | A list of the properties for patches matching the filter request parameters. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. (You use this token in the next call.) |
+
+
+
+---
+
+## describeSessions
+
+`ssm.describeSessions`
+
+Retrieves a list of all active sessions (both connected and disconnected) or terminated sessions from the past 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.describeSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `State` | `string` | Yes | The session status to retrieve a list of sessions for. For example, "Active". One of: Active, History. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `Filters` | `object[]` | No | One or more filters to limit the type of sessions returned by the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Sessions` | `object[] \| null` | No | A list of sessions meeting the request parameters. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+
+<AccordionGroup>
+<Accordion title="Sessions full type">
+
+```text
+(
+  {
+    SessionId?: string | null,
+    Target?: string | null,
+    Status?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    DocumentName?: string | null,
+    Owner?: string | null,
+    Reason?: string | null,
+    Details?: string | null,
+    OutputUrl?: {
+      S3OutputUrl?: string | null,
+      CloudWatchOutputUrl?: string | null
+    } | null,
+    MaxSessionDuration?: string | null,
+    AccessType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateOpsItemRelatedItem
+
+`ssm.disassociateOpsItemRelatedItem`
+
+Deletes the association between an OpsItem and a related item. For example, this API operation can delete an Incident Manager incident from an OpsItem. Incident Manager is a tool in Amazon Web Services Systems Manager.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ssm.disassociateOpsItemRelatedItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemId` | `string` | Yes | The ID of the OpsItem for which you want to delete an association between the OpsItem and a related item. |
+| `AssociationId` | `string` | Yes | The ID of the association for which you want to delete an association between the OpsItem and a related item. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getAccessToken
+
+`ssm.getAccessToken`
+
+Returns a credentials set to be used with just-in-time node access.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getAccessToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AccessRequestId` | `string` | Yes | The ID of a just-in-time node access request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credentials` | `object \| null` | No | The temporary security credentials which can be used to start just-in-time node access sessions. |
+| `AccessRequestStatus` | `string \| null` | No | The status of the access request. One of: Approved, Rejected, Revoked, Expired, Pending. |
+
+<AccordionGroup>
+<Accordion title="Credentials full type">
+
+```text
+{
+  AccessKeyId?: string | null,
+  SecretAccessKey?: string | null,
+  SessionToken?: string | null,
+  ExpirationTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutomationExecution
+
+`ssm.getAutomationExecution`
+
+Get detailed information about a particular Automation execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getAutomationExecution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutomationExecutionId` | `string` | Yes | The unique identifier for an existing automation execution to examine. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AutomationExecution` | `object \| null` | No | Detailed information about the current state of an automation execution. |
+
+<AccordionGroup>
+<Accordion title="AutomationExecution full type">
+
+```text
+{
+  AutomationExecutionId?: string | null,
+  DocumentName?: string | null,
+  DocumentVersion?: string | null,
+  ExecutionStartTime?: string | null,
+  ExecutionEndTime?: string | null,
+  AutomationExecutionStatus?: string | null,
+  StepExecutions?: (
+    {
+      StepName?: string | null,
+      Action?: string | null,
+      TimeoutSeconds?: number | null,
+      OnFailure?: string | null,
+      MaxAttempts?: number | null,
+      ExecutionStartTime?: string | null,
+      ExecutionEndTime?: string | null,
+      StepStatus?: string | null,
+      ResponseCode?: string | null,
+      Inputs?: Record<string, string | null> | null,
+      Outputs?: Record<string, (string | null)[] | null> | null,
+      Response?: string | null,
+      FailureMessage?: string | null,
+      WarningMessage?: string | null,
+      FailureDetails?: {
+        FailureStage?: string | null,
+        FailureType?: string | null,
+        Details?: Record<string, (string | null)[] | null> | null
+      } | null,
+      StepExecutionId?: string | null,
+      OverriddenParameters?: Record<string, (string | null)[] | null> | null,
+      IsEnd?: boolean | null,
+      NextStep?: string | null,
+      IsCritical?: boolean | null,
+      ValidNextSteps?: (string | null)[] | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetLocation?: {
+        Accounts?: (string | null)[] | null,
+        Regions?: (string | null)[] | null,
+        TargetLocationMaxConcurrency?: string | null,
+        TargetLocationMaxErrors?: string | null,
+        ExecutionRoleName?: string | null,
+        TargetLocationAlarmConfiguration?: {
+          IgnorePollAlarmFailure?: boolean | null,
+          Alarms?: (
+            {
+              Name?: string | null
+            } | null
+          )[] | null
+        } | null,
+        IncludeChildOrganizationUnits?: boolean | null,
+        ExcludeAccounts?: (string | null)[] | null,
+        Targets?: (
+          {
+            Key?: string | null,
+            Values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        TargetsMaxConcurrency?: string | null,
+        TargetsMaxErrors?: string | null
+      } | null,
+      TriggeredAlarms?: (
+        {
+          Name?: string | null,
+          State?: string | null
+        } | null
+      )[] | null,
+      ParentStepDetails?: {
+        StepExecutionId?: string | null,
+        StepName?: string | null,
+        Action?: string | null,
+        Iteration?: number | null,
+        IteratorValue?: string | null
+      } | null
+    } | null
+  )[] | null,
+  StepExecutionsTruncated?: boolean | null,
+  Parameters?: Record<string, (string | null)[] | null> | null,
+  Outputs?: Record<string, (string | null)[] | null> | null,
+  FailureMessage?: string | null,
+  WarningMessage?: string | null,
+  Mode?: string | null,
+  ParentAutomationExecutionId?: string | null,
+  ExecutedBy?: string | null,
+  CurrentStepName?: string | null,
+  CurrentAction?: string | null,
+  TargetParameterName?: string | null,
+  Targets?: (
+    {
+      Key?: string | null,
+      Values?: (string | null)[] | null
+    } | null
+  )[] | null,
+  TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+  ResolvedTargets?: {
+    ParameterValues?: (string | null)[] | null,
+    Truncated?: boolean | null
+  } | null,
+  MaxConcurrency?: string | null,
+  MaxErrors?: string | null,
+  Target?: string | null,
+  TargetLocations?: (
+    {
+      Accounts?: (string | null)[] | null,
+      Regions?: (string | null)[] | null,
+      TargetLocationMaxConcurrency?: string | null,
+      TargetLocationMaxErrors?: string | null,
+      ExecutionRoleName?: string | null,
+      TargetLocationAlarmConfiguration?: {
+        IgnorePollAlarmFailure?: boolean | null,
+        Alarms?: (
+          {
+            Name?: string | null
+          } | null
+        )[] | null
+      } | null,
+      IncludeChildOrganizationUnits?: boolean | null,
+      ExcludeAccounts?: (string | null)[] | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetsMaxConcurrency?: string | null,
+      TargetsMaxErrors?: string | null
+    } | null
+  )[] | null,
+  ProgressCounters?: {
+    TotalSteps?: number | null,
+    SuccessSteps?: number | null,
+    FailedSteps?: number | null,
+    CancelledSteps?: number | null,
+    TimedOutSteps?: number | null
+  } | null,
+  AlarmConfiguration?: {
+    IgnorePollAlarmFailure?: boolean | null,
+    Alarms?: (
+      {
+        Name?: string | null
+      } | null
+    )[] | null
+  } | null,
+  TriggeredAlarms?: (
+    {
+      Name?: string | null,
+      State?: string | null
+    } | null
+  )[] | null,
+  TargetLocationsURL?: string | null,
+  AutomationSubtype?: string | null,
+  ScheduledTime?: string | null,
+  Runbooks?: (
+    {
+      DocumentName?: string | null,
+      DocumentVersion?: string | null,
+      Parameters?: Record<string, (string | null)[] | null> | null,
+      TargetParameterName?: string | null,
+      Targets?: (
+        {
+          Key?: string | null,
+          Values?: (string | null)[] | null
+        } | null
+      )[] | null,
+      TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+      MaxConcurrency?: string | null,
+      MaxErrors?: string | null,
+      TargetLocations?: (
+        {
+          Accounts?: (string | null)[] | null,
+          Regions?: (string | null)[] | null,
+          TargetLocationMaxConcurrency?: string | null,
+          TargetLocationMaxErrors?: string | null,
+          ExecutionRoleName?: string | null,
+          TargetLocationAlarmConfiguration?: {
+            IgnorePollAlarmFailure?: boolean | null,
+            Alarms?: (
+              {
+                Name?: string | null
+              } | null
+            )[] | null
+          } | null,
+          IncludeChildOrganizationUnits?: boolean | null,
+          ExcludeAccounts?: (string | null)[] | null,
+          Targets?: (
+            {
+              Key?: string | null,
+              Values?: (string | null)[] | null
+            } | null
+          )[] | null,
+          TargetsMaxConcurrency?: string | null,
+          TargetsMaxErrors?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  OpsItemId?: string | null,
+  AssociationId?: string | null,
+  ChangeRequestName?: string | null,
+  Variables?: Record<string, (string | null)[] | null> | null,
+  TargetsSummary?: {
+    TotalCount?: number | null,
+    StartedCount?: number | null,
+    CompletedCount?: number | null,
+    SuccessfulCount?: number | null,
+    FailedCount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCalendarState
+
+`ssm.getCalendarState`
+
+Gets the state of a Amazon Web Services Systems Manager change calendar at the current time or a specified time. If you specify a time, GetCalendarState returns the state of the calendar at that specific time, and returns the next time that the change calendar state will transition.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getCalendarState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CalendarNames` | `string[]` | Yes | The names of Amazon Resource Names (ARNs) of the Systems Manager documents (SSM documents) that represent the calendar entries for which you want to g… |
+| `AtTime` | `string` | No | (Optional) The specific time for which you want to get calendar state information, in ISO 8601 format. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `State` | `string \| null` | No | The state of the calendar. An OPEN calendar indicates that actions are allowed to proceed, and a CLOSED calendar indicates that actions aren't allowed… One of: OPEN, CLOSED. |
+| `AtTime` | `string \| null` | No | The time, as an ISO 8601 string, that you specified in your command. If you don't specify a time, GetCalendarState uses the current time. |
+| `NextTransitionTime` | `string \| null` | No | The time, as an ISO 8601 string, that the calendar state will change. |
+
+
+
+---
+
+## getCloudConnector
+
+`ssm.getCloudConnector`
+
+Returns detailed information about a cloud connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getCloudConnector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectorId` | `string` | Yes | The ID of the cloud connector to retrieve information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectorArn` | `string \| null` | No | The ARN of the cloud connector. |
+| `DisplayName` | `string \| null` | No | The friendly name of the cloud connector. |
+| `Description` | `string \| null` | No | The description of the cloud connector. |
+| `RoleArn` | `string \| null` | No | The ARN of the IAM role used by the cloud connector. |
+| `Configuration` | `object \| null` | No | The configuration details for the third-party cloud environment connection. |
+| `ConfigConnectorArn` | `string \| null` | No | The ARN of the Amazon Web Services Config connector associated with this cloud connector. |
+| `CreatedAt` | `string \| null` | No | The date and time the cloud connector was created. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time the cloud connector was last updated. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="Configuration full type">
+
+```text
+{
+  AzureConfiguration?: {
+    TenantId?: string | null,
+    TenantDisplayName?: string | null,
+    ApplicationId?: string | null,
+    ApplicationDisplayName?: string | null,
+    Targets?: {
+      Subscriptions?: (
+        {
+          Id?: string | null,
+          DisplayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null,
+  GcpConfiguration?: {
+    OrganizationId?: string | null,
+    WorkloadIdentityPoolProvider?: string | null,
+    ServiceAccountEmail?: string | null,
+    Targets?: {
+      Projects?: (
+        {
+          ProjectId?: string | null,
+          ProjectDisplayName?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCommandInvocation
+
+`ssm.getCommandInvocation`
+
+Returns detailed information about command execution for an invocation or plugin. The Run Command API follows an eventual consistency model, due to the distributed nature of the system supporting the API.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getCommandInvocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandId` | `string` | Yes | (Required) The parent command ID of the invocation plugin. |
+| `InstanceId` | `string` | Yes | (Required) The ID of the managed node targeted by the command. |
+| `PluginName` | `string` | No | The name of the step for which you want detailed results. If the document contains only one step, you can omit the name and details for that step. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandId` | `string \| null` | No | The parent command ID of the invocation plugin. |
+| `InstanceId` | `string \| null` | No | The ID of the managed node targeted by the command. A managed node can be an Amazon Elastic Compute Cloud (Amazon EC2) instance, edge device, or on-pr… |
+| `Comment` | `string \| null` | No | The comment text for the command. |
+| `DocumentName` | `string \| null` | No | The name of the document that was run. For example, AWS-RunShellScript. |
+| `DocumentVersion` | `string \| null` | No | The Systems Manager document (SSM document) version used in the request. |
+| `PluginName` | `string \| null` | No | The name of the plugin, or step name , for which details are reported. For example, aws:RunShellScript is a plugin. |
+| `ResponseCode` | `number \| null` | No | The error level response code for the plugin script. If the response code is -1, then the command hasn't started running on the managed node, or it wa… |
+| `ExecutionStartDateTime` | `string \| null` | No | The date and time the plugin started running. Date and time are written in ISO 8601 format. For example, June 7, 2017 is represented as 2017-06-7. |
+| `ExecutionElapsedTime` | `string \| null` | No | Duration since ExecutionStartDateTime. |
+| `ExecutionEndDateTime` | `string \| null` | No | The date and time the plugin finished running. Date and time are written in ISO 8601 format. For example, June 7, 2017 is represented as 2017-06-7. |
+| `Status` | `string \| null` | No | The status of this invocation plugin. This status can be different than StatusDetails. One of: Pending, InProgress, Delayed, Success, Cancelled, TimedOut, Failed, Cancelling. |
+| `StatusDetails` | `string \| null` | No | A detailed status of the command execution for an invocation. StatusDetails includes more information than Status because it includes states resulting… |
+| `StandardOutputContent` | `string \| null` | No | The first 24,000 characters written by the plugin to stdout. If the command hasn't finished running, if ExecutionStatus is neither Succeeded nor Faile… |
+| `StandardOutputUrl` | `string \| null` | No | The URL for the complete text written by the plugin to stdout in Amazon Simple Storage Service (Amazon S3). |
+| `StandardErrorContent` | `string \| null` | No | The first 8,000 characters written by the plugin to stderr. If the command hasn't finished running, then this string is empty. |
+| `StandardErrorUrl` | `string \| null` | No | The URL for the complete text written by the plugin to stderr. If the command hasn't finished running, then this string is empty. |
+| `CloudWatchOutputConfig` | `object \| null` | No | Amazon CloudWatch Logs information where Systems Manager sent the command output. |
+
+<AccordionGroup>
+<Accordion title="CloudWatchOutputConfig full type">
+
+```text
+{
+  CloudWatchLogGroupName?: string | null,
+  CloudWatchOutputEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionStatus
+
+`ssm.getConnectionStatus`
+
+Retrieves the Session Manager connection status for a managed node to determine whether it is running and ready to receive Session Manager connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getConnectionStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Target` | `string` | Yes | The managed node ID. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Target` | `string \| null` | No | The ID of the managed node to check connection status. |
+| `Status` | `string \| null` | No | The status of the connection to the managed node. One of: connected, notconnected. |
+
+
+
+---
+
+## getDefaultPatchBaseline
+
+`ssm.getDefaultPatchBaseline`
+
+Retrieves the default patch baseline. Amazon Web Services Systems Manager supports creating multiple default patch baselines. For example, you can create a default patch baseline for each operating system.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getDefaultPatchBaseline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OperatingSystem` | `string` | No | Returns the default patch baseline for the specified operating system. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the default patch baseline. |
+| `OperatingSystem` | `string \| null` | No | The operating system for the returned patch baseline. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+
+
+
+---
+
+## getDeployablePatchSnapshotForInstance
+
+`ssm.getDeployablePatchSnapshotForInstance`
+
+Retrieves the current snapshot for the patch baseline the managed node uses. This API is primarily used by the AWS-RunPatchBaseline Systems Manager document (SSM document).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getDeployablePatchSnapshotForInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string` | Yes | The ID of the managed node for which the appropriate patch snapshot should be retrieved. |
+| `SnapshotId` | `string` | Yes | The snapshot ID provided by the user when running AWS-RunPatchBaseline. |
+| `BaselineOverride` | `object` | No | Defines the basic information about a patch baseline override. |
+| `UseS3DualStackEndpoint` | `boolean` | No | Specifies whether to use S3 dualstack endpoints for the patch snapshot download URL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="BaselineOverride full type">
+
+```text
+{
+  OperatingSystem?: string,
+  GlobalFilters?: {
+    PatchFilters: {
+      Key: string,
+      Values: string[]
+    }[]
+  },
+  ApprovalRules?: {
+    PatchRules: {
+      PatchFilterGroup: {
+        PatchFilters: {
+          Key: string,
+          Values: string[]
+        }[]
+      },
+      ComplianceLevel?: string,
+      ApproveAfterDays?: number,
+      ApproveUntilDate?: string,
+      EnableNonSecurity?: boolean
+    }[]
+  },
+  ApprovedPatches?: string[],
+  ApprovedPatchesComplianceLevel?: string,
+  RejectedPatches?: string[],
+  RejectedPatchesAction?: string,
+  ApprovedPatchesEnableNonSecurity?: boolean,
+  Sources?: {
+    Name: string,
+    Products: string[],
+    Configuration: string
+  }[],
+  AvailableSecurityUpdatesComplianceStatus?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceId` | `string \| null` | No | The managed node ID. |
+| `SnapshotId` | `string \| null` | No | The user-defined snapshot ID. |
+| `SnapshotDownloadUrl` | `string \| null` | No | A pre-signed Amazon Simple Storage Service (Amazon S3) URL that can be used to download the patch snapshot. |
+| `Product` | `string \| null` | No | Returns the specific operating system (for example Windows Server 2012 or Amazon Linux 2015.09) on the managed node for the specified patch snapshot. |
+
+
+
+---
+
+## getDocument
+
+`ssm.getDocument`
+
+Gets the contents of the specified Amazon Web Services Systems Manager document (SSM document).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getDocument({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the SSM document. |
+| `VersionName` | `string` | No | An optional field specifying the version of the artifact associated with the document. For example, 12.6. |
+| `DocumentVersion` | `string` | No | The document version for which you want information. |
+| `DocumentFormat` | `string` | No | Returns the document in the specified format. The document format can be either JSON or YAML. JSON is the default format. One of: YAML, JSON, TEXT. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | The name of the SSM document. |
+| `CreatedDate` | `string \| null` | No | The date the SSM document was created. ISO 8601 date-time. |
+| `DisplayName` | `string \| null` | No | The friendly name of the SSM document. This value can differ for each version of the document. If you want to update this value, see UpdateDocument . |
+| `VersionName` | `string \| null` | No | The version of the artifact associated with the document. For example, 12.6. |
+| `DocumentVersion` | `string \| null` | No | The document version. |
+| `Status` | `string \| null` | No | The status of the SSM document, such as Creating, Active, Updating, Failed, and Deleting. One of: Creating, Active, Updating, Deleting, Failed. |
+| `StatusInformation` | `string \| null` | No | A message returned by Amazon Web Services Systems Manager that explains the Status value. |
+| `Content` | `string \| null` | No | The contents of the SSM document. |
+| `DocumentType` | `string \| null` | No | The document type. One of: Command, Policy, Automation, Session, Package, ApplicationConfiguration, ApplicationConfigurationSchema, DeploymentStrategy, ChangeCalendar, Automation.ChangeTemplate, ProblemAnalysis, ProblemAnalysisTemplate, CloudFormation, ConformancePackTemplate, QuickSetup, ManualApprovalPolicy, AutoApprovalPolicy. |
+| `DocumentFormat` | `string \| null` | No | The document format, either JSON or YAML. One of: YAML, JSON, TEXT. |
+| `Requires` | `object[] \| null` | No | A list of SSM documents required by a document. For example, an ApplicationConfiguration document requires an ApplicationConfigurationSchema document. |
+| `AttachmentsContent` | `object[] \| null` | No | A description of the document attachments, including names, locations, sizes, and so on. |
+| `ReviewStatus` | `string \| null` | No | The current review status of a new custom Systems Manager document (SSM document) created by a member of your organization, or of the latest version o… One of: APPROVED, NOT_REVIEWED, PENDING, REJECTED. |
+
+<AccordionGroup>
+<Accordion title="Requires full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Version?: string | null,
+    RequireType?: string | null,
+    VersionName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="AttachmentsContent full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Size?: number | null,
+    Hash?: string | null,
+    HashType?: string | null,
+    Url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExecutionPreview
+
+`ssm.getExecutionPreview`
+
+Initiates the process of retrieving an existing preview that shows the effects that running a specified Automation runbook would have on the targeted resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getExecutionPreview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExecutionPreviewId` | `string` | Yes | The ID of the existing execution preview. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExecutionPreviewId` | `string \| null` | No | The generated ID for the existing execution preview. |
+| `EndedAt` | `string \| null` | No | A UTC timestamp indicating when the execution preview operation ended. ISO 8601 date-time. |
+| `Status` | `string \| null` | No | The current status of the execution preview operation. One of: Pending, InProgress, Success, Failed. |
+| `StatusMessage` | `string \| null` | No | Supplemental information about the current status of the execution preview. |
+| `ExecutionPreview` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ExecutionPreview full type">
+
+```text
+{
+  Automation?: {
+    StepPreviews?: Record<string, number | null> | null,
+    Regions?: (string | null)[] | null,
+    TargetPreviews?: (
+      {
+        Count?: number | null,
+        TargetType?: string | null
+      } | null
+    )[] | null,
+    TotalAccounts?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventory
+
+`ssm.getInventory`
+
+Query inventory information. This includes managed node status, such as Stopped or Terminated.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getInventory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | One or more filters. Use a filter to return a more specific list of results. |
+| `Aggregators` | `object[]` | No | Returns counts of inventory types based on one or more expressions. |
+| `ResultAttributes` | `object[]` | No | The list of inventory item types to return. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[],
+  Type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Aggregators full type">
+
+```text
+{
+  Expression?: string,
+  Aggregators?: {
+    Expression?: string,
+    Aggregators?: (recursive),
+    Groups?: {
+      Name: string,
+      Filters: {
+        Key: string,
+        Values: string[],
+        Type?: string
+      }[]
+    }[]
+  }[],
+  Groups?: {
+    Name: string,
+    Filters: {
+      Key: string,
+      Values: string[],
+      Type?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ResultAttributes full type">
+
+```text
+{
+  TypeName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entities` | `object[] \| null` | No | Collection of inventory entities such as a collection of managed node inventory. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Entities full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Data?: Record<string, {
+      TypeName?: string | null,
+      SchemaVersion?: string | null,
+      CaptureTime?: string | null,
+      ContentHash?: string | null,
+      Content?: (Record<string, string | null> | null)[] | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInventorySchema
+
+`ssm.getInventorySchema`
+
+Return a list of inventory type names for the account, or return a list of attribute names for a specific Inventory item type.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getInventorySchema({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TypeName` | `string` | No | The type of inventory item to return. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `Aggregator` | `boolean` | No | Returns inventory schemas that support aggregation. For example, this call returns the AWS:InstanceInformation type, because it supports aggregation b… |
+| `SubType` | `boolean` | No | Returns the sub-type schema for a specified inventory type. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Schemas` | `object[] \| null` | No | Inventory schemas returned by the request. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Schemas full type">
+
+```text
+(
+  {
+    TypeName?: string | null,
+    Version?: string | null,
+    Attributes?: (
+      {
+        Name?: string | null,
+        DataType?: string | null
+      } | null
+    )[] | null,
+    DisplayName?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaintenanceWindow
+
+`ssm.getMaintenanceWindow`
+
+Retrieves a maintenance window.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getMaintenanceWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The ID of the maintenance window for which you want to retrieve information. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The ID of the created maintenance window. |
+| `Name` | `string \| null` | No | The name of the maintenance window. |
+| `Description` | `string \| null` | No | The description of the maintenance window. |
+| `StartDate` | `string \| null` | No | The date and time, in ISO-8601 Extended format, for when the maintenance window is scheduled to become active. |
+| `EndDate` | `string \| null` | No | The date and time, in ISO-8601 Extended format, for when the maintenance window is scheduled to become inactive. |
+| `Schedule` | `string \| null` | No | The schedule of the maintenance window in the form of a cron or rate expression. |
+| `ScheduleTimezone` | `string \| null` | No | The time zone that the scheduled maintenance window executions are based on, in Internet Assigned Numbers Authority (IANA) format. |
+| `ScheduleOffset` | `number \| null` | No | The number of days to wait to run a maintenance window after the scheduled cron expression date and time. |
+| `NextExecutionTime` | `string \| null` | No | The next time the maintenance window will actually run, taking into account any specified times for the maintenance window to become active or inactiv… |
+| `Duration` | `number \| null` | No | The duration of the maintenance window in hours. |
+| `Cutoff` | `number \| null` | No | The number of hours before the end of the maintenance window that Amazon Web Services Systems Manager stops scheduling new tasks for execution. |
+| `AllowUnassociatedTargets` | `boolean \| null` | No | Whether targets must be registered with the maintenance window before tasks can be defined for those targets. |
+| `Enabled` | `boolean \| null` | No | Indicates whether the maintenance window is enabled. |
+| `CreatedDate` | `string \| null` | No | The date the maintenance window was created. ISO 8601 date-time. |
+| `ModifiedDate` | `string \| null` | No | The date the maintenance window was last modified. ISO 8601 date-time. |
+
+
+
+---
+
+## getMaintenanceWindowExecution
+
+`ssm.getMaintenanceWindowExecution`
+
+Retrieves details about a specific a maintenance window execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getMaintenanceWindowExecution({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution that includes the task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string \| null` | No | The ID of the maintenance window execution. |
+| `TaskIds` | `(string \| null)[] \| null` | No | The ID of the task executions from the maintenance window execution. |
+| `Status` | `string \| null` | No | The status of the maintenance window execution. One of: PENDING, IN_PROGRESS, SUCCESS, FAILED, TIMED_OUT, CANCELLING, CANCELLED, SKIPPED_OVERLAPPING. |
+| `StatusDetails` | `string \| null` | No | The details explaining the status. Not available for all status values. |
+| `StartTime` | `string \| null` | No | The time the maintenance window started running. ISO 8601 date-time. |
+| `EndTime` | `string \| null` | No | The time the maintenance window finished running. ISO 8601 date-time. |
+
+
+
+---
+
+## getMaintenanceWindowExecutionTask
+
+`ssm.getMaintenanceWindowExecutionTask`
+
+Retrieves the details about a specific task run as part of a maintenance window execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getMaintenanceWindowExecutionTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution that includes the task. |
+| `TaskId` | `string` | Yes | The ID of the specific task execution in the maintenance window task that should be retrieved. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string \| null` | No | The ID of the maintenance window execution that includes the task. |
+| `TaskExecutionId` | `string \| null` | No | The ID of the specific task execution in the maintenance window task that was retrieved. |
+| `TaskArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the task that ran. |
+| `ServiceRole` | `string \| null` | No | The role that was assumed when running the task. |
+| `Type` | `string \| null` | No | The type of task that was run. One of: RUN_COMMAND, AUTOMATION, STEP_FUNCTIONS, LAMBDA. |
+| `TaskParameters` | `object[] \| null` | No | The parameters passed to the task when it was run. TaskParameters has been deprecated. |
+| `Priority` | `number \| null` | No | The priority of the task. |
+| `MaxConcurrency` | `string \| null` | No | The defined maximum number of task executions that could be run in parallel. |
+| `MaxErrors` | `string \| null` | No | The defined maximum number of task execution errors allowed before scheduling of the task execution would have been stopped. |
+| `Status` | `string \| null` | No | The status of the task. One of: PENDING, IN_PROGRESS, SUCCESS, FAILED, TIMED_OUT, CANCELLING, CANCELLED, SKIPPED_OVERLAPPING. |
+| `StatusDetails` | `string \| null` | No | The details explaining the status. Not available for all status values. |
+| `StartTime` | `string \| null` | No | The time the task execution started. ISO 8601 date-time. |
+| `EndTime` | `string \| null` | No | The time the task execution completed. ISO 8601 date-time. |
+| `AlarmConfiguration` | `object \| null` | No | The details for the CloudWatch alarm you applied to your maintenance window task. |
+| `TriggeredAlarms` | `object[] \| null` | No | The CloudWatch alarms that were invoked by the maintenance window task. |
+
+<AccordionGroup>
+<Accordion title="TaskParameters full type">
+
+```text
+(Record<string, {
+  Values?: (string | null)[] | null
+} | null> | null)[] | null
+```
+</Accordion>
+
+<Accordion title="AlarmConfiguration full type">
+
+```text
+{
+  IgnorePollAlarmFailure?: boolean | null,
+  Alarms?: (
+    {
+      Name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="TriggeredAlarms full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    State?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaintenanceWindowExecutionTaskInvocation
+
+`ssm.getMaintenanceWindowExecutionTaskInvocation`
+
+Retrieves information about a specific task running on a specific target.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getMaintenanceWindowExecutionTaskInvocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string` | Yes | The ID of the maintenance window execution for which the task is a part. |
+| `TaskId` | `string` | Yes | The ID of the specific task in the maintenance window task that should be retrieved. |
+| `InvocationId` | `string` | Yes | The invocation ID to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowExecutionId` | `string \| null` | No | The maintenance window execution ID. |
+| `TaskExecutionId` | `string \| null` | No | The task execution ID. |
+| `InvocationId` | `string \| null` | No | The invocation ID. |
+| `ExecutionId` | `string \| null` | No | The execution ID. |
+| `TaskType` | `string \| null` | No | Retrieves the task type for a maintenance window. One of: RUN_COMMAND, AUTOMATION, STEP_FUNCTIONS, LAMBDA. |
+| `Parameters` | `string \| null` | No | The parameters used at the time that the task ran. |
+| `Status` | `string \| null` | No | The task status for an invocation. One of: PENDING, IN_PROGRESS, SUCCESS, FAILED, TIMED_OUT, CANCELLING, CANCELLED, SKIPPED_OVERLAPPING. |
+| `StatusDetails` | `string \| null` | No | The details explaining the status. Details are only available for certain status values. |
+| `StartTime` | `string \| null` | No | The time that the task started running on the target. ISO 8601 date-time. |
+| `EndTime` | `string \| null` | No | The time that the task finished running on the target. ISO 8601 date-time. |
+| `OwnerInformation` | `string \| null` | No | User-provided value to be included in any Amazon CloudWatch Events or Amazon EventBridge events raised while running tasks for these targets in this m… |
+| `WindowTargetId` | `string \| null` | No | The maintenance window target ID. |
+
+
+
+---
+
+## getMaintenanceWindowTask
+
+`ssm.getMaintenanceWindowTask`
+
+Retrieves the details of a maintenance window task. For maintenance window tasks without a specified target, you can't supply values for --max-errors and --max-concurrency. Instead, the system inserts a placeholder value of 1, which may be reported in the response to this command.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getMaintenanceWindowTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string` | Yes | The maintenance window ID that includes the task to retrieve. |
+| `WindowTaskId` | `string` | Yes | The maintenance window task ID to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WindowId` | `string \| null` | No | The retrieved maintenance window ID. |
+| `WindowTaskId` | `string \| null` | No | The retrieved maintenance window task ID. |
+| `Targets` | `object[] \| null` | No | The targets where the task should run. |
+| `TaskArn` | `string \| null` | No | The resource that the task used during execution. For RUN_COMMAND and AUTOMATION task types, the value of TaskArn is the SSM document name/ARN. |
+| `ServiceRoleArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the IAM service role for Amazon Web Services Systems Manager to assume when running a maintenance window task. |
+| `TaskType` | `string \| null` | No | The type of task to run. One of: RUN_COMMAND, AUTOMATION, STEP_FUNCTIONS, LAMBDA. |
+| `TaskParameters` | `object \| null` | No | The parameters to pass to the task when it runs. TaskParameters has been deprecated. |
+| `TaskInvocationParameters` | `object \| null` | No | The parameters to pass to the task when it runs. |
+| `Priority` | `number \| null` | No | The priority of the task when it runs. The lower the number, the higher the priority. Tasks that have the same priority are scheduled in parallel. |
+| `MaxConcurrency` | `string \| null` | No | The maximum number of targets allowed to run this task in parallel. |
+| `MaxErrors` | `string \| null` | No | The maximum number of errors allowed before the task stops being scheduled. |
+| `LoggingInfo` | `object \| null` | No | The location in Amazon Simple Storage Service (Amazon S3) where the task results are logged. LoggingInfo has been deprecated. |
+| `Name` | `string \| null` | No | The retrieved task name. |
+| `Description` | `string \| null` | No | The retrieved task description. |
+| `CutoffBehavior` | `string \| null` | No | The action to take on tasks when the maintenance window cutoff time is reached. CONTINUE_TASK means that tasks continue to run. One of: CONTINUE_TASK, CANCEL_TASK. |
+| `AlarmConfiguration` | `object \| null` | No | The details for the CloudWatch alarm you applied to your maintenance window task. |
+
+<AccordionGroup>
+<Accordion title="Targets full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Values?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="TaskParameters full type">
+
+```text
+Record<string, {
+  Values?: (string | null)[] | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="TaskInvocationParameters full type">
+
+```text
+{
+  RunCommand?: {
+    Comment?: string | null,
+    CloudWatchOutputConfig?: {
+      CloudWatchLogGroupName?: string | null,
+      CloudWatchOutputEnabled?: boolean | null
+    } | null,
+    DocumentHash?: string | null,
+    DocumentHashType?: string | null,
+    DocumentVersion?: string | null,
+    NotificationConfig?: {
+      NotificationArn?: string | null,
+      NotificationEvents?: (string | null)[] | null,
+      NotificationType?: string | null
+    } | null,
+    OutputS3BucketName?: string | null,
+    OutputS3KeyPrefix?: string | null,
+    Parameters?: Record<string, (string | null)[] | null> | null,
+    ServiceRoleArn?: string | null,
+    TimeoutSeconds?: number | null
+  } | null,
+  Automation?: {
+    DocumentVersion?: string | null,
+    Parameters?: Record<string, (string | null)[] | null> | null
+  } | null,
+  StepFunctions?: {
+    Input?: string | null,
+    Name?: string | null
+  } | null,
+  Lambda?: {
+    ClientContext?: string | null,
+    Qualifier?: string | null,
+    Payload?: {
+      base64: string
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggingInfo full type">
+
+```text
+{
+  S3BucketName?: string | null,
+  S3KeyPrefix?: string | null,
+  S3Region?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="AlarmConfiguration full type">
+
+```text
+{
+  IgnorePollAlarmFailure?: boolean | null,
+  Alarms?: (
+    {
+      Name?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpsItem
+
+`ssm.getOpsItem`
+
+Get information about an OpsItem by using the ID. You must have permission in Identity and Access Management (IAM) to view information about an OpsItem. For more information, see Set up OpsCenter in the Amazon Web Services Systems Manager User Guide .
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getOpsItem({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItemId` | `string` | Yes | The ID of the OpsItem that you want to get. |
+| `OpsItemArn` | `string` | No | The OpsItem Amazon Resource Name (ARN). |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsItem` | `object \| null` | No | The OpsItem. |
+
+<AccordionGroup>
+<Accordion title="OpsItem full type">
+
+```text
+{
+  CreatedBy?: string | null,
+  OpsItemType?: string | null,
+  CreatedTime?: string | null,
+  Description?: string | null,
+  LastModifiedBy?: string | null,
+  LastModifiedTime?: string | null,
+  Notifications?: (
+    {
+      Arn?: string | null
+    } | null
+  )[] | null,
+  Priority?: number | null,
+  RelatedOpsItems?: (
+    {
+      OpsItemId?: string | null
+    } | null
+  )[] | null,
+  Status?: string | null,
+  OpsItemId?: string | null,
+  Version?: string | null,
+  Title?: string | null,
+  Source?: string | null,
+  OperationalData?: Record<string, {
+    Value?: string | null,
+    Type?: string | null
+  } | null> | null,
+  Category?: string | null,
+  Severity?: string | null,
+  ActualStartTime?: string | null,
+  ActualEndTime?: string | null,
+  PlannedStartTime?: string | null,
+  PlannedEndTime?: string | null,
+  OpsItemArn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpsMetadata
+
+`ssm.getOpsMetadata`
+
+View operational metadata related to an application in Application Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getOpsMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OpsMetadataArn` | `string` | Yes | The Amazon Resource Name (ARN) of an OpsMetadata Object to view. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceId` | `string \| null` | No | The resource ID of the Application Manager application. |
+| `Metadata` | `object \| null` | No | OpsMetadata for an Application Manager application. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="Metadata full type">
+
+```text
+Record<string, {
+  Value?: string | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpsSummary
+
+`ssm.getOpsSummary`
+
+View a summary of operations metadata (OpsData) based on specified filters and aggregators. OpsData can include information about Amazon Web Services Systems Manager OpsCenter operational workitems (OpsItems) as well as information about any Amazon Web Services resource or service configured to repo…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getOpsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SyncName` | `string` | No | Specify the name of a resource data sync to get. |
+| `Filters` | `object[]` | No | Optional filters used to scope down the returned OpsData. |
+| `Aggregators` | `object[]` | No | Optional aggregators that return counts of OpsData based on one or more expressions. |
+| `ResultAttributes` | `object[]` | No | The OpsData data type to return. |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key: string,
+  Values: string[],
+  Type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Aggregators full type">
+
+```text
+{
+  AggregatorType?: string,
+  TypeName?: string,
+  AttributeName?: string,
+  Values?: Record<string, string>,
+  Filters?: {
+    Key: string,
+    Values: string[],
+    Type?: string
+  }[],
+  Aggregators?: {
+    AggregatorType?: string,
+    TypeName?: string,
+    AttributeName?: string,
+    Values?: Record<string, string>,
+    Filters?: {
+      Key: string,
+      Values: string[],
+      Type?: string
+    }[],
+    Aggregators?: (recursive)
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ResultAttributes full type">
+
+```text
+{
+  TypeName: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entities` | `object[] \| null` | No | The list of aggregated details and filtered OpsData. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="Entities full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Data?: Record<string, {
+      CaptureTime?: string | null,
+      Content?: (Record<string, string | null> | null)[] | null
+    } | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

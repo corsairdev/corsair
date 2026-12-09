@@ -1,0 +1,101 @@
+---
+title: "Teamleader Focus API: User Schedules"
+sidebarTitle: "User Schedules"
+description: "Teamleader Focus API reference for User Schedules: 1 `teamleader.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`userSchedules.list`
+
+Returns the working schedules of one or more users, expanded per day over a date range of at most 7 days. Only available with the *Weekly working schedule* feature. Needs `filter`. The filter needs `user_ids`, `from`, `until`. Filters: `user_ids`, `from`, `until`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.userSchedules.list({
+	filter: {
+		user_ids: ['87982c96-f2fe-4b05-838c-ff42c0525758', 'b5094b3f-bb7a-0391-b01b-e709773f3509'],
+		from: '2026-06-01',
+		until: '2026-06-07',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  user_ids: string[],
+  from: string,
+  until: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    user?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    schedule?: {
+      date?: string | null,
+      periods?: {
+        type?: string | null,
+        start?: {
+          time?: string | null
+        } | null,
+        end?: {
+          time?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number | null
+  }& any | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

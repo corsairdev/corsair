@@ -1,0 +1,4672 @@
+---
+title: "Omnisend API: Automations, part 1 of 2"
+sidebarTitle: "Automations (1/2)"
+description: "Omnisend API reference for Automations, part 1 of 2: 6 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `automations.copy` to `automations.enable`. Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`automations.copy`
+
+Copy automation workflow. Create a copy of an existing automation workflow. The copy is always created in a disabled state, regardless of the source automation's status. The request body is optional. When provided, you can specify a custom name for the copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.automations.copy({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Automation workflow ID to copy (24 character hexadecimal) |
+| `name` | `string` | No | Custom name for the copied automation workflow. When omitted, defaults to "Copy of: &lt;original name&gt;". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[] \| null` | No | Automation workflow blocks (actions, delays, splits, A/B tests). Omitted from list responses with `view=summary` unless `include=blocks` is passed. |
+| `brandID` | `string \| null` | No | Brand identifier (read-only) |
+| `createdAt` | `string \| null` | No | Automation creation timestamp (read-only) |
+| `disabledAt` | `string \| null` | No | Timestamp when automation was disabled (read-only) |
+| `enabledAt` | `string \| null` | No | Timestamp when automation was enabled (read-only) |
+| `exitConditions` | `object[] \| null` | No | Exit conditions that remove contacts from the automation workflow (evaluated with OR logic) |
+| `id` | `string \| null` | No | Automation workflow unique identifier (read-only) |
+| `isEnabled` | `boolean \| null` | No | Whether the automation workflow is enabled (read-only). Controlled via enable/disable actions. |
+| `name` | `string \| null` | No | Automation workflow name |
+| `settings` | `object \| null` | No | Automation settings |
+| `trigger` | `object \| null` | No | Automation trigger configuration |
+| `updatedAt` | `string \| null` | No | Automation last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the automation workflow editor in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  abTesting?: {
+    aBlocks?: {
+      abTesting?: {
+        aBlocks?: (recursive)[] | null,
+        aBlocksPercentage?: number | null,
+        bBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: (recursive)[] | null
+          } | null,
+          action?: {
+            addTag?: {
+              value?: string | null
+            } | null,
+            removeTag?: {
+              value?: string | null
+            } | null,
+            sendEmail?: {
+              contentID?: string | null,
+              isSkipAllowed?: boolean | null,
+              language?: string | null,
+              preheader?: string | null,
+              replyToEmail?: string | null,
+              senderEmail?: string | null,
+              senderName?: string | null,
+              subject?: string | null
+            } | null,
+            sendPush?: {
+              body?: string | null,
+              clickUrl?: string | null,
+              iconID?: string | null,
+              imageID?: string | null,
+              isSkipAllowed?: boolean | null,
+              title?: string | null
+            } | null,
+            sendSms?: {
+              compliance?: {
+                isStopKeywordIncluded?: boolean | null,
+                isUnsubscribeLinkIncluded?: boolean | null,
+                stopKeywordText?: string | null,
+                unsubscribeLinkText?: string | null
+              } | null,
+              discountSettings?: {
+                combinesWith?: {
+                  isOrderCompatible?: boolean | null,
+                  isProductCompatible?: boolean | null,
+                  isShippingCompatible?: boolean | null
+                } | null,
+                expiry?: {
+                  dateFormat?: string | null,
+                  expirationText?: string | null,
+                  expiresInDays?: number | null
+                } | null,
+                isItemsOnSaleExcluded?: boolean | null,
+                scope?: {
+                  collectionID?: number | null,
+                  collectionType?: string | null,
+                  conditions?: string | null,
+                  minimumOrderAmount?: string | null
+                } | null,
+                type?: string | null,
+                value?: string | null
+              } | null,
+              imageID?: string | null,
+              isLinkShorteningEnabled?: boolean | null,
+              isSkipAllowed?: boolean | null,
+              message?: string | null
+            } | null,
+            sendWebhook?: {
+              body?: string | null,
+              callbackUrl?: string | null,
+              headers?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null,
+            type?: string | null,
+            unsubscribe?: {
+              channels?: string[] | null
+            } | null
+          } | null,
+          delay?: {
+            allowedWeekdays?: string[] | null,
+            duration?: {
+              amount?: number | null,
+              units?: string | null
+            } | null,
+            mode?: string | null,
+            time?: string | null
+          } | null,
+          id?: string | null,
+          split?: {
+            falseBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null
+              } | null,
+              type?: string | null
+            }[] | null,
+            filterGroup?: {
+              filters?: {
+                field?: string | null,
+                operator?: string | null,
+                type?: string | null,
+                urlMatch?: {
+                  operator?: string | null,
+                  value?: string | null
+                } | null,
+                value?: any | null
+              }[] | null,
+              logicalOperator?: string | null
+            } | null,
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: (recursive)[] | null
+              } | null,
+              type?: string | null
+            }[] | null
+          } | null,
+          type?: string | null
+        }[] | null
+      } | null,
+      action?: {
+        addTag?: {
+          value?: string | null
+        } | null,
+        removeTag?: {
+          value?: string | null
+        } | null,
+        sendEmail?: {
+          contentID?: string | null,
+          isSkipAllowed?: boolean | null,
+          language?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null,
+        sendPush?: {
+          body?: string | null,
+          clickUrl?: string | null,
+          iconID?: string | null,
+          imageID?: string | null,
+          isSkipAllowed?: boolean | null,
+          title?: string | null
+        } | null,
+        sendSms?: {
+          compliance?: {
+            isStopKeywordIncluded?: boolean | null,
+            isUnsubscribeLinkIncluded?: boolean | null,
+            stopKeywordText?: string | null,
+            unsubscribeLinkText?: string | null
+          } | null,
+          discountSettings?: {
+            combinesWith?: {
+              isOrderCompatible?: boolean | null,
+              isProductCompatible?: boolean | null,
+              isShippingCompatible?: boolean | null
+            } | null,
+            expiry?: {
+              dateFormat?: string | null,
+              expirationText?: string | null,
+              expiresInDays?: number | null
+            } | null,
+            isItemsOnSaleExcluded?: boolean | null,
+            scope?: {
+              collectionID?: number | null,
+              collectionType?: string | null,
+              conditions?: string | null,
+              minimumOrderAmount?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          imageID?: string | null,
+          isLinkShorteningEnabled?: boolean | null,
+          isSkipAllowed?: boolean | null,
+          message?: string | null
+        } | null,
+        sendWebhook?: {
+          body?: string | null,
+          callbackUrl?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        type?: string | null,
+        unsubscribe?: {
+          channels?: string[] | null
+        } | null
+      } | null,
+      delay?: {
+        allowedWeekdays?: string[] | null,
+        duration?: {
+          amount?: number | null,
+          units?: string | null
+        } | null,
+        mode?: string | null,
+        time?: string | null
+      } | null,
+      id?: string | null,
+      split?: {
+        falseBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+… 6,060 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="exitConditions full type">
+
+```text
+{
+  event?: string | null,
+  filterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  discount?: {
+    combinesWith?: {
+      isOrderCompatible?: boolean | null,
+      isProductCompatible?: boolean | null,
+      isShippingCompatible?: boolean | null
+    } | null,
+    expiry?: {
+      dateFormat?: string | null,
+      expirationText?: string | null,
+      expiresInDays?: number | null
+    } | null,
+    isItemsOnSaleExcluded?: boolean | null,
+    scope?: {
+      collectionID?: number | null,
+      collectionType?: string | null,
+      conditions?: string | null,
+      minimumOrderAmount?: string | null
+    } | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  frequencyLimiter?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  overlapLimiter?: {
+    automationIDs?: string[] | null,
+    mode?: string | null,
+    withinDays?: number | null
+  } | null,
+  sendingThresholds?: {
+    email?: string | null,
+    sms?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  audienceFilterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  condition?: {
+    event?: string | null,
+    filterGroups?: {
+      filters?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: any | null
+      }[] | null,
+      logicalOperator?: string | null
+    }[] | null,
+    origin?: string | null
+  } | null,
+  inactivitySettings?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`automations.create`
+
+Create automation workflow. Create a new automation workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.automations.create({
+	blocks: [{ temporaryID: 'tmp-1', type: 'delay' }],
+	name: 'Spring sale',
+	trigger: {
+		condition: { event: 'placed order' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[]` | Yes | Automation workflow blocks (actions, delays, splits, A/B tests). At least one block is required. |
+| `exitConditions` | `object[]` | No | Exit conditions. When a contact triggers any of these events, they are immediately removed from the workflow. Multiple exit conditions are evaluated with OR logic. |
+| `name` | `string` | Yes | Automation workflow name |
+| `settings` | `object` | No | Automation settings (sending thresholds, frequency, overlap, etc.). Omit to use engine defaults. |
+| `trigger` | `object` | Yes | Trigger configuration |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  abTesting?: {
+    aBlocks?: {
+      abTesting?: {
+        aBlocks?: (recursive)[],
+        aBlocksPercentage: number,
+        bBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[],
+            aBlocksPercentage: number,
+            bBlocks?: (recursive)[]
+          },
+          action?: {
+            addTag?: {
+              value: string
+            },
+            removeTag?: {
+              value: string
+            },
+            sendEmail?: {
+              isSkipAllowed?: boolean,
+              language: string,
+              preheader: string,
+              replyToEmail?: string,
+              senderEmail?: string,
+              senderName: string,
+              subject: string,
+              templateID: string
+            },
+            sendPush?: {
+              body: string,
+              clickUrl: string,
+              iconID?: string,
+              imageID?: string,
+              isSkipAllowed?: boolean,
+              title: string
+            },
+            sendSms?: {
+              compliance: {
+                isStopKeywordIncluded?: boolean,
+                isUnsubscribeLinkIncluded?: boolean,
+                stopKeywordText?: string,
+                unsubscribeLinkText?: string
+              },
+              imageID?: string,
+              isLinkShorteningEnabled?: boolean,
+              isSkipAllowed?: boolean,
+              message: string
+            },
+            sendWebhook?: {
+              body: string,
+              callbackUrl: string,
+              headers?: {
+                key?: string,
+                value?: string
+              }[]
+            },
+            type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+            unsubscribe?: {
+              channels: (email | sms | push)[]
+            }
+          },
+          delay?: {
+            allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+            duration?: {
+              amount: number,
+              units: m | h | d | w | M
+            },
+            mode: duration | immediate | specificTime,
+            time?: string
+          },
+          split?: {
+            falseBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[],
+                aBlocksPercentage: number,
+                bBlocks?: (recursive)[]
+              },
+              action?: {
+                addTag?: {
+                  value: string
+                },
+                removeTag?: {
+                  value: string
+                },
+                sendEmail?: {
+                  isSkipAllowed?: boolean,
+                  language: string,
+                  preheader: string,
+                  replyToEmail?: string,
+                  senderEmail?: string,
+                  senderName: string,
+                  subject: string,
+                  templateID: string
+                },
+                sendPush?: {
+                  body: string,
+                  clickUrl: string,
+                  iconID?: string,
+                  imageID?: string,
+                  isSkipAllowed?: boolean,
+                  title: string
+                },
+                sendSms?: {
+                  compliance: {
+                    isStopKeywordIncluded?: boolean,
+                    isUnsubscribeLinkIncluded?: boolean,
+                    stopKeywordText?: string,
+                    unsubscribeLinkText?: string
+                  },
+                  imageID?: string,
+                  isLinkShorteningEnabled?: boolean,
+                  isSkipAllowed?: boolean,
+                  message: string
+                },
+                sendWebhook?: {
+                  body: string,
+                  callbackUrl: string,
+                  headers?: {
+                    key?: string,
+                    value?: string
+                  }[]
+                },
+                type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                unsubscribe?: {
+                  channels: (email | sms | push)[]
+                }
+              },
+              delay?: {
+                allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                duration?: {
+                  amount: number,
+                  units: m | h | d | w | M
+                },
+                mode: duration | immediate | specificTime,
+                time?: string
+              },
+              split?: {
+                falseBlocks?: (recursive)[],
+                filterGroup: {
+                  filters: {
+                    field: string,
+                    operator: string,
+                    type: event | contact | message,
+                    urlMatch?: {
+                      operator: any | is | contains | startsWith | endsWith,
+                      value?: string
+                    },
+                    value?: any
+                  }[],
+                  logicalOperator: and | or
+                },
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[],
+                    aBlocksPercentage: number,
+                    bBlocks?: (recursive)[]
+                  },
+                  action?: {
+                    addTag?: {
+                      value: string
+                    },
+                    removeTag?: {
+                      value: string
+                    },
+                    sendEmail?: {
+                      isSkipAllowed?: boolean,
+                      language: string,
+                      preheader: string,
+                      replyToEmail?: string,
+                      senderEmail?: string,
+                      senderName: string,
+                      subject: string,
+                      templateID: string
+                    },
+                    sendPush?: {
+                      body: string,
+                      clickUrl: string,
+                      iconID?: string,
+                      imageID?: string,
+                      isSkipAllowed?: boolean,
+                      title: string
+                    },
+                    sendSms?: {
+                      compliance: {
+                        isStopKeywordIncluded?: boolean,
+                        isUnsubscribeLinkIncluded?: boolean,
+                        stopKeywordText?: string,
+                        unsubscribeLinkText?: string
+                      },
+                      imageID?: string,
+                      isLinkShorteningEnabled?: boolean,
+                      isSkipAllowed?: boolean,
+                      message: string
+                    },
+                    sendWebhook?: {
+                      body: string,
+                      callbackUrl: string,
+                      headers?: {
+                        key?: string,
+                        value?: string
+                      }[]
+                    },
+                    type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                    unsubscribe?: {
+                      channels: (email | sms | push)[]
+                    }
+                  },
+                  delay?: {
+                    allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                    duration?: {
+                      amount: number,
+                      units: m | h | d | w | M
+                    },
+                    mode: duration | immediate | specificTime,
+                    time?: string
+                  },
+                  split?: {
+                    falseBlocks?: (recursive)[],
+                    filterGroup: {
+                      filters: {
+                        field: string,
+                        operator: string,
+                        type: event | contact | message,
+                        urlMatch?: {
+                          operator: any | is | contains | startsWith | endsWith,
+                          value?: string
+                        },
+                        value?: any
+                      }[],
+                      logicalOperator: and | or
+                    },
+                    trueBlocks?: (recursive)[]
+                  },
+                  temporaryID: string,
+                  type: delay | action | split | abTesting
+                }[]
+              },
+              temporaryID: string,
+              type: delay | action | split | abTesting
+            }[],
+            filterGroup: {
+              filters: {
+                field: string,
+                operator: string,
+                type: event | contact | message,
+                urlMatch?: {
+                  operator: any | is | contains | startsWith | endsWith,
+                  value?: string
+                },
+                value?: any
+              }[],
+              logicalOperator: and | or
+            },
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[],
+                aBlocksPercentage: number,
+                bBlocks?: (recursive)[]
+              },
+              action?: {
+                addTag?: {
+                  value: string
+                },
+                removeTag?: {
+                  value: string
+                },
+                sendEmail?: {
+                  isSkipAllowed?: boolean,
+                  language: string,
+                  preheader: string,
+                  replyToEmail?: string,
+                  senderEmail?: string,
+                  senderName: string,
+                  subject: string,
+                  templateID: string
+                },
+                sendPush?: {
+                  body: string,
+                  clickUrl: string,
+                  iconID?: string,
+                  imageID?: string,
+                  isSkipAllowed?: boolean,
+                  title: string
+                },
+                sendSms?: {
+                  compliance: {
+                    isStopKeywordIncluded?: boolean,
+                    isUnsubscribeLinkIncluded?: boolean,
+                    stopKeywordText?: string,
+                    unsubscribeLinkText?: string
+                  },
+                  imageID?: string,
+                  isLinkShorteningEnabled?: boolean,
+                  isSkipAllowed?: boolean,
+                  message: string
+                },
+                sendWebhook?: {
+                  body: string,
+                  callbackUrl: string,
+                  headers?: {
+                    key?: string,
+                    value?: string
+                  }[]
+                },
+                type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                unsubscribe?: {
+                  channels: (email | sms | push)[]
+                }
+              },
+              delay?: {
+                allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                duration?: {
+                  amount: number,
+                  units: m | h | d | w | M
+                },
+                mode: duration | immediate | specificTime,
+                time?: string
+              },
+              split?: {
+                falseBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[],
+                    aBlocksPercentage: number,
+                    bBlocks?: (recursive)[]
+                  },
+                  action?: {
+                    addTag?: {
+                      value: string
+                    },
+                    removeTag?: {
+                      value: string
+                    },
+                    sendEmail?: {
+                      isSkipAllowed?: boolean,
+                      language: string,
+                      preheader: string,
+                      replyToEmail?: string,
+                      senderEmail?: string,
+                      senderName: string,
+                      subject: string,
+                      templateID: string
+                    },
+                    sendPush?: {
+                      body: string,
+                      clickUrl: string,
+                      iconID?: string,
+                      imageID?: string,
+                      isSkipAllowed?: boolean,
+                      title: string
+                    },
+                    sendSms?: {
+                      compliance: {
+                        isStopKeywordIncluded?: boolean,
+                        isUnsubscribeLinkIncluded?: boolean,
+                        stopKeywordText?: string,
+                        unsubscribeLinkText?: string
+                      },
+                      imageID?: string,
+                      isLinkShorteningEnabled?: boolean,
+                      isSkipAllowed?: boolean,
+                      message: string
+                    },
+                    sendWebhook?: {
+                      body: string,
+                      callbackUrl: string,
+                      headers?: {
+                        key?: string,
+                        value?: string
+                      }[]
+                    },
+                    type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                    unsubscribe?: {
+                      channels: (email | sms | push)[]
+                    }
+                  },
+                  delay?: {
+                    allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                    duration?: {
+                      amount: number,
+                      units: m | h | d | w | M
+                    },
+                    mode: duration | immediate | specificTime,
+                    time?: string
+                  },
+                  split?: {
+                    falseBlocks?: (recursive)[],
+                    filterGroup: {
+                      filters: {
+                        field: string,
+                        operator: string,
+                        type: event | contact | message,
+                        urlMatch?: {
+                          operator: any | is | contains | startsWith | endsWith,
+                          value?: string
+                        },
+                        value?: any
+                      }[],
+                      logicalOperator: and | or
+                    },
+                    trueBlocks?: (recursive)[]
+                  },
+                  temporaryID: string,
+                  type: delay | action | split | abTesting
+                }[],
+                filterGroup: {
+                  filters: {
+                    field: string,
+                    operator: string,
+                    type: event | contact | message,
+                    urlMatch?: {
+                      operator: any | is | contains | startsWith | endsWith,
+                      value?: string
+                    },
+                    value?: any
+                  }[],
+                  logicalOperator: and | or
+                },
+                trueBlocks?: (recursive)[]
+              },
+              temporaryID: string,
+              type: delay | action | split | abTesting
+            }[]
+          },
+          temporaryID: string,
+          type: delay | action | split | abTesting
+        }[]
+      },
+      action?: {
+        addTag?: {
+          value: string
+        },
+        removeTag?: {
+          value: string
+        },
+        sendEmail?: {
+          isSkipAllowed?: boolean,
+          language: string,
+          preheader: string,
+          replyToEmail?: string,
+          senderEmail?: string,
+          senderName: string,
+          subject: string,
+          templateID: string
+        },
+        sendPush?: {
+          body: string,
+          clickUrl: string,
+          iconID?: string,
+          imageID?: string,
+          isSkipAllowed?: boolean,
+          title: string
+        },
+        sendSms?: {
+          compliance: {
+            isStopKeywordIncluded?: boolean,
+            isUnsubscribeLinkIncluded?: boolean,
+            stopKeywordText?: string,
+            unsubscribeLinkText?: string
+          },
+          imageID?: string,
+          isLinkShorteningEnabled?: boolean,
+          isSkipAllowed?: boolean,
+          message: string
+        },
+        sendWebhook?: {
+          body: string,
+          callbackUrl: string,
+          headers?: {
+            key?: string,
+            value?: string
+          }[]
+        },
+        type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+        unsubscribe?: {
+          channels: (email | sms | push)[]
+        }
+      },
+      delay?: {
+        allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+        duration?: {
+          amount: number,
+          units: m | h | d | w | M
+        },
+        mode: duration | immediate | specificTime,
+        time?: string
+      },
+      split?: {
+        falseBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[],
+            aBlocksPercentage: number,
+            bBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[],
+                aBlocksPercentage: number,
+                bBlocks?: (recursive)[]
+              },
+              action?: {
+                addTag?: {
+                  value: string
+                },
+                removeTag?: {
+                  value: string
+                },
+                sendEmail?: {
+                  isSkipAllowed?: boolean,
+                  language: string,
+                  preheader: string,
+                  replyToEmail?: string,
+                  senderEmail?: string,
+                  senderName: string,
+                  subject: string,
+                  templateID: string
+                },
+                sendPush?: {
+                  body: string,
+                  clickUrl: string,
+                  iconID?: string,
+                  imageID?: string,
+                  isSkipAllowed?: boolean,
+                  title: string
+                },
+                sendSms?: {
+                  compliance: {
+                    isStopKeywordIncluded?: boolean,
+                    isUnsubscribeLinkIncluded?: boolean,
+                    stopKeywordText?: string,
+                    unsubscribeLinkText?: string
+                  },
+                  imageID?: string,
+                  isLinkShorteningEnabled?: boolean,
+                  isSkipAllowed?: boolean,
+                  message: string
+                },
+                sendWebhook?: {
+                  body: string,
+                  callbackUrl: string,
+                  headers?: {
+                    key?: string,
+                    value?: string
+                  }[]
+                },
+                type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                unsubscribe?: {
+                  channels: (email | sms | push)[]
+                }
+              },
+              delay?: {
+                allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                duration?: {
+                  amount: number,
+                  units: m | h | d | w | M
+                },
+                mode: duration | immediate | specificTime,
+                time?: string
+              },
+              split?: {
+                falseBlocks?: (recursive)[],
+                filterGroup: {
+                  filters: {
+                    field: string,
+                    operator: string,
+                    type: event | contact | message,
+                    urlMatch?: {
+                      operator: any | is | contains | startsWith | endsWith,
+                      value?: string
+                    },
+                    value?: any
+                  }[],
+                  logicalOperator: and | or
+                },
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[],
+                    aBlocksPercentage: number,
+                    bBlocks?: (recursive)[]
+                  },
+                  action?: {
+                    addTag?: {
+                      value: string
+                    },
+                    removeTag?: {
+                      value: string
+                    },
+                    sendEmail?: {
+                      isSkipAllowed?: boolean,
+                      language: string,
+                      preheader: string,
+                      replyToEmail?: string,
+                      senderEmail?: string,
+                      senderName: string,
+                      subject: string,
+                      templateID: string
+                    },
+                    sendPush?: {
+                      body: string,
+                      clickUrl: string,
+                      iconID?: string,
+                      imageID?: string,
+                      isSkipAllowed?: boolean,
+                      title: string
+                    },
+                    sendSms?: {
+                      compliance: {
+                        isStopKeywordIncluded?: boolean,
+                        isUnsubscribeLinkIncluded?: boolean,
+                        stopKeywordText?: string,
+                        unsubscribeLinkText?: string
+                      },
+                      imageID?: string,
+                      isLinkShorteningEnabled?: boolean,
+                      isSkipAllowed?: boolean,
+                      message: string
+                    },
+                    sendWebhook?: {
+                      body: string,
+                      callbackUrl: string,
+                      headers?: {
+                        key?: string,
+                        value?: string
+                      }[]
+                    },
+                    type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                    unsubscribe?: {
+                      channels: (email | sms | push)[]
+                    }
+                  },
+                  delay?: {
+                    allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                    duration?: {
+                      amount: number,
+                      units: m | h | d | w | M
+                    },
+                    mode: duration | immediate | specificTime,
+                    time?: string
+                  },
+                  split?: {
+                    falseBlocks?: (recursive)[],
+                    filterGroup: {
+                      filters: {
+                        field: string,
+                        operator: string,
+                        type: event | contact | message,
+                        urlMatch?: {
+                          operator: any | is | contains | startsWith | endsWith,
+                          value?: string
+                        },
+                        value?: any
+                      }[],
+                      logicalOperator: and | or
+                    },
+                    trueBlocks?: (recursive)[]
+                  },
+                  temporaryID: string,
+                  type: delay | action | split | abTesting
+                }[]
+              },
+              temporaryID: string,
+              type: delay | action | split | abTesting
+            }[]
+          },
+          action?: {
+            addTag?: {
+              value: string
+            },
+            removeTag?: {
+              value: string
+            },
+            sendEmail?: {
+              isSkipAllowed?: boolean,
+              language: string,
+              preheader: string,
+              replyToEmail?: string,
+              senderEmail?: string,
+              senderName: string,
+              subject: string,
+              templateID: string
+            },
+            sendPush?: {
+              body: string,
+              clickUrl: string,
+              iconID?: string,
+              imageID?: string,
+              isSkipAllowed?: boolean,
+              title: string
+            },
+            sendSms?: {
+              compliance: {
+                isStopKeywordIncluded?: boolean,
+                isUnsubscribeLinkIncluded?: boolean,
+                stopKeywordText?: string,
+                unsubscribeLinkText?: string
+              },
+              imageID?: string,
+              isLinkShorteningEnabled?: boolean,
+              isSkipAllowed?: boolean,
+              message: string
+            },
+            sendWebhook?: {
+              body: string,
+              callbackUrl: string,
+              headers?: {
+                key?: string,
+                value?: string
+              }[]
+            },
+            type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+            unsubscribe?: {
+              channels: (email | sms | push)[]
+            }
+          },
+          delay?: {
+            allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+            duration?: {
+              amount: number,
+              units: m | h | d | w | M
+            },
+            mode: duration | immediate | specificTime,
+            time?: string
+          },
+          split?: {
+            falseBlocks?: (recursive)[],
+            filterGroup: {
+              filters: {
+                field: string,
+                operator: string,
+                type: event | contact | message,
+                urlMatch?: {
+                  operator: any | is | contains | startsWith | endsWith,
+                  value?: string
+                },
+                value?: any
+              }[],
+              logicalOperator: and | or
+            },
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[],
+                aBlocksPercentage: number,
+                bBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[],
+                    aBlocksPercentage: number,
+                    bBlocks?: (recursive)[]
+                  },
+                  action?: {
+                    addTag?: {
+                      value: string
+                    },
+                    removeTag?: {
+                      value: string
+                    },
+                    sendEmail?: {
+                      isSkipAllowed?: boolean,
+                      language: string,
+                      preheader: string,
+                      replyToEmail?: string,
+                      senderEmail?: string,
+                      senderName: string,
+                      subject: string,
+                      templateID: string
+                    },
+                    sendPush?: {
+                      body: string,
+                      clickUrl: string,
+                      iconID?: string,
+                      imageID?: string,
+                      isSkipAllowed?: boolean,
+                      title: string
+                    },
+                    sendSms?: {
+                      compliance: {
+                        isStopKeywordIncluded?: boolean,
+                        isUnsubscribeLinkIncluded?: boolean,
+                        stopKeywordText?: string,
+                        unsubscribeLinkText?: string
+                      },
+                      imageID?: string,
+                      isLinkShorteningEnabled?: boolean,
+                      isSkipAllowed?: boolean,
+                      message: string
+                    },
+                    sendWebhook?: {
+                      body: string,
+                      callbackUrl: string,
+                      headers?: {
+                        key?: string,
+                        value?: string
+                      }[]
+                    },
+                    type: sendEmail | sendPush | sendSms | sendWebhook | addTag | removeTag | unsubscribe,
+                    unsubscribe?: {
+                      channels: (email | sms | push)[]
+                    }
+                  },
+                  delay?: {
+                    allowedWeekdays?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[],
+                    duration?: {
+                      amount: number,
+                      units: m | h | d | w | M
+                    },
+                    mode: duration | immediate | specificTime,
+                    time?: string
+                  },
+                  split?: {
+                    falseBlocks?: (recursive)[],
+                    filterGroup: {
+                      filters: {
+                        field: string,
+                        operator: string,
+                        type: event | contact | message,
+                        urlMatch?: {
+                          operator: any | is | contains | startsWith | endsWith,
+                          value?: string
+                        },
+                        value?: any
+                      }[],
+                      logicalOperator: and | or
+                    },
+                    trueBlocks?: (recursive)[]
+                  },
+                  temporaryID: string,
+                  type: delay | action | split | abTesting
+                }[]
+              },
+              action?: {
+                addTag?: {
+                  value: string
+                },
+                removeTag?: {
+                  value: string
+                },
+                sendEmail?: {
+                  isSkipAllowed?: boolean,
+                  language: string,
+                  preheader: string,
+                  replyToEmail?: string,
+                  senderEmail?: string,
+                  senderName: string,
+                  subject: string,
+                  templateID: string
+                },
+                sendPush?: {
+                  body: string,
+                  clickUrl: string,
+                  iconID?: string,
+                  imageID?: string,
+… 4,613 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="exitConditions full type">
+
+```text
+{
+  event: string,
+  filterGroup?: {
+    filters: {
+      field: string,
+      operator: eq | neq | gt | gte | lt | lte | contains | notContains | startsWith | endsWith | exists | notExists | in | notIn,
+      value?: any
+    }[],
+    logicalOperator: and | or
+  },
+  origin?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  frequencyLimiter?: {
+    duration?: {
+      amount: number,
+      units: h | d | w
+    },
+    mode: once | interval
+  } | null,
+  overlapLimiter?: {
+    automationIDs: string[],
+    mode: currentlyIn | recentlyIn,
+    withinDays?: number
+  } | null,
+  sendingThresholds?: {
+    email: subscribed | nonSubscribed | all,
+    sms: subscribed | nonSubscribed | all
+  }
+}
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  audienceFilterGroup?: {
+    filters: {
+      field: segmentID | tag | dateAdded | firstName | lastName | gender | country | state | city | postalCode,
+      operator: eq | neq | gt | lt | contains | notContains,
+      value: string
+    }[],
+    logicalOperator: and | or
+  },
+  condition: {
+    event: string,
+    filterGroups?: {
+      filters: {
+        field: string,
+        operator: eq | neq | gt | gte | lt | lte | contains | notContains | startsWith | endsWith | exists | notExists | in | notIn,
+        value?: any
+      }[],
+      logicalOperator: and | or
+    }[],
+    origin?: string
+  },
+  inactivitySettings?: {
+    duration: {
+      amount: number,
+      units: m | h | d | w
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[] \| null` | No | Automation workflow blocks (actions, delays, splits, A/B tests). Omitted from list responses with `view=summary` unless `include=blocks` is passed. |
+| `brandID` | `string \| null` | No | Brand identifier (read-only) |
+| `createdAt` | `string \| null` | No | Automation creation timestamp (read-only) |
+| `disabledAt` | `string \| null` | No | Timestamp when automation was disabled (read-only) |
+| `enabledAt` | `string \| null` | No | Timestamp when automation was enabled (read-only) |
+| `exitConditions` | `object[] \| null` | No | Exit conditions that remove contacts from the automation workflow (evaluated with OR logic) |
+| `id` | `string \| null` | No | Automation workflow unique identifier (read-only) |
+| `isEnabled` | `boolean \| null` | No | Whether the automation workflow is enabled (read-only). Controlled via enable/disable actions. |
+| `name` | `string \| null` | No | Automation workflow name |
+| `settings` | `object \| null` | No | Automation settings |
+| `trigger` | `object \| null` | No | Automation trigger configuration |
+| `updatedAt` | `string \| null` | No | Automation last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the automation workflow editor in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  abTesting?: {
+    aBlocks?: {
+      abTesting?: {
+        aBlocks?: (recursive)[] | null,
+        aBlocksPercentage?: number | null,
+        bBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: (recursive)[] | null
+          } | null,
+          action?: {
+            addTag?: {
+              value?: string | null
+            } | null,
+            removeTag?: {
+              value?: string | null
+            } | null,
+            sendEmail?: {
+              contentID?: string | null,
+              isSkipAllowed?: boolean | null,
+              language?: string | null,
+              preheader?: string | null,
+              replyToEmail?: string | null,
+              senderEmail?: string | null,
+              senderName?: string | null,
+              subject?: string | null
+            } | null,
+            sendPush?: {
+              body?: string | null,
+              clickUrl?: string | null,
+              iconID?: string | null,
+              imageID?: string | null,
+              isSkipAllowed?: boolean | null,
+              title?: string | null
+            } | null,
+            sendSms?: {
+              compliance?: {
+                isStopKeywordIncluded?: boolean | null,
+                isUnsubscribeLinkIncluded?: boolean | null,
+                stopKeywordText?: string | null,
+                unsubscribeLinkText?: string | null
+              } | null,
+              discountSettings?: {
+                combinesWith?: {
+                  isOrderCompatible?: boolean | null,
+                  isProductCompatible?: boolean | null,
+                  isShippingCompatible?: boolean | null
+                } | null,
+                expiry?: {
+                  dateFormat?: string | null,
+                  expirationText?: string | null,
+                  expiresInDays?: number | null
+                } | null,
+                isItemsOnSaleExcluded?: boolean | null,
+                scope?: {
+                  collectionID?: number | null,
+                  collectionType?: string | null,
+                  conditions?: string | null,
+                  minimumOrderAmount?: string | null
+                } | null,
+                type?: string | null,
+                value?: string | null
+              } | null,
+              imageID?: string | null,
+              isLinkShorteningEnabled?: boolean | null,
+              isSkipAllowed?: boolean | null,
+              message?: string | null
+            } | null,
+            sendWebhook?: {
+              body?: string | null,
+              callbackUrl?: string | null,
+              headers?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null,
+            type?: string | null,
+            unsubscribe?: {
+              channels?: string[] | null
+            } | null
+          } | null,
+          delay?: {
+            allowedWeekdays?: string[] | null,
+            duration?: {
+              amount?: number | null,
+              units?: string | null
+            } | null,
+            mode?: string | null,
+            time?: string | null
+          } | null,
+          id?: string | null,
+          split?: {
+            falseBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null
+              } | null,
+              type?: string | null
+            }[] | null,
+            filterGroup?: {
+              filters?: {
+                field?: string | null,
+                operator?: string | null,
+                type?: string | null,
+                urlMatch?: {
+                  operator?: string | null,
+                  value?: string | null
+                } | null,
+                value?: any | null
+              }[] | null,
+              logicalOperator?: string | null
+            } | null,
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: (recursive)[] | null
+              } | null,
+              type?: string | null
+            }[] | null
+          } | null,
+          type?: string | null
+        }[] | null
+      } | null,
+      action?: {
+        addTag?: {
+          value?: string | null
+        } | null,
+        removeTag?: {
+          value?: string | null
+        } | null,
+        sendEmail?: {
+          contentID?: string | null,
+          isSkipAllowed?: boolean | null,
+          language?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null,
+        sendPush?: {
+          body?: string | null,
+          clickUrl?: string | null,
+          iconID?: string | null,
+          imageID?: string | null,
+          isSkipAllowed?: boolean | null,
+          title?: string | null
+        } | null,
+        sendSms?: {
+          compliance?: {
+            isStopKeywordIncluded?: boolean | null,
+            isUnsubscribeLinkIncluded?: boolean | null,
+            stopKeywordText?: string | null,
+            unsubscribeLinkText?: string | null
+          } | null,
+          discountSettings?: {
+            combinesWith?: {
+              isOrderCompatible?: boolean | null,
+              isProductCompatible?: boolean | null,
+              isShippingCompatible?: boolean | null
+            } | null,
+            expiry?: {
+              dateFormat?: string | null,
+              expirationText?: string | null,
+              expiresInDays?: number | null
+            } | null,
+            isItemsOnSaleExcluded?: boolean | null,
+            scope?: {
+              collectionID?: number | null,
+              collectionType?: string | null,
+              conditions?: string | null,
+              minimumOrderAmount?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          imageID?: string | null,
+          isLinkShorteningEnabled?: boolean | null,
+          isSkipAllowed?: boolean | null,
+          message?: string | null
+        } | null,
+        sendWebhook?: {
+          body?: string | null,
+          callbackUrl?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        type?: string | null,
+        unsubscribe?: {
+          channels?: string[] | null
+        } | null
+      } | null,
+      delay?: {
+        allowedWeekdays?: string[] | null,
+        duration?: {
+          amount?: number | null,
+          units?: string | null
+        } | null,
+        mode?: string | null,
+        time?: string | null
+      } | null,
+      id?: string | null,
+      split?: {
+        falseBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+… 6,060 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="exitConditions full type">
+
+```text
+{
+  event?: string | null,
+  filterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  discount?: {
+    combinesWith?: {
+      isOrderCompatible?: boolean | null,
+      isProductCompatible?: boolean | null,
+      isShippingCompatible?: boolean | null
+    } | null,
+    expiry?: {
+      dateFormat?: string | null,
+      expirationText?: string | null,
+      expiresInDays?: number | null
+    } | null,
+    isItemsOnSaleExcluded?: boolean | null,
+    scope?: {
+      collectionID?: number | null,
+      collectionType?: string | null,
+      conditions?: string | null,
+      minimumOrderAmount?: string | null
+    } | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  frequencyLimiter?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  overlapLimiter?: {
+    automationIDs?: string[] | null,
+    mode?: string | null,
+    withinDays?: number | null
+  } | null,
+  sendingThresholds?: {
+    email?: string | null,
+    sms?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  audienceFilterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  condition?: {
+    event?: string | null,
+    filterGroups?: {
+      filters?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: any | null
+      }[] | null,
+      logicalOperator?: string | null
+    }[] | null,
+    origin?: string | null
+  } | null,
+  inactivitySettings?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete automation workflow. Delete a single automation workflow by ID. This operation is idempotent — deleting a non-existent automation returns a success response. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.automations.delete({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Automation workflow ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSchedule
+
+`automations.deleteSchedule`
+
+Delete automation workflow schedule. Remove the scheduled start and end of an automation workflow. isEnabled is not changed. This operation is idempotent — deleting a schedule that does not exist returns a success response. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.automations.deleteSchedule({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Automation workflow ID (24 character hexadecimal) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## disable
+
+`automations.disable`
+
+Disable automation workflow. Disable an automation workflow. Once disabled, the workflow stops accepting new trigger events. Use contactsInWorkflow to control what happens to contacts currently progressing through the workflow: - keep: contacts remain and continue through the remaining blocks until completion.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.automations.disable({ id: '6650a1b2c3d4e5f6a7b8c9d0', contactsInWorkflow: 'keep' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Automation workflow ID (24 character hexadecimal) |
+| `contactsInWorkflow` | `keep \| exit` | Yes | What to do with contacts currently in the workflow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[] \| null` | No | Automation workflow blocks (actions, delays, splits, A/B tests). Omitted from list responses with `view=summary` unless `include=blocks` is passed. |
+| `brandID` | `string \| null` | No | Brand identifier (read-only) |
+| `createdAt` | `string \| null` | No | Automation creation timestamp (read-only) |
+| `disabledAt` | `string \| null` | No | Timestamp when automation was disabled (read-only) |
+| `enabledAt` | `string \| null` | No | Timestamp when automation was enabled (read-only) |
+| `exitConditions` | `object[] \| null` | No | Exit conditions that remove contacts from the automation workflow (evaluated with OR logic) |
+| `id` | `string \| null` | No | Automation workflow unique identifier (read-only) |
+| `isEnabled` | `boolean \| null` | No | Whether the automation workflow is enabled (read-only). Controlled via enable/disable actions. |
+| `name` | `string \| null` | No | Automation workflow name |
+| `settings` | `object \| null` | No | Automation settings |
+| `trigger` | `object \| null` | No | Automation trigger configuration |
+| `updatedAt` | `string \| null` | No | Automation last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the automation workflow editor in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  abTesting?: {
+    aBlocks?: {
+      abTesting?: {
+        aBlocks?: (recursive)[] | null,
+        aBlocksPercentage?: number | null,
+        bBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: (recursive)[] | null
+          } | null,
+          action?: {
+            addTag?: {
+              value?: string | null
+            } | null,
+            removeTag?: {
+              value?: string | null
+            } | null,
+            sendEmail?: {
+              contentID?: string | null,
+              isSkipAllowed?: boolean | null,
+              language?: string | null,
+              preheader?: string | null,
+              replyToEmail?: string | null,
+              senderEmail?: string | null,
+              senderName?: string | null,
+              subject?: string | null
+            } | null,
+            sendPush?: {
+              body?: string | null,
+              clickUrl?: string | null,
+              iconID?: string | null,
+              imageID?: string | null,
+              isSkipAllowed?: boolean | null,
+              title?: string | null
+            } | null,
+            sendSms?: {
+              compliance?: {
+                isStopKeywordIncluded?: boolean | null,
+                isUnsubscribeLinkIncluded?: boolean | null,
+                stopKeywordText?: string | null,
+                unsubscribeLinkText?: string | null
+              } | null,
+              discountSettings?: {
+                combinesWith?: {
+                  isOrderCompatible?: boolean | null,
+                  isProductCompatible?: boolean | null,
+                  isShippingCompatible?: boolean | null
+                } | null,
+                expiry?: {
+                  dateFormat?: string | null,
+                  expirationText?: string | null,
+                  expiresInDays?: number | null
+                } | null,
+                isItemsOnSaleExcluded?: boolean | null,
+                scope?: {
+                  collectionID?: number | null,
+                  collectionType?: string | null,
+                  conditions?: string | null,
+                  minimumOrderAmount?: string | null
+                } | null,
+                type?: string | null,
+                value?: string | null
+              } | null,
+              imageID?: string | null,
+              isLinkShorteningEnabled?: boolean | null,
+              isSkipAllowed?: boolean | null,
+              message?: string | null
+            } | null,
+            sendWebhook?: {
+              body?: string | null,
+              callbackUrl?: string | null,
+              headers?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null,
+            type?: string | null,
+            unsubscribe?: {
+              channels?: string[] | null
+            } | null
+          } | null,
+          delay?: {
+            allowedWeekdays?: string[] | null,
+            duration?: {
+              amount?: number | null,
+              units?: string | null
+            } | null,
+            mode?: string | null,
+            time?: string | null
+          } | null,
+          id?: string | null,
+          split?: {
+            falseBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null
+              } | null,
+              type?: string | null
+            }[] | null,
+            filterGroup?: {
+              filters?: {
+                field?: string | null,
+                operator?: string | null,
+                type?: string | null,
+                urlMatch?: {
+                  operator?: string | null,
+                  value?: string | null
+                } | null,
+                value?: any | null
+              }[] | null,
+              logicalOperator?: string | null
+            } | null,
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: (recursive)[] | null
+              } | null,
+              type?: string | null
+            }[] | null
+          } | null,
+          type?: string | null
+        }[] | null
+      } | null,
+      action?: {
+        addTag?: {
+          value?: string | null
+        } | null,
+        removeTag?: {
+          value?: string | null
+        } | null,
+        sendEmail?: {
+          contentID?: string | null,
+          isSkipAllowed?: boolean | null,
+          language?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null,
+        sendPush?: {
+          body?: string | null,
+          clickUrl?: string | null,
+          iconID?: string | null,
+          imageID?: string | null,
+          isSkipAllowed?: boolean | null,
+          title?: string | null
+        } | null,
+        sendSms?: {
+          compliance?: {
+            isStopKeywordIncluded?: boolean | null,
+            isUnsubscribeLinkIncluded?: boolean | null,
+            stopKeywordText?: string | null,
+            unsubscribeLinkText?: string | null
+          } | null,
+          discountSettings?: {
+            combinesWith?: {
+              isOrderCompatible?: boolean | null,
+              isProductCompatible?: boolean | null,
+              isShippingCompatible?: boolean | null
+            } | null,
+            expiry?: {
+              dateFormat?: string | null,
+              expirationText?: string | null,
+              expiresInDays?: number | null
+            } | null,
+            isItemsOnSaleExcluded?: boolean | null,
+            scope?: {
+              collectionID?: number | null,
+              collectionType?: string | null,
+              conditions?: string | null,
+              minimumOrderAmount?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          imageID?: string | null,
+          isLinkShorteningEnabled?: boolean | null,
+          isSkipAllowed?: boolean | null,
+          message?: string | null
+        } | null,
+        sendWebhook?: {
+          body?: string | null,
+          callbackUrl?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        type?: string | null,
+        unsubscribe?: {
+          channels?: string[] | null
+        } | null
+      } | null,
+      delay?: {
+        allowedWeekdays?: string[] | null,
+        duration?: {
+          amount?: number | null,
+          units?: string | null
+        } | null,
+        mode?: string | null,
+        time?: string | null
+      } | null,
+      id?: string | null,
+      split?: {
+        falseBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+… 6,060 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="exitConditions full type">
+
+```text
+{
+  event?: string | null,
+  filterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  discount?: {
+    combinesWith?: {
+      isOrderCompatible?: boolean | null,
+      isProductCompatible?: boolean | null,
+      isShippingCompatible?: boolean | null
+    } | null,
+    expiry?: {
+      dateFormat?: string | null,
+      expirationText?: string | null,
+      expiresInDays?: number | null
+    } | null,
+    isItemsOnSaleExcluded?: boolean | null,
+    scope?: {
+      collectionID?: number | null,
+      collectionType?: string | null,
+      conditions?: string | null,
+      minimumOrderAmount?: string | null
+    } | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  frequencyLimiter?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  overlapLimiter?: {
+    automationIDs?: string[] | null,
+    mode?: string | null,
+    withinDays?: number | null
+  } | null,
+  sendingThresholds?: {
+    email?: string | null,
+    sms?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  audienceFilterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  condition?: {
+    event?: string | null,
+    filterGroups?: {
+      filters?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: any | null
+      }[] | null,
+      logicalOperator?: string | null
+    }[] | null,
+    origin?: string | null
+  } | null,
+  inactivitySettings?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`automations.enable`
+
+Enable automation workflow. Enable an automation workflow. Once enabled, the workflow starts processing trigger events in real time. The request body is optional. Use enrollExisting to also enroll contacts who already qualify at the time of enabling. An enabled automation emails or texts contacts on its own whenever its trigger fires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.omnisend.api.automations.enable({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Automation workflow ID (24 character hexadecimal) |
+| `enrollExisting` | `boolean` | No | Whether to enroll contacts who already meet the trigger conditions. When omitted or false, only future trigger events are processed. When `enrollExisting=true`: - **Event-based triggers** (e.g. "placed order", "started checkout"): contacts whose trigger event occurred within the first delay block's time window are enrolled. They receive messages based on their original event time, not when the workflow was enabled (e.g. 30-day delay, event 20 days ago → message in 10 days). The workflow **must** start with a delay block — otherwise the request is rejected with 409 `enroll-existing-not-applicable`. - **"Entered segment" trigger**: all contacts currently in the trigger's segments are enrolled immediately. Takes effect only on the first enable; re-enabling with `enrollExisting=true` is rejected with 409 `enroll-existing-not-applicable`. Copy the workflow if a fresh enrollment is needed. - **Birthday, "Product back in stock", and custom virtual events**: not supported; `enrollExisting=true` is rejected with 409 `enroll-existing-not-applicable`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocks` | `object[] \| null` | No | Automation workflow blocks (actions, delays, splits, A/B tests). Omitted from list responses with `view=summary` unless `include=blocks` is passed. |
+| `brandID` | `string \| null` | No | Brand identifier (read-only) |
+| `createdAt` | `string \| null` | No | Automation creation timestamp (read-only) |
+| `disabledAt` | `string \| null` | No | Timestamp when automation was disabled (read-only) |
+| `enabledAt` | `string \| null` | No | Timestamp when automation was enabled (read-only) |
+| `exitConditions` | `object[] \| null` | No | Exit conditions that remove contacts from the automation workflow (evaluated with OR logic) |
+| `id` | `string \| null` | No | Automation workflow unique identifier (read-only) |
+| `isEnabled` | `boolean \| null` | No | Whether the automation workflow is enabled (read-only). Controlled via enable/disable actions. |
+| `name` | `string \| null` | No | Automation workflow name |
+| `settings` | `object \| null` | No | Automation settings |
+| `trigger` | `object \| null` | No | Automation trigger configuration |
+| `updatedAt` | `string \| null` | No | Automation last update timestamp (read-only) |
+| `url` | `string \| null` | No | Link to the automation workflow editor in the Omnisend app (read-only) |
+
+<AccordionGroup>
+<Accordion title="blocks full type">
+
+```text
+{
+  abTesting?: {
+    aBlocks?: {
+      abTesting?: {
+        aBlocks?: (recursive)[] | null,
+        aBlocksPercentage?: number | null,
+        bBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: (recursive)[] | null
+          } | null,
+          action?: {
+            addTag?: {
+              value?: string | null
+            } | null,
+            removeTag?: {
+              value?: string | null
+            } | null,
+            sendEmail?: {
+              contentID?: string | null,
+              isSkipAllowed?: boolean | null,
+              language?: string | null,
+              preheader?: string | null,
+              replyToEmail?: string | null,
+              senderEmail?: string | null,
+              senderName?: string | null,
+              subject?: string | null
+            } | null,
+            sendPush?: {
+              body?: string | null,
+              clickUrl?: string | null,
+              iconID?: string | null,
+              imageID?: string | null,
+              isSkipAllowed?: boolean | null,
+              title?: string | null
+            } | null,
+            sendSms?: {
+              compliance?: {
+                isStopKeywordIncluded?: boolean | null,
+                isUnsubscribeLinkIncluded?: boolean | null,
+                stopKeywordText?: string | null,
+                unsubscribeLinkText?: string | null
+              } | null,
+              discountSettings?: {
+                combinesWith?: {
+                  isOrderCompatible?: boolean | null,
+                  isProductCompatible?: boolean | null,
+                  isShippingCompatible?: boolean | null
+                } | null,
+                expiry?: {
+                  dateFormat?: string | null,
+                  expirationText?: string | null,
+                  expiresInDays?: number | null
+                } | null,
+                isItemsOnSaleExcluded?: boolean | null,
+                scope?: {
+                  collectionID?: number | null,
+                  collectionType?: string | null,
+                  conditions?: string | null,
+                  minimumOrderAmount?: string | null
+                } | null,
+                type?: string | null,
+                value?: string | null
+              } | null,
+              imageID?: string | null,
+              isLinkShorteningEnabled?: boolean | null,
+              isSkipAllowed?: boolean | null,
+              message?: string | null
+            } | null,
+            sendWebhook?: {
+              body?: string | null,
+              callbackUrl?: string | null,
+              headers?: {
+                key?: string | null,
+                value?: string | null
+              }[] | null
+            } | null,
+            type?: string | null,
+            unsubscribe?: {
+              channels?: string[] | null
+            } | null
+          } | null,
+          delay?: {
+            allowedWeekdays?: string[] | null,
+            duration?: {
+              amount?: number | null,
+              units?: string | null
+            } | null,
+            mode?: string | null,
+            time?: string | null
+          } | null,
+          id?: string | null,
+          split?: {
+            falseBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null
+              } | null,
+              type?: string | null
+            }[] | null,
+            filterGroup?: {
+              filters?: {
+                field?: string | null,
+                operator?: string | null,
+                type?: string | null,
+                urlMatch?: {
+                  operator?: string | null,
+                  value?: string | null
+                } | null,
+                value?: any | null
+              }[] | null,
+              logicalOperator?: string | null
+            } | null,
+            trueBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+                          dateFormat?: string | null,
+                          expirationText?: string | null,
+                          expiresInDays?: number | null
+                        } | null,
+                        isItemsOnSaleExcluded?: boolean | null,
+                        scope?: {
+                          collectionID?: number | null,
+                          collectionType?: string | null,
+                          conditions?: string | null,
+                          minimumOrderAmount?: string | null
+                        } | null,
+                        type?: string | null,
+                        value?: string | null
+                      } | null,
+                      imageID?: string | null,
+                      isLinkShorteningEnabled?: boolean | null,
+                      isSkipAllowed?: boolean | null,
+                      message?: string | null
+                    } | null,
+                    sendWebhook?: {
+                      body?: string | null,
+                      callbackUrl?: string | null,
+                      headers?: {
+                        key?: string | null,
+                        value?: string | null
+                      }[] | null
+                    } | null,
+                    type?: string | null,
+                    unsubscribe?: {
+                      channels?: string[] | null
+                    } | null
+                  } | null,
+                  delay?: {
+                    allowedWeekdays?: string[] | null,
+                    duration?: {
+                      amount?: number | null,
+                      units?: string | null
+                    } | null,
+                    mode?: string | null,
+                    time?: string | null
+                  } | null,
+                  id?: string | null,
+                  split?: {
+                    falseBlocks?: (recursive)[] | null,
+                    filterGroup?: {
+                      filters?: {
+                        field?: string | null,
+                        operator?: string | null,
+                        type?: string | null,
+                        urlMatch?: {
+                          operator?: string | null,
+                          value?: string | null
+                        } | null,
+                        value?: any | null
+                      }[] | null,
+                      logicalOperator?: string | null
+                    } | null,
+                    trueBlocks?: (recursive)[] | null
+                  } | null,
+                  type?: string | null
+                }[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: (recursive)[] | null
+              } | null,
+              type?: string | null
+            }[] | null
+          } | null,
+          type?: string | null
+        }[] | null
+      } | null,
+      action?: {
+        addTag?: {
+          value?: string | null
+        } | null,
+        removeTag?: {
+          value?: string | null
+        } | null,
+        sendEmail?: {
+          contentID?: string | null,
+          isSkipAllowed?: boolean | null,
+          language?: string | null,
+          preheader?: string | null,
+          replyToEmail?: string | null,
+          senderEmail?: string | null,
+          senderName?: string | null,
+          subject?: string | null
+        } | null,
+        sendPush?: {
+          body?: string | null,
+          clickUrl?: string | null,
+          iconID?: string | null,
+          imageID?: string | null,
+          isSkipAllowed?: boolean | null,
+          title?: string | null
+        } | null,
+        sendSms?: {
+          compliance?: {
+            isStopKeywordIncluded?: boolean | null,
+            isUnsubscribeLinkIncluded?: boolean | null,
+            stopKeywordText?: string | null,
+            unsubscribeLinkText?: string | null
+          } | null,
+          discountSettings?: {
+            combinesWith?: {
+              isOrderCompatible?: boolean | null,
+              isProductCompatible?: boolean | null,
+              isShippingCompatible?: boolean | null
+            } | null,
+            expiry?: {
+              dateFormat?: string | null,
+              expirationText?: string | null,
+              expiresInDays?: number | null
+            } | null,
+            isItemsOnSaleExcluded?: boolean | null,
+            scope?: {
+              collectionID?: number | null,
+              collectionType?: string | null,
+              conditions?: string | null,
+              minimumOrderAmount?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | null
+          } | null,
+          imageID?: string | null,
+          isLinkShorteningEnabled?: boolean | null,
+          isSkipAllowed?: boolean | null,
+          message?: string | null
+        } | null,
+        sendWebhook?: {
+          body?: string | null,
+          callbackUrl?: string | null,
+          headers?: {
+            key?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        type?: string | null,
+        unsubscribe?: {
+          channels?: string[] | null
+        } | null
+      } | null,
+      delay?: {
+        allowedWeekdays?: string[] | null,
+        duration?: {
+          amount?: number | null,
+          units?: string | null
+        } | null,
+        mode?: string | null,
+        time?: string | null
+      } | null,
+      id?: string | null,
+      split?: {
+        falseBlocks?: {
+          abTesting?: {
+            aBlocks?: (recursive)[] | null,
+            aBlocksPercentage?: number | null,
+            bBlocks?: {
+              abTesting?: {
+                aBlocks?: (recursive)[] | null,
+                aBlocksPercentage?: number | null,
+                bBlocks?: (recursive)[] | null
+              } | null,
+              action?: {
+                addTag?: {
+                  value?: string | null
+                } | null,
+                removeTag?: {
+                  value?: string | null
+                } | null,
+                sendEmail?: {
+                  contentID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  language?: string | null,
+                  preheader?: string | null,
+                  replyToEmail?: string | null,
+                  senderEmail?: string | null,
+                  senderName?: string | null,
+                  subject?: string | null
+                } | null,
+                sendPush?: {
+                  body?: string | null,
+                  clickUrl?: string | null,
+                  iconID?: string | null,
+                  imageID?: string | null,
+                  isSkipAllowed?: boolean | null,
+                  title?: string | null
+                } | null,
+                sendSms?: {
+                  compliance?: {
+                    isStopKeywordIncluded?: boolean | null,
+                    isUnsubscribeLinkIncluded?: boolean | null,
+                    stopKeywordText?: string | null,
+                    unsubscribeLinkText?: string | null
+                  } | null,
+                  discountSettings?: {
+                    combinesWith?: {
+                      isOrderCompatible?: boolean | null,
+                      isProductCompatible?: boolean | null,
+                      isShippingCompatible?: boolean | null
+                    } | null,
+                    expiry?: {
+                      dateFormat?: string | null,
+                      expirationText?: string | null,
+                      expiresInDays?: number | null
+                    } | null,
+                    isItemsOnSaleExcluded?: boolean | null,
+                    scope?: {
+                      collectionID?: number | null,
+                      collectionType?: string | null,
+                      conditions?: string | null,
+                      minimumOrderAmount?: string | null
+                    } | null,
+                    type?: string | null,
+                    value?: string | null
+                  } | null,
+                  imageID?: string | null,
+                  isLinkShorteningEnabled?: boolean | null,
+                  isSkipAllowed?: boolean | null,
+                  message?: string | null
+                } | null,
+                sendWebhook?: {
+                  body?: string | null,
+                  callbackUrl?: string | null,
+                  headers?: {
+                    key?: string | null,
+                    value?: string | null
+                  }[] | null
+                } | null,
+                type?: string | null,
+                unsubscribe?: {
+                  channels?: string[] | null
+                } | null
+              } | null,
+              delay?: {
+                allowedWeekdays?: string[] | null,
+                duration?: {
+                  amount?: number | null,
+                  units?: string | null
+                } | null,
+                mode?: string | null,
+                time?: string | null
+              } | null,
+              id?: string | null,
+              split?: {
+                falseBlocks?: (recursive)[] | null,
+                filterGroup?: {
+                  filters?: {
+                    field?: string | null,
+                    operator?: string | null,
+                    type?: string | null,
+                    urlMatch?: {
+                      operator?: string | null,
+                      value?: string | null
+                    } | null,
+                    value?: any | null
+                  }[] | null,
+                  logicalOperator?: string | null
+                } | null,
+                trueBlocks?: {
+                  abTesting?: {
+                    aBlocks?: (recursive)[] | null,
+                    aBlocksPercentage?: number | null,
+                    bBlocks?: (recursive)[] | null
+                  } | null,
+                  action?: {
+                    addTag?: {
+                      value?: string | null
+                    } | null,
+                    removeTag?: {
+                      value?: string | null
+                    } | null,
+                    sendEmail?: {
+                      contentID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      language?: string | null,
+                      preheader?: string | null,
+                      replyToEmail?: string | null,
+                      senderEmail?: string | null,
+                      senderName?: string | null,
+                      subject?: string | null
+                    } | null,
+                    sendPush?: {
+                      body?: string | null,
+                      clickUrl?: string | null,
+                      iconID?: string | null,
+                      imageID?: string | null,
+                      isSkipAllowed?: boolean | null,
+                      title?: string | null
+                    } | null,
+                    sendSms?: {
+                      compliance?: {
+                        isStopKeywordIncluded?: boolean | null,
+                        isUnsubscribeLinkIncluded?: boolean | null,
+                        stopKeywordText?: string | null,
+                        unsubscribeLinkText?: string | null
+                      } | null,
+                      discountSettings?: {
+                        combinesWith?: {
+                          isOrderCompatible?: boolean | null,
+                          isProductCompatible?: boolean | null,
+                          isShippingCompatible?: boolean | null
+                        } | null,
+                        expiry?: {
+… 6,060 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="exitConditions full type">
+
+```text
+{
+  event?: string | null,
+  filterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  discount?: {
+    combinesWith?: {
+      isOrderCompatible?: boolean | null,
+      isProductCompatible?: boolean | null,
+      isShippingCompatible?: boolean | null
+    } | null,
+    expiry?: {
+      dateFormat?: string | null,
+      expirationText?: string | null,
+      expiresInDays?: number | null
+    } | null,
+    isItemsOnSaleExcluded?: boolean | null,
+    scope?: {
+      collectionID?: number | null,
+      collectionType?: string | null,
+      conditions?: string | null,
+      minimumOrderAmount?: string | null
+    } | null,
+    type?: string | null,
+    value?: string | null
+  } | null,
+  frequencyLimiter?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null,
+    mode?: string | null
+  } | null,
+  overlapLimiter?: {
+    automationIDs?: string[] | null,
+    mode?: string | null,
+    withinDays?: number | null
+  } | null,
+  sendingThresholds?: {
+    email?: string | null,
+    sms?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trigger full type">
+
+```text
+{
+  audienceFilterGroup?: {
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      value?: any | null
+    }[] | null,
+    logicalOperator?: string | null
+  } | null,
+  condition?: {
+    event?: string | null,
+    filterGroups?: {
+      filters?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: any | null
+      }[] | null,
+      logicalOperator?: string | null
+    }[] | null,
+    origin?: string | null
+  } | null,
+  inactivitySettings?: {
+    duration?: {
+      amount?: number | null,
+      units?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

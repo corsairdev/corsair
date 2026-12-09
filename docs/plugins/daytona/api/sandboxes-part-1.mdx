@@ -1,0 +1,3681 @@
+---
+title: "Daytona API: Sandboxes, part 1 of 2"
+sidebarTitle: "Sandboxes (1/2)"
+description: "Daytona API reference for Sandboxes, part 1 of 2: 39 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `sandboxes.addNodes` to `sandboxes.updateLastActivity`. Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNodes
+
+`sandboxes.addNodes`
+
+Append nodes to a multi-node sandbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.addNodes({
+	sandboxIdOrName: 'my-sandbox',
+	expectedGeneration: 1,
+	nodes: [{ cpu: 1, disk: 1, memory: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `expectedGeneration` | `number` | Yes | Current sandbox topology generation. |
+| `nodes` | `object[]` | Yes | One resource specification per appended rank. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  cpu: number,
+  memory: number,
+  disk: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+| `expectedGeneration` | `number \| null` | No | — |
+| `targetGeneration` | `number \| null` | No | — |
+| `policyRevision` | `number \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## archive
+
+`sandboxes.archive`
+
+Archive sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.archive({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sandboxes.create`
+
+Create a sandbox from a snapshot or image; billed per second for its vCPU, memory and disk while it runs
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.create({
+	snapshot: 'daytona-small',
+	autoStopInterval: 15,
+	labels: { team: 'ml' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `name` | `string` | No | The name of the sandbox. If not provided, the sandbox ID will be used as the name |
+| `snapshot` | `string` | No | The ID or name of the snapshot used for the sandbox |
+| `user` | `string` | No | The user associated with the project |
+| `env` | `Record<string, string>` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string>` | No | Labels for the sandbox |
+| `public` | `boolean` | No | Whether the sandbox http preview is publicly accessible |
+| `networkBlockAll` | `boolean` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean` | No | Expose KVM (/dev/kvm) inside the sandbox via nested virtualization. linux-vm snapshots only. Requires the sandbox_kvm feature for the organization. |
+| `networkAllowList` | `string` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string` | No | Outbound proxy URL to route the sandbox HTTP(S) traffic through (http or https; credentials may be included in the URL). On its own this is convenience routing, not a security boundary: it is applied by injecting the standard HTTP(S)_PROXY environment variables at creation, so a process that clears those variables egresses directly. Combine with domainAllowList to have web-port (80/443) egress transparently redirected through the proxy chain at the network layer, which cannot be bypassed from inside the sandbox. |
+| `otelEndpointOverride` | `string` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector (the Daytona-hosted collector or the region-configured endpoint) and will not be available in the Daytona analytics API or dashboard. |
+| `target` | `string` | No | The target (region) where the sandbox will be created |
+| `cpu` | `number` | No | CPU cores allocated to the sandbox. On a multi-node sandbox this scalar applies to every node. |
+| `cpuPerNode` | `number[] \| null` | No | CPU cores for each node in rank order. Specify either cpu or cpuPerNode. |
+| `gpu` | `number` | No | GPU units allocated to the sandbox |
+| `gpuType` | `(H100 \| H200 \| B200 \| B300 \| L40S \| RTX-PRO-6000 \| RTX-4090 \| RTX-5090 \| MI355X)[]` | No | Preferred GPU type for the sandbox. Accepts a single value or an ordered preference list — the scheduler tries each in order and pins the sandbox to the first that has capacity. |
+| `spot` | `boolean` | No | GPU-only. When true, the sandbox may be instantly terminated without notice to free GPU capacity for an on-demand (non-spot) GPU sandbox. Ignored / rejected when the sandbox requests no GPUs. |
+| `memory` | `number` | No | Memory in GB allocated to the sandbox. On a multi-node sandbox this scalar applies to every node. |
+| `memoryPerNode` | `number[] \| null` | No | Memory in GB for each node in rank order. Specify either memory or memoryPerNode. |
+| `disk` | `number` | No | Disk space in GB allocated to the sandbox. On a multi-node sandbox this scalar applies to every node. |
+| `diskPerNode` | `number[] \| null` | No | Disk space in GB for each node in rank order. Specify either disk or diskPerNode. |
+| `autoStopInterval` | `number` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number` | No | Auto-pause interval in minutes (0 means disabled). Only supported for sandbox classes that support pausing. Not allowed for ephemeral sandboxes. At most one of autoStopInterval and autoPauseInterval may be non-zero. For non-ephemeral sandbox classes that support pausing, defaults to 60 minutes (with auto-stop disabled) when neither interval is provided. |
+| `autoArchiveInterval` | `number` | No | Auto-archive interval in minutes (0 means the maximum interval will be used) |
+| `autoDeleteInterval` | `number` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `ttlMinutes` | `number` | No | Maximum time to live in minutes, counted as wall-clock time since creation regardless of sandbox state (0 means disabled). When it elapses the sandbox is destroyed, even if it is stopped, paused, or archived. Subject to the maximum sandbox lifespan configured for the organization region and sandbox class, in which case it also defaults to that maximum and cannot be disabled. |
+| `queueTimeout` | `number` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Applies only while the sandbox is unassigned in pending_build or pulling_snapshot. Only honored when default queue timeout is enabled for the organization. Omit to use the organization default; null/omit with no organization default leaves the wait unlimited. Must be a positive integer. |
+| `volumes` | `object[]` | No | Array of volumes to attach to the sandbox |
+| `buildInfo` | `object` | No | Build information for the sandbox |
+| `linkedSandbox` | `string` | No | ID or name of an existing sandbox to link the new sandbox to. The new sandbox will be scheduled on the same runner as the linked sandbox so a local network can be established between them. Linked sandboxes must be ephemeral (autoDeleteInterval=0) and cannot themselves be linked to another sandbox. GPU sandboxes cannot participate in links in either direction: a GPU sandbox cannot specify linkedSandbox, and cannot be the link target of another sandbox. |
+| `secrets` | `Record<string, string>[]` | No | Secrets to mount in this sandbox. Each entry maps an env var name to a vault secret name. |
+
+<AccordionGroup>
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId: string,
+  mountPath: string,
+  subpath?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent: string,
+  contextHashes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSnapshot
+
+`sandboxes.createSnapshot`
+
+Create a snapshot from a sandbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.createSnapshot({ sandboxIdOrName: 'my-sandbox', name: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `name` | `string` | Yes | Name for the new snapshot |
+| `includeMemory` | `boolean` | No | Include the VM's memory in the snapshot. VM sandboxes only. When true the sandbox must be STARTED; when false (default) VM sandboxes must be STOPPED. Container sandboxes do not support memory snapshots. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSshAccess
+
+`sandboxes.createSshAccess`
+
+Create SSH access for sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.createSshAccess({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `expiresInMinutes` | `number` | No | Expiration time in minutes (default: 60, maximum: 1440) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the SSH access |
+| `sandboxId` | `string \| null` | No | ID of the sandbox this SSH access is for |
+| `token` | `string \| null` | No | SSH access token |
+| `expiresAt` | `string \| null` | No | When the SSH access expires |
+| `createdAt` | `string \| null` | No | When the SSH access was created |
+| `updatedAt` | `string \| null` | No | When the SSH access was last updated |
+| `sshCommand` | `string \| null` | No | SSH command to connect to the sandbox |
+
+
+
+---
+
+## delete
+
+`sandboxes.delete`
+
+Delete a sandbox and its disk
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.delete({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expireSignedPortPreviewUrl
+
+`sandboxes.expireSignedPortPreviewUrl`
+
+Expire signed preview URL for a sandbox port
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.expireSignedPortPreviewUrl({ sandboxIdOrName: 'my-sandbox', port: 3000, token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `port` | `number` | Yes | Port number to expire signed preview URL for |
+| `token` | `string` | Yes | Token to expire signed preview URL for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## fork
+
+`sandboxes.fork`
+
+Fork a sandbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.fork({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `name` | `string` | No | The name for the forked sandbox. If not provided, a unique name will be generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Get sandbox details
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.get({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `verbose` | `boolean` | No | Include verbose output |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAncestors
+
+`sandboxes.getAncestors`
+
+Get sandbox fork ancestor chain
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getAncestors({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nodes?: {
+    rank?: number | null,
+    id?: string | null,
+    state?: string | null,
+    incarnation?: number | null,
+    failure?: {
+      rank?: number | null,
+      memberId?: string | null,
+      incarnation?: number | null,
+      reason?: string | null,
+      reportedState?: string | null,
+      failedAt?: string | null,
+      fencingStatus?: string | null,
+      fencingError?: string | null
+    } | null,
+    cpu?: number | null,
+    gpu?: number | null,
+    memory?: number | null,
+    disk?: number | null,
+    fabricAddress?: string | null,
+    fabricPrefixLength?: number | null,
+    fabricHealthy?: boolean | null,
+    fabricUnhealthySince?: string | null
+  }[] | null,
+  topologyGeneration?: number | null,
+  incarnation?: number | null,
+  nodeCount?: number | null,
+  nodeRank?: number | null,
+  headSandboxId?: string | null,
+  degraded?: boolean | null,
+  id?: string | null,
+  organizationId?: string | null,
+  name?: string | null,
+  snapshot?: string | null,
+  user?: string | null,
+  env?: Record<string, string> | null,
+  labels?: Record<string, string> | null,
+  public?: boolean | null,
+  networkBlockAll?: boolean | null,
+  kvm?: boolean | null,
+  networkAllowList?: string | null,
+  domainAllowList?: string | null,
+  outboundProxyUrl?: string | null,
+  otelEndpointOverride?: string | null,
+  target?: string | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  spot?: boolean | null,
+  spotEvictedAt?: string | null,
+  queueTimedOutAt?: string | null,
+  gpuType?: string | null,
+  memory?: number | null,
+  disk?: number | null,
+  state?: string | null,
+  desiredState?: string | null,
+  errorReason?: string | null,
+  networkPolicyError?: string | null,
+  recoverable?: boolean | null,
+  warmPoolId?: string | null,
+  backupState?: string | null,
+  backupCreatedAt?: string | null,
+  autoStopInterval?: number | null,
+  autoPauseInterval?: number | null,
+  autoArchiveInterval?: number | null,
+  autoDeleteInterval?: number | null,
+  autoDestroyAt?: string | null,
+  queueTimeout?: number | null | null,
+  volumes?: {
+    volumeId?: string | null,
+    mountPath?: string | null,
+    subpath?: string | null
+  }[] | null,
+  buildInfo?: {
+    dockerfileContent?: string | null,
+    contextHashes?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    snapshotRef?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastActivityAt?: string | null,
+  sandboxClass?: string | null,
+  daemonVersion?: string | null,
+  runnerId?: string | null,
+  linkedSandboxId?: string | null,
+  toolboxProxyUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBuildLogsUrl
+
+`sandboxes.getBuildLogsUrl`
+
+Get build logs URL
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getBuildLogsUrl({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL response |
+
+
+
+---
+
+## getForks
+
+`sandboxes.getForks`
+
+Get sandbox fork children
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getForks({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `includeDestroyed` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  nodes?: {
+    rank?: number | null,
+    id?: string | null,
+    state?: string | null,
+    incarnation?: number | null,
+    failure?: {
+      rank?: number | null,
+      memberId?: string | null,
+      incarnation?: number | null,
+      reason?: string | null,
+      reportedState?: string | null,
+      failedAt?: string | null,
+      fencingStatus?: string | null,
+      fencingError?: string | null
+    } | null,
+    cpu?: number | null,
+    gpu?: number | null,
+    memory?: number | null,
+    disk?: number | null,
+    fabricAddress?: string | null,
+    fabricPrefixLength?: number | null,
+    fabricHealthy?: boolean | null,
+    fabricUnhealthySince?: string | null
+  }[] | null,
+  topologyGeneration?: number | null,
+  incarnation?: number | null,
+  nodeCount?: number | null,
+  nodeRank?: number | null,
+  headSandboxId?: string | null,
+  degraded?: boolean | null,
+  id?: string | null,
+  organizationId?: string | null,
+  name?: string | null,
+  snapshot?: string | null,
+  user?: string | null,
+  env?: Record<string, string> | null,
+  labels?: Record<string, string> | null,
+  public?: boolean | null,
+  networkBlockAll?: boolean | null,
+  kvm?: boolean | null,
+  networkAllowList?: string | null,
+  domainAllowList?: string | null,
+  outboundProxyUrl?: string | null,
+  otelEndpointOverride?: string | null,
+  target?: string | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  spot?: boolean | null,
+  spotEvictedAt?: string | null,
+  queueTimedOutAt?: string | null,
+  gpuType?: string | null,
+  memory?: number | null,
+  disk?: number | null,
+  state?: string | null,
+  desiredState?: string | null,
+  errorReason?: string | null,
+  networkPolicyError?: string | null,
+  recoverable?: boolean | null,
+  warmPoolId?: string | null,
+  backupState?: string | null,
+  backupCreatedAt?: string | null,
+  autoStopInterval?: number | null,
+  autoPauseInterval?: number | null,
+  autoArchiveInterval?: number | null,
+  autoDeleteInterval?: number | null,
+  autoDestroyAt?: string | null,
+  queueTimeout?: number | null | null,
+  volumes?: {
+    volumeId?: string | null,
+    mountPath?: string | null,
+    subpath?: string | null
+  }[] | null,
+  buildInfo?: {
+    dockerfileContent?: string | null,
+    contextHashes?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    snapshotRef?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastActivityAt?: string | null,
+  sandboxClass?: string | null,
+  daemonVersion?: string | null,
+  runnerId?: string | null,
+  linkedSandboxId?: string | null,
+  toolboxProxyUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGangMembershipOperation
+
+`sandboxes.getGangMembershipOperation`
+
+Get a membership operation of a multi-node GPU sandbox
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getGangMembershipOperation({ sandboxIdOrName: 'my-sandbox', operationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `operationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+| `expectedGeneration` | `number \| null` | No | — |
+| `targetGeneration` | `number \| null` | No | — |
+| `policyRevision` | `number \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## getLogs
+
+`sandboxes.getLogs`
+
+Get sandbox logs
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getLogs({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f', from: '2026-11-01T00:00:00Z', to: '2026-11-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+| `from` | `string` | Yes | Start of time range (ISO 8601) |
+| `to` | `string` | Yes | End of time range (ISO 8601) |
+| `page` | `number` | No | Page number (1-indexed) |
+| `limit` | `number` | No | Number of items per page |
+| `severities` | `string[]` | No | Filter by severity levels (DEBUG, INFO, WARN, ERROR) |
+| `search` | `string` | No | Search in log body |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of log entries |
+| `total` | `number \| null` | No | Total number of log entries matching the query |
+| `page` | `number \| null` | No | Current page number |
+| `totalPages` | `number \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  timestamp?: string | null,
+  body?: string | null,
+  severityText?: string | null,
+  severityNumber?: number | null,
+  serviceName?: string | null,
+  resourceAttributes?: Record<string, string> | null,
+  logAttributes?: Record<string, string> | null,
+  traceId?: string | null,
+  spanId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`sandboxes.getMetrics`
+
+Get sandbox metrics
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getMetrics({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f', from: '2026-11-01T00:00:00Z', to: '2026-11-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+| `from` | `string` | Yes | Start of time range (ISO 8601) |
+| `to` | `string` | Yes | End of time range (ISO 8601) |
+| `metricNames` | `string[]` | No | Filter by metric names |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `object[] \| null` | No | List of metric series |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  metricName?: string | null,
+  dataPoints?: {
+    timestamp?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParent
+
+`sandboxes.getParent`
+
+Get sandbox fork parent
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getParent({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPortPreviewUrl
+
+`sandboxes.getPortPreviewUrl`
+
+Get preview URL for a sandbox port
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getPortPreviewUrl({ sandboxIdOrName: 'my-sandbox', port: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `port` | `number` | Yes | Port number to get preview URL for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| null` | No | ID of the sandbox |
+| `url` | `string \| null` | No | Preview url |
+| `token` | `string \| null` | No | Access token |
+
+
+
+---
+
+## getSignedPortPreviewUrl
+
+`sandboxes.getSignedPortPreviewUrl`
+
+Get signed preview URL for a sandbox port
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getSignedPortPreviewUrl({ sandboxIdOrName: 'my-sandbox', port: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `port` | `number` | Yes | Port number to get signed preview URL for |
+| `expiresInSeconds` | `number` | No | Expiration time in seconds (default: 60 seconds) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string \| null` | No | ID of the sandbox |
+| `port` | `number \| null` | No | Port number of the signed preview URL |
+| `token` | `string \| null` | No | Token of the signed preview URL |
+| `url` | `string \| null` | No | Signed preview url |
+
+
+
+---
+
+## getSigningKey
+
+`sandboxes.getSigningKey`
+
+Get the signing key for a sandbox
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getSigningKey({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getToolboxProxyUrl
+
+`sandboxes.getToolboxProxyUrl`
+
+Get toolbox proxy URL for a sandbox
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getToolboxProxyUrl({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+
+
+---
+
+## getTraces
+
+`sandboxes.getTraces`
+
+Get sandbox traces
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getTraces({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f', from: '2026-11-01T00:00:00Z', to: '2026-11-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+| `from` | `string` | Yes | Start of time range (ISO 8601) |
+| `to` | `string` | Yes | End of time range (ISO 8601) |
+| `page` | `number` | No | Page number (1-indexed) |
+| `limit` | `number` | No | Number of items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of trace summaries |
+| `total` | `number \| null` | No | Total number of traces matching the query |
+| `page` | `number \| null` | No | Current page number |
+| `totalPages` | `number \| null` | No | Total number of pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  traceId?: string | null,
+  rootSpanName?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  durationMs?: number | null,
+  spanCount?: number | null,
+  statusCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceSpans
+
+`sandboxes.getTraceSpans`
+
+Get trace spans
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.getTraceSpans({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f', traceId: '4bf92f3577b34da6a3ce929d0e0e4736' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+| `traceId` | `string` | Yes | ID of the trace |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  traceId?: string | null,
+  spanId?: string | null,
+  parentSpanId?: string | null,
+  spanName?: string | null,
+  timestamp?: string | null,
+  durationNs?: number | null,
+  spanAttributes?: Record<string, string> | null,
+  statusCode?: string | null,
+  statusMessage?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List sandboxes
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.sandboxes.list({ labels: '{"team":"ml"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `cursor` | `string` | No | Pagination cursor from a previous response |
+| `limit` | `number` | No | Number of results per page |
+| `id` | `string` | No | Filter by ID prefix (case-insensitive) |
+| `name` | `string` | No | Filter by name prefix (case-insensitive) |
+| `labels` | `string` | No | JSON encoded labels to filter by |
+| `includeErroredDeleted` | `boolean` | No | Include results with errored state and deleted desired state |
+| `includeWarm` | `boolean` | No | Include unclaimed warm pool sandboxes (excluded by default) |
+| `states` | `(creating \| restoring \| destroyed \| destroying \| started \| stopped \| starting \| stopping \| error \| build_failed \| pending_build \| building_snapshot \| unknown \| pulling_snapshot \| archived \| archiving \| resizing \| snapshotting \| forking \| pausing \| paused \| resuming)[]` | No | List of states to filter by. |
+| `snapshots` | `string[]` | No | List of snapshot names to filter by |
+| `regionIds` | `string[]` | No | List of regions IDs to filter by |
+| `sandboxClasses` | `(linux-vm \| container \| windows)[]` | No | List of sandbox classes to filter by |
+| `minCpu` | `number` | No | Minimum CPU |
+| `maxCpu` | `number` | No | Maximum CPU |
+| `minMemoryGiB` | `number` | No | Minimum memory in GiB |
+| `maxMemoryGiB` | `number` | No | Maximum memory in GiB |
+| `minDiskGiB` | `number` | No | Minimum disk space in GiB |
+| `maxDiskGiB` | `number` | No | Maximum disk space in GiB |
+| `minGpu` | `number` | No | Minimum GPU |
+| `maxGpu` | `number` | No | Maximum GPU |
+| `isPublic` | `boolean` | No | Filter by public status |
+| `isRecoverable` | `boolean` | No | Filter by recoverable status |
+| `createdAtAfter` | `string` | No | Include items created after this timestamp |
+| `createdAtBefore` | `string` | No | Include items created before this timestamp |
+| `lastEventAfter` | `string` | No | Include items with last event after this timestamp |
+| `lastEventBefore` | `string` | No | Include items with last event before this timestamp |
+| `autoDestroyAtAfter` | `string` | No | Include items scheduled for auto destroy after this timestamp |
+| `autoDestroyAtBefore` | `string` | No | Include items scheduled for auto destroy before this timestamp |
+| `sort` | `name \| cpu \| memoryGib \| diskGib \| lastActivityAt \| createdAt` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of results for the current page |
+| `nextCursor` | `string \| null \| null` | No | Cursor for the next page of results |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  name?: string | null,
+  target?: string | null,
+  runnerId?: string | null,
+  sandboxClass?: string | null,
+  state?: string | null,
+  desiredState?: string | null,
+  snapshot?: string | null,
+  user?: string | null,
+  errorReason?: string | null,
+  recoverable?: boolean | null,
+  public?: boolean | null,
+  networkBlockAll?: boolean | null,
+  networkAllowList?: string | null,
+  domainAllowList?: string | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  spot?: boolean | null,
+  spotEvictedAt?: string | null,
+  queueTimedOutAt?: string | null,
+  gpuType?: string | null,
+  memory?: number | null,
+  disk?: number | null,
+  labels?: Record<string, string> | null,
+  backupState?: string | null,
+  autoStopInterval?: number | null,
+  autoPauseInterval?: number | null,
+  autoArchiveInterval?: number | null,
+  autoDeleteInterval?: number | null,
+  autoDestroyAt?: string | null,
+  queueTimeout?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  lastActivityAt?: string | null,
+  daemonVersion?: string | null,
+  warmPoolId?: string | null,
+  toolboxProxyUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`sandboxes.pause`
+
+Pause sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.pause({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recover
+
+`sandboxes.recover`
+
+Recover sandbox from error state
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.recover({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `skipStart` | `boolean` | No | If true, the sandbox is left in STOPPED after recovery instead of being started. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeNodes
+
+`sandboxes.removeNodes`
+
+Remove the highest ranks from a multi-node sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.removeNodes({ sandboxIdOrName: 'my-sandbox', count: 1, expectedGeneration: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `expectedGeneration` | `number` | Yes | Current sandbox topology generation. |
+| `count` | `number` | Yes | Number of highest ranks to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+| `expectedGeneration` | `number \| null` | No | — |
+| `targetGeneration` | `number \| null` | No | — |
+| `policyRevision` | `number \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## replaceLabels
+
+`sandboxes.replaceLabels`
+
+Replace sandbox labels
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.replaceLabels({
+	sandboxIdOrName: 'my-sandbox',
+	labels: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `labels` | `Record<string, string>` | Yes | Key-value pairs of labels |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labels` | `Record<string, string> \| null` | No | Key-value pairs of labels |
+
+
+
+---
+
+## replaceNode
+
+`sandboxes.replaceNode`
+
+Replace a failed multi-node sandbox rank
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.replaceNode({ sandboxIdOrName: 'my-sandbox', rank: 'example', expectedGeneration: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | — |
+| `rank` | `string` | Yes | — |
+| `expectedGeneration` | `number` | Yes | Current sandbox topology generation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `sandboxId` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `phase` | `string \| null` | No | — |
+| `expectedGeneration` | `number \| null` | No | — |
+| `targetGeneration` | `number \| null` | No | — |
+| `policyRevision` | `number \| null` | No | — |
+| `errorReason` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## resize
+
+`sandboxes.resize`
+
+Resize sandbox resources
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.resize({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `cpu` | `number` | No | CPU cores to allocate to the sandbox (minimum: 1) |
+| `memory` | `number` | No | Memory in GB to allocate to the sandbox (minimum: 1) |
+| `disk` | `number` | No | Disk space in GB to allocate to the sandbox (can only be increased) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeSshAccess
+
+`sandboxes.revokeSshAccess`
+
+Revoke SSH access for sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.revokeSshAccess({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `token` | `string` | No | SSH access token to revoke. If not provided, all SSH access for the sandbox will be revoked. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSigningKey
+
+`sandboxes.rotateSigningKey`
+
+Rotate the signing key, invalidating all previously signed URLs
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.rotateSigningKey({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+
+
+
+**Output:** `string`
+
+
+---
+
+## setAutoArchiveInterval
+
+`sandboxes.setAutoArchiveInterval`
+
+Set sandbox auto-archive interval
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.setAutoArchiveInterval({ sandboxIdOrName: 'my-sandbox', interval: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `interval` | `number` | Yes | Auto-archive interval in minutes (0 means the maximum interval will be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoDeleteInterval
+
+`sandboxes.setAutoDeleteInterval`
+
+Set sandbox auto-delete interval
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.setAutoDeleteInterval({ sandboxIdOrName: 'my-sandbox', interval: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `interval` | `number` | Yes | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutoPauseInterval
+
+`sandboxes.setAutoPauseInterval`
+
+Set sandbox auto-pause interval
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.setAutoPauseInterval({ sandboxIdOrName: 'my-sandbox', interval: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `interval` | `number` | Yes | Auto-pause interval in minutes (0 to disable) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAutostopInterval
+
+`sandboxes.setAutostopInterval`
+
+Set sandbox auto-stop interval
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.setAutostopInterval({ sandboxIdOrName: 'my-sandbox', interval: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `interval` | `number` | Yes | Auto-stop interval in minutes (0 to disable) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTtl
+
+`sandboxes.setTtl`
+
+Set sandbox TTL
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.setTtl({ sandboxIdOrName: 'my-sandbox', ttlMinutes: 1440 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `ttlMinutes` | `number` | Yes | Maximum time to live in minutes, re-anchored from the current time (0 to disable). When it elapses the sandbox is destroyed, even if it is stopped, paused, or archived. On a multi-node head, expiry destroys every member and all ephemeral local data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`sandboxes.start`
+
+Start or resume sandbox
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.sandboxes.start({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`sandboxes.stop`
+
+Stop sandbox
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.sandboxes.stop({ sandboxIdOrName: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxIdOrName` | `string` | Yes | ID or name of the sandbox |
+| `force` | `boolean` | No | Force stop the sandbox using SIGKILL instead of SIGTERM |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | Nodes of the multi-node GPU sandbox in rank order. Rank 0 is this sandbox. Absent for single-node sandboxes. |
+| `topologyGeneration` | `number \| null` | No | Committed logical topology generation. |
+| `incarnation` | `number \| null` | No | Physical incarnation for an internal node row. |
+| `nodeCount` | `number \| null` | No | Derived number of physical nodes in this sandbox. |
+| `nodeRank` | `number \| null` | No | Rank within the multi-node GPU sandbox; present only on internal node rows. |
+| `headSandboxId` | `string \| null` | No | ID of the multi-node GPU sandbox (rank 0); present only on internal node rows. |
+| `degraded` | `boolean \| null` | No | The multi-node GPU sandbox remains usable but one or more fabric checks are degraded. |
+| `id` | `string \| null` | No | The ID of the sandbox |
+| `organizationId` | `string \| null` | No | The organization ID of the sandbox |
+| `name` | `string \| null` | No | The name of the sandbox |
+| `snapshot` | `string \| null` | No | The snapshot used for the sandbox |
+| `user` | `string \| null` | No | The user associated with the project |
+| `env` | `Record<string, string> \| null` | No | Environment variables for the sandbox |
+| `labels` | `Record<string, string> \| null` | No | Labels for the sandbox |
+| `public` | `boolean \| null` | No | Whether the sandbox http preview is public |
+| `networkBlockAll` | `boolean \| null` | No | Whether to block all network access for the sandbox |
+| `kvm` | `boolean \| null` | No | Whether the sandbox exposes KVM (/dev/kvm) to its guest |
+| `networkAllowList` | `string \| null` | No | Comma-separated list of allowed CIDR network addresses for the sandbox |
+| `domainAllowList` | `string \| null` | No | Comma-separated list of allowed domains for the sandbox |
+| `outboundProxyUrl` | `string \| null` | No | Outbound proxy URL the sandbox HTTP(S) traffic is routed through. Applied via the HTTP(S)_PROXY environment variables (convenience routing); network-layer enforcement applies only when the sandbox also has a domainAllowList. Only returned on single-sandbox reads — never on list responses. |
+| `otelEndpointOverride` | `string \| null` | No | OTel collector endpoint override for this sandbox. When set, sandbox OTel data is sent to this endpoint instead of the default collector and is not available in the Daytona analytics API or dashboard. Only returned on single-sandbox reads — never on list responses. |
+| `target` | `string \| null` | No | The target environment for the sandbox |
+| `cpu` | `number \| null` | No | The CPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `gpu` | `number \| null` | No | The GPU quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `spot` | `boolean \| null` | No | Whether this is a spot GPU sandbox. Spot sandboxes may be instantly terminated to free capacity for on-demand GPU sandboxes. Absent on APIs that predate this field; treat as false. |
+| `spotEvictedAt` | `string \| null` | No | When this sandbox was destroyed by spot preemption. Set only for spot-evicted sandboxes, which stay retrievable by ID for 24 hours after eviction. |
+| `queueTimedOutAt` | `string \| null` | No | When this sandbox was destroyed because it waited too long for a runner. Set only for queue-timeout sandboxes, which stay retrievable by ID for 24 hours after the timeout. |
+| `gpuType` | `string \| null` | No | The GPU type assigned to the sandbox |
+| `memory` | `number \| null` | No | The memory quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `disk` | `number \| null` | No | The disk quota for the sandbox; for a multi-node sandbox, this is the job total. |
+| `state` | `string \| null` | No | The state of the sandbox |
+| `desiredState` | `string \| null` | No | The desired state of the sandbox |
+| `errorReason` | `string \| null` | No | The error reason of the sandbox |
+| `networkPolicyError` | `string \| null` | No | Outcome of the runner's most recent network policy change: why the network settings fields (what was requested) are not what the runner enforces. Absent when the latest change was applied; a new request leaves it as it is until its own outcome is known. |
+| `recoverable` | `boolean \| null` | No | Whether the sandbox error is recoverable. |
+| `warmPoolId` | `string \| null` | No | Id of the warm pool this sandbox waits in; set only while it is an unclaimed member. |
+| `backupState` | `string \| null` | No | The state of the backup |
+| `backupCreatedAt` | `string \| null` | No | The creation timestamp of the last backup |
+| `autoStopInterval` | `number \| null` | No | Auto-stop interval in minutes (0 means disabled) |
+| `autoPauseInterval` | `number \| null` | No | Auto-pause interval in minutes (0 means disabled) |
+| `autoArchiveInterval` | `number \| null` | No | Auto-archive interval in minutes |
+| `autoDeleteInterval` | `number \| null` | No | Auto-delete interval in minutes (negative value means disabled, 0 means delete immediately upon stopping) |
+| `autoDestroyAt` | `string \| null` | No | When the sandbox will be automatically destroyed, regardless of its state (only set when a TTL is configured) |
+| `queueTimeout` | `number \| null \| null` | No | Minutes to wait for runner assignment before cancelling sandbox creation. Null means the wait is unlimited. |
+| `volumes` | `object[] \| null` | No | Array of volumes attached to the sandbox |
+| `buildInfo` | `object \| null` | No | Build information for the sandbox |
+| `createdAt` | `string \| null` | No | The creation timestamp of the sandbox |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the sandbox |
+| `lastActivityAt` | `string \| null` | No | The last activity timestamp of the sandbox |
+| `sandboxClass` | `string \| null` | No | The class of the sandbox |
+| `daemonVersion` | `string \| null` | No | The version of the daemon running in the sandbox |
+| `runnerId` | `string \| null` | No | The runner ID of the sandbox |
+| `linkedSandboxId` | `string \| null` | No | ID of the sandbox this sandbox is linked to. When set, the sandbox is co-located on the same runner as the linked sandbox. |
+| `toolboxProxyUrl` | `string \| null` | No | The toolbox proxy URL for the sandbox |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  rank?: number | null,
+  id?: string | null,
+  state?: string | null,
+  incarnation?: number | null,
+  failure?: {
+    rank?: number | null,
+    memberId?: string | null,
+    incarnation?: number | null,
+    reason?: string | null,
+    reportedState?: string | null,
+    failedAt?: string | null,
+    fencingStatus?: string | null,
+    fencingError?: string | null
+  } | null,
+  cpu?: number | null,
+  gpu?: number | null,
+  memory?: number | null,
+  disk?: number | null,
+  fabricAddress?: string | null,
+  fabricPrefixLength?: number | null,
+  fabricHealthy?: boolean | null,
+  fabricUnhealthySince?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+{
+  volumeId?: string | null,
+  mountPath?: string | null,
+  subpath?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buildInfo full type">
+
+```text
+{
+  dockerfileContent?: string | null,
+  contextHashes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  snapshotRef?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLastActivity
+
+`sandboxes.updateLastActivity`
+
+Update sandbox last activity
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.sandboxes.updateLastActivity({ sandboxId: '0f9a3c2e-5d6b-4a1f-9c8e-2b7d4e6a1c3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `sandboxId` | `string` | Yes | ID of the sandbox |
+| `activityType` | `string` | No | Optional type of interaction that reset the activity timer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+

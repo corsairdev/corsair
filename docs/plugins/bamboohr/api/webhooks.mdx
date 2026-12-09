@@ -1,0 +1,462 @@
+---
+title: "BambooHR API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "BambooHR API reference for Webhooks: 8 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a new webhook for the authenticated user. The webhook will fire when the specified events occur or when any of the monitored fields change. The `monitorFields` array is required when `events` includes `employee.updated` or `employee_with_fields.updated`. If `events` is omitted, it defaults to `['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created']`, which means `monitorFields` is required by default. The `format` field is required. The response includes a `privateKey` that should be used to verify the authenticity of incoming webhook payloads via HMAC-SHA256. This key is only returned at creation time and cannot be retrieved again. For more details refer to the [webhooks documentation](https://documentation.bamboohr.com/docs/webhooks), including guides for [event-based](https://documentation.bamboohr.com/docs/event-based-webhooks) and [field-based](https://documentation.bamboohr.com/docs/field-based-webhooks) webhooks. For details on th
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bamboohr.api.webhooks.create({ name: 'Engineering', url: 'https://example.com/article', format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the webhook. |
+| `monitorFields` | `string[]` | No | A list of fields to monitor. At least one field is required to be monitored if events is empty or contains employee_with_fields.updated or employee.updated. |
+| `postFields` | `object` | No | An object map of field ID or alias to the external name used in the webhook payload (e.g. `{"firstName": "First Name"}`). Omit or send an empty object to include no extra fields. |
+| `url` | `string` | Yes | The url the webhook should send data to (must begin with `https://`). |
+| `format` | `json \| form-encoded` | Yes | The payload format the webhook uses. Required. |
+| `includeCompanyDomain` | `boolean` | No | If set to true, the company domain will be added to the webhook request header. |
+| `events` | `(employee_with_fields.updated \| employee_with_fields.created \| employee_with_fields.deleted \| company-integrations.updated \| employee.created \| employee.updated \| employee.deleted \| company.updated \| company.deleted)[]` | No | Events that trigger this webhook. Defaults to ['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created'] if not specified. Cannot mix employee_with_fields events with employee events. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `name` | `string \| null` | No | The name of the webhook. |
+| `created` | `string \| null` | No | Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). |
+| `lastSent` | `string \| null \| null` | No | Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. |
+| `monitorFields` | `string[] \| null \| null` | No | A list of fields to monitor. Null when the webhook is not configured to monitor fields (e.g. event-only webhooks). |
+| `postFields` | `object \| null` | No | An object map of field ID or alias to the external name used in the webhook payload. |
+| `url` | `string \| null` | No | The URL the webhook sends data to. |
+| `format` | `string \| null` | No | The payload format used by the webhook. |
+| `privateKey` | `string \| null` | No | The private key used to verify webhook authenticity via HMAC-SHA256. Only returned at creation time. |
+| `includeCompanyDomain` | `boolean \| null` | No | Whether the company domain is added to the webhook request header. |
+| `events` | `string[] \| null` | No | Events that trigger this webhook. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently removes a webhook owned by the authenticated user. A webhook can only be deleted by the same credentials that created it; attempting to delete another user's webhook returns 403. Use List Webhooks to find webhook IDs. OAuth Scopes: webhooks.write
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bamboohr.api.webhooks.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type BambooHR answered with. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns the full configuration of a single webhook owned by the authenticated user, including its name, URL, format, monitored fields and post fields when applicable, events, creation datetime, and last-sent datetime. Returns 403 if the webhook exists but belongs to a different user, and 404 if the webhook does not exist. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `name` | `string \| null` | No | The name of the webhook. |
+| `created` | `string \| null` | No | Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). |
+| `lastSent` | `string \| null \| null` | No | Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. |
+| `monitorFields` | `string[] \| null \| null` | No | A list of fields being monitored. Null when the webhook is not configured to monitor fields (e.g. event-only webhooks). |
+| `postFields` | `object \| null` | No | A map of field ID or alias to the external name used in the webhook payload. |
+| `url` | `string \| null` | No | The URL the webhook sends data to. |
+| `format` | `string \| null` | No | The payload format used by the webhook. |
+| `includeCompanyDomain` | `boolean \| null` | No | Whether the company domain is added to the webhook request header. |
+| `events` | `string[] \| null` | No | Events that trigger this webhook. |
+| `errors` | `object[] \| null` | No | Field-level permission errors associated with the webhook configuration, when present. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  unknownFields?: {
+    id?: number | string | null | null,
+    name?: string | null
+  }[] | null,
+  monitorFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  duplicatePostString?: string[] | null,
+  postFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPostFields
+
+`webhooks.getPostFields`
+
+Returns an object containing the employee fields that can be included in the webhook post body for field-based webhooks. Also includes the related table and page records referenced by those fields. Use the field IDs or aliases from this response in the `postFields` map when creating or updating a field-based webhook. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.getPostFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `tables` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  alias?: string | null | null,
+  name?: string | null,
+  type?: string | null | null,
+  id?: number | null,
+  pageId?: number | null,
+  tableId?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tables full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Returns all webhooks owned by the authenticated user. Each entry is a summary with the webhook's ID, name, URL, creation datetime, and last-fired datetime. Returns an empty array when no webhooks exist. Use "Get Webhook" to retrieve the full configuration of a specific webhook, including monitored fields and post fields when applicable, and events. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created?: string | null,
+  lastSent?: string | null | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`webhooks.listLogs`
+
+Returns an array of recent delivery log entries for a webhook. Use List Webhooks to find webhook IDs. Logs cover the last 14 days and are limited to 200 entries. The `lastAttempted` and `lastSuccess` fields are usually UTC datetimes in `YYYY-MM-DD HH:MM:SS` format, but may instead contain status strings such as `Webhook Not Found`. Returns an empty array if no deliveries have occurred in the lookback window. **Rate limiting:** This endpoint is rate-limited. When the rate limit is exceeded the server still returns HTTP 200, but the body is `{"error":{"code":429,"message":"Over rate limit, please try again in 60 seconds"}}` instead of the log array. Callers should check for this shape before processing the response as a log list. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.listLogs({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to get logs about. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhookId?: string | null,
+  url?: string | null,
+  lastAttempted?: string | null,
+  lastSuccess?: string | null,
+  statusCode?: string | null,
+  format?: string | null,
+  employeeIds?: string[] | null,
+  failureReason?: string | null
+}[] | {
+  error?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMonitorFields
+
+`webhooks.listMonitorFields`
+
+Returns the list of employee fields that can be monitored by a webhook. Monitor fields are only applicable to webhooks that use update events (`employee.updated` or `employee_with_fields.updated`). Use the field IDs or aliases from this response in the `monitorFields` array when creating or updating a webhook via Create Webhook or Update Webhook. OAuth Scopes: webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.webhooks.listMonitorFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | The list of employee fields available for webhook monitoring. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alias?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Performs a full replacement update of a webhook — all request body fields overwrite existing values, so omitted optional fields revert to defaults. The `monitorFields` array must be non-empty when the webhook's events include `employee.updated` or `employee_with_fields.updated` (the default event set includes `employee_with_fields.updated`). The private key is not regenerated on update. Use List Webhooks to discover webhook IDs. OAuth Scopes: webhooks.write
+
+**Risk:** `write`
+
+```ts
+await corsair.bamboohr.api.webhooks.update({
+	id: 1,
+	name: 'Engineering',
+	url: 'https://example.com/article',
+	format: 'json',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The webhook ID to update. |
+| `name` | `string` | Yes | The name of the webhook. |
+| `monitorFields` | `string[]` | No | A list of fields to monitor. At least one field is required to be monitored if events is empty or contains employee_with_fields.updated or employee.updated. |
+| `postFields` | `object` | No | An object map of field ID or alias to the external name used in the webhook payload (e.g. `{"firstName": "First Name"}`). Omit or send an empty object to include no extra fields. |
+| `url` | `string` | Yes | The url the webhook should send data to (must begin with `https://`). |
+| `format` | `json \| form-encoded` | Yes | The payload format the webhook uses. Required. |
+| `includeCompanyDomain` | `boolean` | No | If set to true, the company domain will be added to the webhook request header. |
+| `events` | `(employee_with_fields.updated \| employee_with_fields.created \| employee_with_fields.deleted \| company-integrations.updated \| employee.created \| employee.updated \| employee.deleted \| company.updated \| company.deleted)[]` | No | Events that trigger this webhook. Defaults to ['employee_with_fields.updated', 'employee_with_fields.deleted', 'employee_with_fields.created'] if not specified. Cannot mix employee_with_fields events with employee events. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `name` | `string \| null` | No | The name of the webhook. |
+| `created` | `string \| null` | No | Datetime when the webhook was created (UTC, format: YYYY-MM-DD HH:MM:SS). |
+| `lastSent` | `string \| null \| null` | No | Datetime when the webhook was last fired (UTC, format: YYYY-MM-DD HH:MM:SS). Null if the webhook has never fired. |
+| `monitorFields` | `string[] \| null \| null` | No | A list of fields being monitored. Null when the webhook is not configured to monitor fields (e.g. event-only webhooks). |
+| `postFields` | `object \| null` | No | A map of field ID or alias to the external name used in the webhook payload. |
+| `url` | `string \| null` | No | The URL the webhook sends data to. |
+| `format` | `string \| null` | No | The payload format used by the webhook. |
+| `includeCompanyDomain` | `boolean \| null` | No | Whether the company domain is added to the webhook request header. |
+| `events` | `string[] \| null` | No | Events that trigger this webhook. |
+| `errors` | `object[] \| null` | No | Field-level permission errors associated with the webhook configuration, when present. |
+
+<AccordionGroup>
+<Accordion title="postFields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  unknownFields?: {
+    id?: number | string | null | null,
+    name?: string | null
+  }[] | null,
+  monitorFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  duplicatePostString?: string[] | null,
+  postFields?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

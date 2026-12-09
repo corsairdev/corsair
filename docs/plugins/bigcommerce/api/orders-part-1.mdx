@@ -1,0 +1,4817 @@
+---
+title: "BigCommerce API: Orders, part 1 of 2"
+sidebarTitle: "Orders (1/2)"
+description: "BigCommerce API reference for Orders, part 1 of 2: 40 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `orders.captureOrderPayment` to `orders.listTaxes`. Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## captureOrderPayment
+
+`orders.captureOrderPayment`
+
+Capture Order Payment. BigCommerce POST /v3/orders/&#123;order_id&#125;/payment_actions/capture.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.captureOrderPayment({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## count
+
+`orders.count`
+
+Get Count of Orders. BigCommerce GET /v2/orders/count.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_id` | `number` | No | The minimum order ID. |
+| `max_id` | `number` | No | The maximum order ID. |
+| `min_total` | `number` | No | The minimum order total in floating point format. eg. 12.50 |
+| `max_total` | `number` | No | The maximum order total in floating point format. eg. 12.50 |
+| `customer_id` | `number` | No | Customer ID. |
+| `email` | `string` | No | The email of the customer. |
+| `status_id` | `number` | No | The status ID of the order. You can get the status id from the `/orders` endpoints. |
+| `cart_id` | `string` | No | The cart ID of the order. |
+| `payment_method` | `string` | No | The display name of the payment method used on the order. For example, `Manual`, `Credit Card`, `cash`, `Test Payment Gateway`, etc.' |
+| `min_date_created` | `string` | No | Minimum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `max_date_created` | `string` | No | Maximum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `min_date_modified` | `string` | No | Minimum date the order was modified in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `max_date_modified` | `string` | No | Maximum date the order was modified in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `channel_id` | `number` | No | The channel ID of the sales channel the shopper used to place the order. |
+| `external_order_id` | `string` | No | The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of orders in the store. |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  system_label?: string | null,
+  custom_label?: string | null,
+  system_description?: string | null,
+  count?: number | null,
+  sort_order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countShipments
+
+`orders.countShipments`
+
+Get Count of Order Shipments. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipments/count.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.countShipments({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create Order. BigCommerce POST /v2/orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(consignments \| consignments.line_items \| fees)[]` | No | * `consignments` - include the response returned from the request to the `/orders/{order_id}/consignments` endpoint. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `consignments.line_items` - include the response returned from the request to the `/orders/{order_id}/products` endpoint in consignments. This will also includes the resources associated with `include=consignments`. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `fees` - include the response returned from the request to the `/orders/{order_id}/fees` endpoint. |
+| `consignment_structure` | `object` | No | Should be specified along with `include=consignments` or `include=consignments.line_items` to return consignments in the supported object structure. The default array structure provided is legacy and may not be supported in the future. |
+| `billing_address` | `object` | No | — |
+| `default_currency_code` | `string` | No | The currency code of the transactional currency the shopper pays in is writable when multi-currency is enabled. |
+| `products` | `object[]` | No | — |
+| `shipping_addresses` | `object[]` | No | — |
+| `consignments` | `object` | No | — |
+| `fees` | `object[]` | No | — |
+| `backorder_shipping_expectation_message` | `string \| null` | No | The shipping expectation message shown to the customer when the order contains a backordered item. `null` when the order has no backordered items. |
+| `base_handling_cost` | `string` | No | The value of the base handling cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_shipping_cost` | `string` | No | The value of the base shipping cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_wrapping_cost` | `string` | No | The value of the base wrapping cost expressed as a floating point number to four decimal places in string format. The value can't be negative. |
+| `channel_id` | `number` | No | Shows where the order originated. The channel_id defaults to 1. The value must match the ID of a valid and enabled channel. If the ID refers to a non-existing or disconnected channel, the POST and PUT `/v2/orders` endpoints return a validation error. |
+| `customer_id` | `number` | No | The ID of the customer who placed the order. `0` indicates a guest checkout. Use this ID with the Customers API to look up customer attributes that aren't stored on the order, such as `tax_exempt_category`. |
+| `customer_message` | `string` | No | Message that the customer entered (number, options) -o the `Order Comments` box during checkout. |
+| `date_created` | `string` | No | The date the order was created, formatted in the RFC-2822 standard. You set this attribute on Order creation (POST) to support the migration of historical orders. If you do not provide a value, then it will default to the current date/time. e.g., `Tue, 20 Nov 2012 00:00:00 +0000`. This date time is always in UTC in the api response. |
+| `discount_amount` | `string` | No | Amount of discount for this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `order_source` | `string` | No | Reflects the origin of the order, such as the storefront, the control panel, a manual order, the Orders API, the Checkout API, or an integration with an external platform. It can affect the order's icon and source shown in the control panel order list. Orders created with the API default to `external`. Allowed values: `www` (Desktop) \| `iphone` (iPhone) \| `ipad` (iPad) \| `android` (Android) \| `mobile` (Mobile) \| `manual` (manual order) \| `external` (Orders API) \| `buybutton` (Buy Button) \| `amazon` (Amazon) \| `ebay` (eBay) \| `facebookshop` (Facebook Shop) \| `facebookcheckout` (Facebook Checkout) \| `facebookmarketplace` (Facebook Marketplace) \| `pinterest` (Pinterest) \| `socialshop` (Social Shop) |
+| `ebay_order_id` | `string` | No | If the order was placed through eBay, the eBay order number will be included. Otherwise, the value will be `0`. |
+| `external_id` | `string \| null` | No | The order ID in another system, such as the Amazon order ID if this is an Amazon order. This field can be set with a POST request, but it is read-only in PUT requests. |
+| `external_merchant_id` | `string \| null` | No | The merchant ID represents an upstream order from an external system. It is the source of truth for orders. After setting it, you cannot write to or update the `external_merchant_id`. For example, you can update the Facebook by Meta page ID in a POST request, but a PUT request to update the order will return a 400 error. Please remove it from your request before trying again. |
+| `external_source` | `string \| null` | No | This value identifies an external system that generated the order and submitted it to BigCommerce with the Orders API. * When supplying the value, we recommend combining the type of system and vendor, e.g., ERP (Acumatica) or POS (Square). * If you are migrating historical orders processed on another eCommerce platform to BigCommerce, supply the following code as the value: M-MIG. This code will exclude historical orders from the store’s GMV/order count, which factors into pricing. Orders created with this code also don't deduct inventory from the store. * If you do not provide a value, then it will default to null. |
+| `geoip_country` | `string` | No | The full name of the country where the customer made the purchase, based on the IP. |
+| `geoip_country_iso2` | `string` | No | The country where the customer made the purchase, in ISO2 format, based on the IP. |
+| `handling_cost_ex_tax` | `string` | No | The value of the handling cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_inc_tax` | `string` | No | The value of the handling cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `ip_address` | `string` | No | IPv4 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address` value will reset the `ip_address_v6` value and vice versa. |
+| `ip_address_v6` | `string` | No | IPv6 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address_v6` value will reset the `ip_address` value and vice versa. |
+| `items_shipped` | `number` | No | The number of items that have been shipped. |
+| `items_total` | `number` | No | The total number of items in the order. |
+| `order_is_digital` | `boolean` | No | Whether this is an order for digital products. |
+| `payment_method` | `string` | No | The payment method for this order. For example, `Manual`, `Credit Card`, `cash`, `Test Payment Gateway`, etc. |
+| `payment_provider_id` | `string \| number` | No | The external Transaction ID/Payment ID within this order’s payment provider (if a payment provider was used). |
+| `refunded_amount` | `string` | No | The amount refunded from this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `shipping_cost_ex_tax` | `string` | No | The value of shipping cost, excluding tax. When specified in a POST or PUT request, the field `shipping_cost_inc_tax` is also required. The value can't be negative (Float, Float-As-String, Integer) |
+| `shipping_cost_inc_tax` | `string` | No | The value of shipping cost, including tax. When specified in a POST or PUT request, the field `shipping_cost_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `staff_notes` | `string` | No | Any additional notes for staff. |
+| `status_id` | `number` | No | The status ID of the order. |
+| `subtotal_ex_tax` | `string` | No | Override value for subtotal excluding tax. The value can't be negative. If specified, the field `subtotal_inc_tax` is also required. (Float, Float-As-String, Integer) |
+| `subtotal_inc_tax` | `string` | No | Override value for subtotal including tax. The value can't be negative. If specified, the field `subtotal_ex_tax` is also required. (Float, Float-As-String, Integer) |
+| `tax_provider_id` | `string` | No | Read-only. BasicTaxProvider - Tax is set to manual and order is created in the store. AvaTaxProvider - Tax is set to automatic and order is created in the store. Used for Avalara. "" (empty string) - The order is created with the API, or the tax provider is unknown. |
+| `customer_locale` | `string` | No | The customer’s locale. The supported formats are: - 2-char lowercase characters. e.g., `en` - 3-char lowercase characters. e.g., `asa` - 5-char the language code is 2 lowercase characters and the region code is 2 uppercase characters, with `-` in the middle. e.g., `en-US` - 6-char the language code is 2 lowercase character and the region code is three digit number, with `-` in the middle. e.g., `es-419` |
+| `external_order_id` | `string` | No | The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. |
+| `total_ex_tax` | `string` | No | Override value for the total, excluding tax. If specified, the field `total_inc_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `total_inc_tax` | `string` | No | Override value for the total, including tax. If specified, the field `total_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_ex_tax` | `string` | No | The value of the wrapping cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_inc_tax` | `string` | No | The value of the wrapping cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  street_1?: string,
+  street_2?: string,
+  city?: string,
+  state?: string,
+  zip: string,
+  country?: string,
+  country_iso2?: string,
+  phone?: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+(
+  {
+    product_id?: number,
+    name?: string,
+    name_customer?: string,
+    name_merchant?: string,
+    product_options?: {
+      id?: number,
+      value?: string,
+      display_name?: string,
+      display_name_customer?: string,
+      display_name_merchant?: string,
+      display_value?: string,
+      display_value_merchant?: string,
+      display_value_customer?: string
+    }[],
+    quantity?: number,
+    quantity_backordered?: number,
+    price_inc_tax?: number,
+    price_ex_tax?: number,
+    upc?: string,
+    variant_id?: number,
+    wrapping_id?: number,
+    wrapping_name?: string,
+    wrapping_message?: string,
+    wrapping_cost_ex_tax?: number,
+    wrapping_cost_inc_tax?: number
+  } | {
+    name: string,
+    name_customer?: string,
+    name_merchant?: string,
+    quantity: number,
+    price_inc_tax: number,
+    price_ex_tax: number,
+    upc?: string,
+    sku?: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="shipping_addresses full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  street_1?: string,
+  street_2?: string,
+  city?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  country_iso2?: string,
+  phone?: string,
+  email?: string,
+  shipping_method?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="consignments full type">
+
+```text
+{
+  pickups: {
+    pickup_method_id: number,
+    pickup_method_display_name?: string,
+    collection_instructions?: string,
+    collection_time_description?: string,
+    location?: {
+      name?: string,
+      code?: string,
+      address_line_1?: string,
+      address_line_2?: string,
+      city?: string,
+      state?: string,
+      postal_code?: string,
+      country_alpha2?: string,
+      email?: string,
+      phone?: string
+    },
+    line_items: (
+      {
+        name: string,
+        name_customer?: string,
+        name_merchant?: string,
+        quantity: number,
+        price_inc_tax: number,
+        price_ex_tax: number,
+        upc?: string,
+        sku?: string
+      } | {
+        product_id?: number,
+        name?: string,
+        name_customer?: string,
+        name_merchant?: string,
+        product_options?: {
+          id?: number,
+          value?: string,
+          display_name?: string,
+          display_name_customer?: string,
+          display_name_merchant?: string,
+          display_value?: string,
+          display_value_merchant?: string,
+          display_value_customer?: string
+        }[],
+        quantity?: number,
+        quantity_backordered?: number,
+        price_inc_tax?: number,
+        price_ex_tax?: number,
+        upc?: string,
+        variant_id?: number,
+        wrapping_id?: number,
+        wrapping_name?: string,
+        wrapping_message?: string,
+        wrapping_cost_ex_tax?: number,
+        wrapping_cost_inc_tax?: number
+      }
+    )[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  type?: custom_fee,
+  display_name_customer?: string,
+  display_name_merchant?: string,
+  source?: string,
+  cost_ex_tax?: string | number,
+  cost_inc_tax?: string | number,
+  cost_tax?: string | number,
+  tax_class_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Read-only. The ID of the order. |
+| `date_modified` | `string \| null` | No | A read-only value representing the last modification of the order. Do not attempt to modify or set this value in a POST or PUT request. RFC-2822. This date time is always in UTC in the api response. |
+| `date_shipped` | `string \| null` | No | A read-only value representing the date when the order is fully shipped. Do not attempt to modify or set this value in a POST or PUT request. RFC-2822 |
+| `cart_id` | `string \| null` | No | The cart ID from which this order originated, if applicable. Correlates with the Cart API. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `status` | `string \| null` | No | The status will include one of the (string, options) - values defined under Order Statuses. This value is read-only. Do not attempt to modify or set this value in a POST or PUT operation. |
+| `subtotal_tax` | `string \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_cost_tax_class_id` | `number \| null` | No | Shipping-cost tax class. A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (NOTE: Value ignored if automatic tax is enabled on the store.) |
+| `handling_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `handling_cost_tax_class_id` | `number \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. (NOTE: Value ignored if automatic tax is enabled on the store.) |
+| `wrapping_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `wrapping_cost_tax_class_id` | `number \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. NOTE: Value ignored if automatic tax is enabled on the store. |
+| `payment_status` | `string \| null` | No | The status of the order's payment. A read-only value. Do not attempt to set or modify this value in a POST or PUT request. `additional action required` means the payment is waiting for the shopper to complete an extra step before it can proceed, such as 3-D Secure authentication, a redirect to the payment provider, or approving a BigCommerce Payments or PayPal Commerce Platform PayPal, Pay Later, Venmo or bank payment at PayPal. The order stays **Incomplete** while it waits. |
+| `store_credit_amount` | `string \| null` | No | Represents the store credit that the shopper has redeemed on this individual order. This is a read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `gift_certificate_amount` | `string \| null` | No | A read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `currency_id` | `number \| null` | No | The display currency ID. Depending on the currency selected, the value can be different from the transactional currency. A read-only value. Do not pass in a POST or PUT request. In v2 display currency is set to the transactional currency, ''default_currency_id''. |
+| `currency_code` | `string \| null` | No | The currency code of the display currency used to present prices to the shopper on the storefront. Depending on the currency selected, the value can be different from the transactional currency. A read-only value. Do not pass in a POST or PUT request. |
+| `currency_exchange_rate` | `string \| null` | No | The exchange rate between the store’s default currency and the display currency. A read-only value. Do not pass in a POST or PUT request. For orders created using the V2 endpoints, this value is always 1 (only in the storefront this value can be different to 1). (Float, Float-As-String, Integer) |
+| `default_currency_id` | `number \| null` | No | The transactional currency ID. A read-only value. Do not pass in a POST or PUT request. |
+| `default_currency_code` | `string \| null` | No | The currency code of the transactional currency the shopper pays in. |
+| `store_default_currency_code` | `string \| null` | No | The currency code of the storeʼs default currency. |
+| `store_default_to_transactional_exchange_rate` | `string \| null` | No | The exchange rate between the storeʼs default currency and the transactional currency used in the order. |
+| `coupon_discount` | `string \| null` | No | A read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_address_count` | `number \| null` | No | The number of shipping addresses associated with this transaction. A read-only value. Do not pass in a POST or PUT. |
+| `is_deleted` | `boolean \| null` | No | Indicates whether the order is deleted/archived. When set to true in a PUT request, it has the same result as the DELETE an order request. |
+| `total_tax` | `string \| null` | No | Total tax amount for the order. A value of `0` doesn't indicate a tax-exempt customer; tax-exempt status lives in the `tax_exempt_category` field of the customer record, not on the order. |
+| `is_tax_inclusive_pricing` | `boolean \| null` | No | Indicate whether the order's base prices include tax. If true, the base prices are inclusive of tax, and the values of `subtotal_inc_tax`, `shipping_cost_inc_tax`, `handling_cost_inc_tax`, `wrapping_cost_inc_tax` and `total_inc_tax` are not estimated but actual values and can be reliable for accounting purposes. If false, the base prices are exclusive of tax, and the values of `subtotal_ex_tax`, `shipping_cost_ex_tax`, `handling_cost_ex_tax`, `wrapping_cost_ex_tax` and `total_ex_tax` are not estimated but actual values and can be reliable for accounting purposes. |
+| `is_email_opt_in` | `boolean \| null` | No | Indicates whether the shopper has selected an opt-in check box (on the checkout page) to receive emails. A read-only value. Do not pass in a POST or PUT. |
+| `consignments` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+| `shipping_addresses` | `object \| null` | No | — |
+| `coupons` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `fees` | `object \| object[] \| null` | No | — |
+| `backorder_shipping_expectation_message` | `string \| null \| null` | No | The shipping expectation message shown to the customer when the order contains a backordered item. `null` when the order has no backordered items. |
+| `base_handling_cost` | `string \| null` | No | The value of the base handling cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_shipping_cost` | `string \| null` | No | The value of the base shipping cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_wrapping_cost` | `string \| null` | No | The value of the base wrapping cost expressed as a floating point number to four decimal places in string format. The value can't be negative. |
+| `channel_id` | `number \| null` | No | Shows where the order originated. The channel_id defaults to 1. The value must match the ID of a valid and enabled channel. If the ID refers to a non-existing or disconnected channel, the POST and PUT `/v2/orders` endpoints return a validation error. |
+| `customer_id` | `number \| null` | No | The ID of the customer who placed the order. `0` indicates a guest checkout. Use this ID with the Customers API to look up customer attributes that aren't stored on the order, such as `tax_exempt_category`. |
+| `customer_message` | `string \| null` | No | Message that the customer entered (number, options) -o the `Order Comments` box during checkout. |
+| `date_created` | `string \| null` | No | The date the order was created, formatted in the RFC-2822 standard. You set this attribute on Order creation (POST) to support the migration of historical orders. If you do not provide a value, then it will default to the current date/time. e.g., `Tue, 20 Nov 2012 00:00:00 +0000`. This date time is always in UTC in the api response. |
+| `discount_amount` | `string \| null` | No | Amount of discount for this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `order_source` | `string \| null` | No | Reflects the origin of the order, such as the storefront, the control panel, a manual order, the Orders API, the Checkout API, or an integration with an external platform. It can affect the order's icon and source shown in the control panel order list. Orders created with the API default to `external`. Allowed values: `www` (Desktop) \| `iphone` (iPhone) \| `ipad` (iPad) \| `android` (Android) \| `mobile` (Mobile) \| `manual` (manual order) \| `external` (Orders API) \| `buybutton` (Buy Button) \| `amazon` (Amazon) \| `ebay` (eBay) \| `facebookshop` (Facebook Shop) \| `facebookcheckout` (Facebook Checkout) \| `facebookmarketplace` (Facebook Marketplace) \| `pinterest` (Pinterest) \| `socialshop` (Social Shop) |
+| `ebay_order_id` | `string \| null` | No | If the order was placed through eBay, the eBay order number will be included. Otherwise, the value will be `0`. |
+| `external_id` | `string \| null \| null` | No | The order ID in another system, such as the Amazon order ID if this is an Amazon order. This field can be set with a POST request, but it is read-only in PUT requests. |
+| `external_merchant_id` | `string \| null \| null` | No | The merchant ID represents an upstream order from an external system. It is the source of truth for orders. After setting it, you cannot write to or update the `external_merchant_id`. For example, you can update the Facebook by Meta page ID in a POST request, but a PUT request to update the order will return a 400 error. Please remove it from your request before trying again. |
+| `external_source` | `string \| null \| null` | No | This value identifies an external system that generated the order and submitted it to BigCommerce with the Orders API. * When supplying the value, we recommend combining the type of system and vendor, e.g., ERP (Acumatica) or POS (Square). * If you are migrating historical orders processed on another eCommerce platform to BigCommerce, supply the following code as the value: M-MIG. This code will exclude historical orders from the store’s GMV/order count, which factors into pricing. Orders created with this code also don't deduct inventory from the store. * If you do not provide a value, then it will default to null. |
+| `geoip_country` | `string \| null` | No | The full name of the country where the customer made the purchase, based on the IP. |
+| `geoip_country_iso2` | `string \| null` | No | The country where the customer made the purchase, in ISO2 format, based on the IP. |
+| `handling_cost_ex_tax` | `string \| null` | No | The value of the handling cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_inc_tax` | `string \| null` | No | The value of the handling cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `ip_address` | `string \| null` | No | IPv4 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address` value will reset the `ip_address_v6` value and vice versa. |
+| `ip_address_v6` | `string \| null` | No | IPv6 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address_v6` value will reset the `ip_address` value and vice versa. |
+| `items_shipped` | `number \| null` | No | The number of items that have been shipped. |
+| `items_total` | `number \| null` | No | The total number of items in the order. |
+| `order_is_digital` | `boolean \| null` | No | Whether this is an order for digital products. |
+| `payment_method` | `string \| null` | No | The payment method for this order. For example, `Manual`, `Credit Card`, `cash`, `Test Payment Gateway`, etc. |
+| `payment_provider_id` | `string \| number \| null` | No | The external Transaction ID/Payment ID within this order’s payment provider (if a payment provider was used). |
+| `refunded_amount` | `string \| null` | No | The amount refunded from this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `shipping_cost_ex_tax` | `string \| null` | No | The value of shipping cost, excluding tax. When specified in a POST or PUT request, the field `shipping_cost_inc_tax` is also required. The value can't be negative (Float, Float-As-String, Integer) |
+| `shipping_cost_inc_tax` | `string \| null` | No | The value of shipping cost, including tax. When specified in a POST or PUT request, the field `shipping_cost_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `staff_notes` | `string \| null` | No | Any additional notes for staff. |
+| `status_id` | `number \| null` | No | The status ID of the order. |
+| `subtotal_ex_tax` | `string \| null` | No | Override value for subtotal excluding tax. The value can't be negative. If specified, the field `subtotal_inc_tax` is also required. (Float, Float-As-String, Integer) |
+| `subtotal_inc_tax` | `string \| null` | No | Override value for subtotal including tax. The value can't be negative. If specified, the field `subtotal_ex_tax` is also required. (Float, Float-As-String, Integer) |
+| `tax_provider_id` | `string \| null` | No | Read-only. BasicTaxProvider - Tax is set to manual and order is created in the store. AvaTaxProvider - Tax is set to automatic and order is created in the store. Used for Avalara. "" (empty string) - The order is created with the API, or the tax provider is unknown. |
+| `customer_locale` | `string \| null` | No | The customer’s locale. The supported formats are: - 2-char lowercase characters. e.g., `en` - 3-char lowercase characters. e.g., `asa` - 5-char the language code is 2 lowercase characters and the region code is 2 uppercase characters, with `-` in the middle. e.g., `en-US` - 6-char the language code is 2 lowercase character and the region code is three digit number, with `-` in the middle. e.g., `es-419` |
+| `external_order_id` | `string \| null` | No | The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. |
+| `total_ex_tax` | `string \| null` | No | Override value for the total, excluding tax. If specified, the field `total_inc_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `total_inc_tax` | `string \| null` | No | Override value for the total, including tax. If specified, the field `total_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_ex_tax` | `string \| null` | No | The value of the wrapping cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_inc_tax` | `string \| null` | No | The value of the wrapping cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+
+<AccordionGroup>
+<Accordion title="consignments full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | {
+  pickups?: {
+    id?: number | null,
+    pickup_method_id?: number | null,
+    pickup_method_display_name?: string | null,
+    collection_instructions?: string | null,
+    collection_time_description?: string | null,
+    location?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postal_code?: string | null,
+      country_alpha2?: string | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null
+  }[] | null,
+  shipping?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_iso2?: string | null,
+    state?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    form_fields?: {
+      name?: string | null,
+      value?: number | string | any[] | null
+    }[] | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null,
+    items_total?: number | null,
+    items_shipped?: number | null,
+    shipping_method?: string | null,
+    base_cost?: number | null,
+    cost_ex_tax?: number | null,
+    cost_inc_tax?: number | null,
+    cost_tax?: number | null,
+    cost_tax_class_id?: number | null,
+    base_handling_cost?: number | null,
+    handling_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_tax?: number | null,
+    handling_cost_tax_class_id?: number | null,
+    shipping_zone_id?: number | null,
+    shipping_zone_name?: string | null,
+    shipping_quotes?: {
+      url?: string | null,
+      resource?: string | null
+    } | null
+  }[] | null,
+  downloads?: {
+    recipient_email?: string | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null
+  }[] | null,
+  email?: {
+    gift_certificates?: {
+      recipient_email?: string | null,
+      line_items?: {
+        url?: string | null,
+        resource?: string | null
+      }[] | {
+        id?: number | null,
+        order_id?: number | null,
+        product_id?: number | null,
+        order_pickup_method_id?: number | null,
+        order_address_id?: number | null,
+        name?: string | null,
+        sku?: string | null,
+        type?: string | null,
+        base_price?: string | null,
+        original_price?: string | null | null,
+        price_ex_tax?: string | null,
+        price_inc_tax?: string | null,
+        price_tax?: string | null,
+        base_total?: string | null,
+        total_ex_tax?: string | null,
+        total_inc_tax?: string | null,
+        total_tax?: string | null,
+        quantity?: number | null,
+        base_cost_price?: string | null,
+        cost_price_inc_tax?: string | null,
+        cost_price_ex_tax?: string | null,
+        weight?: number | string | null,
+        width?: string | null,
+        height?: string | null,
+        depth?: string | null,
+        cost_price_tax?: string | null,
+        is_refunded?: boolean | null,
+        quantity_refunded?: number | null,
+        refund_amount?: string | null,
+        return_id?: number | null,
+        wrapping_id?: number | null,
+        wrapping_name?: string | null | null,
+        base_wrapping_cost?: string | number | null,
+        wrapping_cost_ex_tax?: string | null,
+        wrapping_cost_inc_tax?: string | null,
+        wrapping_cost_tax?: string | null,
+        wrapping_message?: string | null,
+        quantity_shipped?: number | null,
+        quantity_backordered?: number | null,
+        backorder_message?: string | null | null,
+        event_name?: string | null | null,
+        event_date?: string | null | null,
+        fixed_shipping_cost?: string | null,
+        ebay_item_id?: string | null,
+        ebay_transaction_id?: string | null,
+        option_set_id?: number | null | null,
+        parent_order_product_id?: number | null | null,
+        is_bundled_product?: boolean | null,
+        bin_picking_number?: string | null,
+        external_id?: string | null | null,
+        brand?: string | null,
+        applied_discounts?: {
+          id?: string | null,
+          amount?: string | null,
+          name?: string | null,
+          code?: string | null | null,
+          target?: string | null
+        }[] | null,
+        product_options?: {
+          id?: number | null,
+          option_id?: number | null,
+          order_product_id?: number | null,
+          product_option_id?: number | null,
+          display_name?: string | null,
+          display_value?: string | null,
+          value?: string | null,
+          type?: string | null,
+          name?: string | null,
+          display_style?: string | null,
+          display_name_customer?: string | null,
+          display_name_merchant?: string | null,
+          display_value_customer?: string | null,
+          display_value_merchant?: string | null
+        }[] | null,
+        configurable_fields?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        upc?: string | null,
+        variant_id?: number | null,
+        name_customer?: string | null,
+        name_merchant?: string | null,
+        gift_certificate_id?: number | null | null,
+        discounted_total_inc_tax?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_addresses full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coupons full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  form_fields?: {
+    name?: string | null,
+    value?: number | string | any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  display_name_customer?: string | null,
+  display_name_merchant?: string | null,
+  source?: string | null,
+  base_cost?: string | number | null,
+  cost_ex_tax?: string | number | null,
+  cost_inc_tax?: string | number | null,
+  cost_tax?: string | number | null,
+  tax_class_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafield
+
+`orders.createMetafield`
+
+Create Metafields. BigCommerce POST /v3/orders/&#123;order_id&#125;/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.orders.createMetafield({
+	order_id: 1,
+	permission_set: 'app_only',
+	namespace: 'catalog_specs',
+	key: 'material',
+	value: 'organic cotton',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \|Value\|Description \| \|:-\|:-\| \|`app_only`\|Private to the app that owns the field\| \|`read`\|Visible to other API consumers\| \|`write`\|Open for reading and writing by other API consumers\| \|`read_and_sf_access`\|Visible to other API consumers, including on storefront\| \|`write_and_sf_access`\|Open for reading and writing by other API consumers, including on storefront\| |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafields
+
+`orders.createMetafields`
+
+Create Multiple Metafields. BigCommerce POST /v3/orders/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.orders.createMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		resource_id: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  resource_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPickup
+
+`orders.createPickup`
+
+Create Pickups. BigCommerce POST /v3/orders/pickups.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.orders.createPickup({
+	body: [{
+		pickup_method_id: 1,
+		order_id: 1,
+		ready_at: '2026-04-09T10:00:00Z',
+		pickup_items: [{ order_product_id: 1, quantity: 1 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pickup_method_id: number,
+  order_id: number,
+  ready_at: string,
+  collected_at?: string,
+  pickup_items: {
+    order_product_id: number,
+    quantity: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  pickup_method_id?: number | null,
+  order_id?: number | null,
+  ready_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pickup_items?: {
+    id?: number | null,
+    order_product_id?: number | null,
+    quantity?: number | null,
+    status?: string | null,
+    collected_at?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShipments
+
+`orders.createShipments`
+
+Create Order Shipment. BigCommerce POST /v2/orders/&#123;order_id&#125;/shipments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.createShipments({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `order_address_id` | `number` | No | ID of the desired `shipping_address` associated with the shipment. |
+| `tracking_number` | `string` | No | Tracking number of the shipment. |
+| `tracking_link` | `string` | No | The custom tracking link supplied on POST or PUT shipments. For the link to one of our integrated providers or Aftership tracking link see the `generated_tracking_link` property. |
+| `merchant_shipping_cost` | `string` | No | Shipping cost for the merchant. |
+| `shipping_method` | `string` | No | Additional information to describe the method of shipment (ex. Standard, Ship by Weight, Custom Shipment). Can be used for live quotes from certain shipping providers. If different from `shipping_provider`, `shipping_method` should correspond to `tracking_carrier`. |
+| `shipping_provider` | `auspost \| canadapost \| endicia \| usps \| fedex \| ups \| upsready \| upsonline \| shipperhq \| royalmail \| "" \| string` | No | — |
+| `tracking_carrier` | `string` | No | Tracking carrier for the shipment. Acceptable values for `tracking_carrier` include an empty string (`""`) or one of the valid [tracking-carrier values](https://www.aftership.com/docs/tracking/others/supported-couriers). |
+| `comments` | `string` | No | Comments the shipper wishes to add. |
+| `items` | `object[]` | No | The items in the shipment. This object has the following members, all integer: order_product_id (required), quantity (required), product_id (read-only). A sample items value might be: [ &#123;"order_product_id":16,"product_id": 0,"quantity":2&#125; ] |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  order_product_id?: number,
+  quantity?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shipment ID. |
+| `order_id` | `number \| null` | No | ID of the order associated with this shipment. |
+| `customer_id` | `number \| null` | No | ID of this order’s customer. |
+| `order_address_id` | `number \| null` | No | ID of the desired `shipping_address` associated with the shipment. |
+| `date_created` | `string \| null` | No | Creation date for the shipment. |
+| `tracking_number` | `string \| null` | No | Tracking number of the shipment. |
+| `merchant_shipping_cost` | `string \| null` | No | Shipping cost for the merchant. |
+| `shipping_method` | `string \| null` | No | Additional information to describe the method of shipment (ex. Standard, Ship by Weight, Custom Shipment). Can be used for live quotes from certain shipping providers. If different from `shipping_provider`, `shipping_method` should correspond to `tracking_carrier`. |
+| `shipping_provider` | `string \| string \| null` | No | — |
+| `tracking_carrier` | `string \| null` | No | Tracking carrier for the shipment. Acceptable values for `tracking_carrier` include an empty string (`""`) or one of the valid [tracking-carrier values](https://www.aftership.com/docs/tracking/others/supported-couriers). |
+| `tracking_link` | `string \| null` | No | The custom tracking link supplied on POST or PUT shipments. For the link to one of our integrated providers or Aftership tracking link, see the `generated_tracking_link` property. |
+| `comments` | `string \| null` | No | Comments the shipper wishes to add. |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | Shipping Address properties common to all requests and responses. |
+| `items` | `object[] \| null` | No | The items in the shipment. This object has the following members, all integer: order_product_id (required), quantity (required), product_id (read-only). A sample items value might be: [ &#123;"order_product_id":16,"product_id": 0,"quantity":2&#125; ] |
+| `shipping_provider_display_name` | `string \| null` | No | The human-readable name for the `shipping_provider`. |
+| `generated_tracking_link` | `string \| null` | No | The link to one of our integrated providers or Aftership tracking link that is generated using the combination of either the `tracking_number` and `shipping_provider` or `tracking_number` and `tracking_carrier`. This will be empty if the custom `tracking_link` value is provided. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  order_product_id?: number | null,
+  product_id?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Archive Order. BigCommerce DELETE /v2/orders/&#123;order_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.delete({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAll
+
+`orders.deleteAll`
+
+Delete All Orders. BigCommerce DELETE /v2/orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deleteAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyMetafields
+
+`orders.deleteManyMetafields`
+
+Delete Multiple Metafields. BigCommerce DELETE /v3/orders/metafields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deleteManyMetafields({
+	body: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyShipments
+
+`orders.deleteManyShipments`
+
+Delete Order Shipments. BigCommerce DELETE /v2/orders/&#123;order_id&#125;/shipments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deleteManyShipments({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMetafield
+
+`orders.deleteMetafield`
+
+Delete Metafield. BigCommerce DELETE /v3/orders/&#123;order_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deleteMetafield({ order_id: 1, metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePickup
+
+`orders.deletePickup`
+
+Delete Pickups. BigCommerce DELETE /v3/orders/pickups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deletePickup({ 'id:in': 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id:in` | `number` | Yes | Comma separated list of pickup IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteShipment
+
+`orders.deleteShipment`
+
+Delete Order Shipment. BigCommerce DELETE /v2/orders/&#123;order_id&#125;/shipments/&#123;shipment_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.orders.deleteShipment({ order_id: 1, shipment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `shipment_id` | `number` | Yes | Shipment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Get Order. BigCommerce GET /v2/orders/&#123;order_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.get({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `include` | `(consignments \| consignments.line_items \| fees)[]` | No | * `consignments` - include the response returned from the request to the `/orders/{order_id}/consignments` endpoint. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `consignments.line_items` - include the response returned from the request to the `/orders/{order_id}/products` endpoint in consignments. This will also includes the resources associated with `include=consignments`. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `fees` - include the response returned from the request to the `/orders/{order_id}/fees` endpoint. |
+| `consignment_structure` | `object` | No | Should be specified along with `include=consignments` or `include=consignments.line_items` to return consignments in the supported object structure. The default array structure provided is legacy and may not be supported in the future. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Read-only. The ID of the order. |
+| `date_modified` | `string \| null` | No | A read-only value representing the last modification of the order. Do not attempt to modify or set this value in a POST or PUT request. RFC-2822. This date time is always in UTC in the api response. |
+| `date_shipped` | `string \| null` | No | A read-only value representing the date when the order is fully shipped. Do not attempt to modify or set this value in a POST or PUT request. RFC-2822 |
+| `cart_id` | `string \| null` | No | The cart ID from which this order originated, if applicable. Correlates with the Cart API. This is a read-only field; do not set or modify its value in a POST or PUT request. |
+| `status` | `string \| null` | No | The status will include one of the (string, options) - values defined under Order Statuses. This value is read-only. Do not attempt to modify or set this value in a POST or PUT operation. |
+| `subtotal_tax` | `string \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_cost_tax_class_id` | `number \| null` | No | Shipping-cost tax class. A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (NOTE: Value ignored if automatic tax is enabled on the store.) |
+| `handling_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `handling_cost_tax_class_id` | `number \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. (NOTE: Value ignored if automatic tax is enabled on the store.) |
+| `wrapping_cost_tax` | `string \| null` | No | A read-only value. Do not attempt to modify or set this value in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `wrapping_cost_tax_class_id` | `number \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT request. NOTE: Value ignored if automatic tax is enabled on the store. |
+| `payment_status` | `string \| null` | No | The status of the order's payment. A read-only value. Do not attempt to set or modify this value in a POST or PUT request. `additional action required` means the payment is waiting for the shopper to complete an extra step before it can proceed, such as 3-D Secure authentication, a redirect to the payment provider, or approving a BigCommerce Payments or PayPal Commerce Platform PayPal, Pay Later, Venmo or bank payment at PayPal. The order stays **Incomplete** while it waits. |
+| `store_credit_amount` | `string \| null` | No | Represents the store credit that the shopper has redeemed on this individual order. This is a read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `gift_certificate_amount` | `string \| null` | No | A read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `currency_id` | `number \| null` | No | The display currency ID. Depending on the currency selected, the value can be different from the transactional currency. A read-only value. Do not pass in a POST or PUT request. In v2 display currency is set to the transactional currency, ''default_currency_id''. |
+| `currency_code` | `string \| null` | No | The currency code of the display currency used to present prices to the shopper on the storefront. Depending on the currency selected, the value can be different from the transactional currency. A read-only value. Do not pass in a POST or PUT request. |
+| `currency_exchange_rate` | `string \| null` | No | The exchange rate between the store’s default currency and the display currency. A read-only value. Do not pass in a POST or PUT request. For orders created using the V2 endpoints, this value is always 1 (only in the storefront this value can be different to 1). (Float, Float-As-String, Integer) |
+| `default_currency_id` | `number \| null` | No | The transactional currency ID. A read-only value. Do not pass in a POST or PUT request. |
+| `default_currency_code` | `string \| null` | No | The currency code of the transactional currency the shopper pays in. |
+| `store_default_currency_code` | `string \| null` | No | The currency code of the storeʼs default currency. |
+| `store_default_to_transactional_exchange_rate` | `string \| null` | No | The exchange rate between the storeʼs default currency and the transactional currency used in the order. |
+| `coupon_discount` | `string \| null` | No | A read-only value. Do not pass in a POST or PUT request. (Float, Float-As-String, Integer) |
+| `shipping_address_count` | `number \| null` | No | The number of shipping addresses associated with this transaction. A read-only value. Do not pass in a POST or PUT. |
+| `is_deleted` | `boolean \| null` | No | Indicates whether the order is deleted/archived. When set to true in a PUT request, it has the same result as the DELETE an order request. |
+| `total_tax` | `string \| null` | No | Total tax amount for the order. A value of `0` doesn't indicate a tax-exempt customer; tax-exempt status lives in the `tax_exempt_category` field of the customer record, not on the order. |
+| `is_tax_inclusive_pricing` | `boolean \| null` | No | Indicate whether the order's base prices include tax. If true, the base prices are inclusive of tax, and the values of `subtotal_inc_tax`, `shipping_cost_inc_tax`, `handling_cost_inc_tax`, `wrapping_cost_inc_tax` and `total_inc_tax` are not estimated but actual values and can be reliable for accounting purposes. If false, the base prices are exclusive of tax, and the values of `subtotal_ex_tax`, `shipping_cost_ex_tax`, `handling_cost_ex_tax`, `wrapping_cost_ex_tax` and `total_ex_tax` are not estimated but actual values and can be reliable for accounting purposes. |
+| `is_email_opt_in` | `boolean \| null` | No | Indicates whether the shopper has selected an opt-in check box (on the checkout page) to receive emails. A read-only value. Do not pass in a POST or PUT. |
+| `consignments` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+| `shipping_addresses` | `object \| null` | No | — |
+| `coupons` | `object \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `fees` | `object \| object[] \| null` | No | — |
+| `backorder_shipping_expectation_message` | `string \| null \| null` | No | The shipping expectation message shown to the customer when the order contains a backordered item. `null` when the order has no backordered items. |
+| `base_handling_cost` | `string \| null` | No | The value of the base handling cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_shipping_cost` | `string \| null` | No | The value of the base shipping cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `base_wrapping_cost` | `string \| null` | No | The value of the base wrapping cost expressed as a floating point number to four decimal places in string format. The value can't be negative. |
+| `channel_id` | `number \| null` | No | Shows where the order originated. The channel_id defaults to 1. The value must match the ID of a valid and enabled channel. If the ID refers to a non-existing or disconnected channel, the POST and PUT `/v2/orders` endpoints return a validation error. |
+| `customer_id` | `number \| null` | No | The ID of the customer who placed the order. `0` indicates a guest checkout. Use this ID with the Customers API to look up customer attributes that aren't stored on the order, such as `tax_exempt_category`. |
+| `customer_message` | `string \| null` | No | Message that the customer entered (number, options) -o the `Order Comments` box during checkout. |
+| `date_created` | `string \| null` | No | The date the order was created, formatted in the RFC-2822 standard. You set this attribute on Order creation (POST) to support the migration of historical orders. If you do not provide a value, then it will default to the current date/time. e.g., `Tue, 20 Nov 2012 00:00:00 +0000`. This date time is always in UTC in the api response. |
+| `discount_amount` | `string \| null` | No | Amount of discount for this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `order_source` | `string \| null` | No | Reflects the origin of the order, such as the storefront, the control panel, a manual order, the Orders API, the Checkout API, or an integration with an external platform. It can affect the order's icon and source shown in the control panel order list. Orders created with the API default to `external`. Allowed values: `www` (Desktop) \| `iphone` (iPhone) \| `ipad` (iPad) \| `android` (Android) \| `mobile` (Mobile) \| `manual` (manual order) \| `external` (Orders API) \| `buybutton` (Buy Button) \| `amazon` (Amazon) \| `ebay` (eBay) \| `facebookshop` (Facebook Shop) \| `facebookcheckout` (Facebook Checkout) \| `facebookmarketplace` (Facebook Marketplace) \| `pinterest` (Pinterest) \| `socialshop` (Social Shop) |
+| `ebay_order_id` | `string \| null` | No | If the order was placed through eBay, the eBay order number will be included. Otherwise, the value will be `0`. |
+| `external_id` | `string \| null \| null` | No | The order ID in another system, such as the Amazon order ID if this is an Amazon order. This field can be set with a POST request, but it is read-only in PUT requests. |
+| `external_merchant_id` | `string \| null \| null` | No | The merchant ID represents an upstream order from an external system. It is the source of truth for orders. After setting it, you cannot write to or update the `external_merchant_id`. For example, you can update the Facebook by Meta page ID in a POST request, but a PUT request to update the order will return a 400 error. Please remove it from your request before trying again. |
+| `external_source` | `string \| null \| null` | No | This value identifies an external system that generated the order and submitted it to BigCommerce with the Orders API. * When supplying the value, we recommend combining the type of system and vendor, e.g., ERP (Acumatica) or POS (Square). * If you are migrating historical orders processed on another eCommerce platform to BigCommerce, supply the following code as the value: M-MIG. This code will exclude historical orders from the store’s GMV/order count, which factors into pricing. Orders created with this code also don't deduct inventory from the store. * If you do not provide a value, then it will default to null. |
+| `geoip_country` | `string \| null` | No | The full name of the country where the customer made the purchase, based on the IP. |
+| `geoip_country_iso2` | `string \| null` | No | The country where the customer made the purchase, in ISO2 format, based on the IP. |
+| `handling_cost_ex_tax` | `string \| null` | No | The value of the handling cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_inc_tax` | `string \| null` | No | The value of the handling cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `ip_address` | `string \| null` | No | IPv4 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address` value will reset the `ip_address_v6` value and vice versa. |
+| `ip_address_v6` | `string \| null` | No | IPv6 Address of the customer, if known. Note: You can set either `ip_address` or `ip_address_v6`. Setting the `ip_address_v6` value will reset the `ip_address` value and vice versa. |
+| `items_shipped` | `number \| null` | No | The number of items that have been shipped. |
+| `items_total` | `number \| null` | No | The total number of items in the order. |
+| `order_is_digital` | `boolean \| null` | No | Whether this is an order for digital products. |
+| `payment_method` | `string \| null` | No | The payment method for this order. For example, `Manual`, `Credit Card`, `cash`, `Test Payment Gateway`, etc. |
+| `payment_provider_id` | `string \| number \| null` | No | The external Transaction ID/Payment ID within this order’s payment provider (if a payment provider was used). |
+| `refunded_amount` | `string \| null` | No | The amount refunded from this transaction. The value can't be negative. (Float, Float-As-String, Integer) |
+| `shipping_cost_ex_tax` | `string \| null` | No | The value of shipping cost, excluding tax. When specified in a POST or PUT request, the field `shipping_cost_inc_tax` is also required. The value can't be negative (Float, Float-As-String, Integer) |
+| `shipping_cost_inc_tax` | `string \| null` | No | The value of shipping cost, including tax. When specified in a POST or PUT request, the field `shipping_cost_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `staff_notes` | `string \| null` | No | Any additional notes for staff. |
+| `status_id` | `number \| null` | No | The status ID of the order. |
+| `subtotal_ex_tax` | `string \| null` | No | Override value for subtotal excluding tax. The value can't be negative. If specified, the field `subtotal_inc_tax` is also required. (Float, Float-As-String, Integer) |
+| `subtotal_inc_tax` | `string \| null` | No | Override value for subtotal including tax. The value can't be negative. If specified, the field `subtotal_ex_tax` is also required. (Float, Float-As-String, Integer) |
+| `tax_provider_id` | `string \| null` | No | Read-only. BasicTaxProvider - Tax is set to manual and order is created in the store. AvaTaxProvider - Tax is set to automatic and order is created in the store. Used for Avalara. "" (empty string) - The order is created with the API, or the tax provider is unknown. |
+| `customer_locale` | `string \| null` | No | The customer’s locale. The supported formats are: - 2-char lowercase characters. e.g., `en` - 3-char lowercase characters. e.g., `asa` - 5-char the language code is 2 lowercase characters and the region code is 2 uppercase characters, with `-` in the middle. e.g., `en-US` - 6-char the language code is 2 lowercase character and the region code is three digit number, with `-` in the middle. e.g., `es-419` |
+| `external_order_id` | `string \| null` | No | The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. |
+| `total_ex_tax` | `string \| null` | No | Override value for the total, excluding tax. If specified, the field `total_inc_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `total_inc_tax` | `string \| null` | No | Override value for the total, including tax. If specified, the field `total_ex_tax` is also required. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_ex_tax` | `string \| null` | No | The value of the wrapping cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_inc_tax` | `string \| null` | No | The value of the wrapping cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+
+<AccordionGroup>
+<Accordion title="consignments full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | {
+  pickups?: {
+    id?: number | null,
+    pickup_method_id?: number | null,
+    pickup_method_display_name?: string | null,
+    collection_instructions?: string | null,
+    collection_time_description?: string | null,
+    location?: {
+      id?: number | null,
+      name?: string | null,
+      code?: string | null,
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      postal_code?: string | null,
+      country_alpha2?: string | null,
+      email?: string | null,
+      phone?: string | null
+    } | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null
+  }[] | null,
+  shipping?: {
+    id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_iso2?: string | null,
+    state?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    form_fields?: {
+      name?: string | null,
+      value?: number | string | any[] | null
+    }[] | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null,
+    items_total?: number | null,
+    items_shipped?: number | null,
+    shipping_method?: string | null,
+    base_cost?: number | null,
+    cost_ex_tax?: number | null,
+    cost_inc_tax?: number | null,
+    cost_tax?: number | null,
+    cost_tax_class_id?: number | null,
+    base_handling_cost?: number | null,
+    handling_cost_ex_tax?: number | null,
+    handling_cost_inc_tax?: number | null,
+    handling_cost_tax?: number | null,
+    handling_cost_tax_class_id?: number | null,
+    shipping_zone_id?: number | null,
+    shipping_zone_name?: string | null,
+    shipping_quotes?: {
+      url?: string | null,
+      resource?: string | null
+    } | null
+  }[] | null,
+  downloads?: {
+    recipient_email?: string | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null
+  }[] | null,
+  email?: {
+    gift_certificates?: {
+      recipient_email?: string | null,
+      line_items?: {
+        url?: string | null,
+        resource?: string | null
+      }[] | {
+        id?: number | null,
+        order_id?: number | null,
+        product_id?: number | null,
+        order_pickup_method_id?: number | null,
+        order_address_id?: number | null,
+        name?: string | null,
+        sku?: string | null,
+        type?: string | null,
+        base_price?: string | null,
+        original_price?: string | null | null,
+        price_ex_tax?: string | null,
+        price_inc_tax?: string | null,
+        price_tax?: string | null,
+        base_total?: string | null,
+        total_ex_tax?: string | null,
+        total_inc_tax?: string | null,
+        total_tax?: string | null,
+        quantity?: number | null,
+        base_cost_price?: string | null,
+        cost_price_inc_tax?: string | null,
+        cost_price_ex_tax?: string | null,
+        weight?: number | string | null,
+        width?: string | null,
+        height?: string | null,
+        depth?: string | null,
+        cost_price_tax?: string | null,
+        is_refunded?: boolean | null,
+        quantity_refunded?: number | null,
+        refund_amount?: string | null,
+        return_id?: number | null,
+        wrapping_id?: number | null,
+        wrapping_name?: string | null | null,
+        base_wrapping_cost?: string | number | null,
+        wrapping_cost_ex_tax?: string | null,
+        wrapping_cost_inc_tax?: string | null,
+        wrapping_cost_tax?: string | null,
+        wrapping_message?: string | null,
+        quantity_shipped?: number | null,
+        quantity_backordered?: number | null,
+        backorder_message?: string | null | null,
+        event_name?: string | null | null,
+        event_date?: string | null | null,
+        fixed_shipping_cost?: string | null,
+        ebay_item_id?: string | null,
+        ebay_transaction_id?: string | null,
+        option_set_id?: number | null | null,
+        parent_order_product_id?: number | null | null,
+        is_bundled_product?: boolean | null,
+        bin_picking_number?: string | null,
+        external_id?: string | null | null,
+        brand?: string | null,
+        applied_discounts?: {
+          id?: string | null,
+          amount?: string | null,
+          name?: string | null,
+          code?: string | null | null,
+          target?: string | null
+        }[] | null,
+        product_options?: {
+          id?: number | null,
+          option_id?: number | null,
+          order_product_id?: number | null,
+          product_option_id?: number | null,
+          display_name?: string | null,
+          display_value?: string | null,
+          value?: string | null,
+          type?: string | null,
+          name?: string | null,
+          display_style?: string | null,
+          display_name_customer?: string | null,
+          display_name_merchant?: string | null,
+          display_value_customer?: string | null,
+          display_value_merchant?: string | null
+        }[] | null,
+        configurable_fields?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        upc?: string | null,
+        variant_id?: number | null,
+        name_customer?: string | null,
+        name_merchant?: string | null,
+        gift_certificate_id?: number | null | null,
+        discounted_total_inc_tax?: string | null
+      }[] | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_addresses full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coupons full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  form_fields?: {
+    name?: string | null,
+    value?: number | string | any[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fees full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | {
+  id?: number | null,
+  type?: string | null,
+  display_name_customer?: string | null,
+  display_name_merchant?: string | null,
+  source?: string | null,
+  base_cost?: string | number | null,
+  cost_ex_tax?: string | number | null,
+  cost_inc_tax?: string | number | null,
+  cost_tax?: string | number | null,
+  tax_class_id?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelSettings
+
+`orders.getChannelSettings`
+
+Get Channel Order Settings. BigCommerce GET /v3/orders/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getChannelSettings({ channel_id: 'a2cc169c-92e7-5689-a575-ac690b2a4407' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `string` | Yes | Channel ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object \| null` | No | Channel notification settings. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  order_placed?: {
+    email_addresses?: string[] | null | null
+  } | null,
+  forward_invoice?: {
+    email_addresses?: string[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalSettings
+
+`orders.getGlobalSettings`
+
+Get Global Order Settings. BigCommerce GET /v3/orders/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getGlobalSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object \| null` | No | Global notification settings. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  order_placed?: {
+    email_addresses?: string[] | null
+  } | null,
+  forward_invoice?: {
+    email_addresses?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetafield
+
+`orders.getMetafield`
+
+Get Metafield. BigCommerce GET /v3/orders/&#123;order_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getMetafield({ order_id: 1, metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `metafield_id` | `number` | Yes | The ID of the `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPickup
+
+`orders.getPickup`
+
+List Pickups. BigCommerce GET /v3/orders/pickups.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getPickup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id:in` | `number` | No | Comma separated list of order IDs. |
+| `pickup_id:in` | `number` | No | Comma separated list of pickup IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  pickup_method_id?: number | null,
+  order_id?: number | null,
+  ready_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pickup_items?: {
+    id?: number | null,
+    order_product_id?: number | null,
+    quantity?: number | null,
+    status?: string | null,
+    collected_at?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProduct
+
+`orders.getProduct`
+
+Get Order Product. BigCommerce GET /v2/orders/&#123;order_id&#125;/products/&#123;product_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getProduct({ order_id: 1, product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `product_id` | `number` | Yes | ID of the product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Numeric ID of this product within this order. |
+| `order_id` | `number \| null` | No | Numeric ID of the associated order. |
+| `product_id` | `number \| null` | No | Numeric ID of the product. |
+| `order_pickup_method_id` | `number \| null` | No | ID of the pickup fulfillment method for this item. Default value is 0 when the item is not fulfilled by pickup method. |
+| `order_address_id` | `number \| null` | No | Numeric ID of the associated order address. Value is `0` for items that are not fulfilled by a pickup method. |
+| `name` | `string \| null` | No | Alias for name_customer - The product name that is shown to customer in storefront. |
+| `sku` | `string \| null` | No | User-defined product code/stock keeping unit (SKU). |
+| `type` | `string \| null` | No | Type of product. |
+| `base_price` | `string \| null` | No | The product’s base price. (Float, Float-As-String, Integer) |
+| `original_price` | `string \| null \| null` | No | (Read-only) The original price of one unit of the product when the order was placed. For an order placed at checkout, it is the cart line item's `original_price`. For a product that a merchant adds while editing an order, it is the catalog price (or price-list price if one applies) at the time of the edit. Later order edits don't change the value. Use it to read the price of a picklist item, whose `base_price` is `0`. `null` when the value was not recorded: for orders placed before the field was available, custom products, gift certificates, and orders created with `POST /v2/orders`. (Float-As-String) |
+| `price_ex_tax` | `string \| null` | No | The product’s price excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `price_inc_tax` | `string \| null` | No | The product’s price including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `price_tax` | `string \| null` | No | Amount of tax applied to a single product. Price tax is calculated as: `price_tax = price_inc_tax - price_ex_tax` (Float, Float-As-String, Integer) |
+| `base_total` | `string \| null` | No | Total base price. (Float, Float-As-String, Integer) **Note**: The `base_total` is affected by the tax options set up in the control panel and is altered on tax-free orders. See more details on how `base_total` is affected by visiting the [Responsive Tax Display Settings](https://support.bigcommerce.com/s/article/Manual-Tax-Setup) overview. If the `base_total` is `$0`, it's due to the store's tax settings. To learn more about tax settings in the control panel, check out this [Tax Settings](https://support.bigcommerce.com/s/article/Tax-Overview?language=en_US#tax-settings) support article. |
+| `total_ex_tax` | `string \| null` | No | Total base price excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `total_inc_tax` | `string \| null` | No | Total base price including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `total_tax` | `string \| null` | No | Total tax applied to products. For example, if quantity if 2, base price is 5 and tax rate is 10%. price_tax will be $.50 and total_tax will be $1.00. If there is a manual discount applied total_tax is calculated as the following: `(price_ex_tax - discount)*tax_rate=total_tax`. (Float, Float-As-String, Integer) |
+| `quantity` | `number \| null` | No | Quantity of the product ordered. |
+| `base_cost_price` | `string \| null` | No | The product’s cost price. This can be set using the Catalog API. (Float, Float-As-String, Integer) |
+| `cost_price_inc_tax` | `string \| null` | No | The product’s cost price including tax. (Float, Float-As-String, Integer) The cost of your products to you; this is never shown to customers, but can be used for accounting purposes. The value can't be negative. |
+| `cost_price_ex_tax` | `string \| null` | No | The product cost price excluding tax. (Float, Float-As-String, Integer) The cost of your products to you; this is never shown to customers, but can be used for accounting purposes. The value can't be negative. |
+| `weight` | `number \| string \| null` | No | Weight of the product. The value can't be negative. (Float, Float-As-String, Integer) |
+| `width` | `string \| null` | No | Product width. The value can't be negative. |
+| `height` | `string \| null` | No | Product height. The value can't be negative. |
+| `depth` | `string \| null` | No | Product depth. The value can't be negative. |
+| `cost_price_tax` | `string \| null` | No | Tax applied to the product’s cost price. (Float, Float-As-String, Integer) The cost of your products to you; this is never shown to customers, but can be used for accounting purposes. Read Only |
+| `is_refunded` | `boolean \| null` | No | Whether the product has been refunded. |
+| `quantity_refunded` | `number \| null` | No | The total quantity of product refunded from this transaction. |
+| `refund_amount` | `string \| null` | No | Deprecated. Only the legacy Returns feature sets this value. Refunds do not update it. Use quantity_refunded or the order refunds endpoints. (Float, Float-As-String, Integer) |
+| `return_id` | `number \| null` | No | Numeric ID for the refund. |
+| `wrapping_id` | `number \| null` | No | ID of the gift wrapping option. |
+| `wrapping_name` | `string \| null \| null` | No | Name of gift-wrapping option. |
+| `base_wrapping_cost` | `string \| number \| null` | No | The value of the base wrapping cost. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_ex_tax` | `string \| null` | No | The value of the wrapping cost, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_inc_tax` | `string \| null` | No | The value of the wrapping cost, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `wrapping_cost_tax` | `string \| null` | No | Tax applied to gift-wrapping option. (Float, Float-As-String, Integer) |
+| `wrapping_message` | `string \| null` | No | Message to accompany gift-wrapping option. |
+| `quantity_shipped` | `number \| null` | No | Quantity of this item shipped. |
+| `quantity_backordered` | `number \| null` | No | Number of units from this line item that were fulfilled via backorder at time of order placement. |
+| `backorder_message` | `string \| null \| null` | No | The backorder message shown to the customer for this line item at the time the order was placed. `null` when the line item has no backordered quantity. |
+| `event_name` | `string \| null \| null` | No | Name of promotional event/delivery date. |
+| `event_date` | `string \| null \| null` | No | Date of the promotional event/scheduled delivery. |
+| `fixed_shipping_cost` | `string \| null` | No | Fixed shipping cost for this product. (Float, Float-As-String, Integer) |
+| `ebay_item_id` | `string \| null` | No | Item ID for this product on eBay. |
+| `ebay_transaction_id` | `string \| null` | No | Transaction ID for this product on eBay. |
+| `option_set_id` | `number \| null \| null` | No | Numeric ID of the option set applied to the product. |
+| `parent_order_product_id` | `number \| null \| null` | No | ID of a parent product. |
+| `is_bundled_product` | `boolean \| null` | No | Whether this product is bundled with other products. |
+| `bin_picking_number` | `string \| null` | No | Bin picking number for the physical product. |
+| `external_id` | `string \| null \| null` | No | (Read-only) ID of the order in another system. For example, the Amazon order ID if this is an Amazon order. |
+| `brand` | `string \| null` | No | The productʼs brand. |
+| `applied_discounts` | `object[] \| null` | No | Array of objects containing discounts applied to the product. |
+| `product_options` | `object[] \| null` | No | Array of product option objects. |
+| `configurable_fields` | `object[] \| null` | No | Available for only [Catalog V2 stores](/developer/docs/admin/catalog-and-inventory/migrating-from-catalog-v2-to-v3). |
+| `upc` | `string \| null` | No | Universal Product Code. Can be written to for custom products and catalog products. |
+| `variant_id` | `number \| null` | No | Products `variant_id`. PUT or POST. This field is not available for custom products. |
+| `name_customer` | `string \| null` | No | The product name that is shown to customer in storefront. |
+| `name_merchant` | `string \| null` | No | The product name that is shown to the merchant in the control panel. |
+| `gift_certificate_id` | `number \| null \| null` | No | ID of the associated gift certificate. |
+| `discounted_total_inc_tax` | `string \| null` | No | Represent the correct total amount of the line item after deducting all the discounts and including the tax. This number can be used for accounting purpose. This makes it easier to have the "shopper paid" value for a line item and api user doesn't have to do any calculation to deduct discount on the client side. This field includes all types of discounts (automatic, coupon, manual) and therefore if you use this value, you don't need to deduct any more discounts at line item level or order level. |
+
+<AccordionGroup>
+<Accordion title="applied_discounts full type">
+
+```text
+{
+  id?: string | null,
+  amount?: string | null,
+  name?: string | null,
+  code?: string | null | null,
+  target?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="product_options full type">
+
+```text
+{
+  id?: number | null,
+  option_id?: number | null,
+  order_product_id?: number | null,
+  product_option_id?: number | null,
+  display_name?: string | null,
+  display_value?: string | null,
+  value?: string | null,
+  type?: string | null,
+  name?: string | null,
+  display_style?: string | null,
+  display_name_customer?: string | null,
+  display_name_merchant?: string | null,
+  display_value_customer?: string | null,
+  display_value_merchant?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="configurable_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefund
+
+`orders.getRefund`
+
+Get Order Refund. BigCommerce GET /v3/orders/&#123;order_id&#125;/payment_actions/refunds/&#123;refund_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getRefund({ order_id: 1, refund_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `refund_id` | `number` | Yes | Refund ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  user_id?: number | null,
+  created?: string | null,
+  reason?: string | null,
+  total_amount?: number | null,
+  total_tax?: number | null,
+  uses_merchant_override_values?: boolean | null,
+  payments?: {
+    id?: number | null,
+    provider_id?: string | null,
+    amount?: number | null,
+    offline?: boolean | null,
+    is_declined?: boolean | null,
+    declined_message?: string | null
+  }[] | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: number | null,
+    quantity?: number | null,
+    requested_amount?: string | null | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShipment
+
+`orders.getShipment`
+
+Get Shipment. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipments/&#123;shipment_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getShipment({ order_id: 1, shipment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `shipment_id` | `number` | Yes | Shipment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Shipment ID. |
+| `order_id` | `number \| null` | No | ID of the order associated with this shipment. |
+| `customer_id` | `number \| null` | No | ID of this order’s customer. |
+| `order_address_id` | `number \| null` | No | ID of the desired `shipping_address` associated with the shipment. |
+| `date_created` | `string \| null` | No | Creation date for the shipment. |
+| `tracking_number` | `string \| null` | No | Tracking number of the shipment. |
+| `merchant_shipping_cost` | `string \| null` | No | Shipping cost for the merchant. |
+| `shipping_method` | `string \| null` | No | Additional information to describe the method of shipment (ex. Standard, Ship by Weight, Custom Shipment). Can be used for live quotes from certain shipping providers. If different from `shipping_provider`, `shipping_method` should correspond to `tracking_carrier`. |
+| `shipping_provider` | `string \| string \| null` | No | — |
+| `tracking_carrier` | `string \| null` | No | Tracking carrier for the shipment. Acceptable values for `tracking_carrier` include an empty string (`""`) or one of the valid [tracking-carrier values](https://www.aftership.com/docs/tracking/others/supported-couriers). |
+| `tracking_link` | `string \| null` | No | The custom tracking link supplied on POST or PUT shipments. For the link to one of our integrated providers or Aftership tracking link, see the `generated_tracking_link` property. |
+| `comments` | `string \| null` | No | Comments the shipper wishes to add. |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | Shipping Address properties common to all requests and responses. |
+| `items` | `object[] \| null` | No | The items in the shipment. This object has the following members, all integer: order_product_id (required), quantity (required), product_id (read-only). A sample items value might be: [ &#123;"order_product_id":16,"product_id": 0,"quantity":2&#125; ] |
+| `shipping_provider_display_name` | `string \| null` | No | The human-readable name for the `shipping_provider`. |
+| `generated_tracking_link` | `string \| null` | No | The link to one of our integrated providers or Aftership tracking link that is generated using the combination of either the `tracking_number` and `shipping_provider` or `tracking_number` and `tracking_carrier`. This will be empty if the custom `tracking_link` value is provided. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  order_product_id?: number | null,
+  product_id?: number | null,
+  quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShippingAddress
+
+`orders.getShippingAddress`
+
+Get Shipping Address. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipping_addresses/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getShippingAddress({ order_id: 1, id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `id` | `string` | Yes | Shipping address ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of this shipping address. |
+| `order_id` | `number \| null` | No | ID of the order. |
+| `items_total` | `number \| null` | No | The total number of items in the order. |
+| `items_shipped` | `number \| null` | No | The number of items that have been shipped. |
+| `base_cost` | `string \| null` | No | The base value of the order’s items. (Float, Float-As-String, Integer) |
+| `cost_ex_tax` | `string \| null` | No | The value of the order’s items, excluding tax. (Float, Float-As-String, Integer) |
+| `cost_inc_tax` | `string \| null` | No | The value of the order’s items, including tax. (Float, Float-As-String, Integer) |
+| `cost_tax` | `string \| null` | No | The tax amount on the order. (Float, Float-As-String, Integer) |
+| `cost_tax_class_id` | `number \| null` | No | The ID of the tax class applied to the product. (NOTE: Value ignored if automatic tax is enabled.) |
+| `base_handling_cost` | `string \| null` | No | The base handling charge. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_ex_tax` | `string \| null` | No | The handling charge, excluding tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_inc_tax` | `string \| null` | No | The handling charge, including tax. The value can't be negative. (Float, Float-As-String, Integer) |
+| `handling_cost_tax` | `string \| null` | No | — |
+| `handling_cost_tax_class_id` | `number \| null` | No | A read-only value. Do not attempt to set or modify this value in a POST or PUT operation. (NOTE: Value ignored if automatic tax is enabled on the store.) |
+| `shipping_zone_id` | `number \| null` | No | Numeric ID of the shipping zone. |
+| `shipping_zone_name` | `string \| null` | No | Name of the shipping zone. |
+| `form_fields` | `object[] \| null` | No | — |
+| `shipping_quotes` | `object \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `street_1` | `string \| null` | No | Street address (first line). |
+| `street_2` | `string \| null` | No | Street address (second line). |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | Zip or postal code, as a string. |
+| `country` | `string \| null` | No | — |
+| `country_iso2` | `string \| null` | No | 2-letter ISO Alpha-2 code for the country. |
+| `phone` | `string \| null` | No | Recipient’s telephone number. |
+| `email` | `string \| null` | No | Recipient’s email address. |
+| `shipping_method` | `string \| null` | No | Text code identifying the BigCommerce shipping module selected by the customer. |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: number | string | any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping_quotes full type">
+
+```text
+{
+  url?: string | null,
+  resource?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStoreRefund
+
+`orders.getStoreRefund`
+
+Get Refund. BigCommerce GET /v3/orders/payment_actions/refunds/&#123;refund_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.getStoreRefund({ refund_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `number` | Yes | Refund ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  user_id?: number | null,
+  created?: string | null,
+  reason?: string | null,
+  total_amount?: number | null,
+  total_tax?: number | null,
+  uses_merchant_override_values?: boolean | null,
+  payments?: {
+    id?: number | null,
+    provider_id?: string | null,
+    amount?: number | null,
+    offline?: boolean | null,
+    is_declined?: boolean | null,
+    declined_message?: string | null
+  }[] | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: number | null,
+    quantity?: number | null,
+    requested_amount?: string | null | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List Orders. BigCommerce GET /v2/orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `min_id` | `number` | No | The minimum order ID. |
+| `max_id` | `number` | No | The maximum order ID. |
+| `min_total` | `number` | No | The minimum order total in floating point format. eg. 12.50 |
+| `max_total` | `number` | No | The maximum order total in floating point format. eg. 12.50 |
+| `customer_id` | `number` | No | Customer ID. |
+| `email` | `string` | No | The email of the customer. |
+| `status_id` | `number` | No | The status ID of the order. You can get the status id from the `/orders` endpoints. |
+| `cart_id` | `string` | No | The cart ID of the order. |
+| `payment_method` | `string` | No | The display name of the payment method used on the order. For example, `Manual`, `Credit Card`, `cash`, `Test Payment Gateway`, etc.' |
+| `min_date_created` | `string` | No | Minimum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `max_date_created` | `string` | No | Maximum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `min_date_modified` | `string` | No | Minimum date the order was modified in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `max_date_modified` | `string` | No | Maximum date the order was modified in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+| `sort` | `id \| customer_id \| date_created \| date_modified \| status_id \| channel_id \| external_id` | No | Field and direction to sort orders. To specify the direction, add `:asc` or `:desc` to the end of the query parameter. e.g., `sort=date_created:desc`. |
+| `channel_id` | `number` | No | The channel ID of the sales channel the shopper used to place the order. |
+| `include` | `(consignments \| consignments.line_items \| fees)[]` | No | * `consignments` - include the response returned from the request to the `/orders/{order_id}/consignments` endpoint. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `consignments.line_items` - include the response returned from the request to the `/orders/{order_id}/products` endpoint in consignments. This will also includes the resources associated with `include=consignments`. Current default array structure is legacy and will be deprecated from **1 Feb 2026**. Specify `consignment_structure=object` as a request parameter when including consignments. * `fees` - include the response returned from the request to the `/orders/{order_id}/fees` endpoint. |
+| `consignment_structure` | `object` | No | Should be specified along with `include=consignments` or `include=consignments.line_items` to return consignments in the supported object structure. The default array structure provided is legacy and may not be supported in the future. |
+| `external_order_id` | `string` | No | The order ID in another system, such as the Amazon Order ID if this is an Amazon order. After setting it, you can update this field using a POST or PUT request. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  date_modified?: string | null,
+  date_shipped?: string | null,
+  cart_id?: string | null,
+  status?: string | null,
+  subtotal_tax?: string | null,
+  shipping_cost_tax?: string | null,
+  shipping_cost_tax_class_id?: number | null,
+  handling_cost_tax?: string | null,
+  handling_cost_tax_class_id?: number | null,
+  wrapping_cost_tax?: string | null,
+  wrapping_cost_tax_class_id?: number | null,
+  payment_status?: string | null,
+  store_credit_amount?: string | null,
+  gift_certificate_amount?: string | null,
+  currency_id?: number | null,
+  currency_code?: string | null,
+  currency_exchange_rate?: string | null,
+  default_currency_id?: number | null,
+  default_currency_code?: string | null,
+  store_default_currency_code?: string | null,
+  store_default_to_transactional_exchange_rate?: string | null,
+  coupon_discount?: string | null,
+  shipping_address_count?: number | null,
+  is_deleted?: boolean | null,
+  total_tax?: string | null,
+  is_tax_inclusive_pricing?: boolean | null,
+  is_email_opt_in?: boolean | null,
+  consignments?: {
+    url?: string | null,
+    resource?: string | null
+  } | {
+    pickups?: {
+      id?: number | null,
+      pickup_method_id?: number | null,
+      pickup_method_display_name?: string | null,
+      collection_instructions?: string | null,
+      collection_time_description?: string | null,
+      location?: {
+        id?: number | null,
+        name?: string | null,
+        code?: string | null,
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        city?: string | null,
+        state?: string | null,
+        postal_code?: string | null,
+        country_alpha2?: string | null,
+        email?: string | null,
+        phone?: string | null
+      } | null,
+      line_items?: {
+        url?: string | null,
+        resource?: string | null
+      }[] | {
+        id?: number | null,
+        order_id?: number | null,
+        product_id?: number | null,
+        order_pickup_method_id?: number | null,
+        order_address_id?: number | null,
+        name?: string | null,
+        sku?: string | null,
+        type?: string | null,
+        base_price?: string | null,
+        original_price?: string | null | null,
+        price_ex_tax?: string | null,
+        price_inc_tax?: string | null,
+        price_tax?: string | null,
+        base_total?: string | null,
+        total_ex_tax?: string | null,
+        total_inc_tax?: string | null,
+        total_tax?: string | null,
+        quantity?: number | null,
+        base_cost_price?: string | null,
+        cost_price_inc_tax?: string | null,
+        cost_price_ex_tax?: string | null,
+        weight?: number | string | null,
+        width?: string | null,
+        height?: string | null,
+        depth?: string | null,
+        cost_price_tax?: string | null,
+        is_refunded?: boolean | null,
+        quantity_refunded?: number | null,
+        refund_amount?: string | null,
+        return_id?: number | null,
+        wrapping_id?: number | null,
+        wrapping_name?: string | null | null,
+        base_wrapping_cost?: string | number | null,
+        wrapping_cost_ex_tax?: string | null,
+        wrapping_cost_inc_tax?: string | null,
+        wrapping_cost_tax?: string | null,
+        wrapping_message?: string | null,
+        quantity_shipped?: number | null,
+        quantity_backordered?: number | null,
+        backorder_message?: string | null | null,
+        event_name?: string | null | null,
+        event_date?: string | null | null,
+        fixed_shipping_cost?: string | null,
+        ebay_item_id?: string | null,
+        ebay_transaction_id?: string | null,
+        option_set_id?: number | null | null,
+        parent_order_product_id?: number | null | null,
+        is_bundled_product?: boolean | null,
+        bin_picking_number?: string | null,
+        external_id?: string | null | null,
+        brand?: string | null,
+        applied_discounts?: {
+          id?: string | null,
+          amount?: string | null,
+          name?: string | null,
+          code?: string | null | null,
+          target?: string | null
+        }[] | null,
+        product_options?: {
+          id?: number | null,
+          option_id?: number | null,
+          order_product_id?: number | null,
+          product_option_id?: number | null,
+          display_name?: string | null,
+          display_value?: string | null,
+          value?: string | null,
+          type?: string | null,
+          name?: string | null,
+          display_style?: string | null,
+          display_name_customer?: string | null,
+          display_name_merchant?: string | null,
+          display_value_customer?: string | null,
+          display_value_merchant?: string | null
+        }[] | null,
+        configurable_fields?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        upc?: string | null,
+        variant_id?: number | null,
+        name_customer?: string | null,
+        name_merchant?: string | null,
+        gift_certificate_id?: number | null | null,
+        discounted_total_inc_tax?: string | null
+      }[] | null
+    }[] | null,
+    shipping?: {
+      id?: number | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company?: string | null,
+      street_1?: string | null,
+      street_2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      country_iso2?: string | null,
+      state?: string | null,
+      email?: string | null,
+      phone?: string | null,
+      form_fields?: {
+        name?: string | null,
+        value?: number | string | any[] | null
+      }[] | null,
+      line_items?: {
+        url?: string | null,
+        resource?: string | null
+      }[] | {
+        id?: number | null,
+        order_id?: number | null,
+        product_id?: number | null,
+        order_pickup_method_id?: number | null,
+        order_address_id?: number | null,
+        name?: string | null,
+        sku?: string | null,
+        type?: string | null,
+        base_price?: string | null,
+        original_price?: string | null | null,
+        price_ex_tax?: string | null,
+        price_inc_tax?: string | null,
+        price_tax?: string | null,
+        base_total?: string | null,
+        total_ex_tax?: string | null,
+        total_inc_tax?: string | null,
+        total_tax?: string | null,
+        quantity?: number | null,
+        base_cost_price?: string | null,
+        cost_price_inc_tax?: string | null,
+        cost_price_ex_tax?: string | null,
+        weight?: number | string | null,
+        width?: string | null,
+        height?: string | null,
+        depth?: string | null,
+        cost_price_tax?: string | null,
+        is_refunded?: boolean | null,
+        quantity_refunded?: number | null,
+        refund_amount?: string | null,
+        return_id?: number | null,
+        wrapping_id?: number | null,
+        wrapping_name?: string | null | null,
+        base_wrapping_cost?: string | number | null,
+        wrapping_cost_ex_tax?: string | null,
+        wrapping_cost_inc_tax?: string | null,
+        wrapping_cost_tax?: string | null,
+        wrapping_message?: string | null,
+        quantity_shipped?: number | null,
+        quantity_backordered?: number | null,
+        backorder_message?: string | null | null,
+        event_name?: string | null | null,
+        event_date?: string | null | null,
+        fixed_shipping_cost?: string | null,
+        ebay_item_id?: string | null,
+        ebay_transaction_id?: string | null,
+        option_set_id?: number | null | null,
+        parent_order_product_id?: number | null | null,
+        is_bundled_product?: boolean | null,
+        bin_picking_number?: string | null,
+        external_id?: string | null | null,
+        brand?: string | null,
+        applied_discounts?: {
+          id?: string | null,
+          amount?: string | null,
+          name?: string | null,
+          code?: string | null | null,
+          target?: string | null
+        }[] | null,
+        product_options?: {
+          id?: number | null,
+          option_id?: number | null,
+          order_product_id?: number | null,
+          product_option_id?: number | null,
+          display_name?: string | null,
+          display_value?: string | null,
+          value?: string | null,
+          type?: string | null,
+          name?: string | null,
+          display_style?: string | null,
+          display_name_customer?: string | null,
+          display_name_merchant?: string | null,
+          display_value_customer?: string | null,
+          display_value_merchant?: string | null
+        }[] | null,
+        configurable_fields?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        upc?: string | null,
+        variant_id?: number | null,
+        name_customer?: string | null,
+        name_merchant?: string | null,
+        gift_certificate_id?: number | null | null,
+        discounted_total_inc_tax?: string | null
+      }[] | null,
+      items_total?: number | null,
+      items_shipped?: number | null,
+      shipping_method?: string | null,
+      base_cost?: number | null,
+      cost_ex_tax?: number | null,
+      cost_inc_tax?: number | null,
+      cost_tax?: number | null,
+      cost_tax_class_id?: number | null,
+      base_handling_cost?: number | null,
+      handling_cost_ex_tax?: number | null,
+      handling_cost_inc_tax?: number | null,
+      handling_cost_tax?: number | null,
+      handling_cost_tax_class_id?: number | null,
+      shipping_zone_id?: number | null,
+      shipping_zone_name?: string | null,
+      shipping_quotes?: {
+        url?: string | null,
+        resource?: string | null
+      } | null
+    }[] | null,
+    downloads?: {
+      recipient_email?: string | null,
+      line_items?: {
+        url?: string | null,
+        resource?: string | null
+      }[] | {
+        id?: number | null,
+        order_id?: number | null,
+        product_id?: number | null,
+        order_pickup_method_id?: number | null,
+        order_address_id?: number | null,
+        name?: string | null,
+        sku?: string | null,
+        type?: string | null,
+        base_price?: string | null,
+        original_price?: string | null | null,
+        price_ex_tax?: string | null,
+        price_inc_tax?: string | null,
+        price_tax?: string | null,
+        base_total?: string | null,
+        total_ex_tax?: string | null,
+        total_inc_tax?: string | null,
+        total_tax?: string | null,
+        quantity?: number | null,
+        base_cost_price?: string | null,
+        cost_price_inc_tax?: string | null,
+        cost_price_ex_tax?: string | null,
+        weight?: number | string | null,
+        width?: string | null,
+        height?: string | null,
+        depth?: string | null,
+        cost_price_tax?: string | null,
+        is_refunded?: boolean | null,
+        quantity_refunded?: number | null,
+        refund_amount?: string | null,
+        return_id?: number | null,
+        wrapping_id?: number | null,
+        wrapping_name?: string | null | null,
+        base_wrapping_cost?: string | number | null,
+        wrapping_cost_ex_tax?: string | null,
+        wrapping_cost_inc_tax?: string | null,
+        wrapping_cost_tax?: string | null,
+        wrapping_message?: string | null,
+        quantity_shipped?: number | null,
+        quantity_backordered?: number | null,
+        backorder_message?: string | null | null,
+        event_name?: string | null | null,
+        event_date?: string | null | null,
+        fixed_shipping_cost?: string | null,
+        ebay_item_id?: string | null,
+        ebay_transaction_id?: string | null,
+        option_set_id?: number | null | null,
+        parent_order_product_id?: number | null | null,
+        is_bundled_product?: boolean | null,
+        bin_picking_number?: string | null,
+        external_id?: string | null | null,
+        brand?: string | null,
+        applied_discounts?: {
+          id?: string | null,
+          amount?: string | null,
+          name?: string | null,
+          code?: string | null | null,
+          target?: string | null
+        }[] | null,
+        product_options?: {
+          id?: number | null,
+          option_id?: number | null,
+          order_product_id?: number | null,
+          product_option_id?: number | null,
+          display_name?: string | null,
+          display_value?: string | null,
+          value?: string | null,
+          type?: string | null,
+          name?: string | null,
+          display_style?: string | null,
+          display_name_customer?: string | null,
+          display_name_merchant?: string | null,
+          display_value_customer?: string | null,
+          display_value_merchant?: string | null
+        }[] | null,
+        configurable_fields?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        upc?: string | null,
+        variant_id?: number | null,
+        name_customer?: string | null,
+        name_merchant?: string | null,
+        gift_certificate_id?: number | null | null,
+        discounted_total_inc_tax?: string | null
+      }[] | null
+    }[] | null,
+    email?: {
+      gift_certificates?: {
+        recipient_email?: string | null,
+        line_items?: {
+          url?: string | null,
+          resource?: string | null
+        }[] | {
+          id?: number | null,
+          order_id?: number | null,
+          product_id?: number | null,
+          order_pickup_method_id?: number | null,
+          order_address_id?: number | null,
+          name?: string | null,
+          sku?: string | null,
+          type?: string | null,
+          base_price?: string | null,
+          original_price?: string | null | null,
+          price_ex_tax?: string | null,
+          price_inc_tax?: string | null,
+          price_tax?: string | null,
+          base_total?: string | null,
+          total_ex_tax?: string | null,
+          total_inc_tax?: string | null,
+          total_tax?: string | null,
+          quantity?: number | null,
+          base_cost_price?: string | null,
+          cost_price_inc_tax?: string | null,
+          cost_price_ex_tax?: string | null,
+          weight?: number | string | null,
+          width?: string | null,
+          height?: string | null,
+          depth?: string | null,
+          cost_price_tax?: string | null,
+          is_refunded?: boolean | null,
+          quantity_refunded?: number | null,
+          refund_amount?: string | null,
+          return_id?: number | null,
+          wrapping_id?: number | null,
+          wrapping_name?: string | null | null,
+          base_wrapping_cost?: string | number | null,
+          wrapping_cost_ex_tax?: string | null,
+          wrapping_cost_inc_tax?: string | null,
+          wrapping_cost_tax?: string | null,
+          wrapping_message?: string | null,
+          quantity_shipped?: number | null,
+          quantity_backordered?: number | null,
+          backorder_message?: string | null | null,
+          event_name?: string | null | null,
+          event_date?: string | null | null,
+          fixed_shipping_cost?: string | null,
+          ebay_item_id?: string | null,
+          ebay_transaction_id?: string | null,
+          option_set_id?: number | null | null,
+          parent_order_product_id?: number | null | null,
+          is_bundled_product?: boolean | null,
+          bin_picking_number?: string | null,
+          external_id?: string | null | null,
+          brand?: string | null,
+          applied_discounts?: {
+            id?: string | null,
+            amount?: string | null,
+            name?: string | null,
+            code?: string | null | null,
+            target?: string | null
+          }[] | null,
+          product_options?: {
+            id?: number | null,
+            option_id?: number | null,
+            order_product_id?: number | null,
+            product_option_id?: number | null,
+            display_name?: string | null,
+            display_value?: string | null,
+            value?: string | null,
+            type?: string | null,
+            name?: string | null,
+            display_style?: string | null,
+            display_name_customer?: string | null,
+            display_name_merchant?: string | null,
+            display_value_customer?: string | null,
+            display_value_merchant?: string | null
+          }[] | null,
+          configurable_fields?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          upc?: string | null,
+          variant_id?: number | null,
+          name_customer?: string | null,
+          name_merchant?: string | null,
+          gift_certificate_id?: number | null | null,
+          discounted_total_inc_tax?: string | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null,
+  products?: {
+    url?: string | null,
+    resource?: string | null
+  } | null,
+  shipping_addresses?: {
+    url?: string | null,
+    resource?: string | null
+  } | null,
+  coupons?: {
+    url?: string | null,
+    resource?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_iso2?: string | null,
+    phone?: string | null,
+    email?: string | null,
+    form_fields?: {
+      name?: string | null,
+      value?: number | string | any[] | null
+    }[] | null
+  } | null,
+  fees?: {
+    url?: string | null,
+    resource?: string | null
+  } | {
+    id?: number | null,
+    type?: string | null,
+    display_name_customer?: string | null,
+    display_name_merchant?: string | null,
+    source?: string | null,
+    base_cost?: string | number | null,
+    cost_ex_tax?: string | number | null,
+    cost_inc_tax?: string | number | null,
+    cost_tax?: string | number | null,
+    tax_class_id?: number | null | null
+  }[] | null,
+  backorder_shipping_expectation_message?: string | null | null,
+  base_handling_cost?: string | null,
+  base_shipping_cost?: string | null,
+  base_wrapping_cost?: string | null,
+  channel_id?: number | null,
+  customer_id?: number | null,
+  customer_message?: string | null,
+  date_created?: string | null,
+  discount_amount?: string | null,
+  order_source?: string | null,
+  ebay_order_id?: string | null,
+  external_id?: string | null | null,
+  external_merchant_id?: string | null | null,
+  external_source?: string | null | null,
+  geoip_country?: string | null,
+  geoip_country_iso2?: string | null,
+  handling_cost_ex_tax?: string | null,
+  handling_cost_inc_tax?: string | null,
+  ip_address?: string | null,
+  ip_address_v6?: string | null,
+  items_shipped?: number | null,
+  items_total?: number | null,
+  order_is_digital?: boolean | null,
+  payment_method?: string | null,
+  payment_provider_id?: string | number | null,
+  refunded_amount?: string | null,
+  shipping_cost_ex_tax?: string | null,
+  shipping_cost_inc_tax?: string | null,
+  staff_notes?: string | null,
+  status_id?: number | null,
+  subtotal_ex_tax?: string | null,
+  subtotal_inc_tax?: string | null,
+  tax_provider_id?: string | null,
+  customer_locale?: string | null,
+  external_order_id?: string | null,
+  total_ex_tax?: string | null,
+  total_inc_tax?: string | null,
+  wrapping_cost_ex_tax?: string | null,
+  wrapping_cost_inc_tax?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAllMetafields
+
+`orders.listAllMetafields`
+
+List Order Metafields. BigCommerce GET /v3/orders/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listAllMetafields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `key:in` | `string[]` | No | Filter using a comma-separated list of metafield keys. Could be used with vanilla `key` query parameter. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace:in` | `string[]` | No | Filter using a comma-separated list of metafield namespaces. Can be used with vanilla `namespace` query parameter. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+| `include_fields` | `(resource_id \| key \| value \| namespace \| permission_set \| resource_type \| description \| owner_client_id \| date_created \| date_modified)[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `date_created` | `string` | No | Filter items by date created. For example, `date_created=2019-09-04T00:00:00`. Returns metafields created on this date. |
+| `date_modified` | `string` | No | Filter items by date modified. For example, `date_modified=2019-09-04T00:00:00`. Returns metafields modified on this date. |
+| `date_created:min` | `string` | No | Filter items by minimum date created. For example, `date_created:min=2019-09-04T00:00:00` or `date_created:min=2019-09-04`. Returns metafields created after this date. |
+| `date_created:max` | `string` | No | Filter items by maximum date created. For example, `date_created:max=2019-09-04T00:00:00` or `date_created:max=2019-09-04`. Returns metafields created before this date. |
+| `date_modified:min` | `string` | No | Filter items by minimum date modified. For example, `date_modified:min=2019-09-04T00:00:00` or `date_modified:min=2019-09-04`. Returns metafields modified after this date. |
+| `date_modified:max` | `string` | No | Filter items by maximum date modified. For example, `date_modified:max=2019-09-04T00:00:00` or `date_modified:max=2019-09-04`. Returns metafields modified before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConsignments
+
+`orders.listConsignments`
+
+List Consignments. BigCommerce GET /v2/orders/&#123;order_id&#125;/consignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listConsignments({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `consignments.line_items[]` | No | * `consignments.line_items` - include the response returned from the request to the `/orders/{order_id}/products` endpoint in consignments. |
+| `order_id` | `number` | Yes | ID of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pickups` | `object[] \| null` | No | Pickup consignments. |
+| `shipping` | `object[] \| null` | No | Shipping consignments. |
+| `downloads` | `object[] \| null` | No | Digital consignments for products that are downloaded. |
+| `email` | `object \| null` | No | Email consignments for gift certificates. |
+
+<AccordionGroup>
+<Accordion title="pickups full type">
+
+```text
+{
+  id?: number | null,
+  pickup_method_id?: number | null,
+  pickup_method_display_name?: string | null,
+  collection_instructions?: string | null,
+  collection_time_description?: string | null,
+  location?: {
+    id?: number | null,
+    name?: string | null,
+    code?: string | null,
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    postal_code?: string | null,
+    country_alpha2?: string | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  line_items?: {
+    url?: string | null,
+    resource?: string | null
+  }[] | {
+    id?: number | null,
+    order_id?: number | null,
+    product_id?: number | null,
+    order_pickup_method_id?: number | null,
+    order_address_id?: number | null,
+    name?: string | null,
+    sku?: string | null,
+    type?: string | null,
+    base_price?: string | null,
+    original_price?: string | null | null,
+    price_ex_tax?: string | null,
+    price_inc_tax?: string | null,
+    price_tax?: string | null,
+    base_total?: string | null,
+    total_ex_tax?: string | null,
+    total_inc_tax?: string | null,
+    total_tax?: string | null,
+    quantity?: number | null,
+    base_cost_price?: string | null,
+    cost_price_inc_tax?: string | null,
+    cost_price_ex_tax?: string | null,
+    weight?: number | string | null,
+    width?: string | null,
+    height?: string | null,
+    depth?: string | null,
+    cost_price_tax?: string | null,
+    is_refunded?: boolean | null,
+    quantity_refunded?: number | null,
+    refund_amount?: string | null,
+    return_id?: number | null,
+    wrapping_id?: number | null,
+    wrapping_name?: string | null | null,
+    base_wrapping_cost?: string | number | null,
+    wrapping_cost_ex_tax?: string | null,
+    wrapping_cost_inc_tax?: string | null,
+    wrapping_cost_tax?: string | null,
+    wrapping_message?: string | null,
+    quantity_shipped?: number | null,
+    quantity_backordered?: number | null,
+    backorder_message?: string | null | null,
+    event_name?: string | null | null,
+    event_date?: string | null | null,
+    fixed_shipping_cost?: string | null,
+    ebay_item_id?: string | null,
+    ebay_transaction_id?: string | null,
+    option_set_id?: number | null | null,
+    parent_order_product_id?: number | null | null,
+    is_bundled_product?: boolean | null,
+    bin_picking_number?: string | null,
+    external_id?: string | null | null,
+    brand?: string | null,
+    applied_discounts?: {
+      id?: string | null,
+      amount?: string | null,
+      name?: string | null,
+      code?: string | null | null,
+      target?: string | null
+    }[] | null,
+    product_options?: {
+      id?: number | null,
+      option_id?: number | null,
+      order_product_id?: number | null,
+      product_option_id?: number | null,
+      display_name?: string | null,
+      display_value?: string | null,
+      value?: string | null,
+      type?: string | null,
+      name?: string | null,
+      display_style?: string | null,
+      display_name_customer?: string | null,
+      display_name_merchant?: string | null,
+      display_value_customer?: string | null,
+      display_value_merchant?: string | null
+    }[] | null,
+    configurable_fields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    upc?: string | null,
+    variant_id?: number | null,
+    name_customer?: string | null,
+    name_merchant?: string | null,
+    gift_certificate_id?: number | null | null,
+    discounted_total_inc_tax?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  state?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  form_fields?: {
+    name?: string | null,
+    value?: number | string | any[] | null
+  }[] | null,
+  line_items?: {
+    url?: string | null,
+    resource?: string | null
+  }[] | {
+    id?: number | null,
+    order_id?: number | null,
+    product_id?: number | null,
+    order_pickup_method_id?: number | null,
+    order_address_id?: number | null,
+    name?: string | null,
+    sku?: string | null,
+    type?: string | null,
+    base_price?: string | null,
+    original_price?: string | null | null,
+    price_ex_tax?: string | null,
+    price_inc_tax?: string | null,
+    price_tax?: string | null,
+    base_total?: string | null,
+    total_ex_tax?: string | null,
+    total_inc_tax?: string | null,
+    total_tax?: string | null,
+    quantity?: number | null,
+    base_cost_price?: string | null,
+    cost_price_inc_tax?: string | null,
+    cost_price_ex_tax?: string | null,
+    weight?: number | string | null,
+    width?: string | null,
+    height?: string | null,
+    depth?: string | null,
+    cost_price_tax?: string | null,
+    is_refunded?: boolean | null,
+    quantity_refunded?: number | null,
+    refund_amount?: string | null,
+    return_id?: number | null,
+    wrapping_id?: number | null,
+    wrapping_name?: string | null | null,
+    base_wrapping_cost?: string | number | null,
+    wrapping_cost_ex_tax?: string | null,
+    wrapping_cost_inc_tax?: string | null,
+    wrapping_cost_tax?: string | null,
+    wrapping_message?: string | null,
+    quantity_shipped?: number | null,
+    quantity_backordered?: number | null,
+    backorder_message?: string | null | null,
+    event_name?: string | null | null,
+    event_date?: string | null | null,
+    fixed_shipping_cost?: string | null,
+    ebay_item_id?: string | null,
+    ebay_transaction_id?: string | null,
+    option_set_id?: number | null | null,
+    parent_order_product_id?: number | null | null,
+    is_bundled_product?: boolean | null,
+    bin_picking_number?: string | null,
+    external_id?: string | null | null,
+    brand?: string | null,
+    applied_discounts?: {
+      id?: string | null,
+      amount?: string | null,
+      name?: string | null,
+      code?: string | null | null,
+      target?: string | null
+    }[] | null,
+    product_options?: {
+      id?: number | null,
+      option_id?: number | null,
+      order_product_id?: number | null,
+      product_option_id?: number | null,
+      display_name?: string | null,
+      display_value?: string | null,
+      value?: string | null,
+      type?: string | null,
+      name?: string | null,
+      display_style?: string | null,
+      display_name_customer?: string | null,
+      display_name_merchant?: string | null,
+      display_value_customer?: string | null,
+      display_value_merchant?: string | null
+    }[] | null,
+    configurable_fields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    upc?: string | null,
+    variant_id?: number | null,
+    name_customer?: string | null,
+    name_merchant?: string | null,
+    gift_certificate_id?: number | null | null,
+    discounted_total_inc_tax?: string | null
+  }[] | null,
+  items_total?: number | null,
+  items_shipped?: number | null,
+  shipping_method?: string | null,
+  base_cost?: number | null,
+  cost_ex_tax?: number | null,
+  cost_inc_tax?: number | null,
+  cost_tax?: number | null,
+  cost_tax_class_id?: number | null,
+  base_handling_cost?: number | null,
+  handling_cost_ex_tax?: number | null,
+  handling_cost_inc_tax?: number | null,
+  handling_cost_tax?: number | null,
+  handling_cost_tax_class_id?: number | null,
+  shipping_zone_id?: number | null,
+  shipping_zone_name?: string | null,
+  shipping_quotes?: {
+    url?: string | null,
+    resource?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="downloads full type">
+
+```text
+{
+  recipient_email?: string | null,
+  line_items?: {
+    url?: string | null,
+    resource?: string | null
+  }[] | {
+    id?: number | null,
+    order_id?: number | null,
+    product_id?: number | null,
+    order_pickup_method_id?: number | null,
+    order_address_id?: number | null,
+    name?: string | null,
+    sku?: string | null,
+    type?: string | null,
+    base_price?: string | null,
+    original_price?: string | null | null,
+    price_ex_tax?: string | null,
+    price_inc_tax?: string | null,
+    price_tax?: string | null,
+    base_total?: string | null,
+    total_ex_tax?: string | null,
+    total_inc_tax?: string | null,
+    total_tax?: string | null,
+    quantity?: number | null,
+    base_cost_price?: string | null,
+    cost_price_inc_tax?: string | null,
+    cost_price_ex_tax?: string | null,
+    weight?: number | string | null,
+    width?: string | null,
+    height?: string | null,
+    depth?: string | null,
+    cost_price_tax?: string | null,
+    is_refunded?: boolean | null,
+    quantity_refunded?: number | null,
+    refund_amount?: string | null,
+    return_id?: number | null,
+    wrapping_id?: number | null,
+    wrapping_name?: string | null | null,
+    base_wrapping_cost?: string | number | null,
+    wrapping_cost_ex_tax?: string | null,
+    wrapping_cost_inc_tax?: string | null,
+    wrapping_cost_tax?: string | null,
+    wrapping_message?: string | null,
+    quantity_shipped?: number | null,
+    quantity_backordered?: number | null,
+    backorder_message?: string | null | null,
+    event_name?: string | null | null,
+    event_date?: string | null | null,
+    fixed_shipping_cost?: string | null,
+    ebay_item_id?: string | null,
+    ebay_transaction_id?: string | null,
+    option_set_id?: number | null | null,
+    parent_order_product_id?: number | null | null,
+    is_bundled_product?: boolean | null,
+    bin_picking_number?: string | null,
+    external_id?: string | null | null,
+    brand?: string | null,
+    applied_discounts?: {
+      id?: string | null,
+      amount?: string | null,
+      name?: string | null,
+      code?: string | null | null,
+      target?: string | null
+    }[] | null,
+    product_options?: {
+      id?: number | null,
+      option_id?: number | null,
+      order_product_id?: number | null,
+      product_option_id?: number | null,
+      display_name?: string | null,
+      display_value?: string | null,
+      value?: string | null,
+      type?: string | null,
+      name?: string | null,
+      display_style?: string | null,
+      display_name_customer?: string | null,
+      display_name_merchant?: string | null,
+      display_value_customer?: string | null,
+      display_value_merchant?: string | null
+    }[] | null,
+    configurable_fields?: {
+      name?: string | null,
+      value?: string | null
+    }[] | null,
+    upc?: string | null,
+    variant_id?: number | null,
+    name_customer?: string | null,
+    name_merchant?: string | null,
+    gift_certificate_id?: number | null | null,
+    discounted_total_inc_tax?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  gift_certificates?: {
+    recipient_email?: string | null,
+    line_items?: {
+      url?: string | null,
+      resource?: string | null
+    }[] | {
+      id?: number | null,
+      order_id?: number | null,
+      product_id?: number | null,
+      order_pickup_method_id?: number | null,
+      order_address_id?: number | null,
+      name?: string | null,
+      sku?: string | null,
+      type?: string | null,
+      base_price?: string | null,
+      original_price?: string | null | null,
+      price_ex_tax?: string | null,
+      price_inc_tax?: string | null,
+      price_tax?: string | null,
+      base_total?: string | null,
+      total_ex_tax?: string | null,
+      total_inc_tax?: string | null,
+      total_tax?: string | null,
+      quantity?: number | null,
+      base_cost_price?: string | null,
+      cost_price_inc_tax?: string | null,
+      cost_price_ex_tax?: string | null,
+      weight?: number | string | null,
+      width?: string | null,
+      height?: string | null,
+      depth?: string | null,
+      cost_price_tax?: string | null,
+      is_refunded?: boolean | null,
+      quantity_refunded?: number | null,
+      refund_amount?: string | null,
+      return_id?: number | null,
+      wrapping_id?: number | null,
+      wrapping_name?: string | null | null,
+      base_wrapping_cost?: string | number | null,
+      wrapping_cost_ex_tax?: string | null,
+      wrapping_cost_inc_tax?: string | null,
+      wrapping_cost_tax?: string | null,
+      wrapping_message?: string | null,
+      quantity_shipped?: number | null,
+      quantity_backordered?: number | null,
+      backorder_message?: string | null | null,
+      event_name?: string | null | null,
+      event_date?: string | null | null,
+      fixed_shipping_cost?: string | null,
+      ebay_item_id?: string | null,
+      ebay_transaction_id?: string | null,
+      option_set_id?: number | null | null,
+      parent_order_product_id?: number | null | null,
+      is_bundled_product?: boolean | null,
+      bin_picking_number?: string | null,
+      external_id?: string | null | null,
+      brand?: string | null,
+      applied_discounts?: {
+        id?: string | null,
+        amount?: string | null,
+        name?: string | null,
+        code?: string | null | null,
+        target?: string | null
+      }[] | null,
+      product_options?: {
+        id?: number | null,
+        option_id?: number | null,
+        order_product_id?: number | null,
+        product_option_id?: number | null,
+        display_name?: string | null,
+        display_value?: string | null,
+        value?: string | null,
+        type?: string | null,
+        name?: string | null,
+        display_style?: string | null,
+        display_name_customer?: string | null,
+        display_name_merchant?: string | null,
+        display_value_customer?: string | null,
+        display_value_merchant?: string | null
+      }[] | null,
+      configurable_fields?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      upc?: string | null,
+      variant_id?: number | null,
+      name_customer?: string | null,
+      name_merchant?: string | null,
+      gift_certificate_id?: number | null | null,
+      discounted_total_inc_tax?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConsignmentShippingQuotes
+
+`orders.listConsignmentShippingQuotes`
+
+List Consignment Shipping Quotes. BigCommerce GET /v2/orders/&#123;order_id&#125;/consignments/shipping/&#123;shipping_consignment_id&#125;/shipping_quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listConsignmentShippingQuotes({ order_id: 1, shipping_consignment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `shipping_consignment_id` | `number` | Yes | Shipping consignment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the shipping quote. |
+| `uuid` | `string \| null` | No | UUID of the shipping quote. |
+| `timestamp` | `string \| null` | No | Time the order was created in RFC 2822 format. |
+| `shipping_provider_id` | `string \| null` | No | ID of the shipping provider. |
+| `shipping_provider_quote` | `object[] \| null` | No | Shipping quotes vary based on the shipping provider. Manual shipping methods such as fixed will return an empty array. Real-time shipping providers will return an object with the shipping information exactly as received, including the original cost and currency. Since the shipping quote is tied to a shipping address, only one quote is returned in the response. |
+| `provider_code` | `string \| null` | No | Code of the shipping provider. |
+| `carrier_code` | `string \| null` | No | Code of the shipping carrier. |
+| `rate_code` | `string \| null` | No | Type of delivery. This can vary based on shipping quote. |
+| `rate_id` | `string \| null` | No | This can vary based on shipping quote. |
+| `method_id` | `number \| null` | No | Shipping method ID |
+
+<AccordionGroup>
+<Accordion title="shipping_provider_quote full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCoupons
+
+`orders.listCoupons`
+
+List Order Coupons. BigCommerce GET /v2/orders/&#123;order_id&#125;/coupons.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listCoupons({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  coupon_id?: number | null,
+  order_id?: number | null,
+  code?: string | null | null,
+  amount?: string | number | number | null,
+  type?: number | null,
+  discount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFees
+
+`orders.listFees`
+
+List Fees. BigCommerce GET /v2/orders/&#123;order_id&#125;/fees.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listFees({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique numeric identifier of the fees object. |
+| `type` | `string \| null` | No | The type of the fee. |
+| `display_name_customer` | `string \| null` | No | The display name of the fee targeting customers. |
+| `display_name_merchant` | `string \| null` | No | The display name of the fee targeting shoppers. |
+| `source` | `string \| null` | No | The source of the request. |
+| `base_cost` | `string \| number \| null` | No | The base fee cost value. (Float, Float-As-String, Integer) |
+| `cost_ex_tax` | `string \| number \| null` | No | The fee cost value excluding tax. (Float, Float-As-String, Integer) |
+| `cost_inc_tax` | `string \| number \| null` | No | The fee cost value including tax. (Float, Float-As-String, Integer) |
+| `cost_tax` | `string \| number \| null` | No | The tax amount on the fee cost. (Float, Float-As-String, Integer) |
+| `tax_class_id` | `number \| null \| null` | No | A unique numeric identifier for the tax class. If not persisted or null, the default fee tax class from the control panel is used. |
+
+
+
+---
+
+## listMessages
+
+`orders.listMessages`
+
+List Order Messages. BigCommerce GET /v2/orders/&#123;order_id&#125;/messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listMessages({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `min_id` | `number` | No | The minimum order ID. |
+| `max_id` | `number` | No | The maximum order ID. |
+| `customer_id` | `number` | No | Customer ID. |
+| `min_date_created` | `string` | No | Minimum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `max_date_created` | `string` | No | Maximum date the order was created in RFC-2822 or ISO-8601. RFC-2822: `Thu, 20 Apr 2017 11:32:00 -0400` ISO-8601: `2017-04-20T11:32:00.000-04:00` |
+| `is_flagged` | `boolean` | No | Whether the message is [flagged](https://support.bigcommerce.com/s/article/Communicating-with-Customers#Messages). |
+| `status` | `read \| unread` | No | Status of the order message. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  staff_id?: number | null,
+  customer_id?: number | null,
+  type?: string | null,
+  subject?: string | null,
+  message?: string | null,
+  status?: string | null,
+  is_flagged?: boolean | null,
+  date_created?: string | null,
+  customer?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMetafields
+
+`orders.listMetafields`
+
+List Order Metafields. BigCommerce GET /v3/orders/&#123;order_id&#125;/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listMetafields({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs key. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: number | null,
+  id?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`orders.listProducts`
+
+List Order Products. BigCommerce GET /v2/orders/&#123;order_id&#125;/products.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listProducts({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  product_id?: number | null,
+  order_pickup_method_id?: number | null,
+  order_address_id?: number | null,
+  name?: string | null,
+  sku?: string | null,
+  type?: string | null,
+  base_price?: string | null,
+  original_price?: string | null | null,
+  price_ex_tax?: string | null,
+  price_inc_tax?: string | null,
+  price_tax?: string | null,
+  base_total?: string | null,
+  total_ex_tax?: string | null,
+  total_inc_tax?: string | null,
+  total_tax?: string | null,
+  quantity?: number | null,
+  base_cost_price?: string | null,
+  cost_price_inc_tax?: string | null,
+  cost_price_ex_tax?: string | null,
+  weight?: number | string | null,
+  width?: string | null,
+  height?: string | null,
+  depth?: string | null,
+  cost_price_tax?: string | null,
+  is_refunded?: boolean | null,
+  quantity_refunded?: number | null,
+  refund_amount?: string | null,
+  return_id?: number | null,
+  wrapping_id?: number | null,
+  wrapping_name?: string | null | null,
+  base_wrapping_cost?: string | number | null,
+  wrapping_cost_ex_tax?: string | null,
+  wrapping_cost_inc_tax?: string | null,
+  wrapping_cost_tax?: string | null,
+  wrapping_message?: string | null,
+  quantity_shipped?: number | null,
+  quantity_backordered?: number | null,
+  backorder_message?: string | null | null,
+  event_name?: string | null | null,
+  event_date?: string | null | null,
+  fixed_shipping_cost?: string | null,
+  ebay_item_id?: string | null,
+  ebay_transaction_id?: string | null,
+  option_set_id?: number | null | null,
+  parent_order_product_id?: number | null | null,
+  is_bundled_product?: boolean | null,
+  bin_picking_number?: string | null,
+  external_id?: string | null | null,
+  brand?: string | null,
+  applied_discounts?: {
+    id?: string | null,
+    amount?: string | null,
+    name?: string | null,
+    code?: string | null | null,
+    target?: string | null
+  }[] | null,
+  product_options?: {
+    id?: number | null,
+    option_id?: number | null,
+    order_product_id?: number | null,
+    product_option_id?: number | null,
+    display_name?: string | null,
+    display_value?: string | null,
+    value?: string | null,
+    type?: string | null,
+    name?: string | null,
+    display_style?: string | null,
+    display_name_customer?: string | null,
+    display_name_merchant?: string | null,
+    display_value_customer?: string | null,
+    display_value_merchant?: string | null
+  }[] | null,
+  configurable_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  upc?: string | null,
+  variant_id?: number | null,
+  name_customer?: string | null,
+  name_merchant?: string | null,
+  gift_certificate_id?: number | null | null,
+  discounted_total_inc_tax?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRefunds
+
+`orders.listRefunds`
+
+List Refunds for Order. BigCommerce GET /v3/orders/&#123;order_id&#125;/payment_actions/refunds.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listRefunds({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | The ID of the `Order` to which the transactions belong. |
+| `transaction_id` | `string` | No | Filters by refund payment using the BigCommerce `transaction_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of Refunds |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  user_id?: number | null,
+  created?: string | null,
+  reason?: string | null,
+  total_amount?: number | null,
+  total_tax?: number | null,
+  uses_merchant_override_values?: boolean | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: number | null,
+    reason?: string | null,
+    quantity?: number | null,
+    adjustments?: {
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    requested_amount?: number | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    provider_id?: string | null,
+    amount?: number | null,
+    offline?: boolean | null,
+    is_declined?: boolean | null,
+    declined_message?: string | null,
+    transaction_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShipments
+
+`orders.listShipments`
+
+List Order Shipments. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listShipments({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  customer_id?: number | null,
+  order_address_id?: number | null,
+  date_created?: string | null,
+  tracking_number?: string | null,
+  merchant_shipping_cost?: string | null,
+  shipping_method?: string | null,
+  shipping_provider?: string | string | null,
+  tracking_carrier?: string | null,
+  tracking_link?: string | null,
+  comments?: string | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_iso2?: string | null,
+    phone?: string | null,
+    email?: string | null
+  } | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    company?: string | null,
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    country_iso2?: string | null,
+    phone?: string | null,
+    email?: string | null
+  } | null,
+  items?: {
+    order_product_id?: number | null,
+    product_id?: number | null,
+    quantity?: number | null
+  }[] | null,
+  shipping_provider_display_name?: string | null,
+  generated_tracking_link?: string | null
+}[] | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShippingAddresses
+
+`orders.listShippingAddresses`
+
+List Order Shipping Addresses. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipping_addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listShippingAddresses({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  items_total?: number | null,
+  items_shipped?: number | null,
+  base_cost?: string | null,
+  cost_ex_tax?: string | null,
+  cost_inc_tax?: string | null,
+  cost_tax?: string | null,
+  cost_tax_class_id?: number | null,
+  base_handling_cost?: string | null,
+  handling_cost_ex_tax?: string | null,
+  handling_cost_inc_tax?: string | null,
+  handling_cost_tax?: string | null,
+  handling_cost_tax_class_id?: number | null,
+  shipping_zone_id?: number | null,
+  shipping_zone_name?: string | null,
+  form_fields?: {
+    name?: string | null,
+    value?: number | string | any[] | null
+  }[] | null,
+  shipping_quotes?: {
+    url?: string | null,
+    resource?: string | null
+  } | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  country_iso2?: string | null,
+  phone?: string | null,
+  email?: string | null,
+  shipping_method?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShippingAddressShippingQuotes
+
+`orders.listShippingAddressShippingQuotes`
+
+List Order Shipping Quotes. BigCommerce GET /v2/orders/&#123;order_id&#125;/shipping_addresses/&#123;shipping_address_id&#125;/shipping_quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listShippingAddressShippingQuotes({ order_id: 1, shipping_address_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `shipping_address_id` | `number` | Yes | Shipping address ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the shipping quote. |
+| `uuid` | `string \| null` | No | UUID of the shipping quote. |
+| `timestamp` | `string \| null` | No | Time the order was created in RFC 2822 format. |
+| `shipping_provider_id` | `string \| null` | No | ID of the shipping provider. |
+| `shipping_provider_quote` | `object[] \| null` | No | Shipping quotes vary based on the shipping provider. Manual shipping methods such as fixed will return an empty array. Real-time shipping providers will return an object with the shipping information exactly as received, including the original cost and currency. Since the shipping quote is tied to a shipping address, only one quote is returned in the response. |
+| `provider_code` | `string \| null` | No | Code of the shipping provider. |
+| `carrier_code` | `string \| null` | No | Code of the shipping carrier. |
+| `rate_code` | `string \| null` | No | Type of delivery. This can vary based on shipping quote. |
+| `rate_id` | `string \| null` | No | This can vary based on shipping quote. |
+| `method_id` | `number \| null` | No | Shipping method ID |
+
+<AccordionGroup>
+<Accordion title="shipping_provider_quote full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStoreRefunds
+
+`orders.listStoreRefunds`
+
+List Refunds. BigCommerce GET /v3/orders/payment_actions/refunds.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listStoreRefunds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id:in` | `number[]` | No | Pass a comma-separated list of order IDs to filter the included orders. Accepts multiple values. |
+| `id:in` | `number[]` | No | Pass a comma-separated list of refund IDs to filter the included refunds. Accepts multiple values. |
+| `created:min` | `string` | No | Filter results so they are later than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` |
+| `created:max` | `string` | No | Filter results so they are earlier than or equal to provided date. Must be in url-encoded RFC 3339 format. e.g. `2020-01-15T01:02:34-01:00` is RFC 3339 format. Url-encoded this will be `2020-01-15T01%3A02%3A34%2B01%3A00` |
+| `transaction_id` | `string` | No | Filters by refund payment using the BigCommerce `transaction_id`. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of items. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Collection of Refunds |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  user_id?: number | null,
+  created?: string | null,
+  reason?: string | null,
+  total_amount?: number | null,
+  total_tax?: number | null,
+  uses_merchant_override_values?: boolean | null,
+  items?: {
+    item_type?: string | null,
+    item_id?: number | null,
+    reason?: string | null,
+    quantity?: number | null,
+    adjustments?: {
+      amount?: number | null,
+      description?: string | null
+    }[] | null,
+    requested_amount?: number | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    provider_id?: string | null,
+    amount?: number | null,
+    offline?: boolean | null,
+    is_declined?: boolean | null,
+    declined_message?: string | null,
+    transaction_id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTaxes
+
+`orders.listTaxes`
+
+List Order Taxes. BigCommerce GET /v2/orders/&#123;order_id&#125;/taxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.orders.listTaxes({ order_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number` | Yes | ID of the order. |
+| `page` | `number` | No | The page to return in the response. |
+| `limit` | `number` | No | Number of results to return. |
+| `details` | `string` | No | To return detailed tax information, pass in the details query. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  order_id?: number | null,
+  order_address_id?: number | null,
+  tax_rate_id?: number | null,
+  sales_tax_id?: string | null,
+  tax_class_id?: number | null | null,
+  name?: string | null,
+  class?: string | null,
+  rate?: string | null,
+  priority?: number | null,
+  priority_amount?: string | null,
+  line_amount?: string | null,
+  order_pickup_method_id?: number | null,
+  order_product_id?: string | null,
+  line_item_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

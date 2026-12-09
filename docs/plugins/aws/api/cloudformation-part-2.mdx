@@ -1,0 +1,62 @@
+---
+title: "AWS API: Cloudformation, part 2 of 2"
+sidebarTitle: "Cloudformation (2/2)"
+description: "AWS API reference for Cloudformation, part 2 of 2: 1 `aws.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `cloudformation.validateTemplate` to `cloudformation.validateTemplate`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## validateTemplate
+
+`cloudformation.validateTemplate`
+
+Validates a specified template. CloudFormation first checks if the template is valid JSON. If it isn't, CloudFormation checks if the template is valid YAML. If both these checks fail, CloudFormation returns a template validation error.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudformation.validateTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TemplateBody` | `string` | No | Structure that contains the template body with a minimum length of 1 byte and a maximum length of 51,200 bytes. |
+| `TemplateURL` | `string` | No | The URL of a file that contains the template body. The URL must point to a template (max size: 1 MB) that is located in an Amazon S3 bucket or a Syste… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of TemplateParameter structures. |
+| `Description` | `string \| null` | No | The description found within the template. |
+| `Capabilities` | `(string \| null)[] \| null` | No | The capabilities found within the template. If your template contains IAM resources, you must specify the CAPABILITY_IAM or CAPABILITY_NAMED_IAM value… |
+| `CapabilitiesReason` | `string \| null` | No | The list of resources that generated the values in the Capabilities response element. |
+| `DeclaredTransforms` | `(string \| null)[] \| null` | No | A list of the transforms that are declared in the template. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    ParameterKey?: string | null,
+    DefaultValue?: string | null,
+    NoEcho?: boolean | null,
+    Description?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,5693 @@
+---
+title: "Voiceflow API: Workflows, part 2 of 3"
+sidebarTitle: "Workflows (2/3)"
+description: "Voiceflow API reference for Workflows, part 2 of 3: 9 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `workflows.get` to `workflows.replaceAction`. Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`workflows.get`
+
+Reads a workflow as blocks of steps, each with its kind, content and links. Messages and prompts appear as IDs, not their text. Read it before any edit to get the block and step IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.workflows.get({ workflowID: '6745c1a9e3b0f2a1d4c8e902', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `cursor` | `string` | No | The truncated.nextCursor of the previous page. Leave it out for the first page. Pages are counted on the workflow as it is at each call, so an edit between pages can repeat or skip a block. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow` | `object \| null` | No | — |
+| `entry` | `object \| null` | No | — |
+| `blocks` | `object[] \| null` | No | At most 50 blocks: breadth-first from the start, then blocks nothing reaches. |
+| `orphanSteps` | `object[] \| null` | No | Steps that no block lists. They never run. |
+| `warnings` | `object[] \| null` | No | — |
+| `truncated` | `object \| null` | No | Present when more blocks follow. Send nextCursor as cursor to read the next page. |
+
+<AccordionGroup>
+<Accordion title="workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  counts?: {
+    blocks?: number | null,
+    steps?: number | null,
+    unreachableBlocks?: number | null,
+    danglingLinks?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entry full type">
+
+```text
+{
+  stepID?: string | null,
+  name?: string | null,
+  next?: string | null | null,
+  actions?: {
+    id?: string | null,
+    kind?: string | null,
+    content?: {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      assignments?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        } | {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          promptID?: string | null | null
+        }
+      )[] | null,
+      parallelExecution?: boolean | null,
+      transcriptProperties?: {
+        id?: string | null,
+        operationType?: string | null,
+        propertyID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      }[] | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      variableMap?: {
+        inputs?: (string | null)[][] | null,
+        outputs?: (string | null)[][] | null
+      } | null | null
+    } | {
+      variableID?: string | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          id?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null | null
+          } | null,
+          operation?: string | null,
+          rhs?: string | null
+        }[] | null
+      }[] | null,
+      elsePath?: boolean | null,
+      elseReprompt?: {
+        repromptID?: string | null | null
+      } | null | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      layout?: string | null,
+      cards?: {
+        id?: string | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      code?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      fallback?: boolean | null
+    } | {
+      apiToolID?: string | null,
+      apiToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        apiToolInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      functionID?: string | null,
+      functionName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        functionInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        variableOrEntityID?: string | null | null,
+        functionOutputVariableID?: string | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      integrationToolID?: string | null,
+      integrationToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        integrationToolVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      mcpToolID?: string | null,
+      mcpToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        mcpIntegrationVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      useAsRoutingAgent?: boolean | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null,
+      includeGlobalPrompt?: boolean | null
+    } | {
+      rootAgent?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      } | null | null,
+      subAgents?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      subFlows?: {
+        flowID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      exitPaths?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null,
+        messages?: {
+          generative?: {
+            execution?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            failure?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            delay?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            completion?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null
+          } | null,
+          delayMessageID?: string | null | null,
+          failureMessageID?: string | null | null,
+          executionMessageID?: string | null | null,
+          completionMessageID?: string | null | null
+        } | null | null,
+        delayMessageSeconds?: number | null | null
+      }[] | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      config?: {
+        provider?: string | null,
+        menuID?: string | null,
+        userID?: string | null,
+        userEmail?: string | null,
+        userLanguage?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        integrationId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        customerAccountId?: string | null,
+        queueName?: string | null,
+        queueId?: string | null,
+        inactivityTimeout?: string | null | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        assignedTeamId?: string | null,
+        brand?: string | null,
+        title?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        groupId?: string | null,
+        brandId?: string | null,
+        priority?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        userPhone?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | null | null,
+      handoffContext?: {
+        type?: string | null,
+        variableID?: string | null | null
+      } | null,
+      returnPath?: boolean | null,
+      failPath?: boolean | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      targetBlockID?: string | null | null
+    } | {
+      addressType?: string | null,
+      address?: string | null,
+      extension?: string | null | null,
+      callerIDPassthrough?: boolean | null
+    } | {
+      readOnly?: boolean | null,
+      storedType?: string | null,
+      reason?: string | null
+    } | null,
+    warnings?: {
+      code?: string | null,
+      detail?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  inboundFrom?: {
+    stepID?: string | null,
+    port?: string | null
+  }[] | null,
+  steps?: {
+    id?: string | null,
+    kind?: string | null,
+    exitClass?: string | null,
+    content?: {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      assignments?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        } | {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          promptID?: string | null | null
+        }
+      )[] | null,
+      parallelExecution?: boolean | null,
+      transcriptProperties?: {
+        id?: string | null,
+        operationType?: string | null,
+        propertyID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      }[] | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      variableMap?: {
+        inputs?: (string | null)[][] | null,
+        outputs?: (string | null)[][] | null
+      } | null | null
+    } | {
+      variableID?: string | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          id?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null | null
+          } | null,
+          operation?: string | null,
+          rhs?: string | null
+        }[] | null
+      }[] | null,
+      elsePath?: boolean | null,
+      elseReprompt?: {
+        repromptID?: string | null | null
+      } | null | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      layout?: string | null,
+      cards?: {
+        id?: string | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      code?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      fallback?: boolean | null
+    } | {
+      apiToolID?: string | null,
+      apiToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        apiToolInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      functionID?: string | null,
+      functionName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        functionInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        variableOrEntityID?: string | null | null,
+        functionOutputVariableID?: string | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      integrationToolID?: string | null,
+      integrationToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        integrationToolVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      mcpToolID?: string | null,
+      mcpToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        mcpIntegrationVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      useAsRoutingAgent?: boolean | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null,
+      includeGlobalPrompt?: boolean | null
+    } | {
+      rootAgent?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      } | null | null,
+      subAgents?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      subFlows?: {
+        flowID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      exitPaths?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null,
+        messages?: {
+          generative?: {
+            execution?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            failure?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            delay?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            completion?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null
+          } | null,
+          delayMessageID?: string | null | null,
+          failureMessageID?: string | null | null,
+          executionMessageID?: string | null | null,
+          completionMessageID?: string | null | null
+        } | null | null,
+        delayMessageSeconds?: number | null | null
+      }[] | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      config?: {
+        provider?: string | null,
+        menuID?: string | null,
+        userID?: string | null,
+        userEmail?: string | null,
+        userLanguage?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        integrationId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        customerAccountId?: string | null,
+        queueName?: string | null,
+        queueId?: string | null,
+        inactivityTimeout?: string | null | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        assignedTeamId?: string | null,
+        brand?: string | null,
+        title?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        groupId?: string | null,
+        brandId?: string | null,
+        priority?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        userPhone?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | null | null,
+      handoffContext?: {
+        type?: string | null,
+        variableID?: string | null | null
+      } | null,
+      returnPath?: boolean | null,
+      failPath?: boolean | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      targetBlockID?: string | null | null
+    } | {
+      addressType?: string | null,
+      address?: string | null,
+      extension?: string | null | null,
+      callerIDPassthrough?: boolean | null
+    } | {
+      readOnly?: boolean | null,
+      storedType?: string | null,
+      reason?: string | null
+    } | null,
+    fallsThroughTo?: string | null | null,
+    suppressedPorts?: string[] | null,
+    links?: {
+      port?: string | null,
+      label?: string | null,
+      to?: string | null | null,
+      actions?: {
+        id?: string | null,
+        kind?: string | null,
+        content?: {
+          responseType?: string | null,
+          messageID?: string | null | null,
+          waitForUserResponse?: boolean | null
+        } | {
+          responseType?: string | null,
+          promptID?: string | null | null,
+          waitForUserResponse?: boolean | null
+        } | {
+          responseType?: string | null,
+          messageID?: string | null | null,
+          responseEnabled?: boolean | null
+        } | {
+          responseType?: string | null,
+          promptID?: string | null | null,
+          responseEnabled?: boolean | null
+        } | {
+          assignments?: (
+            {
+              id?: string | null,
+              type?: string | null,
+              variableID?: string | null | null,
+              label?: string | null | null,
+              value?: string | null | null
+            } | {
+              id?: string | null,
+              type?: string | null,
+              variableID?: string | null | null,
+              label?: string | null | null,
+              promptID?: string | null | null
+            }
+          )[] | null,
+          parallelExecution?: boolean | null,
+          transcriptProperties?: {
+            id?: string | null,
+            operationType?: string | null,
+            propertyID?: string | null | null,
+            label?: string | null | null,
+            value?: string | null | null
+          }[] | null
+        } | {
+          targetWorkflowID?: string | null | null,
+          targetWorkflowName?: string | null | null,
+          variableMap?: {
+            inputs?: (string | null)[][] | null,
+            outputs?: (string | null)[][] | null
+          } | null | null
+        } | {
+          variableID?: string | null | null,
+          noReply?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null,
+            inactivityTime?: number | null | null
+          } | null | null,
+          listenForOtherTriggers?: boolean | null
+        } | {
+          items?: {
+            id?: string | null,
+            label?: string | null | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              id?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null | null
+              } | null,
+              operation?: string | null,
+              rhs?: string | null
+            }[] | null
+          }[] | null,
+          elsePath?: boolean | null,
+          elseReprompt?: {
+            repromptID?: string | null | null
+          } | null | null
+        } | {
+          items?: {
+            id?: string | null,
+            label?: string | null,
+            url?: string | null | null,
+            openInNewTab?: boolean | null
+          }[] | null,
+          noMatch?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null
+          } | null | null,
+          noReply?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null,
+            inactivityTime?: number | null | null
+          } | null | null,
+          listenForOtherTriggers?: boolean | null
+        } | {
+          title?: string | null | null,
+          description?: string | null | null,
+          imageUrl?: string | null | null,
+          buttons?: {
+            id?: string | null,
+            label?: string | null,
+            url?: string | null | null,
+            openInNewTab?: boolean | null
+          }[] | null,
+          noMatch?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null
+          } | null | null,
+          noReply?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null,
+            inactivityTime?: number | null | null
+          } | null | null
+        } | {
+          layout?: string | null,
+          cards?: {
+            id?: string | null,
+            title?: string | null | null,
+            description?: string | null | null,
+            imageUrl?: string | null | null,
+            buttons?: {
+              id?: string | null,
+              label?: string | null,
+              url?: string | null | null,
+              openInNewTab?: boolean | null
+            }[] | null
+          }[] | null,
+          noMatch?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null
+          } | null | null,
+          noReply?: {
+            enabled?: boolean | null,
+            repromptID?: string | null | null,
+            inactivityTime?: number | null | null
+          } | null | null
+        } | {
+          code?: string | null | null,
+          paths?: {
+            id?: string | null,
+            label?: string | null
+          }[] | null,
+          fallback?: boolean | null
+        } | {
+          apiToolID?: string | null,
+          apiToolName?: string | null | null,
+          description?: string | null | null,
+          inputs?: {
+            id?: string | null,
+            description?: string | null | null,
+            defaultValue?: string | null | null,
+            apiToolInputVariableID?: string | null,
+            captureType?: string | null,
+            required?: boolean | null
+          }[] | null,
+          captureResponse?: {
+            id?: string | null,
+            path?: string | null,
+            variableOrEntityID?: string | null | null,
+            captureType?: string | null
+          }[] | null,
+          failPath?: boolean | null,
+          asyncExecution?: boolean | null
+        } | {
+          functionID?: string | null,
+          functionName?: string | null | null,
+          paths?: {
+            id?: string | null,
+            label?: string | null
+          }[] | null,
+          description?: string | null | null,
+          inputs?: {
+            id?: string | null,
+            description?: string | null | null,
+            defaultValue?: string | null | null,
+            functionInputVariableID?: string | null,
+            captureType?: string | null,
+            required?: boolean | null
+          }[] | null,
+          captureResponse?: {
+            id?: string | null,
+            variableOrEntityID?: string | null | null,
+            functionOutputVariableID?: string | null,
+            captureType?: string | null
+          }[] | null,
+          failPath?: boolean | null,
+          asyncExecution?: boolean | null
+        } | {
+          integrationToolID?: string | null,
+          integrationToolName?: string | null | null,
+          description?: string | null | null,
+          inputs?: {
+            id?: string | null,
+            description?: string | null | null,
+            defaultValue?: string | null | null,
+            integrationToolVariableName?: string | null,
+            captureType?: string | null,
+            required?: boolean | null
+          }[] | null,
+          captureResponse?: {
+            id?: string | null,
+            path?: string | null,
+            variableOrEntityID?: string | null | null,
+            captureType?: string | null
+          }[] | null
+        } | {
+          mcpToolID?: string | null,
+          mcpToolName?: string | null | null,
+          description?: string | null | null,
+          inputs?: {
+            id?: string | null,
+            description?: string | null | null,
+            defaultValue?: string | null | null,
+            mcpIntegrationVariableName?: string | null,
+            captureType?: string | null,
+            required?: boolean | null
+          }[] | null,
+          captureResponse?: {
+            id?: string | null,
+            path?: string | null,
+            variableOrEntityID?: string | null | null,
+            captureType?: string | null
+          }[] | null
+        } | {
+          agentID?: string | null | null,
+          agentName?: string | null | null,
+          paths?: {
+            id?: string | null,
+            label?: string | null
+          }[] | null,
+          exitEveryConversationalTurn?: boolean | null,
+          listenForOtherTriggers?: boolean | null,
+          useAsRoutingAgent?: boolean | null
+        } | {
+          agentID?: string | null | null,
+          agentName?: string | null | null,
+          paths?: {
+            id?: string | null,
+            label?: string | null
+          }[] | null,
+          exitEveryConversationalTurn?: boolean | null,
+          listenForOtherTriggers?: boolean | null,
+          waitForUserResponse?: boolean | null,
+          includeGlobalPrompt?: boolean | null
+        } | {
+          rootAgent?: {
+            agentID?: string | null,
+            description?: string | null | null,
+            condition?: {
+              type?: string | null,
+              matchAll?: boolean | null,
+              assertions?: {
+                key?: string | null,
+                lhs?: {
+                  variableID?: string | null | null,
+                  path?: string | null
+                } | null,
+                rhs?: string | null,
+                operation?: string | null
+              }[] | null
+            } | null | null,
+            requiredVariables?: {
+              id?: string | null,
+              description?: string | null | null,
+              variableOrEntityID?: string | null | null
+            }[] | null
+          } | null | null,
+          subAgents?: {
+            agentID?: string | null,
+            description?: string | null | null,
+            condition?: {
+              type?: string | null,
+              matchAll?: boolean | null,
+              assertions?: {
+                key?: string | null,
+                lhs?: {
+                  variableID?: string | null | null,
+                  path?: string | null
+                } | null,
+                rhs?: string | null,
+                operation?: string | null
+              }[] | null
+            } | null | null,
+            requiredVariables?: {
+              id?: string | null,
+              description?: string | null | null,
+              variableOrEntityID?: string | null | null
+            }[] | null
+          }[] | null,
+          subFlows?: {
+            flowID?: string | null,
+            description?: string | null | null,
+            condition?: {
+              type?: string | null,
+              matchAll?: boolean | null,
+              assertions?: {
+                key?: string | null,
+                lhs?: {
+                  variableID?: string | null | null,
+                  path?: string | null
+                } | null,
+                rhs?: string | null,
+                operation?: string | null
+              }[] | null
+            } | null | null,
+            requiredVariables?: {
+              id?: string | null,
+              description?: string | null | null,
+              variableOrEntityID?: string | null | null
+            }[] | null
+          }[] | null,
+          exitPaths?: {
+            id?: string | null,
+            name?: string | null,
+            description?: string | null | null,
+            requiredVariables?: {
+              id?: string | null,
+              description?: string | null | null,
+              variableOrEntityID?: string | null | null
+            }[] | null,
+            messages?: {
+              generative?: {
+                execution?: {
+                  enabled?: boolean | null,
+                  examples?: string[] | null
+                } | null,
+                failure?: {
+                  enabled?: boolean | null,
+                  examples?: string[] | null
+                } | null,
+                delay?: {
+                  enabled?: boolean | null,
+                  examples?: string[] | null
+                } | null,
+                completion?: {
+                  enabled?: boolean | null,
+                  examples?: string[] | null
+                } | null
+              } | null,
+              delayMessageID?: string | null | null,
+              failureMessageID?: string | null | null,
+              executionMessageID?: string | null | null,
+              completionMessageID?: string | null | null
+            } | null | null,
+            delayMessageSeconds?: number | null | null
+          }[] | null,
+          listenForOtherTriggers?: boolean | null,
+          waitForUserResponse?: boolean | null
+        } | {
+          config?: {
+            provider?: string | null,
+            menuID?: string | null,
+            userID?: string | null,
+            userEmail?: string | null,
+            userLanguage?: string | null,
+            metadata?: string | null | null
+          } | {
+            provider?: string | null,
+            integrationId?: string | null,
+            userEmail?: string | null,
+            customerName?: string | null,
+            customerAccountId?: string | null,
+            queueName?: string | null,
+            queueId?: string | null,
+            inactivityTimeout?: string | null | null,
+            metadata?: string | null | null
+          } | {
+            provider?: string | null,
+            endUserId?: string | null,
+            userEmail?: string | null,
+            customerName?: string | null,
+            userLanguage?: string | null,
+            assignedTeamId?: string | null,
+            brand?: string | null,
+            title?: string | null,
+            metadata?: string | null | null
+          } | {
+            provider?: string | null,
+            endUserId?: string | null,
+            userEmail?: string | null,
+            customerName?: string | null,
+            userLanguage?: string | null,
+            queueId?: string | null,
+            metadata?: string | null | null
+          } | {
+            provider?: string | null,
+            endUserId?: string | null,
+            userEmail?: string | null,
+            customerName?: string | null,
+            userLanguage?: string | null,
+            groupId?: string | null,
+            brandId?: string | null,
+            priority?: string | null,
+            metadata?: string | null | null
+          } | {
+            provider?: string | null,
+            endUserId?: string | null,
+            userEmail?: string | null,
+            userPhone?: string | null,
+            customerName?: string | null,
+            userLanguage?: string | null,
+            queueId?: string | null,
+            metadata?: string | null | null
+          } | null | null,
+          handoffContext?: {
+            type?: string | null,
+            variableID?: string | null | null
+          } | null,
+          returnPath?: boolean | null,
+          failPath?: boolean | null
+        } | {
+          targetWorkflowID?: string | null | null,
+          targetWorkflowName?: string | null | null,
+          targetBlockID?: string | null | null
+        } | {
+          addressType?: string | null,
+          address?: string | null,
+          extension?: string | null | null,
+          callerIDPassthrough?: boolean | null
+        } | {
+          readOnly?: boolean | null,
+          storedType?: string | null,
+          reason?: string | null
+        } | null,
+        warnings?: {
+          code?: string | null,
+          detail?: string | null
+        }[] | null
+      }[] | null,
+      overridden?: boolean | null,
+      effectiveTo?: string | null
+    }[] | null,
+    reconciledPorts?: {
+      added?: string[] | null,
+      removed?: string[] | null
+    } | null,
+    warnings?: {
+      code?: string | null,
+      detail?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="orphanSteps full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  exitClass?: string | null,
+  content?: {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    assignments?: (
+      {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      } | {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        promptID?: string | null | null
+      }
+    )[] | null,
+    parallelExecution?: boolean | null,
+    transcriptProperties?: {
+      id?: string | null,
+      operationType?: string | null,
+      propertyID?: string | null | null,
+      label?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    variableMap?: {
+      inputs?: (string | null)[][] | null,
+      outputs?: (string | null)[][] | null
+    } | null | null
+  } | {
+    variableID?: string | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        id?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null | null
+        } | null,
+        operation?: string | null,
+        rhs?: string | null
+      }[] | null
+    }[] | null,
+    elsePath?: boolean | null,
+    elseReprompt?: {
+      repromptID?: string | null | null
+    } | null | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    title?: string | null | null,
+    description?: string | null | null,
+    imageUrl?: string | null | null,
+    buttons?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    layout?: string | null,
+    cards?: {
+      id?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    code?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    fallback?: boolean | null
+  } | {
+    apiToolID?: string | null,
+    apiToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      apiToolInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    functionID?: string | null,
+    functionName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      functionInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      variableOrEntityID?: string | null | null,
+      functionOutputVariableID?: string | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    integrationToolID?: string | null,
+    integrationToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      integrationToolVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    mcpToolID?: string | null,
+    mcpToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      mcpIntegrationVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    useAsRoutingAgent?: boolean | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null,
+    includeGlobalPrompt?: boolean | null
+  } | {
+    rootAgent?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    } | null | null,
+    subAgents?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    subFlows?: {
+      flowID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    exitPaths?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null,
+      messages?: {
+        generative?: {
+          execution?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          failure?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          delay?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          completion?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null
+        } | null,
+        delayMessageID?: string | null | null,
+        failureMessageID?: string | null | null,
+        executionMessageID?: string | null | null,
+        completionMessageID?: string | null | null
+      } | null | null,
+      delayMessageSeconds?: number | null | null
+    }[] | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    config?: {
+      provider?: string | null,
+      menuID?: string | null,
+      userID?: string | null,
+      userEmail?: string | null,
+      userLanguage?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      integrationId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      customerAccountId?: string | null,
+      queueName?: string | null,
+      queueId?: string | null,
+      inactivityTimeout?: string | null | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      assignedTeamId?: string | null,
+      brand?: string | null,
+      title?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      groupId?: string | null,
+      brandId?: string | null,
+      priority?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      userPhone?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | null | null,
+    handoffContext?: {
+      type?: string | null,
+      variableID?: string | null | null
+    } | null,
+    returnPath?: boolean | null,
+    failPath?: boolean | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    targetBlockID?: string | null | null
+  } | {
+    addressType?: string | null,
+    address?: string | null,
+    extension?: string | null | null,
+    callerIDPassthrough?: boolean | null
+  } | {
+    readOnly?: boolean | null,
+    storedType?: string | null,
+    reason?: string | null
+  } | null,
+  fallsThroughTo?: string | null | null,
+  suppressedPorts?: string[] | null,
+  links?: {
+    port?: string | null,
+    label?: string | null,
+    to?: string | null | null,
+    actions?: {
+      id?: string | null,
+      kind?: string | null,
+      content?: {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        assignments?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            value?: string | null | null
+          } | {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            promptID?: string | null | null
+          }
+        )[] | null,
+        parallelExecution?: boolean | null,
+        transcriptProperties?: {
+          id?: string | null,
+          operationType?: string | null,
+          propertyID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        }[] | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        variableMap?: {
+          inputs?: (string | null)[][] | null,
+          outputs?: (string | null)[][] | null
+        } | null | null
+      } | {
+        variableID?: string | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            id?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null | null
+            } | null,
+            operation?: string | null,
+            rhs?: string | null
+          }[] | null
+        }[] | null,
+        elsePath?: boolean | null,
+        elseReprompt?: {
+          repromptID?: string | null | null
+        } | null | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        layout?: string | null,
+        cards?: {
+          id?: string | null,
+          title?: string | null | null,
+          description?: string | null | null,
+          imageUrl?: string | null | null,
+          buttons?: {
+            id?: string | null,
+            label?: string | null,
+            url?: string | null | null,
+            openInNewTab?: boolean | null
+          }[] | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        code?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        fallback?: boolean | null
+      } | {
+        apiToolID?: string | null,
+        apiToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          apiToolInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        functionID?: string | null,
+        functionName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          functionInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          variableOrEntityID?: string | null | null,
+          functionOutputVariableID?: string | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        integrationToolID?: string | null,
+        integrationToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          integrationToolVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        mcpToolID?: string | null,
+        mcpToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          mcpIntegrationVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        useAsRoutingAgent?: boolean | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null,
+        includeGlobalPrompt?: boolean | null
+      } | {
+        rootAgent?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        } | null | null,
+        subAgents?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        subFlows?: {
+          flowID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        exitPaths?: {
+          id?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null,
+          messages?: {
+            generative?: {
+              execution?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              failure?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              delay?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              completion?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null
+            } | null,
+            delayMessageID?: string | null | null,
+            failureMessageID?: string | null | null,
+            executionMessageID?: string | null | null,
+            completionMessageID?: string | null | null
+          } | null | null,
+          delayMessageSeconds?: number | null | null
+        }[] | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        config?: {
+          provider?: string | null,
+          menuID?: string | null,
+          userID?: string | null,
+          userEmail?: string | null,
+          userLanguage?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          integrationId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          customerAccountId?: string | null,
+          queueName?: string | null,
+          queueId?: string | null,
+          inactivityTimeout?: string | null | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          assignedTeamId?: string | null,
+          brand?: string | null,
+          title?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          groupId?: string | null,
+          brandId?: string | null,
+          priority?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          userPhone?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | null | null,
+        handoffContext?: {
+          type?: string | null,
+          variableID?: string | null | null
+        } | null,
+        returnPath?: boolean | null,
+        failPath?: boolean | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        targetBlockID?: string | null | null
+      } | {
+        addressType?: string | null,
+        address?: string | null,
+        extension?: string | null | null,
+        callerIDPassthrough?: boolean | null
+      } | {
+        readOnly?: boolean | null,
+        storedType?: string | null,
+        reason?: string | null
+      } | null,
+      warnings?: {
+        code?: string | null,
+        detail?: string | null
+      }[] | null
+    }[] | null,
+    overridden?: boolean | null,
+    effectiveTo?: string | null
+  }[] | null,
+  reconciledPorts?: {
+    added?: string[] | null,
+    removed?: string[] | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    detail?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="truncated full type">
+
+```text
+{
+  blocks?: number | null,
+  returned?: number | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRaw
+
+`workflows.getRaw`
+
+Returns the workflow's canvas nodes as they are stored, with real coordinates, as a map keyed by node ID. Pass blockIDs to narrow the read to some blocks; it is larger than the standard workflow read, so use it only when that read cannot answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.workflows.getRaw({ workflowID: '6745c1a9e3b0f2a1d4c8e902', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to read. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `blockIDs` | `string[]` | No | Read only these blocks, or the Start step ID, with their steps and the actions on their exits, as an array: ["blk_1", "blk_2"]. Leave it out to read every node. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow` | `object \| null` | No | — |
+| `nodes` | `Record<string, Record<string, any>> \| null` | No | The stored nodes by ID: blocks, steps, the Start and action lists. A block lists its step IDs in data.steps, and ports keep their targets in data.portsV2. Text the canvas stores as rich text reads as a string, with &#123;name&#125; for a variable, entity or secret and `name` for a tool, playbook or workflow. Every other field is exactly as stored, and its shape can change without notice. |
+| `missingBlockIDs` | `string[] \| null` | No | IDs in blockIDs that name no block or Start in this workflow. |
+
+<AccordionGroup>
+<Accordion title="workflow full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  diagramID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStep
+
+`workflows.getStep`
+
+Reads a single step without fetching the whole workflow. An action ID from an exit's actions reads the same way.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.workflows.getStep({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	stepID: '6745c1a9e3b0f2a1d4c8e905',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to operate on. |
+| `stepID` | `string` | Yes | The ID of the step to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string \| null` | No | — |
+| `blockID` | `string \| null \| null` | No | The block the step is in, or null for a port action or a step no block lists. |
+| `step` | `object \| null` | No | — |
+| `portAction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="step full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  exitClass?: string | null,
+  content?: {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    assignments?: (
+      {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      } | {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        promptID?: string | null | null
+      }
+    )[] | null,
+    parallelExecution?: boolean | null,
+    transcriptProperties?: {
+      id?: string | null,
+      operationType?: string | null,
+      propertyID?: string | null | null,
+      label?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    variableMap?: {
+      inputs?: (string | null)[][] | null,
+      outputs?: (string | null)[][] | null
+    } | null | null
+  } | {
+    variableID?: string | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        id?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null | null
+        } | null,
+        operation?: string | null,
+        rhs?: string | null
+      }[] | null
+    }[] | null,
+    elsePath?: boolean | null,
+    elseReprompt?: {
+      repromptID?: string | null | null
+    } | null | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    title?: string | null | null,
+    description?: string | null | null,
+    imageUrl?: string | null | null,
+    buttons?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    layout?: string | null,
+    cards?: {
+      id?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    code?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    fallback?: boolean | null
+  } | {
+    apiToolID?: string | null,
+    apiToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      apiToolInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    functionID?: string | null,
+    functionName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      functionInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      variableOrEntityID?: string | null | null,
+      functionOutputVariableID?: string | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    integrationToolID?: string | null,
+    integrationToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      integrationToolVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    mcpToolID?: string | null,
+    mcpToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      mcpIntegrationVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    useAsRoutingAgent?: boolean | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null,
+    includeGlobalPrompt?: boolean | null
+  } | {
+    rootAgent?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    } | null | null,
+    subAgents?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    subFlows?: {
+      flowID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    exitPaths?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null,
+      messages?: {
+        generative?: {
+          execution?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          failure?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          delay?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          completion?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null
+        } | null,
+        delayMessageID?: string | null | null,
+        failureMessageID?: string | null | null,
+        executionMessageID?: string | null | null,
+        completionMessageID?: string | null | null
+      } | null | null,
+      delayMessageSeconds?: number | null | null
+    }[] | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    config?: {
+      provider?: string | null,
+      menuID?: string | null,
+      userID?: string | null,
+      userEmail?: string | null,
+      userLanguage?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      integrationId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      customerAccountId?: string | null,
+      queueName?: string | null,
+      queueId?: string | null,
+      inactivityTimeout?: string | null | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      assignedTeamId?: string | null,
+      brand?: string | null,
+      title?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      groupId?: string | null,
+      brandId?: string | null,
+      priority?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      userPhone?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | null | null,
+    handoffContext?: {
+      type?: string | null,
+      variableID?: string | null | null
+    } | null,
+    returnPath?: boolean | null,
+    failPath?: boolean | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    targetBlockID?: string | null | null
+  } | {
+    addressType?: string | null,
+    address?: string | null,
+    extension?: string | null | null,
+    callerIDPassthrough?: boolean | null
+  } | {
+    readOnly?: boolean | null,
+    storedType?: string | null,
+    reason?: string | null
+  } | null,
+  fallsThroughTo?: string | null | null,
+  suppressedPorts?: string[] | null,
+  links?: {
+    port?: string | null,
+    label?: string | null,
+    to?: string | null | null,
+    actions?: {
+      id?: string | null,
+      kind?: string | null,
+      content?: {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        assignments?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            value?: string | null | null
+          } | {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            promptID?: string | null | null
+          }
+        )[] | null,
+        parallelExecution?: boolean | null,
+        transcriptProperties?: {
+          id?: string | null,
+          operationType?: string | null,
+          propertyID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        }[] | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        variableMap?: {
+          inputs?: (string | null)[][] | null,
+          outputs?: (string | null)[][] | null
+        } | null | null
+      } | {
+        variableID?: string | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            id?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null | null
+            } | null,
+            operation?: string | null,
+            rhs?: string | null
+          }[] | null
+        }[] | null,
+        elsePath?: boolean | null,
+        elseReprompt?: {
+          repromptID?: string | null | null
+        } | null | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        layout?: string | null,
+        cards?: {
+          id?: string | null,
+          title?: string | null | null,
+          description?: string | null | null,
+          imageUrl?: string | null | null,
+          buttons?: {
+            id?: string | null,
+            label?: string | null,
+            url?: string | null | null,
+            openInNewTab?: boolean | null
+          }[] | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        code?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        fallback?: boolean | null
+      } | {
+        apiToolID?: string | null,
+        apiToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          apiToolInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        functionID?: string | null,
+        functionName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          functionInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          variableOrEntityID?: string | null | null,
+          functionOutputVariableID?: string | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        integrationToolID?: string | null,
+        integrationToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          integrationToolVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        mcpToolID?: string | null,
+        mcpToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          mcpIntegrationVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        useAsRoutingAgent?: boolean | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null,
+        includeGlobalPrompt?: boolean | null
+      } | {
+        rootAgent?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        } | null | null,
+        subAgents?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        subFlows?: {
+          flowID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        exitPaths?: {
+          id?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null,
+          messages?: {
+            generative?: {
+              execution?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              failure?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              delay?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              completion?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null
+            } | null,
+            delayMessageID?: string | null | null,
+            failureMessageID?: string | null | null,
+            executionMessageID?: string | null | null,
+            completionMessageID?: string | null | null
+          } | null | null,
+          delayMessageSeconds?: number | null | null
+        }[] | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        config?: {
+          provider?: string | null,
+          menuID?: string | null,
+          userID?: string | null,
+          userEmail?: string | null,
+          userLanguage?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          integrationId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          customerAccountId?: string | null,
+          queueName?: string | null,
+          queueId?: string | null,
+          inactivityTimeout?: string | null | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          assignedTeamId?: string | null,
+          brand?: string | null,
+          title?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          groupId?: string | null,
+          brandId?: string | null,
+          priority?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          userPhone?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | null | null,
+        handoffContext?: {
+          type?: string | null,
+          variableID?: string | null | null
+        } | null,
+        returnPath?: boolean | null,
+        failPath?: boolean | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        targetBlockID?: string | null | null
+      } | {
+        addressType?: string | null,
+        address?: string | null,
+        extension?: string | null | null,
+        callerIDPassthrough?: boolean | null
+      } | {
+        readOnly?: boolean | null,
+        storedType?: string | null,
+        reason?: string | null
+      } | null,
+      warnings?: {
+        code?: string | null,
+        detail?: string | null
+      }[] | null
+    }[] | null,
+    overridden?: boolean | null,
+    effectiveTo?: string | null
+  }[] | null,
+  reconciledPorts?: {
+    added?: string[] | null,
+    removed?: string[] | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    detail?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portAction full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  index?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertStep
+
+`workflows.insertStep`
+
+Adds a step to a block, either after a step you name or at the start of the block. Send `expectedSteps` as your last read returned them; if the block changed since then, the call returns 409 and writes nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.workflows.insertStep({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	blockID: '6745c1a9e3b0f2a1d4c8e910',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	step: {
+		kind: 'message',
+		content: { responseType: 'message', messageID: '6745c1a9e3b0f2a1d4c8e907' },
+	},
+	expectedSteps: ['m1', 'e1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to operate on. |
+| `blockID` | `string` | Yes | The ID of the block to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `afterStepID` | `string` | No | Insert right after this step of the block. Send this or atStart. |
+| `atStart` | `true` | No | Insert as the first step of the block. Send this or afterStepID. |
+| `step` | `object` | Yes | — |
+| `expectedSteps` | `string[]` | Yes | The block's step IDs exactly as your last read returned them. If the block changed, nothing is written. |
+| `acknowledgeRewire` | `boolean` | No | Required when the insert makes the last step stop being last and that step has exits that would stop running: a Tool or Code fail or path link is cleared, and actions on such an exit are deleted. Also required when you append a step that has no next port, such as End or Go to block: the old last step's next link cannot move to it, so it is cleared. |
+
+<AccordionGroup>
+<Accordion title="step full type">
+
+```text
+{
+  kind: message,
+  key?: string,
+  content: {
+    responseType: message,
+    messageID: string | null,
+    waitForUserResponse?: boolean
+  } | {
+    responseType: prompt,
+    promptID: string | null,
+    waitForUserResponse?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: end,
+  key?: string,
+  content?: {
+    responseType?: message | prompt,
+    messageID?: string | null,
+    promptID?: string | null,
+    responseEnabled?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: set,
+  key?: string,
+  content: {
+    assignments: (
+      {
+        id?: string,
+        type: value,
+        variableID: string | null,
+        label?: string | null,
+        value: string | null
+      } | {
+        id?: string,
+        type: prompt,
+        variableID: string | null,
+        label?: string | null,
+        promptID: string | null
+      }
+    )[],
+    parallelExecution?: boolean,
+    transcriptProperties?: {
+      id?: string,
+      operationType: append | replace,
+      propertyID: string | null,
+      label?: string | null,
+      value: string | null
+    }[]
+  },
+  links?: Record<string, string>
+} | {
+  kind: workflow,
+  key?: string,
+  content: {
+    targetWorkflowID: string | null,
+    variableMap?: {
+      inputs: (string | null | string | null)[][],
+      outputs: (string | null | string | null)[][]
+    } | null
+  },
+  links?: Record<string, string>
+} | {
+  kind: listen,
+  key?: string,
+  content: {
+    variableID: string | null,
+    noReply?: {
+      enabled: boolean,
+      repromptID: string | null,
+      inactivityTime: number | null
+    } | null,
+    listenForOtherTriggers?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: condition,
+  key?: string,
+  content: {
+    items: {
+      key?: string,
+      label?: string | null,
+      matchAll?: boolean,
+      assertions: {
+        id?: string,
+        lhs: {
+          variableID: string | null,
+          path?: string | null
+        },
+        operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty,
+        rhs: string
+      }[],
+      to?: string
+    }[],
+    elsePath?: boolean,
+    elseReprompt?: {
+      repromptID: string | null
+    } | null
+  },
+  links?: Record<string, string>
+} | {
+  kind: buttons,
+  key?: string,
+  content: {
+    items: {
+      key?: string,
+      label: string,
+      url?: string | null,
+      to?: string
+    }[],
+    noMatch?: {
+      enabled: boolean,
+      repromptID: string | null
+    } | null,
+    noReply?: {
+      enabled: boolean,
+      repromptID: string | null,
+      inactivityTime: number | null
+    } | null,
+    listenForOtherTriggers?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: card,
+  key?: string,
+  content: {
+    title?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    buttons?: {
+      key?: string,
+      label: string,
+      url?: string | null,
+      to?: string
+    }[],
+    noMatch?: {
+      enabled: boolean,
+      repromptID: string | null
+    } | null,
+    noReply?: {
+      enabled: boolean,
+      repromptID: string | null,
+      inactivityTime: number | null
+    } | null
+  },
+  links?: Record<string, string>
+} | {
+  kind: carousel,
+  key?: string,
+  content: {
+    layout?: List | Carousel,
+    cards: {
+      title?: string | null,
+      description?: string | null,
+      imageUrl?: string | null,
+      buttons?: {
+        key?: string,
+        label: string,
+        url?: string | null,
+        to?: string
+      }[]
+    }[],
+    noMatch?: {
+      enabled: boolean,
+      repromptID: string | null
+    } | null,
+    noReply?: {
+      enabled: boolean,
+      repromptID: string | null,
+      inactivityTime: number | null
+    } | null
+  },
+  links?: Record<string, string>
+} | {
+  kind: code,
+  key?: string,
+  content: {
+    code: string | null,
+    paths?: {
+      key?: string,
+      label: string,
+      to?: string
+    }[],
+    fallback?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: api,
+  key?: string,
+  content: {
+    apiToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      apiToolInputVariableID: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[],
+    failPath?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: function,
+  key?: string,
+  content: {
+    functionID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      functionInputVariableID: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      variableOrEntityID: string | null,
+      functionOutputVariableID: string,
+      captureType?: variable | property,
+      id?: string
+    }[],
+    failPath?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: integration,
+  key?: string,
+  content: {
+    integrationToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      integrationToolVariableName: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[]
+  },
+  links?: Record<string, string>
+} | {
+  kind: mcp,
+  key?: string,
+  content: {
+    mcpToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      mcpIntegrationVariableName: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[]
+  },
+  links?: Record<string, string>
+} | {
+  kind: playbook,
+  key?: string,
+  content: {
+    agentID: string,
+    exitEveryConversationalTurn?: boolean,
+    listenForOtherTriggers?: boolean,
+    includeGlobalPrompt?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: operator,
+  key?: string,
+  content: {
+    agentID: string,
+    listenForOtherTriggers?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: crew,
+  key?: string,
+  content: {
+    rootAgent: {
+      agentID: string,
+      description?: string | null,
+      condition?: {
+        type: value-variable,
+        matchAll: boolean,
+        assertions: {
+          key: string,
+          lhs: {
+            variableID: string | null,
+            path?: string
+          },
+          rhs: string,
+          operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+        }[]
+      } | null,
+      requiredVariables?: {
+        description?: string | null,
+        variableOrEntityID: string | null
+      }[]
+    } | null,
+    subAgents?: {
+      agentID: string,
+      description?: string | null,
+      condition?: {
+        type: value-variable,
+        matchAll: boolean,
+        assertions: {
+          key: string,
+          lhs: {
+            variableID: string | null,
+            path?: string
+          },
+          rhs: string,
+          operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+        }[]
+      } | null,
+      requiredVariables?: {
+        description?: string | null,
+        variableOrEntityID: string | null
+      }[]
+    }[],
+    subFlows?: {
+      flowID: string,
+      description?: string | null,
+      condition?: {
+        type: value-variable,
+        matchAll: boolean,
+        assertions: {
+          key: string,
+          lhs: {
+            variableID: string | null,
+            path?: string
+          },
+          rhs: string,
+          operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+        }[]
+      } | null,
+      requiredVariables?: {
+        description?: string | null,
+        variableOrEntityID: string | null
+      }[]
+    }[],
+    exitPaths?: {
+      key?: string,
+      name: string,
+      description?: string | null,
+      requiredVariables?: {
+        description?: string | null,
+        variableOrEntityID: string | null
+      }[],
+      messages?: {
+        execution?: {
+          type: generative,
+          examples: string[]
+        } | {
+          type: scripted,
+          messageID: string
+        } | null,
+        failure?: {
+          type: generative,
+          examples: string[]
+        } | {
+          type: scripted,
+          messageID: string
+        } | null,
+        delay?: {
+          type: generative,
+          examples: string[]
+        } | {
+          type: scripted,
+          messageID: string
+        } | null,
+        completion?: {
+          type: generative,
+          examples: string[]
+        } | {
+          type: scripted,
+          messageID: string
+        } | null
+      },
+      delayMessageSeconds?: number | null,
+      to?: string
+    }[],
+    listenForOtherTriggers?: boolean,
+    waitForUserResponse?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: handoff,
+  key?: string,
+  content: {
+    config?: {
+      provider: ujet,
+      metadata?: string | null,
+      menuID: string,
+      userID: string,
+      userEmail: string,
+      userLanguage: string
+    } | {
+      provider: genesys,
+      metadata?: string | null,
+      integrationId: string,
+      userEmail: string,
+      customerName: string,
+      customerAccountId: string,
+      queueName: string,
+      queueId: string,
+      inactivityTimeout?: string | null
+    } | {
+      provider: kustomer,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      assignedTeamId: string,
+      brand: string,
+      title: string
+    } | {
+      provider: dixa,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      queueId: string
+    } | {
+      provider: sunshine,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      groupId: string,
+      brandId: string,
+      priority: string
+    } | {
+      provider: custom,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      userPhone: string,
+      customerName: string,
+      userLanguage: string,
+      queueId: string
+    } | null,
+    handoffContext?: {
+      type: full | none | custom,
+      variableID?: string | null
+    },
+    returnPath?: boolean,
+    failPath?: boolean
+  },
+  links?: Record<string, string>
+} | {
+  kind: callForward,
+  key?: string,
+  content: {
+    addressType?: phone | sip,
+    address: string,
+    extension?: string | null,
+    callerIDPassthrough?: boolean
+  },
+  links?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | What was written. |
+| `blockID` | `string \| null \| null` | No | The block that holds the step, or null for a step that no block lists. |
+| `step` | `object \| null` | No | — |
+| `portAction` | `object \| null` | No | Set when the step is an action on an exit: the step and port that run it, and its position. |
+| `ids` | `Record<string, string> \| null` | No | Each key you sent on the step or its branches, mapped to the ID the server created. |
+| `clearedLinks` | `object[] \| null` | No | Links this write cleared because they would no longer run. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="step full type">
+
+```text
+{
+  id?: string | null,
+  kind?: string | null,
+  exitClass?: string | null,
+  content?: {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    responseType?: string | null,
+    messageID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    responseType?: string | null,
+    promptID?: string | null | null,
+    responseEnabled?: boolean | null
+  } | {
+    assignments?: (
+      {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      } | {
+        id?: string | null,
+        type?: string | null,
+        variableID?: string | null | null,
+        label?: string | null | null,
+        promptID?: string | null | null
+      }
+    )[] | null,
+    parallelExecution?: boolean | null,
+    transcriptProperties?: {
+      id?: string | null,
+      operationType?: string | null,
+      propertyID?: string | null | null,
+      label?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    variableMap?: {
+      inputs?: (string | null)[][] | null,
+      outputs?: (string | null)[][] | null
+    } | null | null
+  } | {
+    variableID?: string | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        id?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null | null
+        } | null,
+        operation?: string | null,
+        rhs?: string | null
+      }[] | null
+    }[] | null,
+    elsePath?: boolean | null,
+    elseReprompt?: {
+      repromptID?: string | null | null
+    } | null | null
+  } | {
+    items?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null,
+    listenForOtherTriggers?: boolean | null
+  } | {
+    title?: string | null | null,
+    description?: string | null | null,
+    imageUrl?: string | null | null,
+    buttons?: {
+      id?: string | null,
+      label?: string | null,
+      url?: string | null | null,
+      openInNewTab?: boolean | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    layout?: string | null,
+    cards?: {
+      id?: string | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null
+    }[] | null,
+    noMatch?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null
+    } | null | null,
+    noReply?: {
+      enabled?: boolean | null,
+      repromptID?: string | null | null,
+      inactivityTime?: number | null | null
+    } | null | null
+  } | {
+    code?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    fallback?: boolean | null
+  } | {
+    apiToolID?: string | null,
+    apiToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      apiToolInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    functionID?: string | null,
+    functionName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      functionInputVariableID?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      variableOrEntityID?: string | null | null,
+      functionOutputVariableID?: string | null,
+      captureType?: string | null
+    }[] | null,
+    failPath?: boolean | null,
+    asyncExecution?: boolean | null
+  } | {
+    integrationToolID?: string | null,
+    integrationToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      integrationToolVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    mcpToolID?: string | null,
+    mcpToolName?: string | null | null,
+    description?: string | null | null,
+    inputs?: {
+      id?: string | null,
+      description?: string | null | null,
+      defaultValue?: string | null | null,
+      mcpIntegrationVariableName?: string | null,
+      captureType?: string | null,
+      required?: boolean | null
+    }[] | null,
+    captureResponse?: {
+      id?: string | null,
+      path?: string | null,
+      variableOrEntityID?: string | null | null,
+      captureType?: string | null
+    }[] | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    useAsRoutingAgent?: boolean | null
+  } | {
+    agentID?: string | null | null,
+    agentName?: string | null | null,
+    paths?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null,
+    exitEveryConversationalTurn?: boolean | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null,
+    includeGlobalPrompt?: boolean | null
+  } | {
+    rootAgent?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    } | null | null,
+    subAgents?: {
+      agentID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    subFlows?: {
+      flowID?: string | null,
+      description?: string | null | null,
+      condition?: {
+        type?: string | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          key?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null
+          } | null,
+          rhs?: string | null,
+          operation?: string | null
+        }[] | null
+      } | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null
+    }[] | null,
+    exitPaths?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      requiredVariables?: {
+        id?: string | null,
+        description?: string | null | null,
+        variableOrEntityID?: string | null | null
+      }[] | null,
+      messages?: {
+        generative?: {
+          execution?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          failure?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          delay?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null,
+          completion?: {
+            enabled?: boolean | null,
+            examples?: string[] | null
+          } | null
+        } | null,
+        delayMessageID?: string | null | null,
+        failureMessageID?: string | null | null,
+        executionMessageID?: string | null | null,
+        completionMessageID?: string | null | null
+      } | null | null,
+      delayMessageSeconds?: number | null | null
+    }[] | null,
+    listenForOtherTriggers?: boolean | null,
+    waitForUserResponse?: boolean | null
+  } | {
+    config?: {
+      provider?: string | null,
+      menuID?: string | null,
+      userID?: string | null,
+      userEmail?: string | null,
+      userLanguage?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      integrationId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      customerAccountId?: string | null,
+      queueName?: string | null,
+      queueId?: string | null,
+      inactivityTimeout?: string | null | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      assignedTeamId?: string | null,
+      brand?: string | null,
+      title?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      groupId?: string | null,
+      brandId?: string | null,
+      priority?: string | null,
+      metadata?: string | null | null
+    } | {
+      provider?: string | null,
+      endUserId?: string | null,
+      userEmail?: string | null,
+      userPhone?: string | null,
+      customerName?: string | null,
+      userLanguage?: string | null,
+      queueId?: string | null,
+      metadata?: string | null | null
+    } | null | null,
+    handoffContext?: {
+      type?: string | null,
+      variableID?: string | null | null
+    } | null,
+    returnPath?: boolean | null,
+    failPath?: boolean | null
+  } | {
+    targetWorkflowID?: string | null | null,
+    targetWorkflowName?: string | null | null,
+    targetBlockID?: string | null | null
+  } | {
+    addressType?: string | null,
+    address?: string | null,
+    extension?: string | null | null,
+    callerIDPassthrough?: boolean | null
+  } | {
+    readOnly?: boolean | null,
+    storedType?: string | null,
+    reason?: string | null
+  } | null,
+  fallsThroughTo?: string | null | null,
+  suppressedPorts?: string[] | null,
+  links?: {
+    port?: string | null,
+    label?: string | null,
+    to?: string | null | null,
+    actions?: {
+      id?: string | null,
+      kind?: string | null,
+      content?: {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        responseType?: string | null,
+        messageID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        responseType?: string | null,
+        promptID?: string | null | null,
+        responseEnabled?: boolean | null
+      } | {
+        assignments?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            value?: string | null | null
+          } | {
+            id?: string | null,
+            type?: string | null,
+            variableID?: string | null | null,
+            label?: string | null | null,
+            promptID?: string | null | null
+          }
+        )[] | null,
+        parallelExecution?: boolean | null,
+        transcriptProperties?: {
+          id?: string | null,
+          operationType?: string | null,
+          propertyID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        }[] | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        variableMap?: {
+          inputs?: (string | null)[][] | null,
+          outputs?: (string | null)[][] | null
+        } | null | null
+      } | {
+        variableID?: string | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            id?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null | null
+            } | null,
+            operation?: string | null,
+            rhs?: string | null
+          }[] | null
+        }[] | null,
+        elsePath?: boolean | null,
+        elseReprompt?: {
+          repromptID?: string | null | null
+        } | null | null
+      } | {
+        items?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null,
+        listenForOtherTriggers?: boolean | null
+      } | {
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        layout?: string | null,
+        cards?: {
+          id?: string | null,
+          title?: string | null | null,
+          description?: string | null | null,
+          imageUrl?: string | null | null,
+          buttons?: {
+            id?: string | null,
+            label?: string | null,
+            url?: string | null | null,
+            openInNewTab?: boolean | null
+          }[] | null
+        }[] | null,
+        noMatch?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null
+        } | null | null,
+        noReply?: {
+          enabled?: boolean | null,
+          repromptID?: string | null | null,
+          inactivityTime?: number | null | null
+        } | null | null
+      } | {
+        code?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        fallback?: boolean | null
+      } | {
+        apiToolID?: string | null,
+        apiToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          apiToolInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        functionID?: string | null,
+        functionName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          functionInputVariableID?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          variableOrEntityID?: string | null | null,
+          functionOutputVariableID?: string | null,
+          captureType?: string | null
+        }[] | null,
+        failPath?: boolean | null,
+        asyncExecution?: boolean | null
+      } | {
+        integrationToolID?: string | null,
+        integrationToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          integrationToolVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        mcpToolID?: string | null,
+        mcpToolName?: string | null | null,
+        description?: string | null | null,
+        inputs?: {
+          id?: string | null,
+          description?: string | null | null,
+          defaultValue?: string | null | null,
+          mcpIntegrationVariableName?: string | null,
+          captureType?: string | null,
+          required?: boolean | null
+        }[] | null,
+        captureResponse?: {
+          id?: string | null,
+          path?: string | null,
+          variableOrEntityID?: string | null | null,
+          captureType?: string | null
+        }[] | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        useAsRoutingAgent?: boolean | null
+      } | {
+        agentID?: string | null | null,
+        agentName?: string | null | null,
+        paths?: {
+          id?: string | null,
+          label?: string | null
+        }[] | null,
+        exitEveryConversationalTurn?: boolean | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null,
+        includeGlobalPrompt?: boolean | null
+      } | {
+        rootAgent?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        } | null | null,
+        subAgents?: {
+          agentID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        subFlows?: {
+          flowID?: string | null,
+          description?: string | null | null,
+          condition?: {
+            type?: string | null,
+            matchAll?: boolean | null,
+            assertions?: {
+              key?: string | null,
+              lhs?: {
+                variableID?: string | null | null,
+                path?: string | null
+              } | null,
+              rhs?: string | null,
+              operation?: string | null
+            }[] | null
+          } | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null
+        }[] | null,
+        exitPaths?: {
+          id?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          requiredVariables?: {
+            id?: string | null,
+            description?: string | null | null,
+            variableOrEntityID?: string | null | null
+          }[] | null,
+          messages?: {
+            generative?: {
+              execution?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              failure?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              delay?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null,
+              completion?: {
+                enabled?: boolean | null,
+                examples?: string[] | null
+              } | null
+            } | null,
+            delayMessageID?: string | null | null,
+            failureMessageID?: string | null | null,
+            executionMessageID?: string | null | null,
+            completionMessageID?: string | null | null
+          } | null | null,
+          delayMessageSeconds?: number | null | null
+        }[] | null,
+        listenForOtherTriggers?: boolean | null,
+        waitForUserResponse?: boolean | null
+      } | {
+        config?: {
+          provider?: string | null,
+          menuID?: string | null,
+          userID?: string | null,
+          userEmail?: string | null,
+          userLanguage?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          integrationId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          customerAccountId?: string | null,
+          queueName?: string | null,
+          queueId?: string | null,
+          inactivityTimeout?: string | null | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          assignedTeamId?: string | null,
+          brand?: string | null,
+          title?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          groupId?: string | null,
+          brandId?: string | null,
+          priority?: string | null,
+          metadata?: string | null | null
+        } | {
+          provider?: string | null,
+          endUserId?: string | null,
+          userEmail?: string | null,
+          userPhone?: string | null,
+          customerName?: string | null,
+          userLanguage?: string | null,
+          queueId?: string | null,
+          metadata?: string | null | null
+        } | null | null,
+        handoffContext?: {
+          type?: string | null,
+          variableID?: string | null | null
+        } | null,
+        returnPath?: boolean | null,
+        failPath?: boolean | null
+      } | {
+        targetWorkflowID?: string | null | null,
+        targetWorkflowName?: string | null | null,
+        targetBlockID?: string | null | null
+      } | {
+        addressType?: string | null,
+        address?: string | null,
+        extension?: string | null | null,
+        callerIDPassthrough?: boolean | null
+      } | {
+        readOnly?: boolean | null,
+        storedType?: string | null,
+        reason?: string | null
+      } | null,
+      warnings?: {
+        code?: string | null,
+        detail?: string | null
+      }[] | null
+    }[] | null,
+    overridden?: boolean | null,
+    effectiveTo?: string | null
+  }[] | null,
+  reconciledPorts?: {
+    added?: string[] | null,
+    removed?: string[] | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    detail?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="portAction full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  index?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clearedLinks full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  to?: string | null | null,
+  actions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## link
+
+`workflows.link`
+
+Wires an exit of a step to a block, replacing whatever the port led to before. If other edits keep changing the workflow while the call saves, it returns 409 and writes nothing; read the workflow again and resend.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.workflows.link({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	stepID: '6745c1a9e3b0f2a1d4c8e905',
+	portKey: 'next',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	toBlockID: '6745c1a9e3b0f2a1d4c8e920',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to operate on. |
+| `stepID` | `string` | Yes | The ID of the step to operate on. |
+| `portKey` | `string` | Yes | The port to operate on: next, fail, else, no-reply, or the ID of a branch. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `toBlockID` | `string` | Yes | The block the port will lead to. Links point at blocks, never at a step inside one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `replacedLink` | `object \| null` | No | Present when the port already led to another block: the link this call replaced. |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  to?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replacedLink full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## linkMany
+
+`workflows.linkMany`
+
+Points up to 50 ports at blocks in one write. Every link is checked before anything is saved, and they save together; a port that led elsewhere now leads to the new block and keeps its actions.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.workflows.linkMany({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	links: [{ stepID: '6745c1a9e3b0f2a1d4c8e905', port: 'next', toBlockID: '6745c1a9e3b0f2a1d4c8e920' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow that holds the ports. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `links` | `object[]` | Yes | 1 to 50 ports to link, each once. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  stepID: string,
+  port: string,
+  toBlockID: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | What was written. |
+| `linked` | `object[] \| null` | No | Every port in the order you sent them, with the block it led to before. |
+
+<AccordionGroup>
+<Accordion title="linked full type">
+
+```text
+{
+  stepID?: string | null,
+  port?: string | null,
+  to?: string | null,
+  replaced?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workflows.list`
+
+Returns a page of the environment's workflows with the IDs the other workflow operations take. A workflow is a graph of blocks and steps the agent can run; send `nextCursor` as `cursor` for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.workflows.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `folderID` | `string` | No | Only the workflows in this folder. |
+| `cursor` | `string` | No | The nextCursor of the previous page. Leave it out for the first page. Pages are counted on the workflows as they are at each call, so an edit between pages can repeat or skip a workflow. |
+| `limit` | `number` | No | The most workflows to return. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[] \| null` | No | Oldest first. |
+| `nextCursor` | `string \| null` | No | Present when more workflows follow. Send it as cursor. |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  folderID?: string | null | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderActions
+
+`workflows.reorderActions`
+
+Sets a new running order for the actions on an exit. Send every action ID of the exit; the path still continues to the same block afterward.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.workflows.reorderActions({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	stepID: '6745c1a9e3b0f2a1d4c8e905',
+	portKey: 'next',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	order: ['6745c1a9e3b0f2a1d4c8e91c', '6745c1a9e3b0f2a1d4c8e91d'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow to operate on. |
+| `stepID` | `string` | Yes | The ID of the step to operate on. |
+| `portKey` | `string` | Yes | The port to operate on: next, fail, else, no-reply, or the ID of a branch. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `order` | `string[]` | Yes | Every action ID of this exit, in the new order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | What was written. |
+| `stepID` | `string \| null` | No | — |
+| `port` | `string \| null` | No | — |
+| `actions` | `string[] \| null` | No | The action IDs in their new order. |
+| `to` | `string \| null \| null` | No | The block the path reaches after the actions. Reordering keeps it. |
+
+
+
+---
+
+## replaceAction
+
+`workflows.replaceAction`
+
+Replaces one action on a block exit with a new action of any kind, keeping its place in the run order. The new action gets a new ID, and an action that ends the path drops the link the exit had.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.workflows.replaceAction({
+	workflowID: '6745c1a9e3b0f2a1d4c8e902',
+	actionID: '6745c1a9e3b0f2a1d4c8e91c',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	action: {
+		kind: 'goToBlock',
+		content: { targetBlockID: '6745c1a9e3b0f2a1d4c8e920' },
+	},
+	expectedActions: ['6745c1a9e3b0f2a1d4c8e91c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowID` | `string` | Yes | The ID of the workflow that holds the action. |
+| `actionID` | `string` | Yes | The ID of the action to replace. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `action` | `object` | Yes | — |
+| `expectedActions` | `string[]` | Yes | The IDs in this exit's actions from your last read, in order. |
+
+<AccordionGroup>
+<Accordion title="action full type">
+
+```text
+{
+  kind: goToBlock,
+  content: {
+    targetBlockID: string,
+    targetWorkflowID?: string
+  }
+} | {
+  kind: set,
+  content: {
+    assignments: (
+      {
+        id?: string,
+        type: value,
+        variableID: string | null,
+        label?: string | null,
+        value: string | null
+      } | {
+        id?: string,
+        type: prompt,
+        variableID: string | null,
+        label?: string | null,
+        promptID: string | null
+      }
+    )[],
+    parallelExecution?: boolean,
+    transcriptProperties?: {
+      id?: string,
+      operationType: append | replace,
+      propertyID: string | null,
+      label?: string | null,
+      value: string | null
+    }[]
+  }
+} | {
+  kind: api,
+  content: {
+    apiToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      apiToolInputVariableID: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[],
+    failPath?: boolean
+  }
+} | {
+  kind: function,
+  content: {
+    functionID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      functionInputVariableID: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      variableOrEntityID: string | null,
+      functionOutputVariableID: string,
+      captureType?: variable | property,
+      id?: string
+    }[],
+    failPath?: boolean
+  }
+} | {
+  kind: integration,
+  content: {
+    integrationToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      integrationToolVariableName: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[]
+  }
+} | {
+  kind: mcp,
+  content: {
+    mcpToolID: string,
+    description?: string | null,
+    inputs?: {
+      description?: string | null,
+      defaultValue?: string | null,
+      mcpIntegrationVariableName: string,
+      captureType?: variable | property,
+      required?: boolean,
+      id?: string
+    }[],
+    captureResponse?: {
+      path: string,
+      variableOrEntityID: string | null,
+      captureType?: variable | property,
+      id?: string
+    }[]
+  }
+} | {
+  kind: code,
+  content: {
+    code: string | null,
+    paths?: {
+      key?: string,
+      label: string,
+      to?: string
+    }[],
+    fallback?: boolean
+  }
+} | {
+  kind: workflow,
+  content: {
+    targetWorkflowID: string | null,
+    variableMap?: {
+      inputs: (string | null | string | null)[][],
+      outputs: (string | null | string | null)[][]
+    } | null
+  }
+} | {
+  kind: callForward,
+  content: {
+    addressType?: phone | sip,
+    address: string,
+    extension?: string | null,
+    callerIDPassthrough?: boolean
+  }
+} | {
+  kind: handoff,
+  content: {
+    config?: {
+      provider: ujet,
+      metadata?: string | null,
+      menuID: string,
+      userID: string,
+      userEmail: string,
+      userLanguage: string
+    } | {
+      provider: genesys,
+      metadata?: string | null,
+      integrationId: string,
+      userEmail: string,
+      customerName: string,
+      customerAccountId: string,
+      queueName: string,
+      queueId: string,
+      inactivityTimeout?: string | null
+    } | {
+      provider: kustomer,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      assignedTeamId: string,
+      brand: string,
+      title: string
+    } | {
+      provider: dixa,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      queueId: string
+    } | {
+      provider: sunshine,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      customerName: string,
+      userLanguage: string,
+      groupId: string,
+      brandId: string,
+      priority: string
+    } | {
+      provider: custom,
+      metadata?: string | null,
+      endUserId: string,
+      userEmail: string,
+      userPhone: string,
+      customerName: string,
+      userLanguage: string,
+      queueId: string
+    } | null,
+    handoffContext?: {
+      type: full | none | custom,
+      variableID?: string | null
+    },
+    returnPath?: boolean,
+    failPath?: boolean
+  }
+} | {
+  kind: end,
+  content?: {
+    responseType?: message | prompt,
+    messageID?: string | null,
+    promptID?: string | null,
+    responseEnabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | What was written. |
+| `stepID` | `string \| null` | No | The step that owns the exit, or the start node. |
+| `port` | `string \| null` | No | — |
+| `link` | `object \| null` | No | — |
+| `clearedTo` | `string \| null` | No | The block the exit continued to before this write. Dropped because the actions now end the path. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="link full type">
+
+```text
+{
+  port?: string | null,
+  label?: string | null,
+  to?: string | null | null,
+  actions?: {
+    id?: string | null,
+    kind?: string | null,
+    content?: {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      responseType?: string | null,
+      messageID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      responseType?: string | null,
+      promptID?: string | null | null,
+      responseEnabled?: boolean | null
+    } | {
+      assignments?: (
+        {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          value?: string | null | null
+        } | {
+          id?: string | null,
+          type?: string | null,
+          variableID?: string | null | null,
+          label?: string | null | null,
+          promptID?: string | null | null
+        }
+      )[] | null,
+      parallelExecution?: boolean | null,
+      transcriptProperties?: {
+        id?: string | null,
+        operationType?: string | null,
+        propertyID?: string | null | null,
+        label?: string | null | null,
+        value?: string | null | null
+      }[] | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      variableMap?: {
+        inputs?: (string | null)[][] | null,
+        outputs?: (string | null)[][] | null
+      } | null | null
+    } | {
+      variableID?: string | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null | null,
+        matchAll?: boolean | null,
+        assertions?: {
+          id?: string | null,
+          lhs?: {
+            variableID?: string | null | null,
+            path?: string | null | null
+          } | null,
+          operation?: string | null,
+          rhs?: string | null
+        }[] | null
+      }[] | null,
+      elsePath?: boolean | null,
+      elseReprompt?: {
+        repromptID?: string | null | null
+      } | null | null
+    } | {
+      items?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null,
+      listenForOtherTriggers?: boolean | null
+    } | {
+      title?: string | null | null,
+      description?: string | null | null,
+      imageUrl?: string | null | null,
+      buttons?: {
+        id?: string | null,
+        label?: string | null,
+        url?: string | null | null,
+        openInNewTab?: boolean | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      layout?: string | null,
+      cards?: {
+        id?: string | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        imageUrl?: string | null | null,
+        buttons?: {
+          id?: string | null,
+          label?: string | null,
+          url?: string | null | null,
+          openInNewTab?: boolean | null
+        }[] | null
+      }[] | null,
+      noMatch?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null
+      } | null | null,
+      noReply?: {
+        enabled?: boolean | null,
+        repromptID?: string | null | null,
+        inactivityTime?: number | null | null
+      } | null | null
+    } | {
+      code?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      fallback?: boolean | null
+    } | {
+      apiToolID?: string | null,
+      apiToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        apiToolInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      functionID?: string | null,
+      functionName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        functionInputVariableID?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        variableOrEntityID?: string | null | null,
+        functionOutputVariableID?: string | null,
+        captureType?: string | null
+      }[] | null,
+      failPath?: boolean | null,
+      asyncExecution?: boolean | null
+    } | {
+      integrationToolID?: string | null,
+      integrationToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        integrationToolVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      mcpToolID?: string | null,
+      mcpToolName?: string | null | null,
+      description?: string | null | null,
+      inputs?: {
+        id?: string | null,
+        description?: string | null | null,
+        defaultValue?: string | null | null,
+        mcpIntegrationVariableName?: string | null,
+        captureType?: string | null,
+        required?: boolean | null
+      }[] | null,
+      captureResponse?: {
+        id?: string | null,
+        path?: string | null,
+        variableOrEntityID?: string | null | null,
+        captureType?: string | null
+      }[] | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      useAsRoutingAgent?: boolean | null
+    } | {
+      agentID?: string | null | null,
+      agentName?: string | null | null,
+      paths?: {
+        id?: string | null,
+        label?: string | null
+      }[] | null,
+      exitEveryConversationalTurn?: boolean | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null,
+      includeGlobalPrompt?: boolean | null
+    } | {
+      rootAgent?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      } | null | null,
+      subAgents?: {
+        agentID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      subFlows?: {
+        flowID?: string | null,
+        description?: string | null | null,
+        condition?: {
+          type?: string | null,
+          matchAll?: boolean | null,
+          assertions?: {
+            key?: string | null,
+            lhs?: {
+              variableID?: string | null | null,
+              path?: string | null
+            } | null,
+            rhs?: string | null,
+            operation?: string | null
+          }[] | null
+        } | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null
+      }[] | null,
+      exitPaths?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        requiredVariables?: {
+          id?: string | null,
+          description?: string | null | null,
+          variableOrEntityID?: string | null | null
+        }[] | null,
+        messages?: {
+          generative?: {
+            execution?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            failure?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            delay?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null,
+            completion?: {
+              enabled?: boolean | null,
+              examples?: string[] | null
+            } | null
+          } | null,
+          delayMessageID?: string | null | null,
+          failureMessageID?: string | null | null,
+          executionMessageID?: string | null | null,
+          completionMessageID?: string | null | null
+        } | null | null,
+        delayMessageSeconds?: number | null | null
+      }[] | null,
+      listenForOtherTriggers?: boolean | null,
+      waitForUserResponse?: boolean | null
+    } | {
+      config?: {
+        provider?: string | null,
+        menuID?: string | null,
+        userID?: string | null,
+        userEmail?: string | null,
+        userLanguage?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        integrationId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        customerAccountId?: string | null,
+        queueName?: string | null,
+        queueId?: string | null,
+        inactivityTimeout?: string | null | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        assignedTeamId?: string | null,
+        brand?: string | null,
+        title?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        groupId?: string | null,
+        brandId?: string | null,
+        priority?: string | null,
+        metadata?: string | null | null
+      } | {
+        provider?: string | null,
+        endUserId?: string | null,
+        userEmail?: string | null,
+        userPhone?: string | null,
+        customerName?: string | null,
+        userLanguage?: string | null,
+        queueId?: string | null,
+        metadata?: string | null | null
+      } | null | null,
+      handoffContext?: {
+        type?: string | null,
+        variableID?: string | null | null
+      } | null,
+      returnPath?: boolean | null,
+      failPath?: boolean | null
+    } | {
+      targetWorkflowID?: string | null | null,
+      targetWorkflowName?: string | null | null,
+      targetBlockID?: string | null | null
+    } | {
+      addressType?: string | null,
+      address?: string | null,
+      extension?: string | null | null,
+      callerIDPassthrough?: boolean | null
+    } | {
+      readOnly?: boolean | null,
+      storedType?: string | null,
+      reason?: string | null
+    } | null,
+    warnings?: {
+      code?: string | null,
+      detail?: string | null
+    }[] | null
+  }[] | null,
+  overridden?: boolean | null,
+  effectiveTo?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

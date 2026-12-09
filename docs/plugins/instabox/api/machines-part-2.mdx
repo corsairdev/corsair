@@ -1,0 +1,259 @@
+---
+title: "InstaBox API: Machines, part 2 of 2"
+sidebarTitle: "Machines (2/2)"
+description: "InstaBox API reference for Machines, part 2 of 2: 1 `instabox.api.*` operation with input and output types."
+---
+
+<Info>
+This part has `machines.wake` to `machines.wake`. Part of the [InstaBox API reference](/plugins/instabox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## wake
+
+`machines.wake`
+
+Resume an idle-suspended machine before using it
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instabox.api.machines.wake({ id: 'm_k3m7q2abx5wr4hj6zpcnfa2etd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Sandbox ID (`m_` + 26 lowercase base32 characters). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abuseLock` | `object \| null` | No | The owner's account of the abuse check's pause behind a sandbox's cooldownReason: when, what the sandbox did in a sentence (explanation) and in detail (what, with the exact address of a blocked destination, the address and port of a brute force, the swept port or scanned host and the count of a scan, the CPU share and, when the check confirmed it, the mining program and its pool), and how to appeal. |
+| `archiveAt` | `string \| null \| null` | No | When the sandbox is stopped if it is running (set at creation with `archiveSeconds`): its files are kept and a start brings it back. Resuming does not clear it; a sandbox that is not running when it passes only has it cleared. Absent: none. |
+| `autoSuspendAfterSeconds` | `number \| null \| null` | No | The running sandbox is paused once it has been idle this many seconds (no agent working, no terminal input or output, little CPU); null: off. Pause, resume, stop and start keep it. |
+| `autoSuspendedAt` | `string \| null` | No | When the sandbox was queued to pause automatically; a successful automatic resume or its next explicit operation clears it. Absent: none. |
+| `cooldownReason` | `string \| null` | No | While cooldownUntil has not passed, the automatic abuse check whose pause locks the sandbox, the same as a wake's 409 `machine_cooldown` Error.reason: `abuse_egress_blocklist` (it tried to connect to a blocked destination on the egress blocklist, not a DNS lookup), `abuse_network_flows` (scanning or attack traffic), `abuse_cpu` (mining). Absent for a max-run cooldown, and once the lock ends. |
+| `cooldownUntil` | `string \| null \| null` | No | All wake paths are refused until this deadline, including admin actions: after a max-run suspension, or the 24-hour lock of an automatic abuse check's pause (cooldownReason). |
+| `createdAt` | `string \| null` | No | — |
+| `createdByApp` | `object \| null` | No | The public part of an OAuth app, shown on consent pages, grants and sandboxes. |
+| `deleteAt` | `string \| null \| null` | No | When the sandbox is deleted, whatever its state (set at creation with `deleteAfterSeconds`). The delete is an ordinary `delete` operation (`trigger: delete_at`), queued at `deleteAt` (within about a second) once no other operation is in progress. Absent: never. |
+| `desiredState` | `string \| null` | No | — |
+| `earlyAllowanceEnded` | `boolean \| null` | No | Set on a stopped or paused free sandbox that cannot be started because its org's early free-sandbox allowance ended and as many free sandboxes as the standard limit allows are running: a start is refused (`402 early_allowance_ended`) until one is paused or deleted. Absent otherwise. |
+| `envNames` | `string[] \| null` | No | The names of the sandbox's create-time `env`, sorted. Absent when it has none. The values are never shown: read them in the sandbox. |
+| `free` | `boolean \| null` | No | A free-tier org's sandbox (docs/pricing.md): never billed, pauses after 30 idle minutes (another `autoSuspendAfterSeconds` is refused with 403). On a paid plan every sandbox is billed. |
+| `guestUser` | `string \| null` | No | The Linux user in the sandbox that SSH sessions, exec and the terminal log in as, fixed at create: the `guestUser` the create named, else `user` (a create from a snapshot: the snapshot's user). `dev` on sandboxes from templates without the `guest-user` capability, and on every sandbox created before the field. |
+| `id` | `string \| null` | No | — |
+| `image` | `object \| null` | No | Deprecated: `snapshot`, under its old name (same value). |
+| `lastError` | `object \| null` | No | — |
+| `lastOom` | `object \| null` | No | A process the sandbox's kernel OOM killer killed. |
+| `lease` | `object \| null` | No | The Mac lease a macOS sandbox runs under. Absent on every other sandbox, and while a macOS sandbox runs under none (stopped after its lease ended). |
+| `maxRunMinutes` | `number \| null` | No | Maximum continuous runtime in minutes. -1 is unlimited; 0 sleeps immediately. Independent of idle auto-pause; whichever condition is reached first pauses the sandbox. On a free machine the service sets it and only an admin session can change it: each run starts at 120 minutes and grows with use up to 480 (commands, file access, port requests, terminal or SSH traffic and CPU load count as use; activity leases and wake calls do not): https://instabox.sh/docs/machines/auto-pause#runtime-on-the-free-plan. A free machine that is not running reports 480, the most a run can last. The response reports the current limit from runStartedAt; it can change during the run. Paid machines default to -1 and their users can change this setting. Max-run suspension starts a cooldown, returning 409 machine_cooldown with Retry-After on every wake path, except on Pro and higher plans, which have none. By default it is 5 to 20 minutes (5 plus a random 0 to 15) for the first such pause in a row on the free plan. Back-to-back pauses on the free plan rest longer (60 to 75, then 120 to 135 minutes): "Longer cooldowns on the free plan" at https://instabox.sh/docs/machines/auto-pause#longer-cooldowns-on-the-free-plan. Once cooldown ends, 0 still refuses wake with 409 max_run_disabled until changed. |
+| `metadata` | `Record<string, string> \| null` | No | String labels. At most 32 keys of 1-64 characters `[A-Za-z0-9_.-]`, values of at most 512 characters, 8 KiB as JSON. |
+| `name` | `string \| null` | No | — |
+| `networkPolicy` | `object \| null` | No | A sandbox's outbound network policy: where it may connect to on the internet. It only narrows: a destination the platform blocks stays blocked. Inbound access (SSH, exec, published ports) is not affected. A fork starts with its source's policy. Domains are allowed through DNS: the sandbox's resolver answers only the listed names and opens the firewall for the addresses it returns, for as long as the DNS record lives, so a program must use the system resolver, and a connection to an address that no allowed name resolved to is refused unless a range lists it. It is not strict data-loss prevention: a site that shares an address with an allowed one (a CDN) is reachable too. |
+| `oomKills` | `number \| null` | No | Processes the sandbox's kernel OOM killer killed since the sandbox was created (out of memory, or a memory cgroup's limit). Read from the sandbox about once a minute while it runs, and after an exec that exits non-zero; 0 on sandboxes whose host or guest agent predates the reading (absent from older servers). |
+| `operationId` | `string \| null \| null` | No | The active operation, if any. |
+| `orgId` | `string \| null` | No | The org the sandbox counts against (docs/orgs.md). |
+| `queue` | `object \| null` | No | A sandbox's live GPU queue or Mac queue entry (`Machine.queue`). A GPU entry has `gpuType` and `gpus`; a Mac entry has `pool`. |
+| `readyAt` | `string \| null` | No | When the running sandbox last became ready (`runtime.ready` turned true: SSH, exec and files work). For a new sandbox, `readyAt` minus `createdAt` is its create time; after a start or resume it is that start's. Absent while the sandbox is not ready, and on a sandbox that was already ready before the field existed (until its next start or resume). |
+| `revision` | `number \| null` | No | Increases with each accepted change. |
+| `runStartedAt` | `string \| null \| null` | No | Start of the current continuous run, conservatively initialized on a first error observation too; resets only after confirmed sleep. |
+| `runtime` | `object \| null` | No | — |
+| `snapshot` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | A sandbox's size. |
+| `state` | `string \| null` | No | — |
+| `storage` | `object \| null` | No | The sandbox's storage (`/data`, where HOME lives; `/` on macOS, whose disk is the root volume). |
+| `suspendable` | `boolean \| null` | No | false: the sandbox cannot be paused, since its hosts keep no memory of a running sandbox (macOS). Stop the sandbox instead; its files are kept. Absent: it can. |
+| `template` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `vault` | `boolean \| null` | No | Whether legacy Vault delivery is enabled. Independent of org Secret selections and delivery status at the sandbox's /secrets endpoint. |
+
+<AccordionGroup>
+<Accordion title="abuseLock full type">
+
+```text
+{
+  appeal?: string | null,
+  at?: string | null,
+  coreShare?: number | null,
+  count?: number | null,
+  dst?: string | null,
+  explanation?: string | null,
+  kind?: string | null,
+  pool?: string | null,
+  port?: number | null,
+  process?: string | null,
+  what?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByApp full type">
+
+```text
+{
+  id?: string | null,
+  logo?: string | null,
+  name?: string | null,
+  publisher?: string | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastError full type">
+
+```text
+{
+  at?: string | null,
+  code?: string | null,
+  docs?: string | null,
+  docs_url?: string | null,
+  hint?: string | null,
+  message?: string | null,
+  operationId?: string | null | null,
+  reason?: string | null,
+  requestId?: string | null,
+  requiredScopes?: string[] | null,
+  retryAfterSeconds?: number | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastOom full type">
+
+```text
+{
+  anonRssBytes?: number | null,
+  at?: string | null,
+  cgroup?: boolean | null,
+  pid?: number | null,
+  process?: string | null,
+  rssBytes?: number | null,
+  uid?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lease full type">
+
+```text
+{
+  chargeUntil?: string | null,
+  hourUSD?: number | null,
+  id?: number | null,
+  startedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="networkPolicy full type">
+
+```text
+{
+  allowCidrs?: string[] | null,
+  allowDomains?: string[] | null,
+  outbound?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  autoLease?: boolean | null,
+  cancelling?: boolean | null,
+  enqueuedAt?: string | null,
+  expiresAt?: string | null,
+  gpuType?: string | null,
+  gpus?: number | null,
+  id?: string | null,
+  kind?: string | null,
+  offerExpiresAt?: string | null,
+  pool?: string | null,
+  position?: number | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  hostLastSeenAt?: string | null,
+  hostUnreachable?: boolean | null,
+  processesPreserved?: boolean | null,
+  ready?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  gpuType?: string | null,
+  gpus?: number | null,
+  memMiB?: number | null,
+  persistentDiskGiB?: number | null,
+  rootDiskGiB?: number | null,
+  vcpus?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="storage full type">
+
+```text
+{
+  mountPath?: string | null,
+  persistent?: boolean | null,
+  sizeGiB?: number | null,
+  snapshotSeq?: number | null,
+  synced?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  digest?: string | null,
+  id?: string | null,
+  kernel?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,897 @@
+---
+title: "Microsoft Entra ID API: Groups"
+sidebarTitle: "Groups"
+description: "Microsoft Entra ID API reference for Groups: 15 `microsoftentraid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Entra ID API reference](/plugins/microsoftentraid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Add members in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.groups.addMember({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', '@odata.id': 'https://graph.microsoft.com/v1.0/directoryObjects/15c1a2d5-9101-44b2-83ab-885db8a647ca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `@odata.id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## addOwner
+
+`groups.addOwner`
+
+Add owners in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.groups.addOwner({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', '@odata.id': 'https://graph.microsoft.com/v1.0/users/15c1a2d5-9101-44b2-83ab-885db8a647ca' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `@odata.id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create group in Microsoft Entra ID using the documented API.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftentraid.api.groups.create({
+	displayName: 'Operations',
+	mailEnabled: true,
+	mailNickname: 'operations',
+	securityEnabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | An optional description for the group. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null` | Yes | The display name for the group. This property is required when a group is created and can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupTypes` | `string[]` | No | Specifies the group type and its membership. If the collection contains Unified, the group is a Microsoft 365 group; otherwise, it's either a security group or a distribution group. For details, see groups overview.If the collection includes DynamicMembership, the group has dynamic membership; otherwise, membership is static. Returned by default. Supports $filter (eq, not). |
+| `mailEnabled` | `boolean \| null` | Yes | Specifies whether the group is mail-enabled. Required. Returned by default. Supports $filter (eq, ne, not). |
+| `mailNickname` | `string \| null` | Yes | The mail alias for the group, unique for Microsoft 365 groups in the organization. Maximum length is 64 characters. This property can contain only characters in the ASCII character set 0 - 127 except the following characters: @ () / [] ' ; : &lt;&gt; , SPACE. Required. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `membershipRule` | `string \| null` | No | The rule that determines members for this group if the group is a dynamic group (groupTypes contains DynamicMembership). For more information about the syntax of the membership rule, see Membership Rules syntax. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `membershipRuleProcessingState` | `string \| null` | No | Indicates whether the dynamic membership processing is on or paused. Possible values are On or Paused. Returned by default. Supports $filter (eq, ne, not, in). |
+| `securityEnabled` | `boolean \| null` | Yes | Specifies whether the group is a security group. Required. Returned by default. Supports $filter (eq, ne, not, in). |
+| `visibility` | `string \| null` | No | Specifies the group join policy and group content visibility for groups. The possible values are: Private, Public, or HiddenMembership. HiddenMembership can be set only for Microsoft 365 groups when the groups are created. It can't be updated later. Other values of visibility can be updated after group creation. If visibility value isn't specified during group creation on Microsoft Graph, a security group is created as Private by default, and the Microsoft 365 group is Public. Groups assignable to roles are always Private. To learn more, see group visibility options. Returned by default. Nullable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `allowExternalSenders` | `boolean \| null \| null` | No | Indicates if people external to the organization can send messages to the group. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `autoSubscribeNewMembers` | `boolean \| null \| null` | No | Indicates if new members added to the group are autosubscribed to receive email notifications. You can set this property in a PATCH request for the group; don't set it in the initial POST request that creates the group. Default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `classification` | `string \| null \| null` | No | Describes a classification for the group (such as low, medium, or high business impact). Valid values for this property are defined by creating a ClassificationList setting value, based on the template definition.Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `createdDateTime` | `string \| null \| null` | No | Timestamp of when the group was created. The value can't be modified and is automatically populated when the group is created. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Read-only. |
+| `description` | `string \| null \| null` | No | An optional description for the group. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null \| null` | No | The display name for the group. This property is required when a group is created and can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `expirationDateTime` | `string \| null \| null` | No | Timestamp of when the group is set to expire. It's null for security groups, but for Microsoft 365 groups, it represents when the group is set to expire as defined in the groupLifecyclePolicy. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Supports $filter (eq, ne, not, ge, le, in). Read-only. |
+| `groupTypes` | `string[] \| null` | No | Specifies the group type and its membership. If the collection contains Unified, the group is a Microsoft 365 group; otherwise, it's either a security group or a distribution group. For details, see groups overview.If the collection includes DynamicMembership, the group has dynamic membership; otherwise, membership is static. Returned by default. Supports $filter (eq, not). |
+| `hasMembersWithLicenseErrors` | `boolean \| null \| null` | No | Indicates whether there are members in this group that have license errors from its group-based license assignment. This property is never returned on a GET operation. You can use it as a $filter argument to get groups that have members with license errors (that is, filter for this property being true). See an example. Supports $filter (eq). |
+| `hideFromAddressLists` | `boolean \| null \| null` | No | True if the group isn't displayed in certain parts of the Outlook UI: the Address Book, address lists for selecting message recipients, and the Browse Groups dialog for searching groups; otherwise, false. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `hideFromOutlookClients` | `boolean \| null \| null` | No | True if the group isn't displayed in Outlook clients, such as Outlook for Windows and Outlook on the web; otherwise, false. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `infoCatalogs` | `string[] \| null` | No | — |
+| `isArchived` | `boolean \| null \| null` | No | When a group is associated with a team, this property determines whether the team is in read-only mode.To read this property, use the /group/&#123;groupId&#125;/team endpoint or the Get team API. To update this property, use the archiveTeam and unarchiveTeam APIs. |
+| `isAssignableToRole` | `boolean \| null \| null` | No | Indicates whether this group can be assigned to a Microsoft Entra role. Optional. This property can only be set while creating the group and is immutable. If set to true, the securityEnabled property must also be set to true, visibility must be Hidden, and the group can't be a dynamic group (that is, groupTypes can't contain DynamicMembership). Only callers with at least the Privileged Role Administrator role can set this property. The caller must also be assigned the RoleManagement.ReadWrite.Directory permission to set this property or update the membership of such groups. For more, see Using a group to manage Microsoft Entra role assignmentsUsing this feature requires a Microsoft Entra ID P1 license. Returned by default. Supports $filter (eq, ne, not). |
+| `isFavorite` | `boolean \| null \| null` | No | Indicates whether the user marked the group as favorite. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `isManagementRestricted` | `boolean \| null \| null` | No | Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. Requires $select to retrieve. |
+| `isSubscribedByMail` | `boolean \| null \| null` | No | Indicates whether the signed-in user is subscribed to receive email conversations. The default value is true. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `mail` | `string \| null \| null` | No | The SMTP address for the group, for example, 'serviceadmins@contoso.com'. Returned by default. Read-only. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mailEnabled` | `boolean \| null \| null` | No | Specifies whether the group is mail-enabled. Required. Returned by default. Supports $filter (eq, ne, not). |
+| `mailNickname` | `string \| null \| null` | No | The mail alias for the group, unique for Microsoft 365 groups in the organization. Maximum length is 64 characters. This property can contain only characters in the ASCII character set 0 - 127 except the following characters: @ () / [] ' ; : &lt;&gt; , SPACE. Required. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `membershipRule` | `string \| null \| null` | No | The rule that determines members for this group if the group is a dynamic group (groupTypes contains DynamicMembership). For more information about the syntax of the membership rule, see Membership Rules syntax. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `membershipRuleProcessingState` | `string \| null \| null` | No | Indicates whether the dynamic membership processing is on or paused. Possible values are On or Paused. Returned by default. Supports $filter (eq, ne, not, in). |
+| `onPremisesDomainName` | `string \| null \| null` | No | Contains the on-premises domain FQDN, also called dnsDomainName synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Read-only. |
+| `onPremisesLastSyncDateTime` | `string \| null \| null` | No | Indicates the last time at which the group was synced with the on-premises directory. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Read-only. Supports $filter (eq, ne, not, ge, le, in). |
+| `onPremisesNetBiosName` | `string \| null \| null` | No | Contains the on-premises netBios name synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Read-only. |
+| `onPremisesSamAccountName` | `string \| null \| null` | No | Contains the on-premises SAM account name synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith). Read-only. |
+| `onPremisesSecurityIdentifier` | `string \| null \| null` | No | Contains the on-premises security identifier (SID) for the group synchronized from on-premises to the cloud. Read-only. Returned by default. Supports $filter (eq including on null values). |
+| `onPremisesSyncEnabled` | `boolean \| null \| null` | No | true if this group is synced from an on-premises directory; false if this group was originally synced from an on-premises directory but is no longer synced; null if this object has never synced from an on-premises directory (default). Returned by default. Read-only. Supports $filter (eq, ne, not, in, and eq on null values). |
+| `organizationId` | `string \| null \| null` | No | — |
+| `preferredDataLocation` | `string \| null \| null` | No | The preferred data location for the Microsoft 365 group. By default, the group inherits the group creator's preferred data location. To set this property, the calling app must be granted the Directory.ReadWrite.All permission and the user be assigned at least one of the following Microsoft Entra roles: User Account Administrator Directory Writer Exchange Administrator SharePoint Administrator For more information about this property, see OneDrive Online Multi-Geo. Nullable. Returned by default. |
+| `preferredLanguage` | `string \| null \| null` | No | The preferred language for a Microsoft 365 group. Should follow ISO 639-1 Code; for example, en-US. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `proxyAddresses` | `string[] \| null` | No | Email addresses for the group that direct to the same group mailbox. For example: ['SMTP: bob@contoso.com', 'smtp: bob@sales.contoso.com']. The any operator is required to filter expressions on multi-valued properties. Returned by default. Read-only. Not nullable. Supports $filter (eq, not, ge, le, startsWith, endsWith, /$count eq 0, /$count ne 0). |
+| `renewedDateTime` | `string \| null \| null` | No | Timestamp of when the group was last renewed. This value can't be modified directly and is only updated via the renew service action. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Supports $filter (eq, ne, not, ge, le, in). Read-only. |
+| `resourceBehaviorOptions` | `string[] \| null` | No | Specifies the group behaviors that can be set for a Microsoft 365 group during creation. This property can be set only as part of creation (POST). For the list of possible values, see Microsoft 365 group behaviors and provisioning options. |
+| `resourceProvisioningOptions` | `string[] \| null` | No | Specifies the group resources that are associated with the Microsoft 365 group. The possible value is Team. For more information, see Microsoft 365 group behaviors and provisioning options. Returned by default. Supports $filter (eq, not, startsWith). |
+| `securityEnabled` | `boolean \| null \| null` | No | Specifies whether the group is a security group. Required. Returned by default. Supports $filter (eq, ne, not, in). |
+| `securityIdentifier` | `string \| null \| null` | No | Security identifier of the group, used in Windows scenarios. Read-only. Returned by default. |
+| `theme` | `string \| null \| null` | No | Specifies a Microsoft 365 group's color theme. Possible values are Teal, Purple, Green, Blue, Pink, Orange, or Red. Returned by default. |
+| `uniqueName` | `string \| null \| null` | No | The unique identifier that can be assigned to a group and used as an alternate key. Immutable. Read-only. |
+| `unseenConversationsCount` | `number \| null \| null` | No | Count of conversations that have had one or more new posts delivered since the signed-in user's last visit to the group. This property is the same as unseenCount. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `unseenCount` | `number \| null \| null` | No | Count of conversations that have received new posts since the signed-in user last visited the group. This property is the same as unseenConversationsCount.Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `unseenMessagesCount` | `number \| null \| null` | No | Count of new posts that have been delivered to the group's conversations since the signed-in user's last visit to the group. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `visibility` | `string \| null \| null` | No | Specifies the group join policy and group content visibility for groups. The possible values are: Private, Public, or HiddenMembership. HiddenMembership can be set only for Microsoft 365 groups when the groups are created. It can't be updated later. Other values of visibility can be updated after group creation. If visibility value isn't specified during group creation on Microsoft Graph, a security group is created as Private by default, and the Microsoft 365 group is Public. Groups assignable to roles are always Private. To learn more, see group visibility options. Returned by default. Nullable. |
+| `welcomeMessageEnabled` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete group in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.groups.delete({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## delta
+
+`groups.delta`
+
+Invoke function delta.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.delta({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `select` | `string[]` | No | Select properties to be returned |
+| `orderby` | `string[]` | No | Order items by property values |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `@odata.deltaLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  allowExternalSenders?: boolean | null | null,
+  autoSubscribeNewMembers?: boolean | null | null,
+  classification?: string | null | null,
+  createdDateTime?: string | null | null,
+  description?: string | null | null,
+  displayName?: string | null | null,
+  expirationDateTime?: string | null | null,
+  groupTypes?: string[] | null,
+  hasMembersWithLicenseErrors?: boolean | null | null,
+  hideFromAddressLists?: boolean | null | null,
+  hideFromOutlookClients?: boolean | null | null,
+  infoCatalogs?: string[] | null,
+  isArchived?: boolean | null | null,
+  isAssignableToRole?: boolean | null | null,
+  isFavorite?: boolean | null | null,
+  isManagementRestricted?: boolean | null | null,
+  isSubscribedByMail?: boolean | null | null,
+  mail?: string | null | null,
+  mailEnabled?: boolean | null | null,
+  mailNickname?: string | null | null,
+  membershipRule?: string | null | null,
+  membershipRuleProcessingState?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesNetBiosName?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  organizationId?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  proxyAddresses?: string[] | null,
+  renewedDateTime?: string | null | null,
+  resourceBehaviorOptions?: string[] | null,
+  resourceProvisioningOptions?: string[] | null,
+  securityEnabled?: boolean | null | null,
+  securityIdentifier?: string | null | null,
+  theme?: string | null | null,
+  uniqueName?: string | null | null,
+  unseenConversationsCount?: number | null | null,
+  unseenCount?: number | null | null,
+  unseenMessagesCount?: number | null | null,
+  visibility?: string | null | null,
+  welcomeMessageEnabled?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get group in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.get({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for an entity. Read-only. |
+| `@odata.type` | `(string & string) & string \| null` | No | — |
+| `deletedDateTime` | `string \| null \| null` | No | Date and time when this object was deleted. Always null when the object hasn't been deleted. |
+| `allowExternalSenders` | `boolean \| null \| null` | No | Indicates if people external to the organization can send messages to the group. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `autoSubscribeNewMembers` | `boolean \| null \| null` | No | Indicates if new members added to the group are autosubscribed to receive email notifications. You can set this property in a PATCH request for the group; don't set it in the initial POST request that creates the group. Default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `classification` | `string \| null \| null` | No | Describes a classification for the group (such as low, medium, or high business impact). Valid values for this property are defined by creating a ClassificationList setting value, based on the template definition.Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `createdDateTime` | `string \| null \| null` | No | Timestamp of when the group was created. The value can't be modified and is automatically populated when the group is created. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Read-only. |
+| `description` | `string \| null \| null` | No | An optional description for the group. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null \| null` | No | The display name for the group. This property is required when a group is created and can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `expirationDateTime` | `string \| null \| null` | No | Timestamp of when the group is set to expire. It's null for security groups, but for Microsoft 365 groups, it represents when the group is set to expire as defined in the groupLifecyclePolicy. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Supports $filter (eq, ne, not, ge, le, in). Read-only. |
+| `groupTypes` | `string[] \| null` | No | Specifies the group type and its membership. If the collection contains Unified, the group is a Microsoft 365 group; otherwise, it's either a security group or a distribution group. For details, see groups overview.If the collection includes DynamicMembership, the group has dynamic membership; otherwise, membership is static. Returned by default. Supports $filter (eq, not). |
+| `hasMembersWithLicenseErrors` | `boolean \| null \| null` | No | Indicates whether there are members in this group that have license errors from its group-based license assignment. This property is never returned on a GET operation. You can use it as a $filter argument to get groups that have members with license errors (that is, filter for this property being true). See an example. Supports $filter (eq). |
+| `hideFromAddressLists` | `boolean \| null \| null` | No | True if the group isn't displayed in certain parts of the Outlook UI: the Address Book, address lists for selecting message recipients, and the Browse Groups dialog for searching groups; otherwise, false. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `hideFromOutlookClients` | `boolean \| null \| null` | No | True if the group isn't displayed in Outlook clients, such as Outlook for Windows and Outlook on the web; otherwise, false. The default value is false. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `infoCatalogs` | `string[] \| null` | No | — |
+| `isArchived` | `boolean \| null \| null` | No | When a group is associated with a team, this property determines whether the team is in read-only mode.To read this property, use the /group/&#123;groupId&#125;/team endpoint or the Get team API. To update this property, use the archiveTeam and unarchiveTeam APIs. |
+| `isAssignableToRole` | `boolean \| null \| null` | No | Indicates whether this group can be assigned to a Microsoft Entra role. Optional. This property can only be set while creating the group and is immutable. If set to true, the securityEnabled property must also be set to true, visibility must be Hidden, and the group can't be a dynamic group (that is, groupTypes can't contain DynamicMembership). Only callers with at least the Privileged Role Administrator role can set this property. The caller must also be assigned the RoleManagement.ReadWrite.Directory permission to set this property or update the membership of such groups. For more, see Using a group to manage Microsoft Entra role assignmentsUsing this feature requires a Microsoft Entra ID P1 license. Returned by default. Supports $filter (eq, ne, not). |
+| `isFavorite` | `boolean \| null \| null` | No | Indicates whether the user marked the group as favorite. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `isManagementRestricted` | `boolean \| null \| null` | No | Indicates whether the group is a member of a restricted management administrative unit. If not set, the default value is null and the default behavior is false. Read-only. To manage a group member of a restricted management administrative unit, the administrator or calling app must be assigned a Microsoft Entra role at the scope of the restricted management administrative unit. Requires $select to retrieve. |
+| `isSubscribedByMail` | `boolean \| null \| null` | No | Indicates whether the signed-in user is subscribed to receive email conversations. The default value is true. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `mail` | `string \| null \| null` | No | The SMTP address for the group, for example, 'serviceadmins@contoso.com'. Returned by default. Read-only. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `mailEnabled` | `boolean \| null \| null` | No | Specifies whether the group is mail-enabled. Required. Returned by default. Supports $filter (eq, ne, not). |
+| `mailNickname` | `string \| null \| null` | No | The mail alias for the group, unique for Microsoft 365 groups in the organization. Maximum length is 64 characters. This property can contain only characters in the ASCII character set 0 - 127 except the following characters: @ () / [] ' ; : &lt;&gt; , SPACE. Required. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `membershipRule` | `string \| null \| null` | No | The rule that determines members for this group if the group is a dynamic group (groupTypes contains DynamicMembership). For more information about the syntax of the membership rule, see Membership Rules syntax. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `membershipRuleProcessingState` | `string \| null \| null` | No | Indicates whether the dynamic membership processing is on or paused. Possible values are On or Paused. Returned by default. Supports $filter (eq, ne, not, in). |
+| `onPremisesDomainName` | `string \| null \| null` | No | Contains the on-premises domain FQDN, also called dnsDomainName synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Read-only. |
+| `onPremisesLastSyncDateTime` | `string \| null \| null` | No | Indicates the last time at which the group was synced with the on-premises directory. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Read-only. Supports $filter (eq, ne, not, ge, le, in). |
+| `onPremisesNetBiosName` | `string \| null \| null` | No | Contains the on-premises netBios name synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Read-only. |
+| `onPremisesSamAccountName` | `string \| null \| null` | No | Contains the on-premises SAM account name synchronized from the on-premises directory. The property is only populated for customers synchronizing their on-premises directory to Microsoft Entra ID via Microsoft Entra Connect.Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith). Read-only. |
+| `onPremisesSecurityIdentifier` | `string \| null \| null` | No | Contains the on-premises security identifier (SID) for the group synchronized from on-premises to the cloud. Read-only. Returned by default. Supports $filter (eq including on null values). |
+| `onPremisesSyncEnabled` | `boolean \| null \| null` | No | true if this group is synced from an on-premises directory; false if this group was originally synced from an on-premises directory but is no longer synced; null if this object has never synced from an on-premises directory (default). Returned by default. Read-only. Supports $filter (eq, ne, not, in, and eq on null values). |
+| `organizationId` | `string \| null \| null` | No | — |
+| `preferredDataLocation` | `string \| null \| null` | No | The preferred data location for the Microsoft 365 group. By default, the group inherits the group creator's preferred data location. To set this property, the calling app must be granted the Directory.ReadWrite.All permission and the user be assigned at least one of the following Microsoft Entra roles: User Account Administrator Directory Writer Exchange Administrator SharePoint Administrator For more information about this property, see OneDrive Online Multi-Geo. Nullable. Returned by default. |
+| `preferredLanguage` | `string \| null \| null` | No | The preferred language for a Microsoft 365 group. Should follow ISO 639-1 Code; for example, en-US. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `proxyAddresses` | `string[] \| null` | No | Email addresses for the group that direct to the same group mailbox. For example: ['SMTP: bob@contoso.com', 'smtp: bob@sales.contoso.com']. The any operator is required to filter expressions on multi-valued properties. Returned by default. Read-only. Not nullable. Supports $filter (eq, not, ge, le, startsWith, endsWith, /$count eq 0, /$count ne 0). |
+| `renewedDateTime` | `string \| null \| null` | No | Timestamp of when the group was last renewed. This value can't be modified directly and is only updated via the renew service action. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC. For example, midnight UTC on January 1, 2014 is 2014-01-01T00:00:00Z. Returned by default. Supports $filter (eq, ne, not, ge, le, in). Read-only. |
+| `resourceBehaviorOptions` | `string[] \| null` | No | Specifies the group behaviors that can be set for a Microsoft 365 group during creation. This property can be set only as part of creation (POST). For the list of possible values, see Microsoft 365 group behaviors and provisioning options. |
+| `resourceProvisioningOptions` | `string[] \| null` | No | Specifies the group resources that are associated with the Microsoft 365 group. The possible value is Team. For more information, see Microsoft 365 group behaviors and provisioning options. Returned by default. Supports $filter (eq, not, startsWith). |
+| `securityEnabled` | `boolean \| null \| null` | No | Specifies whether the group is a security group. Required. Returned by default. Supports $filter (eq, ne, not, in). |
+| `securityIdentifier` | `string \| null \| null` | No | Security identifier of the group, used in Windows scenarios. Read-only. Returned by default. |
+| `theme` | `string \| null \| null` | No | Specifies a Microsoft 365 group's color theme. Possible values are Teal, Purple, Green, Blue, Pink, Orange, or Red. Returned by default. |
+| `uniqueName` | `string \| null \| null` | No | The unique identifier that can be assigned to a group and used as an alternate key. Immutable. Read-only. |
+| `unseenConversationsCount` | `number \| null \| null` | No | Count of conversations that have had one or more new posts delivered since the signed-in user's last visit to the group. This property is the same as unseenCount. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `unseenCount` | `number \| null \| null` | No | Count of conversations that have received new posts since the signed-in user last visited the group. This property is the same as unseenConversationsCount.Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `unseenMessagesCount` | `number \| null \| null` | No | Count of new posts that have been delivered to the group's conversations since the signed-in user's last visit to the group. Requires $select to retrieve. Supported only on the Get group API (GET /groups/&#123;ID&#125;). |
+| `visibility` | `string \| null \| null` | No | Specifies the group join policy and group content visibility for groups. The possible values are: Private, Public, or HiddenMembership. HiddenMembership can be set only for Microsoft 365 groups when the groups are created. It can't be updated later. Other values of visibility can be updated after group creation. If visibility value isn't specified during group creation on Microsoft Graph, a security group is created as Private by default, and the Microsoft 365 group is Public. Groups assignable to roles are always Private. To learn more, see group visibility options. Returned by default. Nullable. |
+| `welcomeMessageEnabled` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  allowExternalSenders?: boolean | null | null,
+  autoSubscribeNewMembers?: boolean | null | null,
+  classification?: string | null | null,
+  createdDateTime?: string | null | null,
+  description?: string | null | null,
+  displayName?: string | null | null,
+  expirationDateTime?: string | null | null,
+  groupTypes?: string[] | null,
+  hasMembersWithLicenseErrors?: boolean | null | null,
+  hideFromAddressLists?: boolean | null | null,
+  hideFromOutlookClients?: boolean | null | null,
+  infoCatalogs?: string[] | null,
+  isArchived?: boolean | null | null,
+  isAssignableToRole?: boolean | null | null,
+  isFavorite?: boolean | null | null,
+  isManagementRestricted?: boolean | null | null,
+  isSubscribedByMail?: boolean | null | null,
+  mail?: string | null | null,
+  mailEnabled?: boolean | null | null,
+  mailNickname?: string | null | null,
+  membershipRule?: string | null | null,
+  membershipRuleProcessingState?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesNetBiosName?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  organizationId?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  proxyAddresses?: string[] | null,
+  renewedDateTime?: string | null | null,
+  resourceBehaviorOptions?: string[] | null,
+  resourceProvisioningOptions?: string[] | null,
+  securityEnabled?: boolean | null | null,
+  securityIdentifier?: string | null | null,
+  theme?: string | null | null,
+  uniqueName?: string | null | null,
+  unseenConversationsCount?: number | null | null,
+  unseenCount?: number | null | null,
+  unseenMessagesCount?: number | null | null,
+  visibility?: string | null | null,
+  welcomeMessageEnabled?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List group members in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.listMembers({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberships
+
+`groups.listMemberships`
+
+List group memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.listMemberships({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOwners
+
+`groups.listOwners`
+
+List group owners in Microsoft Entra ID using the documented API.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.listOwners({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransitiveMembers
+
+`groups.listTransitiveMembers`
+
+List group transitive members.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.listTransitiveMembers({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransitiveMemberships
+
+`groups.listTransitiveMemberships`
+
+List group transitive memberOf.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftentraid.api.groups.listTransitiveMemberships({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `consistencyLevel` | `string` | No | Indicates the requested consistency level. Documentation URL: https://docs.microsoft.com/graph/aad-advanced-queries |
+| `top` | `number` | No | Show only the first n items |
+| `skip` | `number` | No | Skip the first n items |
+| `search` | `string` | No | Search items by search phrases |
+| `filter` | `string` | No | Filter items by property values |
+| `count` | `boolean` | No | Include count of items |
+| `orderby` | `string[]` | No | Order items by property values |
+| `select` | `string[]` | No | Select properties to be returned |
+| `expand` | `string[]` | No | Expand related entities |
+| `nextLink` | `string` | No | Pass the @odata.nextLink returned by this collection to continue the same request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.count` | `number \| null \| null` | No | — |
+| `@odata.nextLink` | `string \| null \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: string & string | null,
+  deletedDateTime?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove member in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.groups.removeMember({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', directoryObjectId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `directoryObjectId` | `string` | Yes | The unique identifier of directoryObject |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeOwner
+
+`groups.removeOwner`
+
+Remove group owner in Microsoft Entra ID using the documented API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftentraid.api.groups.removeOwner({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a', directoryObjectId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `directoryObjectId` | `string` | Yes | The unique identifier of directoryObject |
+| `ifMatch` | `string` | No | ETag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftEntraId accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Upsert group in Microsoft Entra ID using the documented API.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftentraid.api.groups.update({ groupId: 'f5cd6b24-4a91-484a-8d51-d64d4bdb548a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | The unique identifier of group |
+| `description` | `string \| null` | No | An optional description for the group. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith) and $search. |
+| `displayName` | `string \| null` | No | The display name for the group. This property is required when a group is created and can't be cleared during updates. Maximum length is 256 characters. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values), $search, and $orderby. |
+| `groupTypes` | `string[]` | No | Specifies the group type and its membership. If the collection contains Unified, the group is a Microsoft 365 group; otherwise, it's either a security group or a distribution group. For details, see groups overview.If the collection includes DynamicMembership, the group has dynamic membership; otherwise, membership is static. Returned by default. Supports $filter (eq, not). |
+| `mailEnabled` | `boolean \| null` | No | Specifies whether the group is mail-enabled. Required. Returned by default. Supports $filter (eq, ne, not). |
+| `mailNickname` | `string \| null` | No | The mail alias for the group, unique for Microsoft 365 groups in the organization. Maximum length is 64 characters. This property can contain only characters in the ASCII character set 0 - 127 except the following characters: @ () / [] ' ; : &lt;&gt; , SPACE. Required. Returned by default. Supports $filter (eq, ne, not, ge, le, in, startsWith, and eq on null values). |
+| `membershipRule` | `string \| null` | No | The rule that determines members for this group if the group is a dynamic group (groupTypes contains DynamicMembership). For more information about the syntax of the membership rule, see Membership Rules syntax. Returned by default. Supports $filter (eq, ne, not, ge, le, startsWith). |
+| `membershipRuleProcessingState` | `string \| null` | No | Indicates whether the dynamic membership processing is on or paused. Possible values are On or Paused. Returned by default. Supports $filter (eq, ne, not, in). |
+| `securityEnabled` | `boolean \| null` | No | Specifies whether the group is a security group. Required. Returned by default. Supports $filter (eq, ne, not, in). |
+| `visibility` | `string \| null` | No | Specifies the group join policy and group content visibility for groups. The possible values are: Private, Public, or HiddenMembership. HiddenMembership can be set only for Microsoft 365 groups when the groups are created. It can't be updated later. Other values of visibility can be updated after group creation. If visibility value isn't specified during group creation on Microsoft Graph, a security group is created as Private by default, and the Microsoft 365 group is Public. Groups assignable to roles are always Private. To learn more, see group visibility options. Returned by default. Nullable. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  @odata.type?: (string & string)& string | null,
+  deletedDateTime?: string | null | null,
+  allowExternalSenders?: boolean | null | null,
+  autoSubscribeNewMembers?: boolean | null | null,
+  classification?: string | null | null,
+  createdDateTime?: string | null | null,
+  description?: string | null | null,
+  displayName?: string | null | null,
+  expirationDateTime?: string | null | null,
+  groupTypes?: string[] | null,
+  hasMembersWithLicenseErrors?: boolean | null | null,
+  hideFromAddressLists?: boolean | null | null,
+  hideFromOutlookClients?: boolean | null | null,
+  infoCatalogs?: string[] | null,
+  isArchived?: boolean | null | null,
+  isAssignableToRole?: boolean | null | null,
+  isFavorite?: boolean | null | null,
+  isManagementRestricted?: boolean | null | null,
+  isSubscribedByMail?: boolean | null | null,
+  mail?: string | null | null,
+  mailEnabled?: boolean | null | null,
+  mailNickname?: string | null | null,
+  membershipRule?: string | null | null,
+  membershipRuleProcessingState?: string | null | null,
+  onPremisesDomainName?: string | null | null,
+  onPremisesLastSyncDateTime?: string | null | null,
+  onPremisesNetBiosName?: string | null | null,
+  onPremisesSamAccountName?: string | null | null,
+  onPremisesSecurityIdentifier?: string | null | null,
+  onPremisesSyncEnabled?: boolean | null | null,
+  organizationId?: string | null | null,
+  preferredDataLocation?: string | null | null,
+  preferredLanguage?: string | null | null,
+  proxyAddresses?: string[] | null,
+  renewedDateTime?: string | null | null,
+  resourceBehaviorOptions?: string[] | null,
+  resourceProvisioningOptions?: string[] | null,
+  securityEnabled?: boolean | null | null,
+  securityIdentifier?: string | null | null,
+  theme?: string | null | null,
+  uniqueName?: string | null | null,
+  unseenConversationsCount?: number | null | null,
+  unseenCount?: number | null | null,
+  unseenMessagesCount?: number | null | null,
+  visibility?: string | null | null,
+  welcomeMessageEnabled?: boolean | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1211 @@
+---
+title: "Bland AI API: Triage Issues"
+sidebarTitle: "Triage Issues"
+description: "Bland AI API reference for Triage Issues: 22 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`triageIssues.addComment`
+
+Comment on an issue. Mention @norm to dispatch a Norm investigation.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.addComment({ id: 'doc_8f2k1x9q', detail: '@norm please look at the routing logic on the closing node, this looks like the same bug from T-1029.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `detail` | `string` | Yes | Comment body. 1-4000 characters. Include `@norm` anywhere in the body to also dispatch a Norm investigation. |
+| `resource_link_ids` | `string[]` | No | Optional array of resource link IDs (from [List Resources](https://docs.bland.ai/api-v1/get/triage-issues-id-resources)) to attach to this comment as inline references. The dashboard renders these as chips alongside the comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An `IssueTimelineEntry` with `entry_kind: "issue"` and `type: "comment"`. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  entry_kind?: string | null,
+  id?: string | null,
+  issue_id?: string | null,
+  type?: string | null,
+  actor?: {
+    kind?: string | null,
+    id?: string | null,
+    label?: string | null,
+    avatar_url?: any | null | null
+  } | null,
+  detail?: string | null,
+  from_status?: any | null | null,
+  to_status?: any | null | null,
+  metadata?: any | null | null,
+  resources?: any[] | null,
+  referenced_issues?: any[] | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addFlag
+
+`triageIssues.addFlag`
+
+Flag a moment on an attached call.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.addFlag({ id: 'doc_8f2k1x9q', call_id: '3aefc79d-1870-4514-b32b-b9212ae32bc8', type: 'missed_handoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `call_id` | `string` | Yes | ID of the attached call this flag points at. Must already be attached as a resource on this issue. |
+| `type` | `string` | Yes | Flag type. Free-form, but normalized to lower_snake_case before storage. Reusing a type increments its `usage_count` in [List Flag Types](https://docs.bland.ai/api-v1/get/triage-flag-types). |
+| `note` | `string` | No | Free-text note explaining why this moment was flagged. 1-4000 characters. |
+| `node_id` | `string` | No | ID of the pathway node the flag is attached to, if known. |
+| `node_name` | `string` | No | Display name of the pathway node, captured at flag time so the dashboard can render the node name even if the pathway later changes. |
+| `message_index` | `number` | No | Zero-based index of the message turn in the call transcript that this flag points at. |
+| `message_text` | `string` | No | Verbatim text of the flagged message, captured at flag time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  issue_id?: string | null,
+  call_id?: string | null,
+  type?: string | null,
+  note?: string | null,
+  node_id?: string | null | null,
+  node_name?: string | null | null,
+  message_index?: number | null | null,
+  message_text?: string | null | null,
+  author_id?: string | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addRelation
+
+`triageIssues.addRelation`
+
+Link an issue to another issue.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.addRelation({ id: 'doc_8f2k1x9q', related_issue_id: '849ee9ce-be6b-4f9c-8e55-2736aeeb579f', relation_type: 'duplicate_of' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the source issue. |
+| `related_issue_id` | `string` | Yes | Internal UUID of the target issue. |
+| `relation_type` | `string` | Yes | Relationship type. Must be one of: - `related_to` - `blocks` - `duplicate_of` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if either issue does not exist or is not in your org. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  issue_id?: string | null,
+  related_issue_id?: string | null,
+  related_triage_id?: string | null,
+  related_title?: string | null,
+  relation_type?: string | null,
+  direction?: string | null,
+  created_by_id?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachCall
+
+`triageIssues.attachCall`
+
+Attach a call to an issue.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.attachCall({ id: 'doc_8f2k1x9q', call_id: '95330a0e-d441-4586-96f8-28ea60677296' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `call_id` | `string` | Yes | The `call_id` returned by [Send Call](https://docs.bland.ai/api-v1/post/calls). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated issue. See [Create Issue](https://docs.bland.ai/api-v1/post/triage-issues#response) for the full field list. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue or the call cannot be found in your org. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  triage_id?: string | null,
+  org_id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  severity?: string | null,
+  source?: string | null,
+  category?: string | null,
+  owner_id?: any | null | null,
+  assignee_id?: any | null | null,
+  author_id?: string | null,
+  external_link?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_activity_at?: string | null,
+  resource_count?: number | null,
+  flag_count?: number | null,
+  relation_count?: number | null,
+  latest_agent_session?: any | null | null,
+  is_processing?: boolean | null,
+  has_unread_activity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachResource
+
+`triageIssues.attachResource`
+
+Attach a call, SMS conversation, or file to an issue.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.attachResource({ id: 'doc_8f2k1x9q', resource_type: 'call', resource_id: '3e3af63d-0cc0-4525-b742-72a5367fd072' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `resource_type` | `string` | Yes | Type of resource to attach. One of `call`, `sms_conversation`, or `file`. |
+| `resource_id` | `string` | Yes | ID of the resource. For calls, this is the `call_id` returned by [Send Call](https://docs.bland.ai/api-v1/post/calls). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue or the underlying resource cannot be found in your org. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  issue_id?: string | null,
+  org_id?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  metadata?: {
+    created_at?: string | null
+  } | null | null,
+  attached_by_id?: string | null | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`triageIssues.create`
+
+Create a triage issue.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.create({ title: 'Agent skipped the verification step', severity: 'high', category: 'Routing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Short, human-readable summary of the issue. 1-200 characters. |
+| `severity` | `string` | Yes | How urgent the issue is. Must be one of: - `critical` - `high` - `medium` - `low` |
+| `category` | `string` | Yes | Free-form category label, 1-64 characters. Categories are scoped to your org and reused across issues. The dashboard ships with these defaults out of the box, but you can add your own with [Create Category](https://docs.bland.ai/api-v1/post/triage-categories): - `Transcription` - `Speech` - `Dialogue` - `Routing` - `Tools` - `Latency` - `Telephony` - `Bug` |
+| `description` | `string` | No | Longer explanation of the problem. Maximum 10,000 characters. Shown to Norm as part of the evidence snapshot when you prompt the agent. |
+| `status` | `string` | No | Initial status. Defaults to `todo` if omitted. Must be one of: - `backlog` - `todo` - `in_progress` - `in_review` - `done` - `closed` - `duplicate` |
+| `source` | `string` | No | Where the issue originated. Must be one of: - `manual`, created by a user from the dashboard or API (default) - `automated`, created by an automated rule (e.g. an alert binding) - `client`, created by a client integration on the user's behalf |
+| `owner_id` | `string` | No | User ID of the person ultimately accountable for the issue. |
+| `assignee_id` | `string` | No | User ID of the person currently working on the issue. |
+| `resource_links` | `any[]` | No | Evidence to attach to the issue at creation. Each entry links the issue to a call, SMS conversation, or uploaded file. If you attach a call, the issue belongs to the agent that handled that call. It then appears on that agent's Issues page in the dashboard. - `resource_type`, one of `call`, `sms_conversation`, or `file`. - `resource_id`, the ID of the resource. For calls this is the `call_id` returned by [Send Call](https://docs.bland.ai/api-v1/post/calls). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created issue. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  triage_id?: string | null,
+  org_id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  severity?: string | null,
+  source?: string | null,
+  category?: string | null,
+  owner_id?: string | null | null,
+  assignee_id?: string | null | null,
+  author_id?: string | null,
+  external_link?: {
+  } | null | null,
+  resource_count?: number | null,
+  flag_count?: number | null,
+  relation_count?: number | null,
+  latest_agent_session?: {
+  } | null | null,
+  is_processing?: boolean | null,
+  has_unread_activity?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_activity_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAgentSession
+
+`triageIssues.createAgentSession`
+
+Create a Norm agent session on an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.createAgentSession({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_profile_id?: string | null,
+  agent_name?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`triageIssues.delete`
+
+Permanently delete a triage issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## detachCall
+
+`triageIssues.detachCall`
+
+Detach a call from an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.detachCall({ id: 'doc_8f2k1x9q', call_id: '95330a0e-d441-4586-96f8-28ea60677296' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `call_id` | `string` | Yes | The `call_id` of the call to detach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`triageIssues.get`
+
+Get a triage issue by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. This is the `id` field returned from [Create Issue](https://docs.bland.ai/api-v1/post/triage-issues), not the `triage_id` short code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The issue. See [Create Issue](https://docs.bland.ai/api-v1/post/triage-issues#response) for the full field list. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 with `{ error: "not_found", message: "Issue not found" }` if the ID does not exist or is not in your org. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  triage_id?: string | null,
+  org_id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  severity?: string | null,
+  source?: string | null,
+  category?: string | null,
+  owner_id?: any | null | null,
+  assignee_id?: string | null,
+  author_id?: string | null,
+  external_link?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_activity_at?: string | null,
+  resource_count?: number | null,
+  flag_count?: number | null,
+  relation_count?: number | null,
+  latest_agent_session?: any | null | null,
+  is_processing?: boolean | null,
+  has_unread_activity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAffected
+
+`triageIssues.getAffected`
+
+Calls, pathways, and personas affected by an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.getAffected({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  issue_id?: string | null,
+  calls?: {
+    call_id?: string | null,
+    title?: string | null,
+    started_at?: string | null | null,
+    pathway_id?: string | null | null,
+    pathway_name?: string | null | null,
+    pathway_version_id?: string | null | null,
+    version_number?: number | null | null,
+    version_label?: string | null | null,
+    persona_id?: string | null | null,
+    persona_name?: string | null | null
+  }[] | null,
+  pathways?: {
+    pathway_id?: string | null,
+    pathway_name?: string | null,
+    pathway_version_id?: string | null | null,
+    version_number?: number | null | null,
+    version_label?: string | null | null,
+    call_count?: number | null,
+    call_ids?: string[] | null
+  }[] | null,
+  personas?: {
+    persona_id?: string | null,
+    persona_name?: string | null,
+    call_count?: number | null,
+    call_ids?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`triageIssues.list`
+
+List triage issues with filters and keyset pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of issues to return. Minimum 1, maximum 100. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` from a previous page. Omit on the first request. |
+| `sort` | `string` | No | Field to sort by. Must be one of: - `last_activity_at` (default) - `created_at` - `severity` - `status` All sorts include a stable secondary sort by `id` so keyset pagination is deterministic. |
+| `order` | `string` | No | Sort direction. `asc` or `desc`. |
+| `search` | `string` | No | Free-text search across issue title and description. |
+| `status` | `string \| string[]` | No | Filter by status. Pass a single value, or repeat the parameter for multiple. Allowed values: `backlog`, `todo`, `in_progress`, `in_review`, `done`, `closed`, `duplicate`. |
+| `severity` | `string \| string[]` | No | Filter by severity. Allowed values: `critical`, `high`, `medium`, `low`. Repeatable. |
+| `category` | `string \| string[]` | No | Filter by category name. Repeatable. |
+| `resource_type` | `string` | No | Only return issues that have at least one resource of this type. One of `call`, `sms_conversation`, `file`. |
+| `owner_id` | `string` | No | Only return issues with this owner. |
+| `assignee_id` | `string` | No | Only return issues with this assignee. |
+| `date_field` | `string` | No | Which date field the `date_range` filter applies to. One of `last_activity_at` or `created_at`. |
+| `date_range` | `string` | No | Relative window from now. One of: - `24h` - `7d` - `30d` - `90d` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    triage_id?: string | null,
+    org_id?: string | null,
+    number?: number | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    severity?: string | null,
+    source?: string | null,
+    category?: string | null,
+    owner_id?: any | null | null,
+    assignee_id?: string | null | null,
+    author_id?: string | null,
+    external_link?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_activity_at?: string | null,
+    resource_count?: number | null,
+    flag_count?: number | null,
+    relation_count?: number | null,
+    latest_agent_session?: any | null | null,
+    is_processing?: boolean | null,
+    has_unread_activity?: boolean | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`triageIssues.listActivity`
+
+Activity feed for an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.listActivity({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `limit` | `number` | No | Number of entries to return. Minimum 1, maximum 100. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` from a previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    entry_kind?: string | null,
+    id?: string | null,
+    issue_id?: string | null,
+    type?: string | null,
+    actor?: {
+      kind?: string | null,
+      id?: string | null,
+      label?: string | null,
+      avatar_url?: any | null | null
+    } | null | null,
+    detail?: string | null,
+    metadata?: {
+    } | null | null,
+    created_at?: string | null,
+    from_status?: string | null | null,
+    to_status?: string | null | null,
+    resources?: {
+      id?: string | null,
+      issue_id?: string | null,
+      org_id?: string | null,
+      resource_type?: string | null,
+      resource_id?: string | null,
+      title?: string | null,
+      status?: string | null,
+      metadata?: {
+        created_at?: string | null
+      } | null,
+      attached_by_id?: string | null,
+      created_at?: string | null
+    }[] | null,
+    referenced_issues?: any[] | null,
+    agent_session?: {
+    } | null,
+    artifact?: {
+    } | null | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFlags
+
+`triageIssues.listFlags`
+
+List flags on an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.listFlags({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `limit` | `number` | No | Number of flags to return. Minimum 1, maximum 100. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` from a previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    org_id?: string | null,
+    issue_id?: string | null,
+    call_id?: string | null,
+    type?: string | null,
+    note?: string | null,
+    node_id?: any | null | null,
+    node_name?: any | null | null,
+    message_index?: number | null,
+    message_text?: string | null,
+    author_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelations
+
+`triageIssues.listRelations`
+
+List relations on an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.listRelations({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `limit` | `number` | No | Number of relations to return. Minimum 1, maximum 100. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` from a previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    org_id?: string | null,
+    issue_id?: string | null,
+    related_issue_id?: string | null,
+    related_triage_id?: string | null,
+    related_title?: string | null,
+    relation_type?: string | null,
+    direction?: string | null,
+    created_by_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResources
+
+`triageIssues.listResources`
+
+List resources attached to an issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.triageIssues.listResources({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `limit` | `number` | No | Number of resources to return. Minimum 1, maximum 100. |
+| `cursor` | `string` | No | Opaque cursor returned as `next_cursor` from a previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    issue_id?: string | null,
+    org_id?: string | null,
+    resource_type?: string | null,
+    resource_id?: string | null,
+    title?: string | null,
+    status?: string | null,
+    metadata?: {
+      created_at?: string | null
+    } | null,
+    attached_by_id?: string | null,
+    created_at?: string | null
+  }[] | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markViewed
+
+`triageIssues.markViewed`
+
+Mark an issue as viewed by the calling user.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.markViewed({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  issue_id?: string | null,
+  last_viewed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promptAgentSession
+
+`triageIssues.promptAgentSession`
+
+Send a prompt to Norm. Returns 202 with a run ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.promptAgentSession({ id: 'doc_8f2k1x9q', session_id: '0431f6ad-fdd3-4408-a6cc-909842d1db41', detail: 'Pinged the on-call eng to look at the routing rule.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `session_id` | `string` | Yes | Internal UUID of the agent session, from [Create Agent Session](https://docs.bland.ai/api-v1/post/triage-issues-id-agent-sessions) or the `latest_agent_session.id` field on the issue. |
+| `detail` | `string` | Yes | The prompt to send to Norm. 1-4000 characters. Begin with `/fix`, `/verify`, `/status`, or `/debug` to set the intent. The intent prefix is stripped before the message reaches Norm. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue or session does not exist, or if the session does not belong to the named issue. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  session_id?: string | null,
+  run_id?: string | null,
+  intent?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFlag
+
+`triageIssues.removeFlag`
+
+Remove a flag from an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.removeFlag({ id: 'doc_8f2k1x9q', flag_id: '8ce11a7a-1a30-4c2c-9d3a-3e9aa56d2f02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `flag_id` | `string` | Yes | Internal UUID of the flag to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeRelation
+
+`triageIssues.removeRelation`
+
+Remove a link between two triage issues (the relation, by its id). The issues themselves stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.removeRelation({ id: 'doc_8f2k1x9q', relation_id: '172c839b-130d-4712-a09c-b767a78542ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `relation_id` | `string` | Yes | Internal UUID of the relation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeResource
+
+`triageIssues.removeResource`
+
+Detach a resource from an issue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.triageIssues.removeResource({ id: 'doc_8f2k1x9q', resource_link_id: '0d10c1a4-8f27-4e91-a1b3-3fa7a7f3f58e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `resource_link_id` | `string` | Yes | Internal UUID of the resource link (the `id` field on a resource link object). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`triageIssues.update`
+
+Update a triage issue. All fields optional.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.triageIssues.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Internal UUID of the issue. |
+| `title` | `string` | No | New title. 1-200 characters. |
+| `description` | `string` | No | New description. Maximum 10,000 characters. |
+| `status` | `string` | No | New status. One of `backlog`, `todo`, `in_progress`, `in_review`, `done`, `closed`, `duplicate`. |
+| `severity` | `string` | No | New severity. One of `critical`, `high`, `medium`, `low`. |
+| `category` | `string` | No | New category. 1-64 characters. The category does not need to exist in the [Categories](https://docs.bland.ai/api-v1/get/triage-categories) catalog beforehand, freely-typed values are accepted. |
+| `owner_id` | `string \| null` | No | New owner. Pass a user ID to assign, or `null` to clear. |
+| `assignee_id` | `string \| null` | No | New assignee. Pass a user ID to assign, or `null` to clear. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated issue. See [Create Issue](https://docs.bland.ai/api-v1/post/triage-issues#response) for the full field list. |
+| `errors` | `any[] \| null \| null` | No | `null` on success. Returns 404 if the issue does not exist or is not in your org. Returns 400 with `{ error: "bad_request" }` if any field fails validation, the message lists each invalid path. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  triage_id?: string | null,
+  org_id?: string | null,
+  number?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  severity?: string | null,
+  source?: string | null,
+  category?: string | null,
+  owner_id?: any | null | null,
+  assignee_id?: string | null,
+  author_id?: string | null,
+  external_link?: any | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_activity_at?: string | null,
+  resource_count?: number | null,
+  flag_count?: number | null,
+  relation_count?: number | null,
+  latest_agent_session?: any | null | null,
+  is_processing?: boolean | null,
+  has_unread_activity?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
