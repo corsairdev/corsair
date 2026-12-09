@@ -5,6 +5,7 @@
 // the documented shapes, trimmed to the fields each test reads.
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { withoutRequestData } from './client';
 import { createDailybotOperation } from './endpoints';
 import { dailybotOperations } from './endpoints/manifest';
 import type { DailybotJsonValue } from './endpoints/operation-types';
@@ -312,6 +313,32 @@ describe('Dailybot errors', () => {
 		expect(errorHandlers.AUTH_ERROR.match(refusal('invalid_credentials'))).toBe(
 			true,
 		);
+	});
+
+	it('keeps the plan code when the call sent a word inside it (a form named plan)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/v1/forms/', query: { search: 'plan' } },
+				{
+					url: 'https://api.dailybot.com/v1/forms/?search=plan',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: {
+						detail: 'This endpoint requires a paid Dailybot plan.',
+						code: 'plan_upgrade_required',
+					},
+				},
+				'Forbidden',
+			),
+			'key-7d1e9c',
+		);
+		expect((error.body as { code?: string }).code).toBe(
+			'plan_upgrade_required',
+		);
+		expect(error.message).toContain('(plan_upgrade_required)');
+		expect(errorHandlers.BAD_REQUEST_ERROR.match(error)).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
 	});
 
 	it('keeps no provider text when a metadata key sits too deep to scrub', async () => {

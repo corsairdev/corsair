@@ -232,7 +232,10 @@ export function withoutRequestData(
 	// With map keys too deep to scrub, only Dailybot's machine code is kept.
 	const body = opaque
 		? opaqueBody(error.body)
-		: scrubSent(withoutEchoedValues(error.body), sent);
+		: withMachineCode(
+				scrubSent(withoutEchoedValues(error.body), sent),
+				error.body,
+			);
 	const message = dailybotErrorMessage(
 		error.status,
 		statusDescription(error.status),
@@ -262,6 +265,38 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * Dailybot's machine codes the error handlers and messages read
+ * (developers/errors). They are Dailybot's own words, so they are put back
+ * as sent: a short sent value (a form named `plan`) would otherwise turn
+ * `plan_upgrade_required` into `[REDACTED]_upgrade_required`, and the plan
+ * refusal would read as a sign-in problem.
+ */
+const MACHINE_CODES = new Set([
+	'plan_upgrade_required',
+	'plan_free_api_keys_forbidden',
+	'plan_missing_core_api_integrations',
+	'free_plan_daily_limit_exceeded',
+]);
+
+// `unknown` because both bodies are untrusted provider JSON.
+function withMachineCode(scrubbed: unknown, original: unknown): unknown {
+	if (
+		typeof original !== 'object' ||
+		original === null ||
+		Array.isArray(original) ||
+		typeof scrubbed !== 'object' ||
+		scrubbed === null ||
+		Array.isArray(scrubbed)
+	) {
+		return scrubbed;
+	}
+	const code = (original as Record<string, unknown>).code;
+	return typeof code === 'string' && MACHINE_CODES.has(code)
+		? { ...scrubbed, code }
+		: scrubbed;
 }
 
 /** Dailybot's machine code alone (`plan_upgrade_required`), when nothing else can be kept. */
@@ -489,12 +524,13 @@ const EMAIL =
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
- * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
- * can quote a number the call never sent (a matched contact's phone). Each
- * step takes one digit, so a long run of digits is scanned once.
+ * `(415) 555-0142`, `415-555-0142`, `415 555 0142` or `415.555.0142`. A
+ * provider's error text can quote a number the call never sent (a matched
+ * contact's phone). Each step takes one digit, so a long run of digits is
+ * scanned once.
  */
 const PHONE =
-	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w])/g;
 
 /**
  * Patterns replaced whether the call sent them or not. When a pattern has a
