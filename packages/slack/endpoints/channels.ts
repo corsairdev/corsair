@@ -1,6 +1,10 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeSlackRequest } from '../client';
-import type { SlackBoundEndpoints, SlackEndpoints } from '../index';
+import type {
+	SlackBoundEndpoints,
+	SlackContext,
+	SlackEndpoints,
+} from '../index';
 import type { SlackEndpointOutputs } from './types';
 import { SlackEndpointInputSchemas, SlackEndpointOutputSchemas } from './types';
 import { userKey } from './user-key';
@@ -114,6 +118,26 @@ export const get: SlackEndpoints['channelsGet'] = async (ctx, input) => {
 	return result;
 };
 
+const saveChannels = async (
+	ctx: SlackContext,
+	result: SlackEndpointOutputs['channelsList'],
+) => {
+	if (!result.ok || !result.channels || !ctx.db.channels) return;
+	try {
+		for (const channel of result.channels) {
+			if (channel.id) {
+				const existing = await ctx.db.channels.findByEntityId(channel.id);
+				await ctx.db.channels.upsertByEntityId(channel.id, {
+					...existing?.data,
+					...channel,
+				});
+			}
+		}
+	} catch (error) {
+		console.warn('Failed to save channels to database:', error);
+	}
+};
+
 export const list: SlackEndpoints['channelsList'] = async (ctx, input) => {
 	const result = await makeSlackRequest<SlackEndpointOutputs['channelsList']>(
 		'conversations.list',
@@ -130,19 +154,7 @@ export const list: SlackEndpoints['channelsList'] = async (ctx, input) => {
 		},
 	);
 
-	if (result.ok && result.channels && ctx.db.channels) {
-		try {
-			for (const channel of result.channels) {
-				if (channel.id) {
-					await ctx.db.channels.upsertByEntityId(channel.id, {
-						...channel,
-					});
-				}
-			}
-		} catch (error) {
-			console.warn('Failed to save channels to database:', error);
-		}
-	}
+	await saveChannels(ctx, result);
 
 	await logEventFromContext(
 		ctx,
@@ -165,6 +177,8 @@ export const listMine: SlackEndpoints['channelsListMine'] = async (
 			{ method: 'GET', query },
 		),
 	);
+
+	await saveChannels(ctx, result);
 
 	await logEventFromContext(
 		ctx,
