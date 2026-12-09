@@ -77,7 +77,7 @@
 			"tag": "Other",
 			"summary": "Read activity resources",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -104,6 +104,72 @@
 				"required": [
 					"environmentID"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"_links": {
+						"type": "object",
+						"properties": {
+							"environment": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"self": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							}
+						},
+						"additionalProperties": true
+					},
+					"_embedded": {
+						"type": "object",
+						"properties": {
+							"resources": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"environmentId": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										},
+										"type": {
+											"type": "string"
+										},
+										"recordedAt": {
+											"type": "string"
+										},
+										"deleted": {
+											"type": "boolean"
+										}
+									},
+									"additionalProperties": true
+								}
+							}
+						},
+						"additionalProperties": true
+					},
+					"size": {
+						"type": "integer"
+					}
+				},
+				"additionalProperties": true
 			}
 		},
 		{
@@ -194,11 +260,21 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"filter": {
+						"type": "string"
+					},
+					"limit": {
+						"type": "integer"
+					},
+					"offset": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"environmentID"
+					"environmentID",
+					"filter"
 				]
 			},
 			"output": {}
@@ -3006,8 +3082,7 @@
 				"_links",
 				"createdAt",
 				"id",
-				"updatedAt",
-				"clientSecret"
+				"updatedAt"
 			],
 			"input": {
 				"type": "object",
@@ -3176,6 +3251,11 @@
 					},
 					"clientId": {
 						"description": "(Required when `clientSecret` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the unique ID of an external application that is being migrated to PingOne. The ID must be a minimum of 8 alpha-numeric characters, and must be globally unique in PingOne.",
+						"minLength": 8,
+						"type": "string"
+					},
+					"clientSecret": {
+						"description": "(Required when `clientId` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the client secret associated with `clientId` for an external application that is being migrated to PingOne. This must be a minimum of 8 alpha-numeric characters.",
 						"minLength": 8,
 						"type": "string"
 					},
@@ -4756,6 +4836,9 @@
 					},
 					"secret": {
 						"type": "string"
+					},
+					"previous": {
+						"$ref": "ApplicationSecret_previous"
 					}
 				},
 				"additionalProperties": false,
@@ -11779,7 +11862,7 @@
 			"tag": "Other",
 			"summary": "Evaluate a decision request",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -11795,21 +11878,10 @@
 					},
 					"parameters": {
 						"type": "object",
-						"properties": {
-							"Policy Request": {
-								"type": "string"
-							},
-							"Request - Payment.creditorName": {
-								"type": "string"
-							},
-							"Request - Payment.paymentAmount": {
-								"type": "string"
-							},
-							"Request - Payment.consentId": {
-								"type": "string"
-							}
+						"additionalProperties": {
+							"type": "string"
 						},
-						"additionalProperties": true
+						"description": "The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values."
 					},
 					"userContext": {
 						"type": "object",
@@ -11842,6 +11914,78 @@
 					"decisionEndpointID",
 					"parameters"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"correlationId": {
+						"type": "string"
+					},
+					"authorizationVersion": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"timestamp": {
+						"type": "string"
+					},
+					"elapsedMicroseconds": {
+						"type": "integer"
+					},
+					"status": {
+						"type": "object",
+						"properties": {
+							"code": {
+								"type": "string"
+							},
+							"message": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"decision": {
+						"type": "string"
+					},
+					"statements": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"code": {
+									"type": "string"
+								},
+								"payload": {
+									"type": "object",
+									"properties": {
+										"creditorName": {
+											"type": "string"
+										},
+										"paymentAmount": {
+											"type": "integer"
+										},
+										"consentId": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": true
+								}
+							},
+							"additionalProperties": true
+						}
+					}
+				},
+				"additionalProperties": true
 			}
 		},
 		{
@@ -11868,12 +12012,10 @@
 					},
 					"parameters": {
 						"type": "object",
-						"properties": {
-							"channel": {
-								"type": "string"
-							}
+						"additionalProperties": {
+							"type": "string"
 						},
-						"additionalProperties": true
+						"description": "The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values."
 					},
 					"userContext": {
 						"type": "object",
@@ -17971,11 +18113,252 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"attestationCertificateKeyIdentifiers": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"metadataStatement": {
+						"type": "object",
+						"properties": {
+							"legalHeader": {
+								"type": "string"
+							},
+							"attestationCertificateKeyIdentifiers": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"description": {
+								"type": "string"
+							},
+							"authenticatorVersion": {
+								"type": "integer"
+							},
+							"protocolFamily": {
+								"type": "string"
+							},
+							"schema": {
+								"type": "integer"
+							},
+							"upv": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"major": {
+											"type": "integer"
+										},
+										"minor": {
+											"type": "integer"
+										}
+									},
+									"additionalProperties": true
+								}
+							},
+							"authenticationAlgorithms": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"publicKeyAlgAndEncodings": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"attestationTypes": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"userVerificationDetails": {
+								"type": "array",
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"userVerificationMethod": {
+												"type": "string"
+											},
+											"baDesc": {
+												"type": "object",
+												"properties": {
+													"selfAttestedFRR": {
+														"type": "integer"
+													},
+													"selfAttestedFAR": {
+														"type": "integer"
+													},
+													"maxTemplates": {
+														"type": "integer"
+													},
+													"maxRetries": {
+														"type": "integer"
+													},
+													"blockSlowdown": {
+														"type": "integer"
+													}
+												},
+												"additionalProperties": true
+											}
+										},
+										"additionalProperties": true
+									}
+								}
+							},
+							"keyProtection": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"isKeyRestricted": {
+								"type": "boolean"
+							},
+							"isFreshUserVerificationRequired": {
+								"type": "boolean"
+							},
+							"matcherProtection": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"cryptoStrength": {
+								"type": "integer"
+							},
+							"attachmentHint": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"attestationRootCertificates": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"icon": {
+								"type": "string"
+							},
+							"aaguid": {
+								"type": "string"
+							},
+							"authenticatorGetInfo": {
+								"type": "object",
+								"properties": {
+									"versions": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									},
+									"extensions": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									},
+									"aaguid": {
+										"type": "string"
+									},
+									"options": {
+										"type": "object",
+										"properties": {
+											"uv": {
+												"type": "boolean"
+											},
+											"userVerificationMgmtPreview": {
+												"type": "boolean"
+											},
+											"credMgmt": {
+												"type": "boolean"
+											},
+											"uvBioEnroll": {
+												"type": "boolean"
+											},
+											"rk": {
+												"type": "boolean"
+											},
+											"plat": {
+												"type": "boolean"
+											},
+											"clientPin": {
+												"type": "boolean"
+											},
+											"up": {
+												"type": "boolean"
+											},
+											"bioEnroll": {
+												"type": "boolean"
+											},
+											"credentialMgmtPreview": {
+												"type": "boolean"
+											}
+										},
+										"additionalProperties": true
+									},
+									"maxMsgSize": {
+										"type": "integer"
+									},
+									"pinUvAuthProtocols": {
+										"type": "array",
+										"items": {
+											"type": "integer"
+										}
+									},
+									"maxCredentialCountInList": {
+										"type": "integer"
+									},
+									"maxCredentialIdLength": {
+										"type": "integer"
+									},
+									"transports": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									},
+									"algorithms": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"type": {
+													"type": "string"
+												},
+												"alg": {
+													"type": "integer"
+												}
+											},
+											"additionalProperties": true
+										}
+									},
+									"firmwareVersion": {
+										"type": "integer"
+									}
+								},
+								"additionalProperties": true
+							}
+						},
+						"additionalProperties": true
+					},
+					"aaguid": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"environmentID"
+					"environmentID",
+					"metadataStatement"
 				]
 			},
 			"output": {
@@ -18720,7 +19103,7 @@
 			"tag": "Other",
 			"summary": "Import DaVinci flow",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"bodyMediaType": "application/vnd.pingidentity.flow.import+json",
 			"input": {
 				"type": "object",
@@ -18752,6 +19135,146 @@
 					"flowInfo",
 					"flowNameMapping"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"_links": {
+						"type": "object",
+						"properties": {
+							"environment": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"self": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"flow.deploy": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"flow.clone": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"flow.export": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"flow.enabled": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							}
+						},
+						"additionalProperties": true
+					},
+					"environment": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"enabled": {
+						"type": "string"
+					},
+					"currentVersion": {
+						"type": "integer"
+					},
+					"publishedVersion": {
+						"type": "integer"
+					},
+					"connectors": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": true
+						}
+					},
+					"settings": {
+						"type": "object",
+						"properties": {
+							"csp": {
+								"type": "string"
+							},
+							"intermediateLoadingScreenCSS": {
+								"type": "string"
+							},
+							"intermediateLoadingScreenHTML": {
+								"type": "string"
+							},
+							"logLevel": {
+								"type": "integer"
+							}
+						},
+						"additionalProperties": true
+					},
+					"color": {
+						"type": "string"
+					},
+					"graphData": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": true
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"deployedAt": {
+						"type": "string"
+					}
+				},
+				"additionalProperties": true
 			}
 		},
 		{
@@ -19612,7 +20135,7 @@
 			"tag": "Other",
 			"summary": "Export a DaVinci flow version",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"bodyMediaType": "application/vnd.pingidentity.flowversion.export+json",
 			"input": {
 				"type": "object",
@@ -19645,6 +20168,351 @@
 					"flowID",
 					"versionID"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"_links": {
+						"type": "object",
+						"properties": {
+							"self": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							},
+							"environment": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							}
+						},
+						"additionalProperties": true
+					},
+					"flow": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"environment": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"description": {
+						"type": "string"
+					},
+					"version": {
+						"type": "integer"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"publishedVersion": {
+						"type": "integer"
+					},
+					"connectors": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": true
+						}
+					},
+					"settings": {
+						"type": "object",
+						"properties": {
+							"csp": {
+								"type": "string"
+							},
+							"intermediateLoadingScreenCSS": {
+								"type": "string"
+							},
+							"intermediateLoadingScreenHTML": {
+								"type": "string"
+							},
+							"debugMode": {
+								"type": "boolean"
+							},
+							"cssLinks": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							},
+							"useCustomCSS": {
+								"type": "boolean"
+							},
+							"logLevel": {
+								"type": "integer"
+							},
+							"scrubSensitiveInfo": {
+								"type": "boolean"
+							},
+							"sensitiveInfoFields": {
+								"type": "array",
+								"items": {}
+							},
+							"useBetaAlgorithm": {
+								"type": "boolean"
+							},
+							"pingOneFlow": {
+								"type": "boolean"
+							},
+							"css": {
+								"type": "string"
+							},
+							"customTitle": {
+								"type": "string"
+							},
+							"customFaviconLink": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"color": {
+						"type": "string"
+					},
+					"graphData": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": true
+					},
+					"trigger": {
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"createdAt": {
+						"type": "string"
+					},
+					"updatedAt": {
+						"type": "string"
+					},
+					"_embedded": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"_links": {
+									"type": "object",
+									"properties": {
+										"self": {
+											"type": "object",
+											"properties": {
+												"href": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": true
+										},
+										"environment": {
+											"type": "object",
+											"properties": {
+												"href": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": true
+										}
+									},
+									"additionalProperties": true
+								},
+								"flow": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": true
+								},
+								"environment": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": true
+								},
+								"description": {
+									"type": "string"
+								},
+								"version": {
+									"type": "integer"
+								},
+								"variables": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"context": {
+												"type": "string"
+											},
+											"createdDate": {
+												"type": "integer"
+											},
+											"fields": {
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string"
+													},
+													"displayName": {
+														"type": "string"
+													},
+													"mutable": {
+														"type": "boolean"
+													},
+													"min": {
+														"type": "integer"
+													},
+													"max": {
+														"type": "integer"
+													}
+												},
+												"additionalProperties": true
+											},
+											"id": {
+												"type": "string"
+											},
+											"type": {
+												"type": "string"
+											},
+											"visibility": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"companyId": {
+												"type": "string"
+											}
+										},
+										"additionalProperties": true
+									}
+								},
+								"enabled": {
+									"type": "boolean"
+								},
+								"publishedVersion": {
+									"type": "integer"
+								},
+								"connectors": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"id": {
+												"type": "string"
+											}
+										},
+										"additionalProperties": true
+									}
+								},
+								"settings": {
+									"type": "object",
+									"properties": {
+										"csp": {
+											"type": "string"
+										},
+										"intermediateLoadingScreenCSS": {
+											"type": "string"
+										},
+										"intermediateLoadingScreenHTML": {
+											"type": "string"
+										},
+										"debugMode": {
+											"type": "boolean"
+										},
+										"cssLinks": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"useCustomCSS": {
+											"type": "boolean"
+										},
+										"logLevel": {
+											"type": "integer"
+										},
+										"scrubSensitiveInfo": {
+											"type": "boolean"
+										},
+										"sensitiveInfoFields": {
+											"type": "array",
+											"items": {}
+										},
+										"useBetaAlgorithm": {
+											"type": "boolean"
+										},
+										"pingOneFlow": {
+											"type": "boolean"
+										},
+										"css": {
+											"type": "string"
+										},
+										"customTitle": {
+											"type": "string"
+										},
+										"customFaviconLink": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": true
+								},
+								"color": {
+									"type": "string"
+								},
+								"graphData": {
+									"type": "object",
+									"properties": {},
+									"additionalProperties": true
+								},
+								"createdAt": {
+									"type": "string"
+								},
+								"updatedAt": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": true
+						}
+					}
+				},
+				"additionalProperties": true
 			}
 		},
 		{
@@ -20338,16 +21206,11 @@
 						"additionalProperties": true
 					},
 					"languageBundle": {
-						"type": "object",
-						"properties": {
-							"fields.user.email.label": {
-								"type": "string"
-							},
-							"button.text": {
-								"type": "string"
-							}
+						"additionalProperties": {
+							"type": "string"
 						},
-						"additionalProperties": true
+						"description": "An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form.",
+						"type": "object"
 					},
 					"created": {
 						"type": "string"
@@ -25492,7 +26355,22 @@
 				]
 			},
 			"output": {
-				"$ref": "LanguageLocalizationStatus"
+				"type": "object",
+				"additionalProperties": true,
+				"properties": {
+					"_embedded": {
+						"type": "object",
+						"additionalProperties": true,
+						"properties": {
+							"status": {
+								"type": "array",
+								"items": {
+									"$ref": "LanguageLocalizationStatus"
+								}
+							}
+						}
+					}
+				}
 			}
 		},
 		{
@@ -28106,6 +28984,11 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"expand": {
+						"type": "string",
+						"description": "Set to twilioverifytemplates to include the Twilio Verify templates of each Twilio account.",
+						"x-corsair-in": "query"
 					}
 				},
 				"additionalProperties": false,
@@ -29512,7 +30395,7 @@
 			"tag": "Other",
 			"summary": "Read all variable declarations",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -29531,6 +30414,114 @@
 				"required": [
 					"environmentID"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"_links": {
+						"type": "object",
+						"properties": {
+							"self": {
+								"type": "object",
+								"properties": {
+									"href": {
+										"type": "string"
+									}
+								},
+								"additionalProperties": true
+							}
+						},
+						"additionalProperties": true
+					},
+					"_embedded": {
+						"type": "object",
+						"properties": {
+							"variableDeclarations": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"_links": {
+											"type": "object",
+											"properties": {
+												"environment": {
+													"type": "object",
+													"properties": {
+														"href": {
+															"type": "string"
+														}
+													},
+													"additionalProperties": true
+												},
+												"self": {
+													"type": "object",
+													"properties": {
+														"href": {
+															"type": "string"
+														}
+													},
+													"additionalProperties": true
+												}
+											},
+											"additionalProperties": true
+										},
+										"environment": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": true
+										},
+										"resource": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": true
+										},
+										"variables": {
+											"type": "object",
+											"properties": {
+												"homePageUrl": {
+													"type": "string"
+												}
+											},
+											"additionalProperties": true
+										},
+										"resourceName": {
+											"type": "string"
+										},
+										"resourceCategory": {
+											"type": "string"
+										},
+										"targetEnvironmentMissingVariableDefinitions": {
+											"type": "boolean"
+										},
+										"createdAt": {
+											"type": "string"
+										},
+										"updatedAt": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": true
+								}
+							}
+						},
+						"additionalProperties": true
+					},
+					"count": {
+						"type": "integer"
+					},
+					"size": {
+						"type": "integer"
+					}
+				},
+				"additionalProperties": true
 			}
 		},
 		{
@@ -31759,12 +32750,37 @@
 						"type": "string",
 						"description": "The ID of the mapping.",
 						"x-corsair-in": "path"
+					},
+					"rule": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true,
+						"required": [
+							"id"
+						]
+					},
+					"sourceAttribute": {
+						"type": "string"
+					},
+					"targetAttribute": {
+						"type": "string"
+					},
+					"expression": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"mappingID"
+					"mappingID",
+					"targetAttribute"
 				]
 			},
 			"output": {}
@@ -32412,12 +33428,28 @@
 						"type": "string",
 						"description": "The ID of the rule.",
 						"x-corsair-in": "path"
+					},
+					"sourceAttribute": {
+						"type": "string"
+					},
+					"targetAttribute": {
+						"type": "string"
+					},
+					"attributeMappingType": {
+						"type": "string"
+					},
+					"expression": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"ruleID"
+					"ruleID",
+					"targetAttribute"
 				]
 			},
 			"output": {}
@@ -32778,12 +33810,106 @@
 						"type": "string",
 						"description": "The ID of the rule.",
 						"x-corsair-in": "path"
+					},
+					"plan": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"name": {
+						"type": "string"
+					},
+					"environment": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"sourceStore": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"targetStore": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"groups": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": true
+						}
+					},
+					"active": {
+						"type": "boolean"
+					},
+					"populationExpression": {
+						"type": "string"
+					},
+					"configuration": {
+						"type": "object",
+						"additionalProperties": true,
+						"properties": {
+							"BASE_DN": {
+								"type": "string"
+							},
+							"RDN_ATTRIBUTE": {
+								"type": "string"
+							},
+							"AUTHENTICATE_VIA_AD_LDAP": {
+								"type": "boolean"
+							},
+							"GATEWAY_USER_TYPE_ALLOW_PASSWORD_CHANGES": {
+								"type": "boolean"
+							},
+							"GATEWAY_USER_TYPE_CORRELATION_ATTRIBUTES": {
+								"type": "string"
+							},
+							"GATEWAY_USER_TYPE_ID": {
+								"type": "string"
+							},
+							"GATEWAY_USER_TYPE_NAME": {
+								"type": "string"
+							},
+							"GATEWAY_USER_TYPE_PASSWORD_AUTHORITY": {
+								"type": "string"
+							},
+							"USERS_BASE_DN": {
+								"type": "string"
+							}
+						}
+					},
+					"description": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"ruleID"
+					"ruleID",
+					"name"
 				]
 			},
 			"output": {}
@@ -32803,11 +33929,60 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"AUTHENTICATION_METHOD": {
+						"type": "string"
+					},
+					"USER_FILTER": {
+						"type": "string"
+					},
+					"UNIQUE_USER_IDENTIFIER": {
+						"type": "string"
+					},
+					"USERS_RESOURCE": {
+						"type": "string"
+					},
+					"SCIM_VERSION": {
+						"type": "string"
+					},
+					"SCIM_URL": {
+						"type": "string"
+					},
+					"AUTHORIZATION_TYPE": {
+						"type": "string"
+					},
+					"BASIC_AUTH_USER": {
+						"type": "string"
+					},
+					"BASIC_AUTH_PASSWORD": {
+						"type": "string"
+					},
+					"ACCESS_TOKEN": {
+						"type": "string"
+					},
+					"CREATE_USERS": {
+						"type": "boolean"
+					},
+					"DISABLE_USERS": {
+						"type": "boolean"
+					},
+					"GROUP_NAME_SOURCE": {
+						"type": "string"
+					},
+					"REMOVE_ACTION": {
+						"type": "string"
+					},
+					"UPDATE_USERS": {
+						"type": "boolean"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"environmentID"
+					"environmentID",
+					"AUTHENTICATION_METHOD",
+					"BASIC_AUTH_PASSWORD",
+					"BASIC_AUTH_USER",
+					"SCIM_URL"
 				]
 			},
 			"output": {}
@@ -41512,11 +42687,58 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"SALESFORCE_DOMAIN": {
+						"type": "string"
+					},
+					"CLIENT_ID": {
+						"type": "string"
+					},
+					"CLIENT_SECRET": {
+						"type": "string"
+					},
+					"OAUTH_ACCESS_TOKEN": {
+						"type": "string"
+					},
+					"OAUTH_REFRESH_TOKEN": {
+						"type": "string"
+					},
+					"ACCOUNT_ID": {
+						"type": "string"
+					},
+					"CREATE_USERS": {
+						"type": "boolean"
+					},
+					"DISABLE_USERS": {
+						"type": "boolean"
+					},
+					"ENABLE_COMMUNITIES": {
+						"type": "boolean"
+					},
+					"FREEZE_USER_FLAG": {
+						"type": "boolean"
+					},
+					"PERMISSION_SET_MANAGEMENT": {
+						"type": "string"
+					},
+					"PROFILE_ID": {
+						"type": "string"
+					},
+					"PROVISION_DISABLED_USERS": {
+						"type": "boolean"
+					},
+					"UPDATE_USERS": {
+						"type": "boolean"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"environmentID"
+					"environmentID",
+					"CLIENT_ID",
+					"CLIENT_SECRET",
+					"OAUTH_ACCESS_TOKEN",
+					"OAUTH_REFRESH_TOKEN",
+					"SALESFORCE_DOMAIN"
 				]
 			},
 			"output": {}
@@ -41536,11 +42758,61 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"SALESFORCE_DOMAIN": {
+						"type": "string"
+					},
+					"CLIENT_ID": {
+						"type": "string"
+					},
+					"CLIENT_SECRET": {
+						"type": "string"
+					},
+					"OAUTH_ACCESS_TOKEN": {
+						"type": "string"
+					},
+					"OAUTH_REFRESH_TOKEN": {
+						"type": "string"
+					},
+					"ACCOUNT_ID": {
+						"type": "string"
+					},
+					"CREATE_USERS": {
+						"type": "boolean"
+					},
+					"DISABLE_USERS": {
+						"type": "boolean"
+					},
+					"ENABLE_COMMUNITIES": {
+						"type": "boolean"
+					},
+					"FREEZE_USER_FLAG": {
+						"type": "boolean"
+					},
+					"PERMISSION_SET_MANAGEMENT": {
+						"type": "string"
+					},
+					"PROFILE_ID": {
+						"type": "string"
+					},
+					"PROVISION_DISABLED_USERS": {
+						"type": "boolean"
+					},
+					"RECORD_TYPE": {
+						"type": "string"
+					},
+					"UPDATE_USERS": {
+						"type": "boolean"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
-					"environmentID"
+					"environmentID",
+					"CLIENT_ID",
+					"CLIENT_SECRET",
+					"OAUTH_ACCESS_TOKEN",
+					"OAUTH_REFRESH_TOKEN",
+					"SALESFORCE_DOMAIN"
 				]
 			},
 			"output": {}
@@ -41560,6 +42832,142 @@
 						"type": "string",
 						"description": "The ID (UUID) of the environment. environments.list lists the environments the worker app can reach.",
 						"x-corsair-in": "path"
+					},
+					"AUTHENTICATION_METHOD": {
+						"type": "string"
+					},
+					"USER_FILTER": {
+						"type": "string"
+					},
+					"UNIQUE_USER_IDENTIFIER": {
+						"type": "string"
+					},
+					"REMOVE_ACTION": {
+						"type": "string"
+					},
+					"CREATE_USERS": {
+						"type": "boolean"
+					},
+					"UPDATE_USERS": {
+						"type": "boolean"
+					},
+					"DISABLE_USERS": {
+						"type": "boolean"
+					},
+					"GROUP_MEMBERSHIP_HANDLING": {
+						"type": "string"
+					},
+					"GROUP_NAME_SOURCE": {
+						"type": "string"
+					},
+					"GROUPS_RESOURCE": {
+						"type": "string"
+					},
+					"USERS_RESOURCE": {
+						"type": "string"
+					},
+					"SCIM_VERSION": {
+						"type": "string"
+					},
+					"SCIM_URL": {
+						"type": "string"
+					},
+					"AUTHORIZATION_TYPE": {
+						"type": "string"
+					},
+					"OAUTH_ACCESS_TOKEN": {
+						"type": "string"
+					},
+					"OAUTH_TOKEN_REQUEST": {
+						"type": "string"
+					},
+					"OAUTH_CLIENT_ID": {
+						"type": "string"
+					},
+					"OAUTH_CLIENT_SECRET": {
+						"type": "string"
+					},
+					"BASIC_AUTH_USER": {},
+					"BASIC_AUTH_PASSWORD": {},
+					"configuration": {
+						"type": "object",
+						"properties": {
+							"AUTHENTICATION_METHOD": {
+								"type": "string"
+							},
+							"AUTHORIZATION_TYPE": {
+								"type": "string"
+							},
+							"BASIC_AUTH_PASSWORD": {
+								"type": "string"
+							},
+							"BASIC_AUTH_USER": {
+								"type": "string"
+							},
+							"CREATE_USERS": {
+								"type": "boolean"
+							},
+							"DISABLE_USERS": {
+								"type": "boolean"
+							},
+							"GROUP_MEMBERSHIP_HANDLING": {
+								"type": "string"
+							},
+							"GROUP_NAME_SOURCE": {
+								"type": "string"
+							},
+							"GROUPS_RESOURCE": {
+								"type": "string"
+							},
+							"OAUTH_ACCESS_TOKEN": {
+								"type": "string"
+							},
+							"OAUTH_CLIENT_ID": {
+								"type": "string"
+							},
+							"OAUTH_CLIENT_SECRET": {
+								"type": "string"
+							},
+							"OAUTH_TOKEN_REQUEST": {
+								"type": "string"
+							},
+							"REMOVE_ACTION": {
+								"type": "string"
+							},
+							"SCHEMA_EXTENSION_URNS": {
+								"type": "string"
+							},
+							"SCIM_URL": {
+								"type": "string"
+							},
+							"SCIM_VERSION": {
+								"type": "string"
+							},
+							"UNIQUE_USER_IDENTIFIER": {
+								"type": "string"
+							},
+							"UPDATE_USERS": {
+								"type": "boolean"
+							},
+							"USER_FILTER": {
+								"type": "string"
+							},
+							"USERS_RESOURCE": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true,
+						"required": [
+							"AUTHENTICATION_METHOD",
+							"AUTHORIZATION_TYPE",
+							"BASIC_AUTH_PASSWORD",
+							"BASIC_AUTH_USER",
+							"SCIM_URL",
+							"SCIM_VERSION",
+							"UNIQUE_USER_IDENTIFIER",
+							"USER_FILTER",
+							"USERS_RESOURCE"
+						]
 					}
 				},
 				"additionalProperties": false,
@@ -50169,7 +51577,6 @@
 			"response": "json",
 			"serverSetFields": [
 				"_links",
-				"clientSecret",
 				"createdAt",
 				"id",
 				"updatedAt"
@@ -50195,6 +51602,11 @@
 					},
 					"clientId": {
 						"description": "(Required when `clientSecret` is specified.) Supported only for the `POST` operation. To modify the value of this field, the environment must be enabled with the feature flag to allow importing resources with administrator defined client ID and client secret values. This is the unique client ID of an external resource that is being migrated to PingOne. The ID must be a minimum of 8 alpha-numeric characters, and must be globally unique in PingOne.",
+						"minLength": 8,
+						"type": "string"
+					},
+					"clientSecret": {
+						"description": "(Required when clientId is specified.) Supported only for the POST operation. To modify the value of this field, the environment must be enabled with the feature flag to allow importing resources with administrator defined client ID and client secret values. This is the client secret associated with clientId for an external resource that is being migrated to PingOne. This must be a minimum of 8 alpha-numeric characters.",
 						"minLength": 8,
 						"type": "string"
 					},
@@ -50475,9 +51887,6 @@
 			"summary": "Set secret",
 			"request": "json",
 			"response": "json",
-			"serverSetFields": [
-				"secret"
-			],
 			"input": {
 				"type": "object",
 				"properties": {
@@ -50493,6 +51902,10 @@
 					},
 					"environment": {
 						"$ref": "ObjectEnvironment"
+					},
+					"secret": {
+						"description": "An auto-generated resource client secret. Possible characters are a-z, A-Z, 0-9, -, ., _, ~. The secret has a minimum length of 64 characters per SHA-512 requirements when using the HS512 algorithm to sign ID tokens using the secret as the key.",
+						"type": "string"
 					},
 					"previous": {
 						"$ref": "ResourceSecret_previous"
@@ -52048,7 +53461,7 @@
 							{
 								"description": "A list of IP addresses (CDIRs) that are ignored for the predictor results.",
 								"items": {
-									"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+									"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 									"type": "string"
 								},
 								"type": "array"
@@ -52295,7 +53708,7 @@
 							{
 								"description": "A list of IP addresses (CDIRs) that are ignored for the predictor results.",
 								"items": {
-									"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+									"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 									"type": "string"
 								},
 								"type": "array"
@@ -53307,7 +54720,7 @@
 			"tag": "Other",
 			"summary": "Read SLO participants",
 			"request": "none",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -53327,6 +54740,10 @@
 					"environmentID",
 					"sessionID"
 				]
+			},
+			"output": {
+				"type": "object",
+				"additionalProperties": true
 			}
 		},
 		{
@@ -54386,6 +55803,16 @@
 						"type": "string",
 						"description": "`resourceCategory` (eq)",
 						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "string",
+						"description": "The most embedded snapshots to return on one page.",
+						"x-corsair-in": "query"
+					},
+					"cursor": {
+						"type": "string",
+						"description": "The page to return: the `cursor` value from the `_links.next` href of the previous page.",
+						"x-corsair-in": "query"
 					}
 				},
 				"additionalProperties": false,
@@ -55019,6 +56446,16 @@
 					"filter": {
 						"type": "string",
 						"description": "`resourceCategory` (eq)",
+						"x-corsair-in": "query"
+					},
+					"limit": {
+						"type": "string",
+						"description": "The most embedded snapshots to return on one page.",
+						"x-corsair-in": "query"
+					},
+					"cursor": {
+						"type": "string",
+						"description": "The page to return: the `cursor` value from the `_links.next` href of the previous page.",
 						"x-corsair-in": "query"
 					}
 				},
@@ -56395,6 +57832,9 @@
 						"$ref": "EnumTemplateName",
 						"description": "The notification template name, such as general, device_pairing, strong_authentication, transaction or recovery_code_template (templates.list).",
 						"x-corsair-in": "path"
+					},
+					"variant": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
@@ -57242,6 +58682,7 @@
 			"summary": "Update translation",
 			"request": "json",
 			"response": "json",
+			"emptyOk": true,
 			"bodyField": "body",
 			"input": {
 				"type": "object",
@@ -59999,12 +61440,102 @@
 						"type": "string",
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
+					},
+					"type": {
+						"type": "string"
+					},
+					"policy": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"payload": {
+						"type": "string"
+					},
+					"session": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"status": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					},
+					"notification": {
+						"type": "string"
+					},
+					"testMode": {},
+					"block": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"blockedAt": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"lock": {
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string"
+							},
+							"expiresAt": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
+					},
+					"nickname": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"extension": {
+						"type": "string"
+					},
+					"serialNumber": {
+						"type": "string"
+					},
+					"rp": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true,
+						"required": [
+							"id",
+							"name"
+						]
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"userID"
+					"userID",
+					"type"
 				]
 			},
 			"output": {}
@@ -60329,13 +61860,17 @@
 						"type": "string",
 						"description": "The ID of the device.",
 						"x-corsair-in": "path"
+					},
+					"status": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
 					"userID",
-					"deviceID"
+					"deviceID",
+					"status"
 				]
 			},
 			"output": {}
@@ -60757,13 +62292,17 @@
 						"type": "string",
 						"description": "The ID of the device.",
 						"x-corsair-in": "path"
+					},
+					"nickname": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
 					"userID",
-					"deviceID"
+					"deviceID",
+					"nickname"
 				]
 			},
 			"output": {}
@@ -62045,7 +63584,6 @@
 			"serverSetFields": [
 				"_links",
 				"createdAt",
-				"emailVerified",
 				"enabled",
 				"id",
 				"memberOfGroupIDs",
@@ -62070,6 +63608,10 @@
 					"email": {
 						"description": "A string that specifies the user’s email address, which must be provided and valid. For more information about email address formatting, see section 3.4 of RFC 2822, Internet Message Format.",
 						"type": "string"
+					},
+					"emailVerified": {
+						"description": "Whether the user’s email is verified. An email address can be verified during account verification. If the email address used to request the verification code is the same as the user’s email at verification time (and the verification code is valid), then the email is verified. The value of this property can be set on user import.",
+						"type": "boolean"
 					},
 					"environment": {
 						"$ref": "ObjectEnvironment"
@@ -64876,6 +66418,27 @@
 						"type": "string",
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
+					},
+					"applications": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": true
+						}
+					},
+					"policy": {
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "string"
+							}
+						},
+						"additionalProperties": true
 					}
 				},
 				"additionalProperties": false,
@@ -66246,6 +67809,11 @@
 						"type": "string",
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
+					},
+					"expand": {
+						"type": "string",
+						"description": "Set to role to include each assigned role's name and permissions.",
+						"x-corsair-in": "query"
 					}
 				},
 				"additionalProperties": false,
@@ -67524,9 +69092,7 @@
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"userID",
-					"value",
-					"forceChange"
+					"userID"
 				]
 			},
 			"output": {
@@ -68094,12 +69660,16 @@
 						"type": "string",
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
+					},
+					"id": {
+						"type": "string"
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"userID"
+					"userID",
+					"id"
 				]
 			},
 			"output": {}
@@ -68164,12 +69734,21 @@
 						"type": "string",
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
+					},
+					"verifyStatus": {
+						"type": "string",
+						"enum": [
+							"ENABLED",
+							"DISABLED"
+						],
+						"description": "ENABLED makes the user go through PingOne Verify; DISABLED turns it off."
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"userID"
+					"userID",
+					"verifyStatus"
 				]
 			},
 			"output": {}
@@ -68737,12 +70316,16 @@
 						"description": "The ID of the user.",
 						"x-corsair-in": "path"
 					},
-					"verificationCode": {}
+					"verificationCode": {
+						"type": "string",
+						"description": "The verification code PingOne sent to the user's email address."
+					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
-					"userID"
+					"userID",
+					"verificationCode"
 				]
 			},
 			"output": {
@@ -72210,13 +73793,30 @@
 						"type": "string",
 						"description": "The ID of the transaction.",
 						"x-corsair-in": "path"
+					},
+					"transactionStatus": {
+						"type": "object",
+						"required": [
+							"status"
+						],
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"APPROVED_MANUALLY",
+									"APPROVED_NO_REQUEST"
+								],
+								"description": "The status to set. The transaction must be FAIL or IN_PROGRESS."
+							}
+						}
 					}
 				},
 				"additionalProperties": false,
 				"required": [
 					"environmentID",
 					"userID",
-					"transactionID"
+					"transactionID",
+					"transactionStatus"
 				]
 			},
 			"output": {}
@@ -85375,8 +86975,7 @@
 				}
 			},
 			"required": [
-				"key",
-				"translatedText"
+				"key"
 			],
 			"type": "object"
 		},
@@ -93756,13 +95355,13 @@
 				"ipRange": {
 					"description": "List of CIDRs to include",
 					"items": {
-						"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+						"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 						"type": "string"
 					},
 					"type": "array"
 				},
 				"ip": {
-					"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+					"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 					"type": "string"
 				}
 			},
@@ -93896,7 +95495,7 @@
 				"ipRange": {
 					"description": "List of CIDRs to include",
 					"items": {
-						"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+						"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 						"type": "string"
 					},
 					"type": "array"
@@ -93990,7 +95589,7 @@
 						"whiteList": {
 							"description": "A list of IP addresses (CDIRs) that are ignored for the predictor results.",
 							"items": {
-								"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+								"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 								"type": "string"
 							},
 							"type": "array"
@@ -94010,7 +95609,7 @@
 						"whiteList": {
 							"description": "A list of IP addresses (CDIRs) that are ignored for the predictor results.",
 							"items": {
-								"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$",
+								"pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}(\\/(3[0-2]|[12]?\\d))?$",
 								"type": "string"
 							},
 							"type": "array"
@@ -96281,7 +97880,8 @@
 					"description": "A string that specifies an identifier for the user resource as defined by the provisioning client. This is optional. This may be explicitly set to null when updating a user to unset it. The externalId attribute simplifies the correlation of the user in PingOne with the user’s account in another system of record. The platform does not use this attribute directly in any way, but it is used by Ping Identity’s Data Sync product. It can have a length of no more than 1024 characters (min/max=1/1024).",
 					"maxLength": 1024,
 					"minLength": 1,
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"id": {
 					"description": "A string that specifies the user resource’s unique identifier.",
@@ -96302,7 +97902,8 @@
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"memberOfGroupIDs": {
 					"description": "A read-only array of IDs for the groups the user is a member of. This property is returned for GET /environments/{environmentID}/users/{userID} when include=memberOfGroupIDs is appended to the request. This property is not returned with a list of users.",
@@ -96327,7 +97928,8 @@
 				"mobilePhone": {
 					"description": "A string that specifies the user’s native phone number, which is optional. This might also match the primaryPhone attribute. This may be explicitly set to null when updating a user to unset it. Valid phone numbers must have at least one number and a maximum character length of 32.",
 					"maxLength": 32,
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"name": {
 					"$ref": "User_name"
@@ -96337,7 +97939,8 @@
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"password": {
 					"$ref": "User_password"
@@ -96350,32 +97953,37 @@
 				},
 				"preferredLanguage": {
 					"description": "A string that specifies the user’s preferred written or spoken languages, which are optional. This may be explicitly set to null when updating a user to unset it. If provided, the format of the value must be a valid language range and the same as the HTTP Accept-Language header field (not including Accept-Language:) and is specified in Section 5.3.5 of RFC 7231. For example en-US, en-gb;q=0.8, en;q=0.7.",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"primaryPhone": {
 					"description": "A string that specifies the user’s primary phone number, which is optional. This might also match the mobilePhone attribute. This may be explicitly set to null when updating a user to unset it. Valid phone numbers must have at least one number and a maximum character length of 32.",
 					"maxLength": 32,
 					"minLength": 1,
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"timezone": {
 					"description": "A string that specifies the user’s time zone, which is optional. This can be explicitly set to null when updating a user to unset it. If provided, it must conform with the IANA Time Zone database format [RFC6557], also known as the `Olson` time zone database format [Olson-TZ] for example, `America/Los_Angeles` (regex `^\\w+\\/\\w+$`).",
 					"pattern": "^\\w+\\/\\w+$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"title": {
 					"description": "A string that specifies the user’s title, which is optional, such as \"Vice President\". This can be explicitly set to null when updating a user to unset it. The string can contain any letters, numbers, combining characters, math and currency symbols, dingbats and drawing characters, and invisible whitespace (regex `^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$`). It can have a length of no more than 256 characters (min/max=1/256).",
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"type": {
 					"description": "A string that specifies the user’s type, which is optional. This can be explicitly set to null when updating a user to unset it. This attribute is organization-specific and has no special meaning within the PingOne platform. It could have values of \"Contractor\", \"Employee\", \"Intern\", \"Temp\", \"External\", and `Unknown`. The string can contain any letters, numbers, combining characters, math and currency symbols, dingbats and drawing characters, and invisible whitespace (regex `^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$`). It can have a length of no more than 256 characters (min/max=1/256).",
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"updatedAt": {
 					"description": "The time the resource was last updated.",
@@ -96643,36 +98251,42 @@
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{N}' .-]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"formatted": {
 					"description": "A string that specifies the fully formatted name of the user (for example ‘Ms. Barbara J Jensen, III’). This can be explicitly set to null when updating a name to unset it. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), space, dot, apostrophe, or hyphen (regex `^[\\p{L}\\p{M}\\p{N}' .-]*$`). It can have a length of no more than 256 characters (min/max=1/256).",
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{N}' .-]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"given": {
 					"description": "A string that specifies the given name of the user, or First in most Western languages (for example, ‘Barbara’ given the full name ‘Ms. Barbara J Jensen, III’). This may be explicitly set to null when updating a name to unset it. The string can contain any letters, numbers, combining characters, math and currency symbols, dingbats and drawing characters, and invisible whitespace (regex `^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$`). It can have a length of no more than 256 characters (min/max=1/256).",
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"honorificPrefix": {
 					"description": "A string that specifies the honorific prefix(es) of the user, or title in most Western languages (for example, ‘Ms.’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it.",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"honorificSuffix": {
 					"description": "A string that specifies the honorific suffix(es) of the user, or suffix in most Western languages (for example, ‘III’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it.",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				},
 				"middle": {
 					"description": "A string that specifies the the middle name(s) of the user (for exmple, ‘Jane’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it. The string can contain any letters, numbers, combining characters, math and currency symbols, dingbats and drawing characters, and invisible whitespace (regex `^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$`). It can have a length of no more than 256 characters (min/max=1/256).",
 					"maxLength": 256,
 					"minLength": 1,
 					"pattern": "^[\\p{L}\\p{M}\\p{Zs}\\p{S}\\p{N}\\p{P}]*$",
-					"type": "string"
+					"type": "string",
+					"nullable": true
 				}
 			},
 			"type": "object"

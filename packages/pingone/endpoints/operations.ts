@@ -377,7 +377,12 @@ export function createPingOneOperation<Id extends PingOneOperationId>(
 				);
 			}
 			request.mediaType = type;
-			const name = (resolved.filename || 'image').replace(/["\\\r\n]/g, '');
+			// Header values are ASCII: a name with other characters (ロゴ.png) goes up
+			// as image plus its extension, since a non-ASCII header value throws.
+			const given = (resolved.filename || 'image').replace(/["\\\r\n]/g, '');
+			const name = /^[\x20-\x7e]+$/.test(given)
+				? given
+				: `image${/\.[A-Za-z0-9]{1,8}$/.exec(given)?.[0] ?? ''}`;
 			headers['Content-Disposition'] = `attachment; filename="${name}"`;
 		}
 
@@ -426,6 +431,10 @@ export function createPingOneOperation<Id extends PingOneOperationId>(
 			}
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
+			}
+			// A JSON route documents a body; an answer with none is an error, not a success.
+			else if (result === undefined || result === null || result === '') {
+				throw new Error(`PingOne ${id} answered with no body`);
 			}
 			response = result === EMPTY ? { success: true } : result;
 		}

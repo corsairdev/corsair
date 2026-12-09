@@ -417,7 +417,11 @@ function schemaFromOpenApi(
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
-						? propertySchema
+						? propertySchema.safeParse(undefined).success
+							? propertySchema.refine((value) => value !== undefined, {
+									message: 'Required',
+								})
+							: propertySchema
 						: strict
 							? propertySchema.optional()
 							: propertySchema.nullish();

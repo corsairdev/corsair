@@ -3015,7 +3015,7 @@ export const pingoneEndpointMeta = {
 	'authorizationVersions.list': {
 		riskLevel: 'read',
 		description:
-			'Returns for all authorization versions the full executable policy configuration data. This operation uses the `application/vnd.pingidentity.authorizationpolicyversion.deploymentpackage+octet-stream` custom media type as the content type in the request header.',
+			"Returns the metadata of the environment's PingOne Authorize authorization versions: each version's ID, when it was created and its tag. It does not return the policy tree; for that, call authorizationVersions.getDeploymentPackage with a version ID.",
 	},
 	'brandingSettings.get': {
 		riskLevel: 'read',
@@ -3071,7 +3071,7 @@ export const pingoneEndpointMeta = {
 	'certificates.listApplications': {
 		riskLevel: 'read',
 		description:
-			'Returns all identity providers associated with the specified certificate. Needs the PingOne permission `certmgt:read:certificate`.',
+			'Returns the applications that use the certificate specified by its ID in the request URL. Needs the PingOne permission `certmgt:read:certificate`.',
 	},
 	'certificates.listIdentityProviders': {
 		riskLevel: 'read',
@@ -4123,7 +4123,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the branding configuration for the specified environment resource. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Needs the PingOne permission `image:delete:image`.',
+			'Deletes the image specified by its ID in the request URL from the environment. PingOne answers 204 No Content when done. Needs the PingOne permission `image:delete:image`.',
 	},
 	'images.get': {
 		riskLevel: 'read',
@@ -4588,7 +4588,7 @@ export const pingoneEndpointMeta = {
 			'Updates the default identity provider for a population in the specified environment. To specify PingOne as the default identity provider, assign `id` to null, or specify the empty set ("{ }"). Needs the PingOne permission `dir:update:population`.',
 	},
 	'presentationSessions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Initiates verification of a user credential using the native protocol of the PingOne Credentials service. Needs the PingOne permission `credentialsVerification:create:presentationSession`. The reference documents these request shapes: OPENID4VP; native - push notification; native.',
 	},
@@ -5079,7 +5079,7 @@ export const pingoneEndpointMeta = {
 	'resources.rotateSecret': {
 		riskLevel: 'destructive',
 		description:
-			'Imports a custom resource client secret. Needs the PingOne permission `resources:update:secret`. The reference documents these request shapes: Create resource client secret; Set resource client secret.',
+			'Creates a new client secret for the custom resource specified by its ID in the request URL, or, when `secret` is given, sets that value (the existing secret of an imported resource). The optional `previous` object keeps the replaced secret valid until `previous.expiresAt`. Needs the PingOne permission `resources:update:secret`.',
 	},
 	'resources.scopes.create': {
 		riskLevel: 'write',
@@ -5607,7 +5607,7 @@ export const pingoneEndpointMeta = {
 			"Users in PingOne can be assigned one or more application roles. This call returns the list of roles assigned to the user identified by the user's ID in the request URL. Needs the PingOne permission `applicationRoles:read:applicationRoleAssignment`.",
 	},
 	'users.checkPassword': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
 			"Checks the `password` attribute value provided in the request body against the current password. This operation uses the `application/vnd.pingidentity.password.check+json` custom content type in the request header. The `password` value in the request body is checked against the user's current password. If the password is checked successfully, and the password `status` is `OK`, `MUST_CHANGE_PASSWORD`, or `PASSWORD_EXPIRED`, a 200 OK message is returned. If the password `status` is `NO_PASSWORD` or `PASSWORD_LOCKED_OUT`, the response returns a `400 BAD REQUEST` message. When a user exceeds the password policy's maximum failed attempts, a `PASSWORD.LOCKED` event is generated on the last password check failure. Note: Users who authenticate with an authoritative identity provider cannot perform any self-service actions on passwords.",
 	},

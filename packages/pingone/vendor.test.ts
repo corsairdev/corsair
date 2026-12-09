@@ -129,7 +129,15 @@ it("keeps PingOne's validation details and leaves every form of the credential o
 							target: 'username',
 							message: 'Username is required and cannot be empty.',
 						},
+						// Synthetic echoes: a provider that repeats the credential back.
+						{
+							code: 'INVALID_VALUE',
+							target: 'clientSecret',
+							message: `Secret ${CLIENT_SECRET} does not belong to ${CLIENT_ID}.`,
+						},
 					],
+					key: KEY,
+					authorization: `Bearer ${ACCESS_TOKEN}`,
 				},
 				{ status: 400 },
 			),
@@ -149,8 +157,11 @@ it("keeps PingOne's validation details and leaves every form of the credential o
 	expect(message).toContain(
 		'username: Username is required and cannot be empty.',
 	);
+	const body = JSON.stringify((outcome as ApiError).body);
+	expect(body).toContain('Username is required and cannot be empty.');
 	for (const secret of [KEY, CLIENT_ID, CLIENT_SECRET, ACCESS_TOKEN]) {
 		expect(message).not.toContain(secret);
+		expect(body).not.toContain(secret);
 	}
 });
 
@@ -346,6 +357,150 @@ it('refuses an upload that is not an image before any request', async () => {
 		}),
 	).rejects.toThrow(/must be image files/);
 	expect(apiCalls(fetch)).toHaveLength(0);
+});
+
+it('names an upload whose file name is not ASCII by its extension: header values are ASCII', async () => {
+	const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+	const fetch = mockPingOne([
+		() =>
+			Response.json(
+				{ id: '0e4c3f0a-2b6d-4e8f-9a1c-3d5e7f9b1c2d' },
+				{ status: 201 },
+			),
+	]);
+	await createPingOneOperation('images.create')(ctx(), {
+		environmentID: ENV,
+		file: { base64: png.toString('base64'), filename: 'ロゴ.png' },
+	});
+	expect(headersOf(apiCalls(fetch)[0]).get('content-disposition')).toBe(
+		'attachment; filename="image.png"',
+	);
+});
+
+it('refuses an answer with no body on a route that documents JSON', async () => {
+	mockPingOne([() => new Response(null, { status: 200 })]);
+	await expect(
+		createPingOneOperation('activities.get')(ctx(), {
+			environmentID: ENV,
+			activityID: '9d4c1a52-7f3e-4b1d-a2c6-5e8f0b7d3c41',
+		}),
+	).rejects.toThrow(/answered with no body/);
+});
+
+it('refuses a required field given as undefined before any request', async () => {
+	const fetch = mockPingOne([]);
+	await expect(
+		createPingOneOperation('presentationSessions.create')(ctx(), {
+			environmentID: ENV,
+			requestedCredentials: undefined,
+		} as never),
+	).rejects.toThrow(/requestedCredentials/);
+	expect(apiCalls(fetch)).toHaveLength(0);
+});
+
+it('returns the decision PingOne evaluated, so DENY and PERMIT stay apart', async () => {
+	const fetch = mockPingOne([
+		() =>
+			Response.json({
+				id: '07ffb9f8-151e-4509-8205-31c46e2a4784',
+				decision: 'DENY',
+			}),
+		() =>
+			Response.json({
+				id: '07ffb9f8-151e-4509-8205-31c46e2a4785',
+				decision: 'PERMIT',
+			}),
+	]);
+	const evaluate = createPingOneOperation('decisionEndpoints.evaluate');
+	const args = {
+		environmentID: ENV,
+		decisionEndpointID: '2027cfbe-4fcc-46f8-9c2f-d1f34983a43f',
+		// The policy's own attribute names, each a string.
+		parameters: { 'authPolicy.policyId': 'corsair-plugin-test' },
+	};
+	await expect(evaluate(ctx(), args)).resolves.toMatchObject({
+		decision: 'DENY',
+	});
+	await expect(evaluate(ctx(), args)).resolves.toMatchObject({
+		decision: 'PERMIT',
+	});
+	expect(JSON.parse(String(apiCalls(fetch)[0]?.[1]?.body))).toEqual({
+		parameters: { 'authPolicy.policyId': 'corsair-plugin-test' },
+	});
+});
+
+it('retries a 5xx by the operation that failed: flows.validate reads, flows.clone on the same route writes', async () => {
+	const route = '/environments/{environmentID}/flows/{flowID}';
+	const error = new ApiError(
+		{ method: 'POST', url: route },
+		{
+			url: `${API}${route}`,
+			ok: false,
+			status: 503,
+			statusText: 'x',
+			body: {},
+		},
+		'PingOne 503',
+	);
+	await expect(
+		errorHandlers.SERVER_ERROR.handler(error, { operation: 'flows.validate' }),
+	).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+	await expect(
+		errorHandlers.SERVER_ERROR.handler(error, { operation: 'flows.clone' }),
+	).resolves.toEqual({ maxRetries: 0 });
+	// Without an operation id, a route that also writes is not retried.
+	await expect(errorHandlers.SERVER_ERROR.handler(error)).resolves.toEqual({
+		maxRetries: 0,
+	});
+});
+
+it('rates a password check and a wallet push request destructive', () => {
+	// A failed check counts toward the lockout; the native request pushes to the user's wallet.
+	for (const id of [
+		'users.checkPassword',
+		'presentationSessions.create',
+	] as const) {
+		expect(pingoneEndpointMeta[id].riskLevel).toBe('destructive');
+	}
+});
+
+it('sends the bodies the reference documents for verify status, identity provider, nickname and email code', async () => {
+	const fetch = mockPingOne([
+		() => Response.json({}),
+		() => Response.json({}),
+		() => Response.json({}),
+		() => Response.json({}),
+	]);
+	await createPingOneOperation('users.updateVerifyStatus')(ctx(), {
+		environmentID: ENV,
+		userID: USER_ID,
+		verifyStatus: 'DISABLED',
+	});
+	await createPingOneOperation('users.updateIdentityProvider')(ctx(), {
+		environmentID: ENV,
+		userID: USER_ID,
+		id: '0e4c3f0a-2b6d-4e8f-9a1c-3d5e7f9b1c2d',
+	});
+	await createPingOneOperation('users.devices.updateNickname')(ctx(), {
+		environmentID: ENV,
+		userID: USER_ID,
+		deviceID: '6d0bbd1a-9b3f-4d4e-8a52-0c7f3e1b2a9d',
+		nickname: 'Work phone',
+	});
+	await createPingOneOperation('users.verifyEmail')(ctx(), {
+		environmentID: ENV,
+		userID: USER_ID,
+		verificationCode: '123456',
+	});
+	const bodies = apiCalls(fetch).map((call) =>
+		JSON.parse(String(call[1]?.body)),
+	);
+	expect(bodies).toEqual([
+		{ verifyStatus: 'DISABLED' },
+		{ id: '0e4c3f0a-2b6d-4e8f-9a1c-3d5e7f9b1c2d' },
+		{ nickname: 'Work phone' },
+		{ verificationCode: '123456' },
+	]);
 });
 
 it('rates reads that return a credential destructive', () => {
@@ -615,6 +770,51 @@ describe('client credentials', () => {
 		});
 		expect(tokenCalls(fetch)).toHaveLength(2);
 		expect(headersOf(apiCalls(fetch)[1]).get('authorization')).toBe(
+			'Bearer token-2',
+		);
+	});
+
+	it('keeps a token minted after the one PingOne rejected', async () => {
+		let minted = 0;
+		let release = () => {};
+		const held = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const answers: Array<() => Promise<Response>> = [
+			async () => {
+				await held;
+				return Response.json(
+					{ code: 'INVALID_TOKEN', message: 'The access token is invalid.' },
+					{ status: 401 },
+				);
+			},
+			async () => Response.json({}),
+			async () => Response.json({}),
+		];
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input) => {
+				if (isToken(input)) {
+					minted += 1;
+					// The first token is within a minute of expiry, so the next call renews it.
+					return tokenAnswer(`token-${minted}`, minted === 1 ? 30 : 3600);
+				}
+				const next = answers.shift();
+				if (!next) throw new Error(`unexpected call ${String(input)}`);
+				return next();
+			});
+		const list = () =>
+			createPingOneOperation('populations.list')(ctx(), { environmentID: ENV });
+		const first = list().catch((error: unknown) => error);
+		for (let i = 0; i < 100 && apiCalls(fetch).length < 1; i++) {
+			await new Promise((resolve) => setImmediate(resolve));
+		}
+		await list();
+		release();
+		await expect(first).resolves.toMatchObject({ status: 401 });
+		await list();
+		expect(tokenCalls(fetch)).toHaveLength(2);
+		expect(headersOf(apiCalls(fetch)[2]).get('authorization')).toBe(
 			'Bearer token-2',
 		);
 	});

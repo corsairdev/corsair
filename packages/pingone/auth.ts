@@ -66,6 +66,8 @@ type Token = { accessToken: string; expiresAt: number };
  * app in the same environment and region.
  */
 const tokens = new Map<string, Promise<Token>>();
+/** The access token each settled exchange gave, so a 401 drops only the token PingOne rejected. */
+const minted = new WeakMap<Promise<Token>, string>();
 
 /**
  * Splits the stored key into the worker app's client ID and secret. The key
@@ -244,6 +246,10 @@ export async function pingoneAccessToken(
 			if (tokens.get(cacheKey) !== cached) continue;
 		}
 		const next = mint(key, url);
+		next.then(
+			(token) => minted.set(next, token.accessToken),
+			() => undefined,
+		);
 		tokens.delete(cacheKey);
 		tokens.set(cacheKey, next);
 		if (tokens.size > MAX_CACHED) {
@@ -259,10 +265,17 @@ export async function pingoneAccessToken(
 	}
 }
 
-/** Drops every cached token for these credentials (PingOne rejected one), so the next call mints a new one. */
-export function forgetPingOneToken(key: string) {
-	for (const cacheKey of [...tokens.keys()]) {
-		if (cacheKey.endsWith(` ${key}`)) tokens.delete(cacheKey);
+/**
+ * Drops the cached token PingOne rejected, so the next call mints a new one.
+ * A token a concurrent call minted after the rejected one is kept. Without
+ * `accessToken`, every cached token for these credentials goes.
+ */
+export function forgetPingOneToken(key: string, accessToken?: string) {
+	for (const [cacheKey, entry] of [...tokens]) {
+		if (!cacheKey.endsWith(` ${key}`)) continue;
+		if (accessToken === undefined || minted.get(entry) === accessToken) {
+			tokens.delete(cacheKey);
+		}
 	}
 }
 
@@ -293,6 +306,8 @@ export async function resolvePingOneTarget(
 		base: `https://api.pingone.${tenant.tld}/v1`,
 		headers: { Authorization: `Bearer ${token}` },
 		query: {},
+		/** The token this call sends: a 401 drops only this one. */
+		token,
 		// Every form of the credential, so none of them reaches an error message.
 		secrets: [ctx.key, clientId, clientSecret, token],
 	};

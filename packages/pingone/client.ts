@@ -161,8 +161,9 @@ export async function makePingOneRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			// A rejected token (revoked, or expired early) is not reused.
-			if (error.status === 401) forgetPingOneToken(ctx.key);
+			// The token PingOne rejected (revoked, or expired early) is not reused;
+			// one a concurrent call minted since is kept.
+			if (error.status === 401) forgetPingOneToken(ctx.key, target.token);
 			throw withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,

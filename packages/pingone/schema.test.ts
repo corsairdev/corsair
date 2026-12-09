@@ -247,7 +247,6 @@ describe('risk levels (R8)', () => {
 			'propagation.storeMetadata.readWorkday',
 			'propagation.storeMetadata.readZoom',
 			'propagation.stores.testConnection',
-			'users.checkPassword',
 		]);
 		const wrong = pingoneOperations
 			.filter((o) => o.method !== 'GET' && !searches.has(o.id))

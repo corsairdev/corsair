@@ -14,22 +14,32 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
+type RiskId = keyof typeof pingoneEndpointMeta;
+
+/** Method and route of every operation that does more than read. */
+const NOT_READ = new Set(
 	pingoneOperations
-		.filter(
-			(operation) =>
-				pingoneEndpointMeta[operation.id as keyof typeof pingoneEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
+		.filter((o) => pingoneEndpointMeta[o.id as RiskId]?.riskLevel !== 'read')
+		.map((o) => `${o.method} ${o.path}`),
 );
 
-function isRead(error: Error): boolean {
+/**
+ * Whether a failed call only read, so a 5xx may be retried: a GET, else the
+ * risk of the operation core names in the handler context. Variants share a
+ * route (flows.validate reads, flows.clone writes), so without an operation id
+ * a route counts only when every operation on it reads.
+ */
+function isRead(error: Error, operation?: string): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
 	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	const meta = operation ? pingoneEndpointMeta[operation as RiskId] : undefined;
+	if (meta) return meta.riskLevel === 'read';
+	const route = `${method} ${error.request?.url}`;
+	return (
+		pingoneOperations.some((o) => `${o.method} ${o.path}` === route) &&
+		!NOT_READ.has(route)
+	);
 }
 
 export const errorHandlers = {
@@ -89,8 +99,8 @@ export const errorHandlers = {
 		},
 		// Only reads are retried: a write may already have happened, and
 		// PingOne documents no idempotency keys.
-		handler: async (error: Error) =>
-			isRead(error)
+		handler: async (error: Error, context?: { operation?: string }) =>
+			isRead(error, context?.operation)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

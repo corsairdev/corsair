@@ -3120,7 +3120,7 @@ export type PingOneLocaleTranslationInput = {
 	/** The page and name of the interface element to be localized (for example, `flow-ui.button.cancel`). */
 	key: string;
 	/** The translated string text associated with the interface element. */
-	translatedText: string;
+	translatedText?: string;
 };
 
 export type PingOneLocaleTranslationsInput = Array<PingOneLocaleTranslationInput>;
@@ -4754,17 +4754,17 @@ export type PingOneUserLifecycleInput = {
 
 export type PingOneUserNameInput = {
 	/** A string that specifies the family name of the user, or Last in most Western languages (for example, ‘Jensen’ given the full name ‘Ms. Barbara J Jensen, III’). This may be explicitly set to null when updating a name to unset it. Valid characters consist of any Unicode letter, mark (for example,… */
-	family?: string;
+	family?: string | null;
 	/** A string that specifies the fully formatted name of the user (for example ‘Ms. Barbara J Jensen, III’). This can be explicitly set to null when updating a name to unset it. Valid characters consist of any Unicode letter, mark (for example, accent, umlaut), space, dot, apostrophe, or hyphen… */
-	formatted?: string;
+	formatted?: string | null;
 	/** A string that specifies the given name of the user, or First in most Western languages (for example, ‘Barbara’ given the full name ‘Ms. Barbara J Jensen, III’). This may be explicitly set to null when updating a name to unset it. The string can contain any letters, numbers, combining characters,… */
-	given?: string;
+	given?: string | null;
 	/** A string that specifies the honorific prefix(es) of the user, or title in most Western languages (for example, ‘Ms.’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it. */
-	honorificPrefix?: string;
+	honorificPrefix?: string | null;
 	/** A string that specifies the honorific suffix(es) of the user, or suffix in most Western languages (for example, ‘III’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it. */
-	honorificSuffix?: string;
+	honorificSuffix?: string | null;
 	/** A string that specifies the the middle name(s) of the user (for exmple, ‘Jane’ given the full name ‘Ms. Barbara Jane Jensen, III’). This can be explicitly set to null when updating a name to unset it. The string can contain any letters, numbers, combining characters, math and currency symbols,… */
-	middle?: string;
+	middle?: string | null;
 };
 
 /** An object that specifies the user's password. This property is never returned in the response. */
@@ -12653,6 +12653,9 @@ export type PingOneOperationInputs = {
 	'activities.search': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		filter: string;
+		limit?: number;
+		offset?: string;
 	};
 	'adminConfig.get': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -13264,6 +13267,8 @@ export type PingOneOperationInputs = {
 		assignActorRoles?: boolean;
 		/** (Required when `clientSecret` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the unique ID of an… */
 		clientId?: string;
+		/** (Required when `clientId` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the client secret… */
+		clientSecret?: string;
 		/** A string that specifies a unique identifier within an environment for a device authorization grant flow to provide a short identifier to the application. This property is ignored when the `deviceCustomVerificationUri` property is configured. The string can contain any letters, numbers, and some… */
 		devicePathId?: string;
 		/** A string that specifies an optional custom verification URI that is returned for the `/device_authorization` endpoint. */
@@ -13609,6 +13614,7 @@ export type PingOneOperationInputs = {
 		/** The ID of the application. */
 		applicationID: string;
 		secret?: string;
+		previous?: PingOneApplicationSecretPreviousInput;
 	};
 	'applications.signOnPolicyAssignments.create': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -14643,12 +14649,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the decision endpoint. */
 		decisionEndpointID: string;
-		parameters: {
-			"Policy Request"?: string;
-			"Request - Payment.creditorName"?: string;
-			"Request - Payment.paymentAmount"?: string;
-			"Request - Payment.consentId"?: string;
-		};
+		/** The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values. */
+		parameters: { [key: string]: string };
 		userContext?: {
 			user?: {
 				id?: string;
@@ -14663,9 +14665,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the decision endpoint. */
 		decisionEndpointID: string;
-		parameters?: {
-			channel?: string;
-		};
+		/** The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values. */
+		parameters?: { [key: string]: string };
 		userContext?: {
 			user?: {
 				id?: string;
@@ -15454,6 +15455,69 @@ export type PingOneOperationInputs = {
 	'fidoDevicesMetadata.create': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		attestationCertificateKeyIdentifiers?: Array<string>;
+		metadataStatement: {
+			legalHeader?: string;
+			attestationCertificateKeyIdentifiers?: Array<string>;
+			description?: string;
+			authenticatorVersion?: number;
+			protocolFamily?: string;
+			schema?: number;
+			upv?: Array<{
+				major?: number;
+				minor?: number;
+			}>;
+			authenticationAlgorithms?: Array<string>;
+			publicKeyAlgAndEncodings?: Array<string>;
+			attestationTypes?: Array<string>;
+			userVerificationDetails?: Array<Array<{
+				userVerificationMethod?: string;
+				baDesc?: {
+					selfAttestedFRR?: number;
+					selfAttestedFAR?: number;
+					maxTemplates?: number;
+					maxRetries?: number;
+					blockSlowdown?: number;
+				};
+			}>>;
+			keyProtection?: Array<string>;
+			isKeyRestricted?: boolean;
+			isFreshUserVerificationRequired?: boolean;
+			matcherProtection?: Array<string>;
+			cryptoStrength?: number;
+			attachmentHint?: Array<string>;
+			attestationRootCertificates?: Array<string>;
+			icon?: string;
+			aaguid?: string;
+			authenticatorGetInfo?: {
+				versions?: Array<string>;
+				extensions?: Array<string>;
+				aaguid?: string;
+				options?: {
+					uv?: boolean;
+					userVerificationMgmtPreview?: boolean;
+					credMgmt?: boolean;
+					uvBioEnroll?: boolean;
+					rk?: boolean;
+					plat?: boolean;
+					clientPin?: boolean;
+					up?: boolean;
+					bioEnroll?: boolean;
+					credentialMgmtPreview?: boolean;
+				};
+				maxMsgSize?: number;
+				pinUvAuthProtocols?: Array<number>;
+				maxCredentialCountInList?: number;
+				maxCredentialIdLength?: number;
+				transports?: Array<string>;
+				algorithms?: Array<{
+					type?: string;
+					alg?: number;
+				}>;
+				firmwareVersion?: number;
+			};
+		};
+		aaguid?: string;
 	};
 	'fidoDevicesMetadata.delete': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -15711,10 +15775,8 @@ export type PingOneOperationInputs = {
 		markRequired: boolean;
 		translationMethod?: string;
 		fieldTypes?: Array<string>;
-		languageBundle?: {
-			"fields.user.email.label"?: string;
-			"button.text"?: string;
-		};
+		/** An object that provides a map of i18n keys to their translations. This object includes both the keys and their default translations. The PingOne language management service finds this object, and creates the new keys for translation for this form. */
+		languageBundle?: { [key: string]: string };
 		created?: string;
 		description?: string;
 		environment?: {
@@ -17075,6 +17137,8 @@ export type PingOneOperationInputs = {
 	'phoneDeliverySettings.list': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		/** Set to twilioverifytemplates to include the Twilio Verify templates of each Twilio account. */
+		expand?: string;
 	};
 	'phoneDeliverySettings.update': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -17425,6 +17489,13 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the mapping. */
 		mappingID: string;
+		rule?: {
+			id: string;
+		};
+		sourceAttribute?: string;
+		targetAttribute: string;
+		expression?: string;
+		name?: string;
 	};
 	'propagation.plans.create': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -17542,6 +17613,11 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the rule. */
 		ruleID: string;
+		sourceAttribute?: string;
+		targetAttribute: string;
+		attributeMappingType?: string;
+		expression?: string;
+		name?: string;
 	};
 	'propagation.rules.delete': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -17590,10 +17666,55 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the rule. */
 		ruleID: string;
+		plan?: {
+			id?: string;
+		};
+		name: string;
+		environment?: {
+			id?: string;
+		};
+		sourceStore?: {
+			id?: string;
+		};
+		targetStore?: {
+			id?: string;
+		};
+		groups?: Array<{
+			id?: string;
+		}>;
+		active?: boolean;
+		populationExpression?: string;
+		configuration?: {
+			BASE_DN?: string;
+			RDN_ATTRIBUTE?: string;
+			AUTHENTICATE_VIA_AD_LDAP?: boolean;
+			GATEWAY_USER_TYPE_ALLOW_PASSWORD_CHANGES?: boolean;
+			GATEWAY_USER_TYPE_CORRELATION_ATTRIBUTES?: string;
+			GATEWAY_USER_TYPE_ID?: string;
+			GATEWAY_USER_TYPE_NAME?: string;
+			GATEWAY_USER_TYPE_PASSWORD_AUTHORITY?: string;
+			USERS_BASE_DN?: string;
+		};
+		description?: string;
 	};
 	'propagation.storeMetadata.readAquera': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		AUTHENTICATION_METHOD: string;
+		USER_FILTER?: string;
+		UNIQUE_USER_IDENTIFIER?: string;
+		USERS_RESOURCE?: string;
+		SCIM_VERSION?: string;
+		SCIM_URL: string;
+		AUTHORIZATION_TYPE?: string;
+		BASIC_AUTH_USER: string;
+		BASIC_AUTH_PASSWORD: string;
+		ACCESS_TOKEN?: string;
+		CREATE_USERS?: boolean;
+		DISABLE_USERS?: boolean;
+		GROUP_NAME_SOURCE?: string;
+		REMOVE_ACTION?: string;
+		UPDATE_USERS?: boolean;
 	};
 	'propagation.storeMetadata.readAzureActiveDirectorySAML2': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -17641,14 +17762,86 @@ export type PingOneOperationInputs = {
 	'propagation.storeMetadata.readSalesforce': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		SALESFORCE_DOMAIN: string;
+		CLIENT_ID: string;
+		CLIENT_SECRET: string;
+		OAUTH_ACCESS_TOKEN: string;
+		OAUTH_REFRESH_TOKEN: string;
+		ACCOUNT_ID?: string;
+		CREATE_USERS?: boolean;
+		DISABLE_USERS?: boolean;
+		ENABLE_COMMUNITIES?: boolean;
+		FREEZE_USER_FLAG?: boolean;
+		PERMISSION_SET_MANAGEMENT?: string;
+		PROFILE_ID?: string;
+		PROVISION_DISABLED_USERS?: boolean;
+		UPDATE_USERS?: boolean;
 	};
 	'propagation.storeMetadata.readSalesforceContacts': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		SALESFORCE_DOMAIN: string;
+		CLIENT_ID: string;
+		CLIENT_SECRET: string;
+		OAUTH_ACCESS_TOKEN: string;
+		OAUTH_REFRESH_TOKEN: string;
+		ACCOUNT_ID?: string;
+		CREATE_USERS?: boolean;
+		DISABLE_USERS?: boolean;
+		ENABLE_COMMUNITIES?: boolean;
+		FREEZE_USER_FLAG?: boolean;
+		PERMISSION_SET_MANAGEMENT?: string;
+		PROFILE_ID?: string;
+		PROVISION_DISABLED_USERS?: boolean;
+		RECORD_TYPE?: string;
+		UPDATE_USERS?: boolean;
 	};
 	'propagation.storeMetadata.readScim': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
 		environmentID: string;
+		AUTHENTICATION_METHOD?: string;
+		USER_FILTER?: string;
+		UNIQUE_USER_IDENTIFIER?: string;
+		REMOVE_ACTION?: string;
+		CREATE_USERS?: boolean;
+		UPDATE_USERS?: boolean;
+		DISABLE_USERS?: boolean;
+		GROUP_MEMBERSHIP_HANDLING?: string;
+		GROUP_NAME_SOURCE?: string;
+		GROUPS_RESOURCE?: string;
+		USERS_RESOURCE?: string;
+		SCIM_VERSION?: string;
+		SCIM_URL?: string;
+		AUTHORIZATION_TYPE?: string;
+		OAUTH_ACCESS_TOKEN?: string;
+		OAUTH_TOKEN_REQUEST?: string;
+		OAUTH_CLIENT_ID?: string;
+		OAUTH_CLIENT_SECRET?: string;
+		BASIC_AUTH_USER?: PingOneJsonValue;
+		BASIC_AUTH_PASSWORD?: PingOneJsonValue;
+		configuration?: {
+			AUTHENTICATION_METHOD: string;
+			AUTHORIZATION_TYPE: string;
+			BASIC_AUTH_PASSWORD: string;
+			BASIC_AUTH_USER: string;
+			CREATE_USERS?: boolean;
+			DISABLE_USERS?: boolean;
+			GROUP_MEMBERSHIP_HANDLING?: string;
+			GROUP_NAME_SOURCE?: string;
+			GROUPS_RESOURCE?: string;
+			OAUTH_ACCESS_TOKEN?: string;
+			OAUTH_CLIENT_ID?: string;
+			OAUTH_CLIENT_SECRET?: string;
+			OAUTH_TOKEN_REQUEST?: string;
+			REMOVE_ACTION?: string;
+			SCHEMA_EXTENSION_URNS?: string;
+			SCIM_URL: string;
+			SCIM_VERSION: string;
+			UNIQUE_USER_IDENTIFIER: string;
+			UPDATE_USERS?: boolean;
+			USER_FILTER: string;
+			USERS_RESOURCE: string;
+		};
 	};
 	'propagation.storeMetadata.readServiceNow': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -17896,6 +18089,8 @@ export type PingOneOperationInputs = {
 		audience?: string;
 		/** (Required when `clientSecret` is specified.) Supported only for the `POST` operation. To modify the value of this field, the environment must be enabled with the feature flag to allow importing resources with administrator defined client ID and client secret values. This is the unique client ID… */
 		clientId?: string;
+		/** (Required when clientId is specified.) Supported only for the POST operation. To modify the value of this field, the environment must be enabled with the feature flag to allow importing resources with administrator defined client ID and client secret values. This is the client secret associated… */
+		clientSecret?: string;
 		/** A string that specifies the description of the resource. */
 		description?: string;
 		environment?: PingOneObjectEnvironmentInput;
@@ -17969,6 +18164,8 @@ export type PingOneOperationInputs = {
 		/** The ID of the resource. */
 		resourceID: string;
 		environment?: PingOneObjectEnvironmentInput;
+		/** An auto-generated resource client secret. Possible characters are a-z, A-Z, 0-9, -, ., _, ~. The secret has a minimum length of 64 characters per SHA-512 requirements when using the HS512 algorithm to sign ID tokens using the secret as the key. */
+		secret?: string;
 		previous?: PingOneResourceSecretPreviousInput;
 	};
 	'resources.scopes.create': {
@@ -18676,6 +18873,10 @@ export type PingOneOperationInputs = {
 		attributes?: string;
 		/** `resourceCategory` (eq) */
 		filter?: string;
+		/** The most embedded snapshots to return on one page. */
+		limit?: string;
+		/** The page to return: the `cursor` value from the `_links.next` href of the previous page. */
+		cursor?: string;
 	};
 	'snapshots.versions.get': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -18705,6 +18906,10 @@ export type PingOneOperationInputs = {
 		attributes?: string;
 		/** `resourceCategory` (eq) */
 		filter?: string;
+		/** The most embedded snapshots to return on one page. */
+		limit?: string;
+		/** The page to return: the `cursor` value from the `_links.next` href of the previous page. */
+		cursor?: string;
 	};
 	'ssoCookieSettings.get': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -18884,6 +19089,7 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The notification template name, such as general, device_pairing, strong_authentication, transaction or recovery_code_template (templates.list). */
 		templateName: PingOneEnumTemplateNameInput;
+		variant?: string;
 	};
 	'templates.get': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -19340,6 +19546,35 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
+		type: string;
+		policy?: {
+			id?: string;
+			type?: string;
+		};
+		payload?: string;
+		session?: {
+			id?: string;
+		};
+		status?: string;
+		email?: string;
+		notification?: string;
+		testMode?: PingOneJsonValue;
+		block?: {
+			status?: string;
+			blockedAt?: string;
+		};
+		lock?: {
+			status?: string;
+			expiresAt?: string;
+		};
+		nickname?: string;
+		phone?: string;
+		extension?: string;
+		serialNumber?: string;
+		rp?: {
+			id: string;
+			name: string;
+		};
 	};
 	'users.devices.delete': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -19394,6 +19629,7 @@ export type PingOneOperationInputs = {
 		userID: string;
 		/** The ID of the device. */
 		deviceID: string;
+		status: string;
 	};
 	'users.devices.setOrder': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -19440,6 +19676,7 @@ export type PingOneOperationInputs = {
 		userID: string;
 		/** The ID of the device. */
 		deviceID: string;
+		nickname: string;
 	};
 	'users.digitalWallets.create': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -19640,6 +19877,8 @@ export type PingOneOperationInputs = {
 		address?: PingOneUserAddressInput;
 		/** A string that specifies the user’s email address, which must be provided and valid. For more information about email address formatting, see section 3.4 of RFC 2822, Internet Message Format. */
 		email?: string;
+		/** Whether the user’s email is verified. An email address can be verified during account verification. If the email address used to request the verification code is the same as the user’s email at verification time (and the verification code is valid), then the email is verified. The value of this… */
+		emailVerified?: boolean;
 		environment?: PingOneObjectEnvironmentInput;
 		/** A string that specifies an identifier for the user resource as defined by the provisioning client. This is optional. This may be explicitly set to null when updating a user to unset it. The externalId attribute simplifies the correlation of the user in PingOne with the user’s account in another… */
 		externalId?: string | null;
@@ -19897,6 +20136,12 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
+		applications?: Array<{
+			id?: string;
+		}>;
+		policy?: {
+			id?: string;
+		};
 	};
 	'users.pairingKeys.delete': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20061,6 +20306,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
+		/** Set to role to include each assigned role's name and permissions. */
+		expand?: string;
 	};
 	'users.sendEmailVerification': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20195,8 +20442,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
-		value: string;
-		forceChange: boolean;
+		value?: string;
+		forceChange?: boolean;
 		bypassPolicy?: boolean;
 	};
 	'users.unlockAccount': {
@@ -20257,6 +20504,7 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
+		id: string;
 	};
 	'users.updatePopulation': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20271,6 +20519,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
+		/** ENABLED makes the user go through PingOne Verify; DISABLED turns it off. */
+		verifyStatus: "ENABLED" | "DISABLED";
 	};
 	'users.verify': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20307,7 +20557,8 @@ export type PingOneOperationInputs = {
 		environmentID: string;
 		/** The ID of the user. */
 		userID: string;
-		verificationCode?: PingOneJsonValue;
+		/** The verification code PingOne sent to the user's email address. */
+		verificationCode: string;
 	};
 	'users.verifyIdentityData': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20584,6 +20835,10 @@ export type PingOneOperationInputs = {
 		userID: string;
 		/** The ID of the transaction. */
 		transactionID: string;
+		transactionStatus: {
+			/** The status to set. The transaction must be FAIL or IN_PROGRESS. */
+			status: "APPROVED_MANUALLY" | "APPROVED_NO_REQUEST";
+		};
 	};
 	'users.verifyTransactions.updateDocument': {
 		/** The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. */
@@ -20722,8 +20977,25 @@ export type PingOneOperationOutputs = {
 	'activities.get': PingOneJsonValue;
 	'activities.list': PingOneJsonValue;
 	'activities.listResources': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
+		_links?: {
+			environment?: {
+				href?: string | null;
+			} | null;
+			self?: {
+				href?: string | null;
+			} | null;
+		} | null;
+		_embedded?: {
+			resources?: Array<{
+				id?: string | null;
+				environmentId?: string | null;
+				name?: string | null;
+				type?: string | null;
+				recordedAt?: string | null;
+				deleted?: boolean | null;
+			}> | null;
+		} | null;
+		size?: number | null;
 	};
 	'activities.restore': {
 		_links?: {
@@ -21942,8 +22214,27 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'decisionEndpoints.evaluate': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
+		correlationId?: string | null;
+		authorizationVersion?: {
+			id?: string | null;
+		} | null;
+		timestamp?: string | null;
+		elapsedMicroseconds?: number | null;
+		status?: {
+			code?: string | null;
+			message?: string | null;
+		} | null;
+		decision?: string | null;
+		statements?: Array<{
+			id?: string | null;
+			name?: string | null;
+			code?: string | null;
+			payload?: {
+				creditorName?: string | null;
+				paymentAmount?: number | null;
+				consentId?: string | null;
+			} | null;
+		}> | null;
 	};
 	'decisionEndpoints.evaluateBulk': {
 		summary?: {
@@ -23063,8 +23354,49 @@ export type PingOneOperationOutputs = {
 	};
 	'flows.get': PingOneP1v31comPingidentityPingoneDavinciFlowsResponseFlowResponse;
 	'flows.import': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
+		_links?: {
+			environment?: {
+				href?: string | null;
+			} | null;
+			self?: {
+				href?: string | null;
+			} | null;
+			"flow.deploy"?: {
+				href?: string | null;
+			} | null;
+			"flow.clone"?: {
+				href?: string | null;
+			} | null;
+			"flow.export"?: {
+				href?: string | null;
+			} | null;
+			"flow.enabled"?: {
+				href?: string | null;
+			} | null;
+		} | null;
+		environment?: {
+			id?: string | null;
+		} | null;
+		id?: string | null;
+		name?: string | null;
+		description?: string | null;
+		enabled?: string | null;
+		currentVersion?: number | null;
+		publishedVersion?: number | null;
+		connectors?: Array<{
+			id?: string | null;
+		}> | null;
+		settings?: {
+			csp?: string | null;
+			intermediateLoadingScreenCSS?: string | null;
+			intermediateLoadingScreenHTML?: string | null;
+			logLevel?: number | null;
+		} | null;
+		color?: string | null;
+		graphData?: Record<string, PingOneJsonValue> | null;
+		createdAt?: string | null;
+		updatedAt?: string | null;
+		deployedAt?: string | null;
 	};
 	'flows.importLegacy': {
 		flowInfo?: {
@@ -23267,8 +23599,111 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'flows.versions.export': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
+		_links?: {
+			self?: {
+				href?: string | null;
+			} | null;
+			environment?: {
+				href?: string | null;
+			} | null;
+		} | null;
+		flow?: {
+			id?: string | null;
+			name?: string | null;
+		} | null;
+		environment?: {
+			id?: string | null;
+		} | null;
+		description?: string | null;
+		version?: number | null;
+		enabled?: boolean | null;
+		publishedVersion?: number | null;
+		connectors?: Array<{
+			id?: string | null;
+		}> | null;
+		settings?: {
+			csp?: string | null;
+			intermediateLoadingScreenCSS?: string | null;
+			intermediateLoadingScreenHTML?: string | null;
+			debugMode?: boolean | null;
+			cssLinks?: Array<string> | null;
+			useCustomCSS?: boolean | null;
+			logLevel?: number | null;
+			scrubSensitiveInfo?: boolean | null;
+			sensitiveInfoFields?: Array<PingOneJsonValue> | null;
+			useBetaAlgorithm?: boolean | null;
+			pingOneFlow?: boolean | null;
+			css?: string | null;
+			customTitle?: string | null;
+			customFaviconLink?: string | null;
+		} | null;
+		color?: string | null;
+		graphData?: Record<string, PingOneJsonValue> | null;
+		trigger?: {
+			type?: string | null;
+		} | null;
+		createdAt?: string | null;
+		updatedAt?: string | null;
+		_embedded?: Array<{
+			_links?: {
+				self?: {
+					href?: string | null;
+				} | null;
+				environment?: {
+					href?: string | null;
+				} | null;
+			} | null;
+			flow?: {
+				id?: string | null;
+				name?: string | null;
+			} | null;
+			environment?: {
+				id?: string | null;
+			} | null;
+			description?: string | null;
+			version?: number | null;
+			variables?: Array<{
+				context?: string | null;
+				createdDate?: number | null;
+				fields?: {
+					type?: string | null;
+					displayName?: string | null;
+					mutable?: boolean | null;
+					min?: number | null;
+					max?: number | null;
+				} | null;
+				id?: string | null;
+				type?: string | null;
+				visibility?: string | null;
+				name?: string | null;
+				companyId?: string | null;
+			}> | null;
+			enabled?: boolean | null;
+			publishedVersion?: number | null;
+			connectors?: Array<{
+				id?: string | null;
+			}> | null;
+			settings?: {
+				csp?: string | null;
+				intermediateLoadingScreenCSS?: string | null;
+				intermediateLoadingScreenHTML?: string | null;
+				debugMode?: boolean | null;
+				cssLinks?: Array<string> | null;
+				useCustomCSS?: boolean | null;
+				logLevel?: number | null;
+				scrubSensitiveInfo?: boolean | null;
+				sensitiveInfoFields?: Array<PingOneJsonValue> | null;
+				useBetaAlgorithm?: boolean | null;
+				pingOneFlow?: boolean | null;
+				css?: string | null;
+				customTitle?: string | null;
+				customFaviconLink?: string | null;
+			} | null;
+			color?: string | null;
+			graphData?: Record<string, PingOneJsonValue> | null;
+			createdAt?: string | null;
+			updatedAt?: string | null;
+		}> | null;
 	};
 	'flows.versions.get': PingOneP1v31comPingidentityPingoneDavinciFlowversionsResponseFlowVersionResponse;
 	'flows.versions.getDetails': PingOneP1v31comPingidentityPingoneDavinciFlowversionsResponseFlowVersionDetailResponse;
@@ -23807,7 +24242,11 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'languages.status.get': PingOneLanguageLocalizationStatus;
-	'languages.status.list': PingOneLanguageLocalizationStatus;
+	'languages.status.list': {
+		_embedded?: {
+			status?: Array<PingOneLanguageLocalizationStatus> | null;
+		} | null;
+	};
 	'languages.status.update': PingOneLanguageLocalizationStatus;
 	'languages.update': PingOneLanguage;
 	'logoutSettings.get': PingOneLogoutSettings;
@@ -24310,8 +24749,39 @@ export type PingOneOperationOutputs = {
 		updatedAt?: string | null;
 	};
 	'promotionVariableDeclarations.list': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
+		_links?: {
+			self?: {
+				href?: string | null;
+			} | null;
+		} | null;
+		_embedded?: {
+			variableDeclarations?: Array<{
+				_links?: {
+					environment?: {
+						href?: string | null;
+					} | null;
+					self?: {
+						href?: string | null;
+					} | null;
+				} | null;
+				environment?: {
+					id?: string | null;
+				} | null;
+				resource?: {
+					id?: string | null;
+				} | null;
+				variables?: {
+					homePageUrl?: string | null;
+				} | null;
+				resourceName?: string | null;
+				resourceCategory?: string | null;
+				targetEnvironmentMissingVariableDefinitions?: boolean | null;
+				createdAt?: string | null;
+				updatedAt?: string | null;
+			}> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
 	};
 	'promotionVariableDeclarations.replace': {
 		_links?: {
@@ -30401,10 +30871,7 @@ export type PingOneOperationOutputs = {
 		} | null;
 		expiresAt?: string | null;
 	};
-	'sessions.listSloParticipants': {
-		/** PingOne accepted the call; it answered with no body. */
-		success: true;
-	};
+	'sessions.listSloParticipants': Record<string, PingOneJsonValue>;
 	'sessions.logout': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
@@ -30988,7 +31455,7 @@ export type PingOneOperationOutputs = {
 		message?: string | null;
 	};
 	'translations.get': PingOneEntityArray;
-	'translations.update': PingOneLocaleTranslations;
+	'translations.update': (PingOneLocaleTranslations) | { /** PingOne accepted the call; it answered with no body. */ success: true; };
 	'trustedIssuers.create': {
 		id?: string | null;
 		environment?: {
