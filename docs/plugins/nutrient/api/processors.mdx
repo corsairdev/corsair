@@ -1,0 +1,435 @@
+---
+title: "Nutrient API: Processors"
+sidebarTitle: "Processors"
+description: "Nutrient API reference for Processors: 8 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`processors.create`
+
+Create a processor with an initial version 1. Supply the frozen configuration as a `config` map; a non-empty config is validated and size-bounded at write time (invalid → `422`). Set `publish: true` to publish version 1 immediately — publishing validates the config even when empty, so a published version is always runnable — after which it can be referenced by the endpoint that matches its `kind`.
+
+**Risk:** `write`
+
+```ts
+await corsair.nutrient.api.processors.create({
+	name: 'Invoice Parser',
+	kind: 'extract',
+	publish: true,
+	config: {
+		schema: {
+			type: 'object',
+			properties: {
+				invoice_number: { type: 'string' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `kind` | `parse \| extract \| classify \| split` | Yes | Which operation a processor configures. A processor is bound to one kind and can only be referenced by the matching endpoint (`parse` by `POST /extraction/parse`, `extract` by `POST /extraction/extract`, `classify` by `POST /extraction/classify`, `split` by `POST /extraction/split`). |
+| `config` | `object` | No | Frozen processing configuration for a version. Its shape matches the inline `instructions` of the processor's kind — see `ParseConfig` for `parse` processors, `ExtractInstructions` for `extract` processors, `ClassifyInstructions` for `classify` processors, and `SplitInstructions` for `split` processors. Stored opaquely; validated against the active rules when the version is run. |
+| `description` | `string` | No | Optional note describing this version (e.g. what changed). At most 500 characters. |
+| `publish` | `boolean` | No | Publish the initial version immediately. Defaults to `false`. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Processor id (the `proc_…` shown in the studio's processor list). |
+| `name` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | Which operation a processor configures. A processor is bound to one kind and can only be referenced by the matching endpoint (`parse` by `POST /extraction/parse`, `extract` by `POST /extraction/extract`, `classify` by `POST /extraction/classify`, `split` by `POST /extraction/split`). |
+| `latestPublishedVersion` | `number \| null \| null` | No | Highest published version number, or `null` when none is published. |
+| `versions` | `object[] \| null` | No | All versions of the processor, oldest first. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | null,
+  published?: boolean | null,
+  lockVersion?: number | null,
+  publishedAt?: string | null | null,
+  description?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`processors.createVersion`
+
+Save a processor version. While the processor's head (highest) version is an unpublished draft, saving rewrites that draft in place and returns the same version number (as a `200`); once the head is published, saving mints the current highest number plus one (a `201`). Supply the `config` map exactly as for processor creation, and set `publish: true` to publish the saved version immediately.
+
+**Risk:** `write`
+
+```ts
+await corsair.nutrient.api.processors.createVersion({
+	processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB',
+	config: {
+		schema: {
+			type: 'object',
+			properties: {
+				invoice_number: { type: 'string' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+| `config` | `object` | No | Frozen processing configuration for a version. Its shape matches the inline `instructions` of the processor's kind — see `ParseConfig` for `parse` processors, `ExtractInstructions` for `extract` processors, `ClassifyInstructions` for `classify` processors, and `SplitInstructions` for `split` processors. Stored opaquely; validated against the active rules when the version is run. |
+| `description` | `string` | No | Optional note describing what changed in this version. At most 500 characters. |
+| `publish` | `boolean` | No | Publish the new version immediately. Defaults to `false`. |
+| `baseVersion` | `number` | No | Optional concurrent-editor guard: the version number this save was based on. When the current draft head is a different version, the save is rejected with a 409 `draft_conflict` instead of overwriting a concurrent editor's work. Omit to keep last-writer-wins semantics. |
+| `draftLockVersion` | `number` | No | Optional concurrent-editor guard: the draft's `lockVersion` as loaded. A stale value (the draft was saved by someone else since) is rejected with a 409 `draft_conflict`. Omit to keep last-writer-wins semantics. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `lockVersion` | `number \| null` | No | Optimistic-concurrency counter, bumped each time the draft is rewritten in place. Echo it back as `draftLockVersion` when saving a draft. |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `config` | `object \| null` | No | Frozen processing configuration for a version. Its shape matches the inline `instructions` of the processor's kind — see `ParseConfig` for `parse` processors, `ExtractInstructions` for `extract` processors, `ClassifyInstructions` for `classify` processors, and `SplitInstructions` for `split` processors. Stored opaquely; validated against the active rules when the version is run. |
+| `description` | `string \| null` | No | Optional note describing what changed in this version; `""` when none. |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`processors.delete`
+
+Soft-delete a processor. The processor is excluded from subsequent lists and lookups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processors.delete({ processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Nutrient accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`processors.get`
+
+Fetch a processor with the full list of its versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.processors.get({ processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Processor id (the `proc_…` shown in the studio's processor list). |
+| `name` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | Which operation a processor configures. A processor is bound to one kind and can only be referenced by the matching endpoint (`parse` by `POST /extraction/parse`, `extract` by `POST /extraction/extract`, `classify` by `POST /extraction/classify`, `split` by `POST /extraction/split`). |
+| `latestPublishedVersion` | `number \| null \| null` | No | Highest published version number, or `null` when none is published. |
+| `versions` | `object[] \| null` | No | All versions of the processor, oldest first. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | null,
+  published?: boolean | null,
+  lockVersion?: number | null,
+  publishedAt?: string | null | null,
+  description?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`processors.getVersion`
+
+Fetch a single processor version, including its frozen `config`.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.processors.getVersion({ processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+| `version` | `number` | Yes | Positive integer version number. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `lockVersion` | `number \| null` | No | Optimistic-concurrency counter, bumped each time the draft is rewritten in place. Echo it back as `draftLockVersion` when saving a draft. |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `config` | `object \| null` | No | Frozen processing configuration for a version. Its shape matches the inline `instructions` of the processor's kind — see `ParseConfig` for `parse` processors, `ExtractInstructions` for `extract` processors, `ClassifyInstructions` for `classify` processors, and `SplitInstructions` for `split` processors. Stored opaquely; validated against the active rules when the version is run. |
+| `description` | `string \| null` | No | Optional note describing what changed in this version; `""` when none. |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`processors.list`
+
+List the calling tenant's data extraction processors. Soft-deleted processors are excluded. Each item reports the highest published version, or `null` when the processor has no published version yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.processors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `parse \| extract \| classify \| split` | No | Which operation a processor configures. A processor is bound to one kind and can only be referenced by the matching endpoint (`parse` by `POST /extraction/parse`, `extract` by `POST /extraction/extract`, `classify` by `POST /extraction/classify`, `split` by `POST /extraction/split`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  kind?: string | null,
+  latestPublishedVersion?: number | null | null,
+  latestVersion?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishVersion
+
+`processors.publishVersion`
+
+Publish a version. Publishing is a one-way, idempotent transition: a published version's configuration is frozen and can be referenced by the endpoint that matches its `kind`. Publishing an already-published version returns it unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.processors.publishVersion({ processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+| `version` | `number` | Yes | Positive integer version number. |
+| `description` | `string` | No | Note describing what changed in this version. At most 500 characters. Omit it to keep the version's current note. Ignored when the version is already published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `lockVersion` | `number \| null` | No | Optimistic-concurrency counter, bumped each time the draft is rewritten in place. Echo it back as `draftLockVersion` when saving a draft. |
+| `publishedAt` | `string \| null \| null` | No | — |
+| `config` | `object \| null` | No | Frozen processing configuration for a version. Its shape matches the inline `instructions` of the processor's kind — see `ParseConfig` for `parse` processors, `ExtractInstructions` for `extract` processors, `ClassifyInstructions` for `classify` processors, and `SplitInstructions` for `split` processors. Stored opaquely; validated against the active rules when the version is run. |
+| `description` | `string \| null` | No | Optional note describing what changed in this version; `""` when none. |
+| `createdAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`processors.rename`
+
+Rename a processor. The new name must be unique per kind; a collision returns `409`.
+
+**Risk:** `write`
+
+```ts
+await corsair.nutrient.api.processors.rename({ processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB', name: 'Invoice Numbers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processorId` | `string` | Yes | Processor id (the `proc_…` shown in the studio's processor list). |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Processor id (the `proc_…` shown in the studio's processor list). |
+| `name` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | Which operation a processor configures. A processor is bound to one kind and can only be referenced by the matching endpoint (`parse` by `POST /extraction/parse`, `extract` by `POST /extraction/extract`, `classify` by `POST /extraction/classify`, `split` by `POST /extraction/split`). |
+| `latestPublishedVersion` | `number \| null \| null` | No | Highest published version number, or `null` when none is published. |
+| `versions` | `object[] \| null` | No | All versions of the processor, oldest first. |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  version?: number | null,
+  published?: boolean | null,
+  lockVersion?: number | null,
+  publishedAt?: string | null | null,
+  description?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

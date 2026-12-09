@@ -1,0 +1,236 @@
+import { createCorsair } from 'corsair/core';
+import type { NutrientOperationId } from './index';
+import { getNutrientOutputSchema, nutrient } from './index';
+import publishedExamples from './response-examples.json';
+
+const api = () =>
+	createCorsair({
+		plugins: [nutrient({ key: 'nutrient-test-credential' })],
+	}).nutrient.api;
+
+const jobId = '01J00000000000000000000000';
+const jobToken = 'jat_example';
+const file = {
+	base64: 'JVBERi0xLjQKJSVFT0YK',
+	filename: 'invoice.pdf',
+	mimeType: 'application/pdf',
+};
+const runId = '7KPS63DPSPWCZ3P71283K6N8DF';
+const remotePdf = 'https://storage.example.com/invoice.pdf';
+const buildParts = [{ file: remotePdf }];
+const extractionSchema = {
+	type: 'object' as const,
+	properties: { invoice_number: { type: 'string' as const } },
+};
+const response = (id: NutrientOperationId) => {
+	const example = publishedExamples.find(([name]) => name === id);
+	if (!example) throw new Error(`No published example for ${id}`);
+	return example[2];
+};
+
+afterEach(() => jest.restoreAllMocks());
+
+it.each(publishedExamples as [NutrientOperationId, string, unknown][])(
+	'parses the published %s %s response',
+	(id, _status, body) => {
+		const result = getNutrientOutputSchema(id).safeParse(body);
+		expect(
+			result.success
+				? []
+				: result.error.issues.map(({ path, message }) => ({ path, message })),
+		).toEqual([]);
+	},
+);
+
+it('submits JSON Build instructions with an explicit preference and polls with the job token', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(response('builds.start'), { status: 202 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					job_id: jobId,
+					status: 'completed',
+					created_at: '2026-06-04T12:00:00Z',
+					updated_at: '2026-06-04T12:00:05Z',
+				},
+			}),
+		);
+	const client = api();
+	expect(
+		await client.builds.start({
+			parts: buildParts,
+			output: { type: 'pdf' },
+			idempotencyKey: 'job-request-1',
+		}),
+	).toMatchObject({ data: { job_id: jobId, status: 'not_started' } });
+	expect(await client.builds.get({ jobId, jobToken })).toMatchObject({
+		data: { job_id: jobId, status: 'completed' },
+	});
+	const [sent, polled] = fetch.mock.calls;
+	expect(sent?.[0]).toBe('https://api.nutrient.io/build');
+	expect(sent?.[1]?.method).toBe('POST');
+	expect(sent?.[1]?.body).toBe(
+		'{"parts":[{"file":"https://storage.example.com/invoice.pdf"}],"output":{"type":"pdf"}}',
+	);
+	expect(new Headers(sent?.[1]?.headers).get('prefer')).toBe('respond-async');
+	expect(new Headers(sent?.[1]?.headers).get('idempotency-key')).toBe(
+		'job-request-1',
+	);
+	expect(polled?.[0]).toBe(
+		'https://api.nutrient.io/async/jobs/01J00000000000000000000000',
+	);
+	expect(new Headers(polled?.[1]?.headers).get('x-async-job-token')).toBe(
+		jobToken,
+	);
+	expect(new Headers(polled?.[1]?.headers).get('authorization')).toBe(
+		'Bearer nutrient-test-credential',
+	);
+});
+
+it('reads a Build result as PDF bytes and sends the scoped token', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('PDF bytes', {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
+	expect(await api().builds.download({ jobId, jobToken })).toMatchObject({
+		contentType: 'application/pdf',
+		contentBase64: 'UERGIGJ5dGVz',
+	});
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(url).toBe(
+		'https://api.nutrient.io/async/jobs/01J00000000000000000000000/result',
+	);
+	expect(init?.method).toBe('GET');
+	expect(new Headers(init?.headers).get('x-async-job-token')).toBe(jobToken);
+});
+
+it('submits the documented PDF translation form', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(response('translations.start'), { status: 202 }),
+		);
+	const result = await api().translations.start({
+		file,
+		data: { targetLanguage: 'fr' },
+	});
+	expect(result).toHaveProperty('id', '7KQ1798ESSE966BQNKQJXMQZHF');
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(url).toBe('https://api.nutrient.io/processor/translate');
+	expect(init?.method).toBe('POST');
+	const form = init?.body as FormData;
+	expect(form.get('data')).toBe('{"targetLanguage":"fr"}');
+	const document = form.get('file') as File;
+	expect(document.name).toBe('invoice.pdf');
+	expect(await document.text()).toBe('%PDF-1.4\n%%EOF\n');
+	expect(new Headers(init?.headers).get('prefer')).toBe('respond-async');
+});
+
+it('submits multiple files under repeated files[] parts and preserves the version header', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ id: 'batch_01J8Z3K7QF9YB0N2M5R6X4T8AB', status: 'queued' },
+				{ status: 202 },
+			),
+		);
+	const packets = [file, { ...file, filename: 'receipt.pdf' }];
+	const result = await api().batches.start({
+		operation: 'parse',
+		instructions: { mode: 'text' },
+		'files[]': packets,
+	});
+	expect(result).toHaveProperty('id', 'batch_01J8Z3K7QF9YB0N2M5R6X4T8AB');
+	const [url, init] = fetch.mock.calls[0]!;
+	expect(url).toBe('https://api.nutrient.io/extraction/batches');
+	expect(init?.method).toBe('POST');
+	expect(new Headers(init?.headers).get('x-nutrient-api-version')).toBe(
+		'2026-05-25',
+	);
+	const form = init?.body as FormData;
+	expect(form.get('operation')).toBe('parse');
+	expect(form.get('instructions')).toBe('{"mode":"text"}');
+	expect(form.getAll('files[]').map((part) => (part as File).name)).toEqual([
+		'invoice.pdf',
+		'receipt.pdf',
+	]);
+	await expect(
+		api().batches.start({
+			operation: 'parse',
+			'files[]': Array(11).fill(file),
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it.each([
+	[
+		'/extraction/parse/async',
+		(client: ReturnType<typeof api>) =>
+			client.extraction.startParse({ file, instructions: { mode: 'text' } }),
+		'{"mode":"text"}',
+	],
+	[
+		'/extraction/extract/async',
+		(client: ReturnType<typeof api>) =>
+			client.extraction.startExtract({
+				file,
+				instructions: { schema: extractionSchema },
+			}),
+		'{"schema":{"type":"object","properties":{"invoice_number":{"type":"string"}}}}',
+	],
+	[
+		'/extraction/split/async',
+		(client: ReturnType<typeof api>) =>
+			client.extraction.startSplit({
+				file,
+				instructions: { options: { output: 'json', boundaryThreshold: 0.8 } },
+			}),
+		'{"options":{"output":"json","boundaryThreshold":0.8}}',
+	],
+	[
+		'/extraction/classify/async',
+		(client: ReturnType<typeof api>) =>
+			client.extraction.startClassify({
+				file,
+				instructions: {
+					labels: [{ label: 'invoice' }, { label: 'purchase order' }],
+				},
+			}),
+		'{"labels":[{"label":"invoice"},{"label":"purchase order"}]}',
+	],
+] as const)(
+	'starts the stored run through %s',
+	async (path, start, rawInstructions) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({ id: runId, status: 'queued' }, { status: 202 }),
+			);
+		expect(await start(api())).toMatchObject({ id: runId, status: 'queued' });
+		const [url, init] = fetch.mock.calls[0]!;
+		expect(url).toBe(`https://api.nutrient.io${path}`);
+		expect(init?.method).toBe('POST');
+		const form = init?.body as FormData;
+		expect((form.get('file') as File).name).toBe('invoice.pdf');
+		expect(JSON.parse(String(form.get('instructions')))).toEqual(
+			JSON.parse(rawInstructions),
+		);
+	},
+);
+
+it('rejects undeclared configuration keys before submitting a processor update', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const input = {
+		processorId: 'proc_01J8Z3K7QF9YB0N2M5R6X4T8AB',
+		name: 'Invoice numbers',
+		internal: true,
+	};
+	await expect(api().processors.rename(input)).rejects.toThrow('Invalid input');
+	expect(fetch).not.toHaveBeenCalled();
+});

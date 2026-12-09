@@ -681,6 +681,7 @@ export const BaseProviders = [
 	'nozbeteams',
 	'ntfy',
 	'nusiiproposals',
+	'nutrient',
 	'nutshell',
 	'ocrspace',
 	'ocrwebservice',
@@ -1778,6 +1779,7 @@ export const ProviderDisplayNames = {
 	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
 	nusiiproposals: 'Nusii Proposals',
+	nutrient: 'Nutrient',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
@@ -2882,6 +2884,7 @@ export type AllProviders =
 	| 'nozbeteams'
 	| 'ntfy'
 	| 'nusiiproposals'
+	| 'nutrient'
 	| 'nutshell'
 	| 'ocrspace'
 	| 'ocrwebservice'

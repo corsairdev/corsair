@@ -1,0 +1,141 @@
+---
+title: "Nutrient API: Shares"
+sidebarTitle: "Shares"
+description: "Nutrient API reference for Shares: 3 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shares.create`
+
+Create an unauthenticated public link for a stored run. The provider permits one active link per run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.shares.create({ runId: '7KPS63DPSPWCZ3P71283K6N8DF', expiresInSeconds: 604800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+| `expiresInSeconds` | `number` | No | Requested share lifetime in seconds. External API-token shares are capped at one year. If omitted, the server chooses the default expiry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public share identifier. |
+| `url` | `string \| null` | No | Public URL for the shared run. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `revokedAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `active` | `boolean \| null` | No | Whether the share can currently be used. |
+| `creator` | `object \| null` | No | — |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shares.list`
+
+List share metadata for a stored run. The output omits public URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.shares.list({ runId: '7KPS63DPSPWCZ3P71283K6N8DF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  expiresAt?: string | null | null,
+  revokedAt?: string | null | null,
+  active?: boolean | null,
+  creator?: {
+    type?: string | null,
+    id?: string | null,
+    label?: string | null
+  } | null | null,
+  createdAt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`shares.revoke`
+
+Revoke a public share link for a stored processing run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.shares.revoke({ runId: '7KPS63DPSPWCZ3P71283K6N8DF', shareId: 'share_01J8Z3K7QF9YB0N2M5R6X4T8AB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+| `shareId` | `string` | Yes | Public share identifier returned by the create or list share endpoints. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Nutrient accepted the call; it answered with no body. |
+
+
+
+---

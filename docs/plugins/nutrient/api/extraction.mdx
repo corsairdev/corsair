@@ -1,0 +1,3535 @@
+---
+title: "Nutrient API: Extraction"
+sidebarTitle: "Extraction"
+description: "Nutrient API reference for Extraction: 8 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## classify
+
+`extraction.classify`
+
+Zero-shot document classification against inline `labels` (at least two) or a `processor` reference to a published classify processor. Nutrient's document decision model reads the first pages of the document, text and images together, and scores it against every label, returning a single ranked list of predictions. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.classify({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		labels: [{ label: 'invoice' }, { label: 'purchase order' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `file` | `string \| object \| custom` | No | The document to classify. |
+| `instructions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  labels?: {
+    label: string,
+    description?: string
+  }[],
+  topK?: number,
+  textWeight?: number,
+  imageWeight?: number,
+  multiLabel?: boolean
+}& {
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `output` | `object \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Request cost and remaining balance in the account's billing currency. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  classification?: {
+    label?: string | null,
+    score?: number | null,
+    predictions?: {
+      label?: string | null,
+      score?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  processingTimeMs?: number | null,
+  pagesProcessed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  global?: {
+    cost?: string | null,
+    currency?: string | null,
+    balance?: string | null
+  } | null,
+  data_extraction_credits?: {
+    cost?: number | null,
+    remainingCredits?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extract
+
+`extraction.extract`
+
+Extract domain-specific JSON data from documents and map it to a customer-provided JSON Schema. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.extract({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		schema: {
+			type: 'object',
+			properties: {
+				invoice_number: { type: 'string' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `file` | `string \| object \| custom` | No | The document to extract data from. |
+| `instructions` | `object` | Yes | JSON-serialized extraction instructions with an inline `schema` or a stored `processor` reference. May carry a `url` instead of the `file` part. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  schema?: {
+    type: object,
+    description?: string,
+    title?: string,
+    properties?: Record<string, any & any | {
+      type: array | (array | null)[],
+      description?: string,
+      title?: string,
+      items: any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: (recursive)
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }
+    } | {
+      type: object | (object | null)[],
+      description?: string,
+      title?: string,
+      properties?: Record<string, any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, (recursive)>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }>,
+      required?: string[],
+      additionalProperties?: false
+    } | {
+      $ref: string,
+      description?: string,
+      title?: string
+    } | {
+      description?: string,
+      title?: string,
+      anyOf: (any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        type: null
+      })[]
+    }>,
+    required?: string[],
+    additionalProperties?: false,
+    $schema?: https://json-schema.org/draft/2020-12/schema,
+    $defs?: Record<string, any & any | {
+      type: array | (array | null)[],
+      description?: string,
+      title?: string,
+      items: any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: (recursive)
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }
+    } | {
+      type: object | (object | null)[],
+      description?: string,
+      title?: string,
+      properties?: Record<string, any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, (recursive)>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }>,
+      required?: string[],
+      additionalProperties?: false
+    } | {
+      $ref: string,
+      description?: string,
+      title?: string
+    } | {
+      description?: string,
+      title?: string,
+      anyOf: (any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+… 29 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code. |
+| `requestId` | `string \| null` | No | Unique request identifier for debugging and support. |
+| `runId` | `string \| null` | No | Public identifier of the stored processing run. Present only when `storeRun` is `true` and the run was stored. |
+| `output` | `object \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Request cost and remaining balance. `price_composition` breaks the per-page total into parse and extract components. An `auto` run bills the parse portion per routed engine tier instead of as one parse component. An `auto` run whose engine reported no routing keeps the single `parse` component, billed at the understand rate. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  data?: {
+  } | null,
+  metadata?: Record<string, {
+    citation?: {
+      status?: string | null,
+      regions?: {
+        bbox?: {
+          x?: number | null,
+          y?: number | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        pageIndex?: number | null,
+        pageNumber?: number | null
+      }[] | null,
+      confidence?: {
+        groundedness?: number | null,
+        ocr?: number | null,
+        schemaValid?: boolean | null,
+        tokenProbability?: number | null,
+        tokenMargin?: number | null,
+        tokenCount?: number | null
+      } | null
+    } | null,
+    bbox?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    match?: string | null,
+    confidence?: number | null,
+    confidenceComponents?: {
+      probabilityScore?: number | null,
+      marginScore?: number | null,
+      groundingScore?: number | null,
+      formatScore?: number | null,
+      source?: string | null
+    } | null,
+    recognitionScore?: number | null,
+    pageIndex?: number | null,
+    pageNumber?: number | null,
+    source_bboxes?: {
+      bbox?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      block_id?: string | null,
+      pageIndex?: number | null,
+      pageNumber?: number | null
+    }[] | null
+  } | {
+  } | any[]> | null,
+  pages?: {
+    page?: number | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null,
+  routing?: {
+    page?: number | null,
+    tier?: string | null
+  }[] | null,
+  usage?: {
+    breakdown?: {
+      tier?: string | null,
+      pages?: number | null,
+      creditsPerPage?: number | null,
+      credits?: number | null
+    }[] | null,
+    totalCredits?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  processingTimeMs?: number | null,
+  pagesProcessed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  global?: {
+    cost?: string | null,
+    currency?: string | null,
+    balance?: string | null
+  } | null,
+  data_extraction_credits?: {
+    cost?: number | null,
+    remainingCredits?: number | null
+  } | null,
+  price_composition?: {
+    parse?: {
+      units?: number | null,
+      unit_cost?: number | null,
+      cost?: number | null,
+      currency?: string | null
+    } | {
+      units?: number | null,
+      unit_cost?: string | null,
+      cost?: string | null,
+      currency?: string | null
+    } | null,
+    structure?: {
+      units?: number | null,
+      unit_cost?: number | null,
+      cost?: number | null,
+      currency?: string | null
+    } | {
+      units?: number | null,
+      unit_cost?: string | null,
+      cost?: string | null,
+      currency?: string | null
+    } | null,
+    understand?: {
+      units?: number | null,
+      unit_cost?: number | null,
+      cost?: number | null,
+      currency?: string | null
+    } | {
+      units?: number | null,
+      unit_cost?: string | null,
+      cost?: string | null,
+      currency?: string | null
+    } | null,
+    agentic?: {
+      units?: number | null,
+      unit_cost?: number | null,
+      cost?: number | null,
+      currency?: string | null
+    } | {
+      units?: number | null,
+      unit_cost?: string | null,
+      cost?: string | null,
+      currency?: string | null
+    } | null,
+    extract?: {
+      units?: number | null,
+      unit_cost?: number | null,
+      cost?: number | null,
+      currency?: string | null
+    } | {
+      units?: number | null,
+      unit_cost?: string | null,
+      cost?: string | null,
+      currency?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## parse
+
+`extraction.parse`
+
+Parse complex documents into structured context consumable by agents. Returns either typed document elements with spatial data or a whole-document markdown representation. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.parse({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: { mode: 'understand' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `file` | `string \| object \| custom` | No | The document to parse. |
+| `instructions` | `object` | No | JSON-serialized processing instructions. Omit to use all defaults (`mode: "understand"` with spatial element output). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  options?: {
+    language?: string | string[],
+    maxLanguages?: number,
+    maxScripts?: number
+  },
+  output?: (
+    {
+      format: spatial | markdown
+    } | {
+      formats: (spatial | markdown)[]
+    }
+  )& {
+    includeWords?: boolean,
+    useHtmlTables?: boolean,
+    enableSemanticBlockFormatting?: boolean,
+    includeHeadersAndFooters?: boolean,
+    extractWordsFromPictures?: boolean,
+    enableInlineFormatting?: boolean
+  },
+  mode?: text | structure | understand | agentic | auto,
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | HTTP status code. |
+| `requestId` | `string \| null` | No | Unique request identifier for debugging and support. |
+| `runId` | `string \| null` | No | Public identifier of the stored processing run. Present only when `storeRun` is `true` and the run was stored. |
+| `output` | `object \| null` | No | Extracted content. A single-format request (`output.format`) returns either `elements` (spatial) or `markdown`. A multi-format request (`output.formats`) returns every requested output — e.g. both `elements` and `markdown`. |
+| `metrics` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Request cost and remaining balance in the account's billing currency. |
+| `configuration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  elements?: (
+    {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      role?: string | null | null,
+      text?: string | null,
+      words?: {
+        text?: string | null,
+        bounds?: {
+          x?: number | null,
+          y?: number | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        confidence?: number | null
+      }[] | null | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      latex?: string | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      classification?: string | null,
+      classificationConfidence?: number | null,
+      altDescription?: string | null,
+      captionIds?: string[] | null | null,
+      footnoteIds?: string[] | null | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      rowCount?: number | null,
+      columnCount?: number | null,
+      cells?: {
+        id?: string | null,
+        bounds?: {
+          x?: number | null,
+          y?: number | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        confidence?: number | null,
+        row?: number | null,
+        column?: number | null,
+        rowSpan?: number | null,
+        colSpan?: number | null,
+        text?: string | null,
+        words?: {
+          text?: string | null,
+          bounds?: {
+            x?: number | null,
+            y?: number | null,
+            width?: number | null,
+            height?: number | null
+          } | null,
+          confidence?: number | null
+        }[] | null | null
+      }[] | null,
+      captionIds?: string[] | null | null,
+      footnoteIds?: string[] | null | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      pairs?: {
+        id?: string | null,
+        key?: {
+          id?: string | null,
+          bounds?: {
+            x?: number | null,
+            y?: number | null,
+            width?: number | null,
+            height?: number | null
+          } | null,
+          confidence?: number | null,
+          entityType?: string | null,
+          value?: any | null
+        } | null | null,
+        value?: {
+          id?: string | null,
+          bounds?: {
+            x?: number | null,
+            y?: number | null,
+            width?: number | null,
+            height?: number | null
+          } | null,
+          confidence?: number | null,
+          entityType?: string | null,
+          value?: any | null
+        } | null | null,
+        relationshipConfidence?: number | null | null
+      }[] | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      text?: string | null,
+      words?: {
+        text?: string | null,
+        bounds?: {
+          x?: number | null,
+          y?: number | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        confidence?: number | null
+      }[] | null | null
+    } | {
+      id?: string | null,
+      bounds?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      confidence?: number | null,
+      readingOrder?: number | null,
+      page?: {
+        pageIndex?: number | null,
+        pageNumber?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      type?: string | null,
+      value?: string | null,
+      format?: string | null,
+      checkDigitsValid?: boolean | null
+    }
+  )[] | null,
+  markdown?: string | null,
+  languageDetection?: {
+    pages?: {
+      pageNumber?: number | null,
+      languages?: string[] | null,
+      textDirection?: string | null
+    }[] | null
+  } | null,
+  routing?: {
+    page?: number | null,
+    tier?: string | null
+  }[] | null,
+  usage?: {
+    breakdown?: {
+      tier?: string | null,
+      pages?: number | null,
+      creditsPerPage?: number | null,
+      credits?: number | null
+    }[] | null,
+    totalCredits?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  processingTimeMs?: number | null,
+  pagesProcessed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  global?: {
+    cost?: string | null,
+    currency?: string | null,
+    balance?: string | null
+  } | null,
+  data_extraction_credits?: {
+    cost?: number | null,
+    remainingCredits?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  mode?: string | null,
+  outputFormat?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## split
+
+`extraction.split`
+
+Detect sub-document boundaries in a merged document (page-stream segmentation) and return the page ranges of each detected sub-document. Boundary detection uses dedicated models and does not call a generative LLM/VLM. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.split({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		options: { output: 'json', boundaryThreshold: 0.8 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `file` | `string \| object \| custom` | No | The merged document to split. |
+| `instructions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  options?: {
+    boundaryThreshold?: number,
+    includePageConfidences?: boolean,
+    output?: json | zip | both
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `requestId` | `string \| null` | No | — |
+| `runId` | `string \| null` | No | Public identifier of the stored processing run. Present for `zip`/`both` output or when a processor-backed request sets `storeRun` to `true`. |
+| `output` | `object \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Request cost and remaining balance in the account's billing currency. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  segments?: {
+    startPage?: number | null,
+    endPage?: number | null,
+    pageCount?: number | null,
+    boundaryConfidence?: number | null
+  }[] | null,
+  pageConfidences?: number[] | null,
+  downloadUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  processingTimeMs?: number | null,
+  pagesProcessed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  global?: {
+    cost?: string | null,
+    currency?: string | null,
+    balance?: string | null
+  } | null,
+  data_extraction_credits?: {
+    cost?: number | null,
+    remainingCredits?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startClassify
+
+`extraction.startClassify`
+
+Same input as `POST /extraction/classify`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.startClassify({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		labels: [{ label: 'invoice' }, { label: 'purchase order' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `idempotencyKey` | `string` | No | Deduplicates a retried submit. The key is scoped to the tenant and the operation. A retry with the same key and the same request (instructions, input bytes, engine version, and processor reference) replays the original `202`, with `Idempotency-Replayed: true`, and creates nothing. The same key with a different request is `409`. The key names the request, not an attempt: a run that was canceled, failed, or expired keeps its key, so a retry under the same key replays that run instead of starting a new one. To run the request again, use a new key or delete the run, which releases its key. The synchronous routes ignore this header. The input's bytes are part of the request's identity. When the input is a URL, every submit downloads it again, including a retry, so a retry is only a replay while the URL still serves the same bytes. If the content changed, the retry is `409`; if the URL no longer resolves, the retry fails like any submit and does not return the original `202`. A client that must retry safely against a URL that can change should keep the `id` from the first `202` and poll `GET /extraction/runs/{runId}`, or upload the file instead. |
+| `file` | `string \| object \| custom` | No | The document to classify. |
+| `instructions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  labels?: {
+    label: string,
+    description?: string
+  }[],
+  topK?: number,
+  textWeight?: number,
+  imageWeight?: number,
+  multiLabel?: boolean
+}& {
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExtract
+
+`extraction.startExtract`
+
+Same input as `POST /extraction/extract`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.startExtract({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		schema: {
+			type: 'object',
+			properties: {
+				invoice_number: { type: 'string' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `idempotencyKey` | `string` | No | Deduplicates a retried submit. The key is scoped to the tenant and the operation. A retry with the same key and the same request (instructions, input bytes, engine version, and processor reference) replays the original `202`, with `Idempotency-Replayed: true`, and creates nothing. The same key with a different request is `409`. The key names the request, not an attempt: a run that was canceled, failed, or expired keeps its key, so a retry under the same key replays that run instead of starting a new one. To run the request again, use a new key or delete the run, which releases its key. The synchronous routes ignore this header. The input's bytes are part of the request's identity. When the input is a URL, every submit downloads it again, including a retry, so a retry is only a replay while the URL still serves the same bytes. If the content changed, the retry is `409`; if the URL no longer resolves, the retry fails like any submit and does not return the original `202`. A client that must retry safely against a URL that can change should keep the `id` from the first `202` and poll `GET /extraction/runs/{runId}`, or upload the file instead. |
+| `file` | `string \| object \| custom` | No | The document to extract data from. |
+| `instructions` | `object` | Yes | JSON-serialized extraction instructions with an inline `schema` or a stored `processor` reference. May carry a `url` instead of the `file` part. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  schema?: {
+    type: object,
+    description?: string,
+    title?: string,
+    properties?: Record<string, any & any | {
+      type: array | (array | null)[],
+      description?: string,
+      title?: string,
+      items: any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: (recursive)
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }
+    } | {
+      type: object | (object | null)[],
+      description?: string,
+      title?: string,
+      properties?: Record<string, any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, (recursive)>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }>,
+      required?: string[],
+      additionalProperties?: false
+    } | {
+      $ref: string,
+      description?: string,
+      title?: string
+    } | {
+      description?: string,
+      title?: string,
+      anyOf: (any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        type: null
+      })[]
+    }>,
+    required?: string[],
+    additionalProperties?: false,
+    $schema?: https://json-schema.org/draft/2020-12/schema,
+    $defs?: Record<string, any & any | {
+      type: array | (array | null)[],
+      description?: string,
+      title?: string,
+      items: any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: (recursive)
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }
+    } | {
+      type: object | (object | null)[],
+      description?: string,
+      title?: string,
+      properties?: Record<string, any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, (recursive)>,
+        required?: string[],
+        additionalProperties?: false
+      } | {
+        $ref: string,
+        description?: string,
+        title?: string
+      } | {
+        description?: string,
+        title?: string,
+        anyOf: (any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          type: null
+        })[]
+      }>,
+      required?: string[],
+      additionalProperties?: false
+    } | {
+      $ref: string,
+      description?: string,
+      title?: string
+    } | {
+      description?: string,
+      title?: string,
+      anyOf: (any & any | {
+        type: array | (array | null)[],
+        description?: string,
+        title?: string,
+        items: any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: (recursive)
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }
+      } | {
+        type: object | (object | null)[],
+        description?: string,
+        title?: string,
+        properties?: Record<string, any & any | {
+          type: array | (array | null)[],
+          description?: string,
+          title?: string,
+          items: any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: (recursive)
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            description?: string,
+            title?: string,
+            anyOf: (any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              type: null
+            })[]
+          }
+        } | {
+          type: object | (object | null)[],
+          description?: string,
+          title?: string,
+          properties?: Record<string, (recursive)>,
+          required?: string[],
+          additionalProperties?: false
+        } | {
+          $ref: string,
+          description?: string,
+          title?: string
+        } | {
+          description?: string,
+          title?: string,
+          anyOf: (any & any | {
+            type: array | (array | null)[],
+            description?: string,
+            title?: string,
+            items: any & any | {
+              type: array | (array | null)[],
+              description?: string,
+              title?: string,
+              items: (recursive)
+            } | {
+              type: object | (object | null)[],
+              description?: string,
+              title?: string,
+              properties?: Record<string, (recursive)>,
+              required?: string[],
+              additionalProperties?: false
+            } | {
+              $ref: string,
+              description?: string,
+              title?: string
+            } | {
+              description?: string,
+              title?: string,
+              anyOf: (any & any | {
+                type: array | (array | null)[],
+                description?: string,
+                title?: string,
+                items: (recursive)
+              } | {
+                type: object | (object | null)[],
+                description?: string,
+                title?: string,
+                properties?: Record<string, (recursive)>,
+                required?: string[],
+                additionalProperties?: false
+              } | {
+                $ref: string,
+                description?: string,
+                title?: string
+              } | {
+                type: null
+              })[]
+            }
+          } | {
+            type: object | (object | null)[],
+            description?: string,
+            title?: string,
+            properties?: Record<string, (recursive)>,
+            required?: string[],
+            additionalProperties?: false
+          } | {
+            $ref: string,
+            description?: string,
+            title?: string
+          } | {
+            type: null
+          })[]
+        }>,
+        required?: string[],
+… 29 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startParse
+
+`extraction.startParse`
+
+Same input as `POST /extraction/parse`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. An async run is always stored, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.startParse({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: { mode: 'understand' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `idempotencyKey` | `string` | No | Deduplicates a retried submit. The key is scoped to the tenant and the operation. A retry with the same key and the same request (instructions, input bytes, engine version, and processor reference) replays the original `202`, with `Idempotency-Replayed: true`, and creates nothing. The same key with a different request is `409`. The key names the request, not an attempt: a run that was canceled, failed, or expired keeps its key, so a retry under the same key replays that run instead of starting a new one. To run the request again, use a new key or delete the run, which releases its key. The synchronous routes ignore this header. The input's bytes are part of the request's identity. When the input is a URL, every submit downloads it again, including a retry, so a retry is only a replay while the URL still serves the same bytes. If the content changed, the retry is `409`; if the URL no longer resolves, the retry fails like any submit and does not return the original `202`. A client that must retry safely against a URL that can change should keep the `id` from the first `202` and poll `GET /extraction/runs/{runId}`, or upload the file instead. |
+| `file` | `string \| object \| custom` | No | The document to parse. |
+| `instructions` | `object` | No | JSON-serialized processing instructions. Omit to use all defaults (`mode: "understand"` with spatial element output). |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  options?: {
+    language?: string | string[],
+    maxLanguages?: number,
+    maxScripts?: number
+  },
+  output?: (
+    {
+      format: spatial | markdown
+    } | {
+      formats: (spatial | markdown)[]
+    }
+  )& {
+    includeWords?: boolean,
+    useHtmlTables?: boolean,
+    enableSemanticBlockFormatting?: boolean,
+    includeHeadersAndFooters?: boolean,
+    extractWordsFromPictures?: boolean,
+    enableInlineFormatting?: boolean
+  },
+  mode?: text | structure | understand | agentic | auto,
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startSplit
+
+`extraction.startSplit`
+
+Same input as `POST /extraction/split`, but the request is stored as a processing run and executed in the background. The response is `202` with the run in the `queued` state; poll `GET /extraction/runs/{runId}` until `status` is `done`, `error`, or `canceled`, then read the result from the run's assets. The `result` asset holds the body the synchronous endpoint would have returned: the page ranges for `json` and `both` output, and the download URL alone for `zip`. For `zip`/`both` output the `zip` asset carries the archive. An async run is always stored, whatever `options.output` is, so `storeRun: false` is rejected with `400`. Processing uses billed account credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.extraction.startSplit({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', mimeType: 'application/pdf' },
+	instructions: {
+		options: { output: 'json', boundaryThreshold: 0.8 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engineVersion` | `stable \| nightly` | No | Optional processing engine version override for this request. If omitted, the request uses `stable`. See the [Engine versioning](#description/engine-versioning) section for the list of supported versions. |
+| `idempotencyKey` | `string` | No | Deduplicates a retried submit. The key is scoped to the tenant and the operation. A retry with the same key and the same request (instructions, input bytes, engine version, and processor reference) replays the original `202`, with `Idempotency-Replayed: true`, and creates nothing. The same key with a different request is `409`. The key names the request, not an attempt: a run that was canceled, failed, or expired keeps its key, so a retry under the same key replays that run instead of starting a new one. To run the request again, use a new key or delete the run, which releases its key. The synchronous routes ignore this header. The input's bytes are part of the request's identity. When the input is a URL, every submit downloads it again, including a retry, so a retry is only a replay while the URL still serves the same bytes. If the content changed, the retry is `409`; if the URL no longer resolves, the retry fails like any submit and does not return the original `202`. A client that must retry safely against a URL that can change should keep the `id` from the first `202` and poll `GET /extraction/runs/{runId}`, or upload the file instead. |
+| `file` | `string \| object \| custom` | No | The merged document to split. |
+| `instructions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="instructions full type">
+
+```text
+{
+  processor?: string,
+  version?: number | latest,
+  storeRun?: boolean,
+  options?: {
+    boundaryThreshold?: number,
+    includePageConfidences?: boolean,
+    output?: json | zip | both
+  },
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
