@@ -1441,9 +1441,9 @@ export const ringcentralEndpointMeta = {
 			'Update Company Business Address. Updates the business address of a company that account is linked to. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'account.updateBusinessHours': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Company Business Hours. Updates the company business hours schedule. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.',
+			"Update Company Business Hours. Updates the company business hours schedule. It changes when the company's after-hours call rules apply. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'account.updateForwardAllCalls': {
 		riskLevel: 'destructive',
@@ -1732,9 +1732,9 @@ export const ringcentralEndpointMeta = {
 			'List Call Queue Members. Returns a list of call queue group members. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callQueues.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Call Queue. Updates information on a call queue group extension. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.',
+			"Update Call Queue. Updates information on a call queue group extension. It can change the queue's routing and hours. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.",
 	},
 	'callQueues.updateForUser': {
 		riskLevel: 'destructive',
@@ -1742,14 +1742,14 @@ export const ringcentralEndpointMeta = {
 			'Update User Call Queues. Updates a list of call queues where the user is an agent. This is a full update request, which means that if any call queue where the user is an agent is not mentioned in request, then the user is automatically removed from this queue. It changes which queues ring the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'callQueues.updateOverflowSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Call Queue Overflow Settings. Updates overflow settings for a call queue specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.',
+			"Update Call Queue Overflow Settings. Updates overflow settings for a call queue specified in path. It changes where the queue's calls go when it is full. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.",
 	},
 	'callQueues.updatePresence': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Call Queue Presence. Updates presence status of the call queue members in the specified queue. Pass `~` as `accountId` for the account the token belongs to. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Call Queue Presence. Updates presence status of the call queue members in the specified queue. It changes which agents the queue rings. Pass `~` as `accountId` for the account the token belongs to. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.deleteAllCustomGreetings': {
 		riskLevel: 'destructive',
@@ -1803,9 +1803,9 @@ export const ringcentralEndpointMeta = {
 			'Get Call Recording. Returns call recordings by ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallRecording. Rate limit group: Heavy.',
 	},
 	'callerBlocking.addNumber': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add Blocked/Allowed Number. Updates either blocked or allowed phone number list with a new phone number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Add Blocked/Allowed Number. Updates either blocked or allowed phone number list with a new phone number. It changes which callers are blocked or allowed. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'callerBlocking.deleteNumber': {
 		riskLevel: 'destructive',
@@ -1828,14 +1828,14 @@ export const ringcentralEndpointMeta = {
 			'List Blocked/Allowed Phone Numbers. Returns the lists of blocked and allowed phone numbers. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callerBlocking.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Caller Blocking Settings. Updates the current caller blocking settings of a user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Light.',
+			'Update Caller Blocking Settings. Updates the current caller blocking settings of a user. It changes which callers are blocked. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Light.',
 	},
 	'callerBlocking.updateNumber': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Blocked/Allowed Number. Updates blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Blocked/Allowed Number. Updates blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. It changes whether the number is blocked. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'calls.bringIn': {
 		riskLevel: 'destructive',
@@ -2118,9 +2118,9 @@ export const ringcentralEndpointMeta = {
 			"Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'devices.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Device. Updates account device(s) by their ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			"Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'devices.updateEmergency': {
 		riskLevel: 'destructive',
@@ -2340,14 +2340,14 @@ export const ringcentralEndpointMeta = {
 			'Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateBusinessHours': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update User Business Hours. Updates the user business hours schedule. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			"Update User Business Hours. Updates the user business hours schedule. It changes when the user's after-hours call rules apply. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'extensions.updateCallerId': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Extension Caller ID. Updates outbound caller ID information of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateConferencing': {
 		riskLevel: 'write',
@@ -2390,9 +2390,9 @@ export const ringcentralEndpointMeta = {
 			'Upload File. Posts a file. The file (and its text) is posted to the chat for every member. App permission: TeamMessaging. Rate limit group: Heavy.',
 	},
 	'forwardingNumbers.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create Forwarding Number. Adds a new forwarding number to the forwarding number list. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Create Forwarding Number. Adds a new forwarding number to the forwarding number list. Calls can ring the new number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'forwardingNumbers.delete': {
 		riskLevel: 'destructive',
@@ -2415,9 +2415,9 @@ export const ringcentralEndpointMeta = {
 			'List Forwarding Numbers. Returns the list of extension phone numbers used for call forwarding and call flip. The returned list contains all the extension phone numbers used for call forwarding and call flip. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'forwardingNumbers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Forwarding Number. Updates the existing forwarding number from the forwarding number list. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Forwarding Number. Updates the existing forwarding number from the forwarding number list. It changes a number calls ring. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'highVolumeSms.getBatch': {
 		riskLevel: 'read',
@@ -2708,9 +2708,9 @@ export const ringcentralEndpointMeta = {
 			'Create Internal Text Message. Creates and sends an internal text message (company pager message). RingCentral delivers the pager message to the other extensions. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: InternalMessages. Rate limit group: Medium.',
 	},
 	'pagingGroups.assignMembers': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Assign Paging Group Users and Devices. Adds and/or removes paging group users and devices. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Assign Paging Group Users and Devices. Adds and/or removes paging group users and devices. It changes who can page and who is paged. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'pagingGroups.listDevices': {
 		riskLevel: 'read',
@@ -2834,19 +2834,19 @@ export const ringcentralEndpointMeta = {
 			'Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadPresence. Rate limit group: Heavy.',
 	},
 	'presence.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'presence.updateCallQueues': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Call Queue Presence. Updates availability of the agent for the call queues. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Call Queue Presence. Updates availability of the agent for the call queues. It changes which queues ring the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'presence.updateUnified': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Unified Presence. Updates the unified presence for the current user specified in path. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Unified Presence. Updates the unified presence for the current user specified in path. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'profileImage.delete': {
 		riskLevel: 'destructive',
@@ -3065,9 +3065,9 @@ export const ringcentralEndpointMeta = {
 			'List Site Members. Returns members of a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'sites.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Site. Updates a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.',
+			"Update Site. Updates a site specified in path. It can change the site's caller ID, hours and routing. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.",
 	},
 	'sites.updateAdministered': {
 		riskLevel: 'destructive',
@@ -3075,9 +3075,9 @@ export const ringcentralEndpointMeta = {
 			'Update User Administered Sites. Updates the sites administered by the current user. Please note: Only IDs of records are used for update. It changes which sites the user can administer. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'sites.updateIvrSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Site IVR Settings. Updates IVR settings for a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			"Update Site IVR Settings. Updates IVR settings for a site specified in path. It changes where the site's calls go. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'sms.send': {
 		riskLevel: 'destructive',
@@ -3272,9 +3272,9 @@ export const ringcentralEndpointMeta = {
 			'List Chat Tasks. Returns the list of tasks of the specified chat. App permission: TeamMessaging. Rate limit group: Heavy.',
 	},
 	'tasks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Task. Updates the specified task by ID. App permission: TeamMessaging. Rate limit group: Medium.',
+			'Update Task. Updates the specified task by ID. It can assign the task to people, who are notified. App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'teamMessaging.getCompany': {
 		riskLevel: 'read',
@@ -3292,9 +3292,9 @@ export const ringcentralEndpointMeta = {
 			'Add Team Members. Adds members to the specified team. The people are added to the team and notified, and can read its history. App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'teams.archive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Archive Team. Changes the status of the specified team to 'Archived'. App permission: TeamMessaging. Rate limit group: Medium.",
+			"Archive Team. Changes the status of the specified team to 'Archived'. The team closes for every member. App permission: TeamMessaging. Rate limit group: Medium.",
 	},
 	'teams.create': {
 		riskLevel: 'destructive',
@@ -3338,9 +3338,9 @@ export const ringcentralEndpointMeta = {
 			'Remove Team Members. Removes members from the specified team. The people lose access to the team and its history. App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'teams.unarchive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Unarchive Team. Changes the status of the specified team to 'Active'. App permission: TeamMessaging. Rate limit group: Medium.",
+			"Unarchive Team. Changes the status of the specified team to 'Active'. The team reopens for every member. App permission: TeamMessaging. Rate limit group: Medium.",
 	},
 	'teams.update': {
 		riskLevel: 'destructive',
