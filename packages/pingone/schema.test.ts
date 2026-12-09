@@ -203,6 +203,7 @@ describe('risk levels (R8)', () => {
 			['resources.getSecret', 'destructive'],
 			['subscriptions.get', 'destructive'],
 			['subscriptions.list', 'destructive'],
+			['users.credentialOffers.get', 'destructive'],
 			['users.pairingKeys.get', 'destructive'],
 			['users.verifyTransactions.getDocument', 'destructive'],
 			['users.verifyTransactions.getVerifiedData', 'destructive'],

@@ -164,6 +164,129 @@ async function buildForm(
 	return form;
 }
 
+/**
+ * Credential fields removed from these operations' answers (X80). PingOne
+ * returns a RADIUS gateway's shared secrets in clear (live 2026-12-09); the
+ * LDAP bind password and the email and phone delivery providers' passwords and
+ * tokens are removed in case PingOne returns them. Paths are relative to the
+ * object (`[]` walks a list); a list answer applies them to each `_embedded`
+ * item.
+ */
+const CREDENTIAL_OUTPUT_FIELDS: Partial<Record<string, readonly string[]>> = {
+	'applications.get': ['clientSecret'],
+	'applications.list': ['clientSecret'],
+	'emailDeliverySettings.get': [
+		'password',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'emailDeliverySettings.update': [
+		'password',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'gateways.create': [
+		'bindPassword',
+		'defaultSharedSecret',
+		'radiusClients[].sharedSecret',
+		'kerberos.serviceAccountPassword',
+		'credentials[].credential',
+	],
+	'gateways.get': [
+		'bindPassword',
+		'defaultSharedSecret',
+		'radiusClients[].sharedSecret',
+		'kerberos.serviceAccountPassword',
+		'credentials[].credential',
+	],
+	'gateways.list': [
+		'bindPassword',
+		'defaultSharedSecret',
+		'radiusClients[].sharedSecret',
+		'kerberos.serviceAccountPassword',
+		'credentials[].credential',
+	],
+	'gateways.update': [
+		'bindPassword',
+		'defaultSharedSecret',
+		'radiusClients[].sharedSecret',
+		'kerberos.serviceAccountPassword',
+		'credentials[].credential',
+	],
+	'phoneDeliverySettings.create': [
+		'authToken',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'phoneDeliverySettings.get': [
+		'authToken',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'phoneDeliverySettings.list': [
+		'authToken',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'phoneDeliverySettings.update': [
+		'authToken',
+		'authentication.password',
+		'authentication.authToken',
+		'authentication.clientSecret',
+		'authentication.headerValue',
+	],
+	'resources.get': ['clientSecret'],
+	'resources.list': ['clientSecret'],
+};
+
+function dropPath(value: unknown, parts: readonly string[]): void {
+	const [head, ...rest] = parts;
+	if (head === undefined || !value || typeof value !== 'object') return;
+	const list = head.endsWith('[]');
+	const key = list ? head.slice(0, -2) : head;
+	const record = value as Record<string, unknown>;
+	if (!(key in record)) return;
+	if (!list && rest.length === 0) {
+		Reflect.deleteProperty(record, key);
+		return;
+	}
+	const next = record[key];
+	if (!list) {
+		dropPath(next, rest);
+		return;
+	}
+	if (Array.isArray(next)) {
+		for (const item of next) dropPath(item, rest);
+	}
+}
+
+/** The answer of `id` without the credential fields it may carry. */
+function dropCredentialFields<T>(id: string, value: T): T {
+	const fields = CREDENTIAL_OUTPUT_FIELDS[id];
+	if (!fields || !value || typeof value !== 'object') return value;
+	const targets: unknown[] = [value];
+	const embedded = (value as { _embedded?: unknown })._embedded;
+	if (embedded && typeof embedded === 'object') {
+		for (const items of Object.values(embedded)) {
+			if (Array.isArray(items)) targets.push(...items);
+		}
+	}
+	for (const target of targets) {
+		for (const field of fields) dropPath(target, field.split('.'));
+	}
+	return value;
+}
+
 /** File extensions for the content types downloads come back as. */
 const EXTENSIONS: Record<string, string> = {
 	'application/pdf': 'pdf',
@@ -179,7 +302,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `pingone-sessions-downloads-list.zip`.
+ * `pingone-authorization-versions-get-deployment-package.json`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -455,6 +578,9 @@ export function createPingOneOperation<Id extends PingOneOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as PingOneOperationOutputs[Id];
+		return dropCredentialFields(
+			id,
+			parsedOutput.data,
+		) as PingOneOperationOutputs[Id];
 	};
 }

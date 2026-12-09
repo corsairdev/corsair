@@ -2,8 +2,11 @@ import { z } from 'zod';
 import pingoneManifestJson from '../pingone-manifest.json';
 
 /**
- * pingone-manifest.json is PingOne's published OpenAPI spec (https://github.com/patrickcping/pingone-go-sdk-v2)
- * cut down to what this plugin uses: one entry per operation with a flat
+ * pingone-manifest.json is built from PingOne's Go SDK OpenAPI specs
+ * (https://github.com/pingidentity/pingone-go-sdk-v2), Ping's OpenAPI 3.1 file
+ * (https://github.com/pingidentity/pingone-openapi-specifications) and the
+ * PingOne API reference pages (https://developer.pingidentity.com/pingone-api/;
+ * 190 operations come from the pages alone), cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in

@@ -1,4 +1,4 @@
-// Generated from PingOne's OpenAPI spec (https://github.com/patrickcping/pingone-go-sdk-v2,
+// Generated from PingOne's API specs and reference (https://github.com/pingidentity/pingone-go-sdk-v2,
 // fetched 2026-12-08); pingone-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
