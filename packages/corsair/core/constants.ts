@@ -119,6 +119,7 @@ export const BaseProviders = [
 	'bitly',
 	'bitwarden',
 	'blackbaud',
+	'blandai',
 	'blazemeter',
 	'blocknative',
 	'bluesky',
@@ -1203,6 +1204,7 @@ export const ProviderDisplayNames = {
 	bitly: 'Bitly',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
+	blandai: 'Bland AI',
 	blazemeter: 'BlazeMeter',
 	blocknative: 'Blocknative',
 	bluesky: 'Bluesky',
@@ -2294,6 +2296,7 @@ export type AllProviders =
 	| 'bitly'
 	| 'bitwarden'
 	| 'blackbaud'
+	| 'blandai'
 	| 'blazemeter'
 	| 'blocknative'
 	| 'bluesky'
