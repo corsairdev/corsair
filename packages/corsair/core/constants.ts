@@ -585,6 +585,7 @@ export const BaseProviders = [
 	'merriamwebsterdict',
 	'metaads',
 	'metabase',
+	'mezmo',
 	'microsoftbookings',
 	'microsoftclarity',
 	'microsoftdefender',
@@ -1614,6 +1615,7 @@ export const ProviderDisplayNames = {
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	mezmo: 'Mezmo',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
 	microsoftdefender: 'Microsoft Defender',
@@ -2650,6 +2652,7 @@ export type AllProviders =
 	| 'merriamwebsterdict'
 	| 'metaads'
 	| 'metabase'
+	| 'mezmo'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
 	| 'microsoftdefender'
