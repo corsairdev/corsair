@@ -530,9 +530,9 @@ await corsair.quicknode.api.endpoints.bulkRemoveTag({
 
 `endpoints.bulkSetStatus`
 
-Pauses (paused) or unpauses (active) several endpoints at once by id. A paused endpoint refuses every request. Needs an admin key.
+Pauses (paused) or unpauses (active) several endpoints at once by id. A paused endpoint refuses every request; unpausing opens them to their tokens again, so this is rated destructive. Needs an admin key.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.endpoints.bulkSetStatus({
@@ -767,9 +767,9 @@ await corsair.quicknode.api.endpoints.disableMultichain({ id: '123456' });
 
 `endpoints.enableMultichain`
 
-Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per network).
+Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per network). Its token then works on all of them, so this is rated destructive.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.endpoints.enableMultichain({ id: '123456' });
@@ -964,9 +964,9 @@ await corsair.quicknode.api.endpoints.getErrorSummary({ id: '123456', last: '1h'
 
 `endpoints.getLogDetails`
 
-Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs.
+Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs. The logged request can carry the endpoint's token, so this read is rated destructive.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.endpoints.getLogDetails({ id: '123456', request_id: '8b5d2f6e-3c1a-4e87-b9d0-4a7f6c2e1b58' });
@@ -2244,9 +2244,9 @@ await corsair.quicknode.api.endpoints.security.updateOptions({ id: '123456' });
 
 `endpoints.setIpHeader`
 
-Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy.
+Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy. The IP allow-list then trusts that header, so this is rated destructive.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.endpoints.setIpHeader({ id: '123456', header_name: 'CF-Connecting-IP' });
@@ -2287,9 +2287,9 @@ await corsair.quicknode.api.endpoints.setIpHeader({ id: '123456', header_name: '
 
 `endpoints.setStatus`
 
-Pauses (paused) or unpauses (active) an endpoint. A paused endpoint refuses every request.
+Pauses (paused) or unpauses (active) an endpoint. A paused endpoint refuses every request; unpausing opens it to its tokens again, so this is rated destructive.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.endpoints.setStatus({ id: '123456', status: 'active' });
@@ -2885,9 +2885,9 @@ string | {
 
 `ipfs.pins.create`
 
-Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS.
+Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS. Anyone with the CID can fetch it from any IPFS gateway, so this is rated destructive.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.ipfs.pins.create({ cid: 'bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy', name: 'corsair-plugin-test' });
@@ -3098,9 +3098,9 @@ await corsair.quicknode.api.ipfs.pins.list({});
 
 `ipfs.pins.update`
 
-Changes a pinned object's CID, name, origins or metadata.
+Changes a pinned object's CID, name, origins or metadata. The new CID is served by every IPFS gateway, so this is rated destructive.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.quicknode.api.ipfs.pins.update({ requestId: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f', cid: 'bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy', name: 'corsair-plugin-test' });

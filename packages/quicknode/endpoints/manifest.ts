@@ -2,7 +2,10 @@ import { z } from 'zod';
 import quicknodeManifestJson from '../quicknode-manifest.json';
 
 /**
- * quicknode-manifest.json is QuickNode's published OpenAPI spec (https://www.quicknode.com/docs/admin-api (openapi-admin-api.json, openapi-ipfs.json, Streams, Webhooks, Key-Value Store and SQL Explorer REST pages, 2026-12-08))
+ * quicknode-manifest.json is built from QuickNode's OpenAPI files for the Admin
+ * API and IPFS (openapi-admin-api.json, openapi-ipfs.json) and its Streams,
+ * Webhooks, Key-Value Store and SQL Explorer REST pages
+ * (https://www.quicknode.com/docs/admin-api, 2026-12-08),
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

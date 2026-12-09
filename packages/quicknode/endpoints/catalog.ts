@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from QuickNode's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from QuickNode's OpenAPI files and REST pages:
 // one entry per operation in quicknode-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -447,9 +447,9 @@ export const quicknodeEndpointMeta = {
 			'Removes a tag (tag_id) from several endpoints at once by id. Needs an admin key.',
 	},
 	'endpoints.bulkSetStatus': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Pauses (paused) or unpauses (active) several endpoints at once by id. A paused endpoint refuses every request. Needs an admin key.',
+			'Pauses (paused) or unpauses (active) several endpoints at once by id. A paused endpoint refuses every request; unpausing opens them to their tokens again, so this is rated destructive. Needs an admin key.',
 	},
 	'endpoints.create': {
 		riskLevel: 'destructive',
@@ -474,9 +474,9 @@ export const quicknodeEndpointMeta = {
 			"Turns off multichain for an endpoint: it serves only its own network again, and the other networks' URLs stop working.",
 	},
 	'endpoints.enableMultichain': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per network).',
+			'Turns on multichain for an endpoint, so one endpoint serves every network its chain family supports (endpoints.getUrls then lists a URL per network). Its token then works on all of them, so this is rated destructive.',
 	},
 	'endpoints.get': {
 		riskLevel: 'destructive',
@@ -489,9 +489,9 @@ export const quicknodeEndpointMeta = {
 			"Returns an endpoint's RPC and HTTP error counts for a time range; kind narrows to rpc or http, group_by[]=method splits RPC errors by method. Give from and to (ISO 8601), or last (such as 1h or 7d) instead. Pages with limit and cursor (next_cursor from the answer, with the same filters).",
 	},
 	'endpoints.getLogDetails': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs.',
+			"Returns the request and response bodies (each cut at 2 KB) of one logged call to an endpoint, by request_id from endpoints.listLogs. The logged request can carry the endpoint's token, so this read is rated destructive.",
 	},
 	'endpoints.getMetrics': {
 		riskLevel: 'read',
@@ -634,14 +634,14 @@ export const quicknodeEndpointMeta = {
 			"Turns an endpoint's security features on or off (options: tokens, jwts, ips, referrers, domainMasks, cors, hsts). Turning one on can block every client that does not meet it.",
 	},
 	'endpoints.setIpHeader': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy.',
+			'Sets the header (header_name) an endpoint reads the client IP from, for IP allow-lists and per-IP rate limits behind a proxy. The IP allow-list then trusts that header, so this is rated destructive.',
 	},
 	'endpoints.setStatus': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Pauses (paused) or unpauses (active) an endpoint. A paused endpoint refuses every request.',
+			'Pauses (paused) or unpauses (active) an endpoint. A paused endpoint refuses every request; unpausing opens it to its tokens again, so this is rated destructive.',
 	},
 	'endpoints.tags.create': {
 		riskLevel: 'write',
@@ -709,9 +709,9 @@ export const quicknodeEndpointMeta = {
 			'Uploads a file to IPFS (Body, with Key as its name and ContentType) and pins it. Anyone with its CID can fetch it from any IPFS gateway, so this is rated destructive.',
 	},
 	'ipfs.pins.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS.',
+			'Pins an existing CID (with a name, optional origins and meta), so QuickNode keeps a copy on IPFS. Anyone with the CID can fetch it from any IPFS gateway, so this is rated destructive.',
 	},
 	'ipfs.pins.delete': {
 		riskLevel: 'destructive',
@@ -729,8 +729,9 @@ export const quicknodeEndpointMeta = {
 			"Lists the account's pinned IPFS objects: request id, CID, name, status and size; pages with pageNumber and perPage.",
 	},
 	'ipfs.pins.update': {
-		riskLevel: 'write',
-		description: "Changes a pinned object's CID, name, origins or metadata.",
+		riskLevel: 'destructive',
+		description:
+			"Changes a pinned object's CID, name, origins or metadata. The new CID is served by every IPFS gateway, so this is rated destructive.",
 	},
 	'kv.lists.addItem': {
 		riskLevel: 'write',

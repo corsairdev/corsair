@@ -10,7 +10,7 @@ import { createQuickNodeOperation } from './index';
 // /docs/webhooks, /docs/key-value-store, /docs/sql-explorer, /docs/ipfs),
 // ids replaced.
 
-const KEY = 'QN_3f9a2c7e5b1d4e8fa6c02d7b9e1f4a3c';
+const KEY = 'QN_fixture-not-a-real-key';
 const BASE = 'https://api.quicknode.com';
 const SECRET = 'whsec-4f8a1c9e2b7d3a6f0e5c8b1d4a7f2e9c';
 const STREAM = 'f6ad6459-b5ad-4183-b370-1c1388e47e83';
@@ -656,6 +656,15 @@ describe('risk', () => {
 		['streams.create', 'destructive'],
 		['webhooks.activate', 'destructive'],
 		['ipfs.objects.upload', 'destructive'],
+		// REVIEW-X8: unpausing re-opens an endpoint; the IP header and multichain change who and where its token
+		// works; pins are public on every gateway; a log's request can carry the token.
+		['endpoints.setStatus', 'destructive'],
+		['endpoints.bulkSetStatus', 'destructive'],
+		['endpoints.setIpHeader', 'destructive'],
+		['endpoints.enableMultichain', 'destructive'],
+		['ipfs.pins.create', 'destructive'],
+		['ipfs.pins.update', 'destructive'],
+		['endpoints.getLogDetails', 'destructive'],
 		['kv.values.list', 'read'],
 		['sql.query', 'read'],
 		['streams.testFilter', 'read'],

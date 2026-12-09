@@ -191,6 +191,7 @@ describe('risk levels (R8)', () => {
 			['endpoints.getUrls', 'destructive'],
 			['endpoints.list', 'destructive'],
 			['endpoints.listLogs', 'destructive'],
+			['endpoints.getLogDetails', 'destructive'],
 			['endpoints.security.get', 'destructive'],
 			['streams.get', 'destructive'],
 			['streams.list', 'destructive'],

@@ -1,4 +1,6 @@
-// Generated from QuickNode's OpenAPI spec (https://www.quicknode.com/docs/admin-api (openapi-admin-api.json, openapi-ipfs.json, Streams, Webhooks, Key-Value Store and SQL Explorer REST pages, 2026-12-08),
+// Generated from QuickNode's OpenAPI files for the Admin API and IPFS
+// (openapi-admin-api.json, openapi-ipfs.json) and its Streams, Webhooks,
+// Key-Value Store and SQL Explorer REST pages (https://www.quicknode.com/docs/admin-api,
 // fetched 2026-12-08); quicknode-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how

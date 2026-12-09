@@ -170,7 +170,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `quicknode-sessions-downloads-list.zip`.
+ * `quicknode-ipfs-objects-get.png`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
