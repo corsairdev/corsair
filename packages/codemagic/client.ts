@@ -164,6 +164,40 @@ export async function makeCodemagicRequest(
 
 const REDACTED = '[REDACTED]';
 
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * International (`+1 415 555 0100`), North American (`(415) 555-0100`) and
+ * bare-digit (`14155550100`) phone numbers.
+ */
+const PHONE =
+	/\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
+
+/**
+ * Emails and phone numbers in an error body are people's data even when this
+ * call did not send them (a member the error names, an owner's phone).
+ */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubContacts(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubContacts(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = scrubContacts(key, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubContacts(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -190,7 +224,7 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	const message = codemagicErrorMessage(
 		error.status,
 		reasonPhrase(error.status),
