@@ -627,6 +627,7 @@ export const BaseProviders = [
 	'microsoftplanner',
 	'microsofttodo',
 	'millionverifier',
+	'mindbody',
 	'minerstat',
 	'minimax',
 	'mireye',
@@ -1721,6 +1722,7 @@ export const ProviderDisplayNames = {
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
 	millionverifier: 'MillionVerifier',
+	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
 	mireye: 'Mireye',
@@ -2822,6 +2824,7 @@ export type AllProviders =
 	| 'microsoftplanner'
 	| 'microsofttodo'
 	| 'millionverifier'
+	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
 	| 'mireye'
