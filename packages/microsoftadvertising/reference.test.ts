@@ -529,6 +529,43 @@ describe('Microsoft Advertising documented shapes', () => {
 			JSON.parse(calls[0]?.body ?? '{}').CustomerListUserData.CustomerListItems,
 		).toEqual([hashed]);
 	});
+
+	it('refuses Customer Match items without a subtype or over 1,000 a call before sending', async () => {
+		const address = 'corsair-tests@inkboxmail.com';
+		const calls = record(() => Response.json({ PartialErrors: [] }));
+		type UserData = NonNullable<
+			NonNullable<
+				Parameters<
+					ReturnType<typeof api>['audiences']['applyCustomerListUserData']
+				>[0]
+			>['CustomerListUserData']
+		>;
+		const apply = (data: Partial<UserData>) =>
+			api().audiences.applyCustomerListUserData({
+				CustomerListUserData: {
+					ActionType: 'Add',
+					AudienceId: '6070',
+					...data,
+				} as UserData,
+			});
+		const crm = (count: number) =>
+			Array.from({ length: count }, (_, index) => `crm-${index}`);
+		const unsorted = await apply({ CustomerListItems: [address] }).then(
+			() => undefined,
+			(reason: Error) => reason,
+		);
+		expect(unsorted?.message).toMatch(/CustomerListItemSubType/);
+		expect(unsorted?.message).not.toContain(address);
+		await expect(
+			apply({ CustomerListItemSubType: 'CRM', CustomerListItems: crm(1001) }),
+		).rejects.toThrow(/at most 1,000/);
+		expect(calls).toHaveLength(0);
+		await apply({
+			CustomerListItemSubType: 'CRM',
+			CustomerListItems: crm(1000),
+		});
+		expect(calls).toHaveLength(1);
+	});
 });
 
 describe('Microsoft Advertising risk levels', () => {
@@ -686,6 +723,89 @@ describe('Microsoft Advertising faults', () => {
 		expect(error.message).toContain('is unreachable');
 	});
 
+	it('scrubs a CustomerId sent with spaces around it and an id echoed back as a number', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/CampaignManagement/v13/Campaigns/QueryByAccountId',
+					headers: {
+						CustomerId: ` ${customerId} `,
+						CustomerAccountId: accountId,
+					},
+				},
+				{
+					url: 'https://campaign.api.bingads.microsoft.com/CampaignManagement/v13/Campaigns/QueryByAccountId',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						TrackingId: '5f6a7b8c-9d0e-4f1a-8b2c-3d4e5f6a7b8c',
+						OperationErrors: [
+							{
+								Code: 1100,
+								ErrorCode: 'CampaignServiceInvalidAccountId',
+								Message: `Customer ${customerId} has no such account`,
+								FieldPath: Number(accountId),
+								Index: 250000,
+							},
+						],
+						Type: 'ApiFaultDetail',
+					},
+				},
+				'MicrosoftAdvertising 400',
+			),
+			token,
+		);
+		const kept = JSON.stringify({ message: error.message, body: error.body });
+		expect(kept).not.toContain(customerId);
+		expect(kept).not.toContain(accountId);
+		const [fault] = (
+			error.body as { OperationErrors: Record<string, unknown>[] }
+		).OperationErrors;
+		// A fault code and a number the call never sent are kept.
+		expect(fault).toMatchObject({ Code: 1100, Index: 250000 });
+		expect(fault?.FieldPath).toBe('[REDACTED]');
+	});
+
+	it('keeps literal [email]#0 and [REDACTED]#0 keys when it renames a key', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/CustomerManagement/v13/User/Query',
+					headers: { CustomerId: customerId },
+				},
+				{
+					url: 'https://clientcenter.api.bingads.microsoft.com/CustomerManagement/v13/User/Query',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						'[email]#0': 'first email slot',
+						'[REDACTED]#0': 'first redacted slot',
+						'corsair-tests@inkboxmail.com': 'keyed by an address',
+						[customerId]: 'keyed by the sent customer',
+					},
+				},
+				'MicrosoftAdvertising 400',
+			),
+			token,
+		);
+		const body = error.body as Record<string, unknown>;
+		expect(body['[email]#0']).toBe('first email slot');
+		expect(body['[REDACTED]#0']).toBe('first redacted slot');
+		expect(Object.values(body).sort()).toEqual(
+			[
+				'first email slot',
+				'first redacted slot',
+				'keyed by an address',
+				'keyed by the sent customer',
+			].sort(),
+		);
+		expect(JSON.stringify(body)).not.toMatch(/inkboxmail|251873421/);
+	});
+
 	it('falls back to the scrubbed reason phrase when the error has no body', () => {
 		const error = withoutRequestData(
 			new ApiError(
@@ -715,6 +835,7 @@ describe('Microsoft Advertising faults', () => {
 		['/Reporting/v13/GenerateReport/Submit', 0],
 		['/Bulk/v13/Campaigns/DownloadByAccountIds', 0],
 		['/Bulk/v13/Campaigns/DownloadByCampaignIds', 0],
+		['/CampaignManagement/v13/ResponsiveAdRecommendation/Create', 0],
 		['/Reporting/v13/GenerateReport/Poll', 2],
 		['/CustomerManagement/v13/User/Query', 2],
 	])('after a 5xx, POST %s is retried %i times', async (url, retries) => {

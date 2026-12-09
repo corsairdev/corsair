@@ -165,6 +165,11 @@ describe('microsoftadvertising auth type', () => {
 		const empty: 'oauth_2' | undefined = microsoftadvertising({ key: '' })
 			.options?.authType;
 		expect(empty).toBe('oauth_2');
+		// A key that may be left out but can only be empty picks nothing else.
+		const maybeEmpty: { key?: '' } = {};
+		const optionalEmpty: 'oauth_2' | undefined =
+			microsoftadvertising(maybeEmpty).options?.authType;
+		expect(optionalEmpty).toBe('oauth_2');
 		const unset: 'oauth_2' | undefined = microsoftadvertising({
 			authType: undefined,
 		}).options?.authType;

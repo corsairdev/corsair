@@ -442,7 +442,8 @@ function schemaFromOpenApi(
 					}
 				});
 			}
-			// Customer Match: an Email list takes SHA-256 hashes (64 lowercase hex
+			// Customer Match: at most 1,000 items a call, a subtype saying what they
+			// are, and an Email list takes SHA-256 hashes (64 lowercase hex
 			// characters), never the address itself.
 			if (
 				strict &&
@@ -452,13 +453,29 @@ function schemaFromOpenApi(
 			) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					if (
-						given.CustomerListItemSubType !== 'Email' ||
-						!Array.isArray(given.CustomerListItems)
-					) {
+					const items = given.CustomerListItems;
+					if (!Array.isArray(items)) return;
+					if (items.length > 1000) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['CustomerListItems'],
+							message:
+								'Microsoft Advertising takes at most 1,000 Customer Match items a call',
+						});
+					}
+					const subType = given.CustomerListItemSubType;
+					// Without a subtype nothing is checked, so an address could go out as is.
+					if (items.length > 0 && (subType === undefined || subType === null)) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['CustomerListItemSubType'],
+							message:
+								'Microsoft Advertising needs CustomerListItemSubType (Email, CRM or Phone) with CustomerListItems',
+						});
 						return;
 					}
-					given.CustomerListItems.forEach((item, index) => {
+					if (subType !== 'Email') return;
+					items.forEach((item, index) => {
 						if (typeof item !== 'string' || !/^[0-9a-f]{64}$/.test(item)) {
 							ctx.addIssue({
 								code: 'custom',
