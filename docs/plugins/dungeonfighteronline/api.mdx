@@ -1,0 +1,1083 @@
+---
+title: "Dungeon Fighter Online API reference"
+sidebarTitle: "API"
+description: "API reference for Dungeon Fighter Online: every `dungeonfighteronline.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Auction
+
+### get
+
+`auction.get`
+
+Get one current auction listing by auction number
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.auction.get({ auctionNo: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auctionNo` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### search
+
+`auction.search`
+
+Search current auction listings by item and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.auction.search({ itemName: 'Blue Beryl Armor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | — |
+| `itemName` | `string` | No | — |
+| `itemIds` | `string[]` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+| `wordShort` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `object` | No | — |
+| `minLevel` | `number` | No | — |
+| `maxLevel` | `number` | No | — |
+| `rarity` | `string` | No | — |
+| `reinforceTypeId` | `string` | No | — |
+| `minReinforce` | `number` | No | — |
+| `maxReinforce` | `number` | No | — |
+| `minRefine` | `number` | No | — |
+| `maxRefine` | `number` | No | — |
+| `minFame` | `number` | No | — |
+| `maxFame` | `number` | No | — |
+
+Korea only. Supply exactly one or more of `itemId`, `itemName`, or `itemIds`; at least one is required. `itemIds` accepts at most 10 IDs. Sort fields are `unitPrice`, `reinforce`, and `auctionNo`, each `asc` or `desc`.
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```ts
+{
+  unitPrice?: asc | desc,
+  reinforce?: asc | desc,
+  auctionNo?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### soldSearch
+
+`auction.soldSearch`
+
+Search recent DFO auction sale history
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.auction.soldSearch({ itemId: '93a1d27e36e3071154abfc063977a844' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | No | — |
+| `itemName` | `string` | No | — |
+| `itemIds` | `string[]` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+| `wordShort` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+
+Korea only. Supply `itemId`, `itemName`, or up to 10 `itemIds`. Results cover at most the latest 100 sales or one month of history; detailed level and rarity filters are not available.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Avatar Market
+
+### get
+
+`avatarMarket.get`
+
+Get an active avatar-market listing by goods number
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.avatarMarket.get({ goodsNo: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goodsNo` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### getSold
+
+`avatarMarket.getSold`
+
+Get one sold avatar-market listing by goods number
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.avatarMarket.getSold({ goodsNo: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goodsNo` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### hashtags
+
+`avatarMarket.hashtags`
+
+List avatar-market hashtag values
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.avatarMarket.hashtags({ hashtagType: 'category' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashtagType` | `category \| mood` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### search
+
+`avatarMarket.search`
+
+Search active DFO avatar-market listings
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.avatarMarket.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `sort` | `object` | No | — |
+| `hashtag` | `string` | No | — |
+| `title` | `string` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+| `jobId` | `string` | No | — |
+| `emblemCode` | `number` | No | — |
+| `avatarSet` | `boolean` | No | — |
+| `avatarRarity` | `string` | No | — |
+| `minPrice` | `number` | No | — |
+| `maxPrice` | `number` | No | — |
+| `minAvatarCount` | `number` | No | — |
+| `maxAvatarCount` | `number` | No | — |
+
+Korea only. Avatar-market hashtags are discoverable through `avatarMarket.hashtags`; `sort.price` and `sort.goodsNo` accept `asc` or `desc`.
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```ts
+{
+  price?: asc | desc,
+  goodsNo?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### soldSearch
+
+`avatarMarket.soldSearch`
+
+Search avatar-market sale history
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.avatarMarket.soldSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `sort` | `object` | No | — |
+| `hashtag` | `string` | No | — |
+| `title` | `string` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+| `jobId` | `string` | No | — |
+| `emblemCode` | `number` | No | — |
+| `avatarSet` | `boolean` | No | — |
+| `avatarRarity` | `string` | No | — |
+| `minPrice` | `number` | No | — |
+| `maxPrice` | `number` | No | — |
+| `minAvatarCount` | `number` | No | — |
+| `maxAvatarCount` | `number` | No | — |
+
+Korea only. Avatar-market hashtags are discoverable through `avatarMarket.hashtags`; `sort.price` and `sort.goodsNo` accept `asc` or `desc`.
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```ts
+{
+  price?: asc | desc,
+  goodsNo?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Characters
+
+### avatar
+
+`characters.avatar`
+
+Get the character’s equipped avatar items
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.avatar({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### buffAvatar
+
+`characters.buffAvatar`
+
+Get avatars used for the character’s buff skill
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.buffAvatar({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+Buff values reflect the latest in-game login and may differ or be unavailable depending on character login circumstances.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### buffCreature
+
+`characters.buffCreature`
+
+Get the creature used for the character’s buff skill
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.buffCreature({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+Buff values reflect the latest in-game login and may differ or be unavailable depending on character login circumstances.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### buffEquipment
+
+`characters.buffEquipment`
+
+Get equipment used for the character’s buff skill
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.buffEquipment({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+Buff values reflect the latest in-game login and may differ or be unavailable depending on character login circumstances.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### creature
+
+`characters.creature`
+
+Get the character’s equipped creature
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.creature({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### equipment
+
+`characters.equipment`
+
+Get currently equipped character equipment
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.equipment({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+Character equipment fields reflect current documented game data and may be affected by login circumstances or game updates.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### fame
+
+`characters.fame`
+
+Search active level 110+ characters by fame range
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.fame({ serverId: 'all', minFame: 40000, maxFame: 50000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `minFame` | `number` | No | — |
+| `maxFame` | `number` | No | — |
+| `jobId` | `string` | No | — |
+| `jobGrowId` | `string` | No | — |
+| `isAllJobGrow` | `boolean` | No | — |
+| `isBuff` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+
+Only level 110+ characters active within 90 days are searchable. Maximum fame interval is 10,000 in Global and 2,000 in Korea. The service may adjust a requested interval to its current supported range. `jobGrowId` requires `jobId`; omit `isBuff` to include all roles.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### get
+
+`characters.get`
+
+Get a character’s basic profile
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.get({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### mistAssimilation
+
+`characters.mistAssimilation`
+
+Get the character’s Mist Assimilation information
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.mistAssimilation({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### oath
+
+`characters.oath`
+
+Get the character’s equipped oath information
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.oath({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### search
+
+`characters.search`
+
+Search characters by name, server, and class
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.search({ serverId: 'cain', characterName: 'Slayer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterName` | `string` | Yes | — |
+| `jobId` | `string` | No | — |
+| `jobGrowId` | `string` | No | — |
+| `isAllJobGrow` | `boolean` | No | — |
+| `wordType` | `match \| full` | No | — |
+| `limit` | `number` | No | — |
+
+Global accepts at most 50 rows and full-name search requires 4–12 characters; Korea accepts at most 200 rows and full-name search requires 2–12 characters. `jobGrowId` requires `jobId`.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### skillStyle
+
+`characters.skillStyle`
+
+Get the character’s skill style configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.skillStyle({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### status
+
+`characters.status`
+
+Get a character’s latest available combat statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.status({ serverId: 'cain', characterId: '00000000000000000000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+
+Status is available only for characters that logged in within one year and reflects the latest in-game login; it can differ or be unavailable.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### timeline
+
+`characters.timeline`
+
+Read a character’s dated game history on the Korean API
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.characters.timeline({
+	serverId: 'cain',
+	characterId: '00000000000000000000000000000001',
+	startDate: '2025-01-01 00:00',
+	endDate: '2025-01-02 00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverId` | `string` | Yes | — |
+| `characterId` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `code` | `string` | No | — |
+| `next` | `string` | No | — |
+
+Korea only. `startDate` and `endDate` must be supplied together, and the interval cannot exceed 90 days. `next` is a provider continuation token; preserve the original filters when continuing. Timeline data begins with the service launch on 2017-09-21. Codes are comma-separated provider timeline codes.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Items
+
+### get
+
+`items.get`
+
+Get detailed information about one DFO item
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.get({ itemId: '93a1d27e36e3071154abfc063977a844' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | — |
+
+Equipment values use Superior 100% grade; titles use average Ordinary grade. Talisman buff details depend on the documented Crusader (M) skill condition. Item images use `https://img-api.dfoneople.com/df/items/{itemId}`.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### hashtags
+
+`items.hashtags`
+
+List item search hashtags
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.hashtags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### multi
+
+`items.multi`
+
+Get details for up to 15 DFO items
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.multi({
+	itemIds: ['93a1d27e36e3071154abfc063977a844', '3efb6b1f6079c569c67b5dc7f13a2085'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemIds` | `string[]` | Yes | — |
+
+Up to 15 item IDs are accepted; duplicate IDs are removed by the provider.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### obtain
+
+`items.obtain`
+
+Get documented acquisition sources for one item
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.obtain({ itemId: '93a1d27e36e3071154abfc063977a844' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | — |
+
+Korea only. This route returns provider-documented item acquisition information; it is not present in the DFO Global endpoint catalog.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### search
+
+`items.search`
+
+Search currently obtainable DFO items
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.search({ itemName: 'Blue Beryl Armor', wordType: 'match' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemName` | `string` | No | — |
+| `hashtag` | `string` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+| `minLevel` | `number` | No | — |
+| `maxLevel` | `number` | No | — |
+| `rarity` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+Supply `itemName` or `hashtag`. Only items currently obtainable in-game are searchable. `minLevel`, `maxLevel`, and `rarity` are packed into the provider's `q` parameter. Item images use `https://img-api.dfoneople.com/df/items/{itemId}`.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### shop
+
+`items.shop`
+
+Get documented in-game shop sell information for an item
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.items.shop({ itemId: '93a1d27e36e3071154abfc063977a844' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | — |
+
+Only the documented in-game shop entries are available: level 95 Epic and level 100+ Unique, Legendary, or Epic equipment.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Jobs
+
+### list
+
+`jobs.list`
+
+List DFO character classes and advancements
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.jobs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Servers
+
+### get
+
+`servers.get`
+
+List the DFO game servers
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.servers.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Sets
+
+### get
+
+`sets.get`
+
+Get details about one DFO set item
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.sets.get({ setItemId: 'ddaa9c29eb95033a772f40c48b6f429e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setItemId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### multi
+
+`sets.multi`
+
+Get details for up to 15 set items on the Korean API
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.sets.multi({
+	setItemIds: ['ddaa9c29eb95033a772f40c48b6f429e', '861e52afdbbcbcc015188a5d77f30dc1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setItemIds` | `string[]` | Yes | — |
+
+Korea only. Up to 15 set-item IDs are accepted; duplicate IDs are removed by the provider.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### search
+
+`sets.search`
+
+Search DFO set items by name
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.sets.search({ setItemName: 'Blue Beryl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setItemName` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `wordType` | `match \| front \| full` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Skills
+
+### get
+
+`skills.get`
+
+Get detailed information about one class skill
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.skills.get({ jobId: '41f1cdc2ff58bb5fdc287be0db2a8df3', skillId: 'fc7a3f4c2852c832a2f20af63d5d212f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `skillId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### list
+
+`skills.list`
+
+List skills for a class advancement
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.skills.list({ jobId: '41f1cdc2ff58bb5fdc287be0db2a8df3', jobGrowId: '5879b631b4b1f38e5db2aa24c1c4051c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `jobGrowId` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### multi
+
+`skills.multi`
+
+Get details for up to 10 skills in a class
+
+**Risk:** `read`
+
+```ts
+await corsair.dungeonfighteronline.api.skills.multi({
+	jobId: '41f1cdc2ff58bb5fdc287be0db2a8df3',
+	skillIds: ['fc7a3f4c2852c832a2f20af63d5d212f', '3c5604bdbb0240b8f130f59ab40509c3'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `skillIds` | `string[]` | Yes | — |
+
+Up to 10 skill IDs are accepted; duplicate IDs are removed by the provider. The Global API reference specifies `api.neople.co.kr` for this route.
+
+
+
+**Output:** `Record<string, any>`
+
+
+---

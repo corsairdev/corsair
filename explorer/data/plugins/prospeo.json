@@ -1,0 +1,581 @@
+{
+  "id": "prospeo",
+  "displayName": "Prospeo",
+  "description": "Prospeo person and company enrichment, search, filter suggestions and account credits (8 operations).",
+  "npmPackageName": "@corsair-dev/prospeo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "prospeo.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read your Prospeo plan, balance and credit renewal date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ current_plan?: string | null, next_quota_renewal_date?: string | null, current_team_members?: number | null, remaining_credits?: number | null, used_credits?: number | null, next_quota_renewal_days?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.companies.enrich",
+      "shortPath": "companies.enrich",
+      "description": "Enrich a single company record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ company_website?: string, company_linkedin_url?: string, company_name?: string, company_id?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "free_enrichment",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.companies.enrichMany",
+      "shortPath": "companies.enrichMany",
+      "description": "Enrich up to 50 company records synchronously.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ identifier: string, company_website?: string, company_linkedin_url?: string, company_name?: string, company_id?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched",
+            "optional": true,
+            "type": "{ identifier?: string | null, company?: { company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null }[] | null"
+          },
+          {
+            "key": "not_matched",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "invalid_datapoints",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search companies with page and filter controls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ company?: { names?: { exclude?: string[], include?: string[] }, websites?: { include?: string[], exclude?: string[] } }, company_location_search?: { include?: string[], exclude?: string[] }, company_headcount_range?: string[], company_headcount_custom?: { min?: number, max?: number }, company_industry?: { include?: string[], exclude?: string[] }, company_keywords?: { include?: string[], exclude?: string[], include_all?: boolean, search_everywhere?: boolean, sources?: string[] }, company_attributes?: { b2b?: boolean, compliance_match_mode?: string, has_api?: boolean, has_case_studies?: boolean, has_chat_support?: boolean, has_gdpr?: boolean, has_iso27001?: boolean, has_soc2?: boolean, has_sso?: boolean, other_compliance?: string[], uses_ai?: boolean }, company_naics?: { include?: string[], exclude?: string[] }, company_sics?: { include?: (number | string)[], exclude?: (number | string)[] }, company_revenue?: { include_unknown_revenue?: boolean, max?: string, min?: string }, company_type?: { status?: string, subtypes?: { include?: string[] }, business_model?: string, is_mainly_ai?: boolean, has_public_pricing?: boolean } | string, company_funding?: { accelerator_name?: string, funding_date?: number, investors?: string[], last_funding?: { min?: string, max?: string }, stage?: string[], total_funding?: { min?: string, max?: string }, was_in_accelerator?: boolean }, company_technology?: { include?: string[], exclude?: string[] }, company_founded?: { min?: number, max?: number, include_unknown_founded?: boolean }, company_headcount_growth?: { departments?: string[], max?: number, min?: number, timeframe_month?: number }, company_job_posting_hiring_for?: { boolean_search?: string, exclude?: string[], include?: string[], match_type?: string }, company_job_posting_quantity?: { min?: number, max?: number }, company_headcount_by_department?: { department?: string, min?: number, max?: number }[], company_email_provider?: string[], company_headcount_by_location?: { entries?: { country?: string, min_headcount?: number, max_headcount?: number }[] }, company_news?: { categories?: string[], keywords?: string[], timeframe_days?: number }, company_intent?: { topic_ids?: string[], active_research?: boolean, in_depth_research?: boolean }, company_key_execs?: { event_types?: string[], timeframe_days?: number }, company_website_traffic?: { max_monthly_visits?: number, min_country_pct?: number | null, min_monthly_visits?: number, top_countries?: string[], visit_change?: { max_change?: number | null, min_change?: number | null, period?: string }, max_country_pct?: number | null }, company_key_customers?: { include?: string[] }, company_lookalike?: { company_oids?: string[], domain?: string, icp_text?: string, match_all?: boolean, minimum_tier?: string, same_language?: boolean }, company_website_search?: { exclude_keywords?: string[], has_developer_docs_page?: boolean, has_security_page?: boolean, include_keywords?: string[], match_mode?: string, page_scope?: string[], search_in?: { page_body?: boolean, page_titles?: boolean }, url_contains?: string }, company_icp?: { company_sizes?: string[], departments?: { include?: string[], match_mode?: string }, geographic_markets?: string[], geographic_scope?: string, industries?: string[], titles_include?: string[] }, company_google_discovery?: { seo_keywords?: string[] }, company_products_services?: { products_include?: string[], products_exclude?: string[], products_match_all?: boolean, service_tags_include?: string[], service_tags_match_all?: boolean }, company_integrations?: { include?: string[], exclude?: string[] }, company_awards?: { include?: string[], match_mode?: string }, company_operating_languages?: { include?: string[] } }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | null, per_page?: number | null, total_page?: number | null, total_count?: number | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ company?: { company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.filters.suggest",
+      "shortPath": "filters.suggest",
+      "description": "Find supported search filter values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_title_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "technology_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "industry_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "naics_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sic_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_operating_languages_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_google_discovery_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_key_customers_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_integrations_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_products_services_products_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_products_services_services_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_icp_titles_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_icp_industries_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_icp_geographic_markets_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_icp_other_departments_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_awards_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_awards_compliance_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_headcount_by_location_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_funding_investors_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_funding_accelerator_search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_website_traffic_countries_search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location_suggestions",
+            "optional": true,
+            "type": "{ name?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "job_title_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "technology_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "industry_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "naics_suggestions",
+            "optional": true,
+            "type": "{ code?: string | null, label?: string | null }[] | null"
+          },
+          {
+            "key": "sic_suggestions",
+            "optional": true,
+            "type": "{ code?: string | null, label?: string | null }[] | null"
+          },
+          {
+            "key": "company_operating_languages_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_google_discovery_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_key_customers_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_integrations_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_products_services_products_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_products_services_services_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_icp_titles_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_icp_industries_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_icp_geographic_markets_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_icp_other_departments_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_awards_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_awards_compliance_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_headcount_by_location_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_funding_investors_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_funding_accelerator_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "company_website_traffic_countries_suggestions",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Enrich a single person record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, full_name?: string, linkedin_url?: string, email?: string, company_name?: string, company_website?: string, company_linkedin_url?: string, person_id?: string }"
+          },
+          {
+            "key": "only_verified_email",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enrich_mobile",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "only_verified_mobile",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "free_enrichment",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "person",
+            "optional": true,
+            "type": "{ person_id?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, linkedin_url?: string | null, job_title?: string | null, current_job_title?: string | null, email?: {} | null, mobile?: {} | null, location?: {} | null } | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.people.enrichMany",
+      "shortPath": "people.enrichMany",
+      "description": "Enrich up to 50 person records synchronously.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ identifier: string, first_name?: string, last_name?: string, full_name?: string, linkedin_url?: string, email?: string, company_name?: string, company_website?: string, company_linkedin_url?: string, person_id?: string }[]"
+          },
+          {
+            "key": "only_verified_email",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enrich_mobile",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "only_verified_mobile",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "total_cost",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched",
+            "optional": true,
+            "type": "{ identifier?: string | null, person?: { person_id?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, linkedin_url?: string | null, job_title?: string | null, current_job_title?: string | null, email?: {} | null, mobile?: {} | null, location?: {} | null } | null, company?: { company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null }[] | null"
+          },
+          {
+            "key": "not_matched",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "invalid_datapoints",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "prospeo.api.people.search",
+      "shortPath": "people.search",
+      "description": "Search people with page and filter controls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ person_search?: { include?: string[], exclude?: string[], match_mode?: string }, person_name?: { include?: string[], person_oids?: string[] }, person_name_or_job_title?: string, person_job_title?: { boolean_search?: string, exclude?: string[], include?: string[], match_mode?: string }, person_department?: { include?: string[], exclude?: string[] }, person_seniority?: { include?: string[], exclude?: string[] }, person_location_search?: { include?: string[], exclude?: string[] }, person_contact_details?: { email?: string[], mobile?: string[], operator?: string, hide_people_with_details_already_revealed?: boolean }, max_person_per_company?: number, person_year_of_experience?: { min?: number, max?: number }, person_time_in_current_role?: { min?: number, max?: number }, person_time_in_current_company?: { min?: number, max?: number }, person_job_change?: { timeframe_days?: number, only_promotion?: boolean, only_new_company?: boolean }, person_education?: { schools?: string[], degrees?: string[], fields_of_study?: string[], graduated_min?: number, graduated_max?: number }, person_awards_certifications?: { certifications?: string[], certification_issuers?: string[], certification_year_min?: number, certification_year_max?: number }, person_past_job_title?: { include?: string[], match_mode?: string, combine_with_current?: string }, person_past_company?: { company_oids?: string[], combine_with_current?: string }, company?: { company_oids?: { include?: string[], exclude?: string[] }, names?: { exclude?: string[], include?: string[] }, websites?: { include?: string[], exclude?: string[] } }, company_location_search?: { include?: string[], exclude?: string[] }, company_headcount_range?: string[], company_headcount_custom?: { min?: number, max?: number }, company_industry?: { include?: string[], exclude?: string[] }, company_keywords?: { include?: string[], exclude?: string[], include_all?: boolean, search_everywhere?: boolean, sources?: string[] }, company_attributes?: { b2b?: boolean, compliance_match_mode?: string, has_api?: boolean, has_case_studies?: boolean, has_chat_support?: boolean, has_gdpr?: boolean, has_iso27001?: boolean, has_soc2?: boolean, has_sso?: boolean, other_compliance?: string[], uses_ai?: boolean }, company_naics?: { include?: string[], exclude?: string[] }, company_sics?: { include?: (number | string)[], exclude?: (number | string)[] }, company_revenue?: { include_unknown_revenue?: boolean, max?: string, min?: string }, company_type?: { status?: string, subtypes?: { include?: string[] }, business_model?: string, is_mainly_ai?: boolean, has_public_pricing?: boolean } | string, company_funding?: { accelerator_name?: string, funding_date?: number, investors?: string[], last_funding?: { min?: string, max?: string }, stage?: string[], total_funding?: { min?: string, max?: string }, was_in_accelerator?: boolean }, company_technology?: { include?: string[], exclude?: string[] }, company_founded?: { min?: number, max?: number, include_unknown_founded?: boolean }, company_headcount_growth?: { departments?: string[], max?: number, min?: number, timeframe_month?: number }, company_job_posting_hiring_for?: { boolean_search?: string, exclude?: string[], include?: string[], match_type?: string }, company_job_posting_quantity?: { min?: number, max?: number }, company_headcount_by_department?: { department?: string, min?: number, max?: number }[], company_email_provider?: string[], company_headcount_by_location?: { entries?: { country?: string, min_headcount?: number, max_headcount?: number }[] }, company_news?: { categories?: string[], keywords?: string[], timeframe_days?: number }, company_intent?: { topic_ids?: string[], active_research?: boolean, in_depth_research?: boolean }, company_key_execs?: { event_types?: string[], timeframe_days?: number }, company_website_traffic?: { max_monthly_visits?: number, min_country_pct?: number | null, min_monthly_visits?: number, top_countries?: string[], visit_change?: { max_change?: number | null, min_change?: number | null, period?: string }, max_country_pct?: number | null }, company_key_customers?: { include?: string[] }, company_lookalike?: { company_oids?: string[], domain?: string, icp_text?: string, match_all?: boolean, minimum_tier?: string, same_language?: boolean }, company_website_search?: { exclude_keywords?: string[], has_developer_docs_page?: boolean, has_security_page?: boolean, include_keywords?: string[], match_mode?: string, page_scope?: string[], search_in?: { page_body?: boolean, page_titles?: boolean }, url_contains?: string }, company_icp?: { company_sizes?: string[], departments?: { include?: string[], match_mode?: string }, geographic_markets?: string[], geographic_scope?: string, industries?: string[], titles_include?: string[] }, company_google_discovery?: { seo_keywords?: string[] }, company_products_services?: { products_include?: string[], products_exclude?: string[], products_match_all?: boolean, service_tags_include?: string[], service_tags_match_all?: boolean }, company_integrations?: { include?: string[], exclude?: string[] }, company_awards?: { include?: string[], match_mode?: string }, company_operating_languages?: { include?: string[] } }"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | null, per_page?: number | null, total_page?: number | null, total_count?: number | null } | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ person?: { person_id?: string | null, first_name?: string | null, last_name?: string | null, full_name?: string | null, linkedin_url?: string | null, job_title?: string | null, current_job_title?: string | null, email?: {} | null, mobile?: {} | null, location?: {} | null } | null, company?: { company_id?: string | null, name?: string | null, website?: string | null, domain?: string | null, linkedin_url?: string | null, industry?: string | null, description?: string | null, headcount?: number | null, employee_count?: number | null, location?: {} | null } | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

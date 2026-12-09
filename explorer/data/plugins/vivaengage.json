@@ -1,0 +1,1254 @@
+{
+  "id": "vivaengage",
+  "displayName": "Viva Engage",
+  "description": "Read Viva Engage feeds, send messages and replies, search conversations, and manage community membership.",
+  "npmPackageName": "@corsair-dev/vivaengage",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 29,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "vivaengage.api.groups.listForUser",
+      "shortPath": "groups.listForUser",
+      "description": "List communities the user belongs to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.memberships.add",
+      "shortPath": "memberships.add",
+      "description": "Add or invite a user to a community.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.memberships.remove",
+      "shortPath": "memberships.remove",
+      "description": "Remove a user from a community.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.delete",
+      "shortPath": "messages.delete",
+      "description": "Delete one message in Viva Engage using the documented API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "purge",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.like",
+      "shortPath": "messages.like",
+      "description": "Like one message in Viva Engage using the documented API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List public messages in the current network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listAboutTopic",
+      "shortPath": "messages.listAboutTopic",
+      "description": "List posts about the requested topic.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listFeed",
+      "shortPath": "messages.listFeed",
+      "description": "List messages in the signed-in user’s feed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listFollowing",
+      "shortPath": "messages.listFollowing",
+      "description": "List posts from the people and topics the user follows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listInGroup",
+      "shortPath": "messages.listInGroup",
+      "description": "List posts in a community.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listInThread",
+      "shortPath": "messages.listInThread",
+      "description": "List messages in a conversation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "include_topics",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listPrivate",
+      "shortPath": "messages.listPrivate",
+      "description": "List the signed-in user’s private messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listReceived",
+      "shortPath": "messages.listReceived",
+      "description": "List messages received by the signed-in user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listSent",
+      "shortPath": "messages.listSent",
+      "description": "List messages sent by the signed-in user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.listTop",
+      "shortPath": "messages.listTop",
+      "description": "List the network’s top conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "newer_than",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "threaded",
+            "optional": true,
+            "type": "boolean | extended"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Post a message or reply.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "replied_to_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "direct_to_user_ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "network_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "og_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "og_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "og_description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "og_image",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attached_objects[]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "topic_authorization_token1",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token2",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token3",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token4",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token5",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token6",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token7",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token8",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token9",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token10",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token11",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token12",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token13",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token14",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token15",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token16",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token17",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token18",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token19",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "topic_authorization_token20",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: number | string | null, sender_id?: number | string | null, network_id?: number | string | null, group_id?: number | string | null, thread_id?: number | string | null, created_at?: string | null, privacy?: string | null, notified_user_ids?: (number | string)[] | null, body?: { plain?: string | null, parsed?: string | null, rich?: string | null } | null }[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ older_available?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.messages.unlike",
+      "shortPath": "messages.unlike",
+      "description": "Remove a like from one message.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.networks.getCurrent",
+      "shortPath": "networks.getCurrent",
+      "description": "Get the current Viva Engage network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_suspended",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "exclude_own_messages_from_unseen",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.search.query",
+      "shortPath": "search.query",
+      "description": "Search for conversations, people, communities, and topics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search_group",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "model_types",
+            "optional": true,
+            "type": "MESSAGETHREAD | USER | GROUP | TOPIC | UPLOADEDFILE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "vivaengage.api.subscriptions.listForTopic",
+      "shortPath": "subscriptions.listForTopic",
+      "description": "List subscriptions to a topic.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic_id",
+            "optional": false,
+            "type": "number | string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.threads.get",
+      "shortPath": "threads.get",
+      "description": "Get a conversation’s metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "vivaengage.api.topics.get",
+      "shortPath": "topics.get",
+      "description": "Get details for one topic.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic_id",
+            "optional": false,
+            "type": "number | string | string"
+          },
+          {
+            "key": "preauthorize_topics",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "vivaengage.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Suspend, delete, or anonymize a user.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "delete",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "gdpr_delete",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "VivaEngage accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get a user by ID in Viva Engage using the documented API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Get the signed-in user’s profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "vivaengage.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users in the Viva Engage network.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "num_per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "letter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reverse",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "messages | followers"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, full_name?: string | null, email?: string | null }[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.users.listByEmail",
+      "shortPath": "users.listByEmail",
+      "description": "Find users by email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, full_name?: string | null, email?: string | null }[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.users.listInGroup",
+      "shortPath": "users.listInGroup",
+      "description": "List users in a community.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, full_name?: string | null, email?: string | null }[]"
+      }
+    },
+    {
+      "path": "vivaengage.api.users.listReactions",
+      "shortPath": "users.listReactions",
+      "description": "List users who liked a message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, name?: string | null, full_name?: string | null, email?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
