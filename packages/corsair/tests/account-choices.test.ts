@@ -65,6 +65,7 @@ const scope = (t: TestDb, ref?: string) => ({
 	ref,
 });
 
+// Only plugins, database and kek are read; the rest of the internal config is irrelevant here.
 const internalFor = (t: TestDb, kek: string | undefined = KEK) =>
 	({
 		plugins: [{ id: 'gmail' }],
@@ -72,6 +73,7 @@ const internalFor = (t: TestDb, kek: string | undefined = KEK) =>
 		kek,
 	}) as unknown as CorsairInternalConfig;
 
+// Record<string, unknown>: the tests send bad shapes too (a number tenant, a string default).
 const update = (t: TestDb, input: Record<string, unknown>) =>
 	updateAccount(internalFor(t), {
 		plugin: 'gmail',
@@ -226,6 +228,65 @@ describe('account names, notes and the default', () => {
 			name: 'x',
 		}).catch((e) => e.status);
 		expect(noKek).toBe(400);
+	});
+
+	test("a new account's automatic label skips names someone gave: 'Account 2' still picks the account named so", async () => {
+		// "Account 1" is taken by a label, so without the fix the next free label is "Account 2".
+		await seedAccount(t, 'x', '2026-01-03', {
+			account_ref: 'acct_x',
+			account_label: 'Account 1',
+		});
+		await update(t, { account: 'w', name: 'Account 2' });
+		const added = await upsertAccount({
+			database: t.database,
+			kek: KEK,
+			integrationName: 'gmail',
+			tenantId: 't1',
+			identity: { id: 'acct_new1' },
+			allowMany: true,
+			nameNew: true,
+		});
+		const list = await listAccounts(scope(t));
+		expect(list.find((a) => a.id === added.accountId)?.label).toBe('Account 3');
+		expect((await resolveAccount(scope(t, 'Account 2')))?.id).toBe('w');
+	});
+
+	test('a tenant given as anything but a string is refused, not read as the default tenant', async () => {
+		const err = await update(t, {
+			tenantId: 123,
+			account: 'w',
+			name: 'x',
+		}).catch((e) => e);
+		expect(err.status).toBe(400);
+	});
+
+	test('the account-limit error carries names, notes and the default too', async () => {
+		await update(t, { account: 'w', name: 'work', default: true });
+		for (const [id, at] of [
+			['c', '2026-01-03'],
+			['d', '2026-01-04'],
+			['e', '2026-01-05'],
+		] as const) {
+			await seedAccount(t, id, at, {
+				account_ref: `${id}@x.com`,
+				account_label: `${id}@x.com`,
+			});
+		}
+		const err = await upsertAccount({
+			database: t.database,
+			kek: KEK,
+			integrationName: 'gmail',
+			tenantId: 't1',
+			identity: { id: 'sixth@x.com', label: 'sixth@x.com' },
+			allowMany: true,
+		}).catch((e) => e);
+		expect(err.code).toBe('account_limit');
+		expect(
+			err.accounts.find((a: { id: string }) => a.id === 'w'),
+		).toMatchObject({
+			name: 'work',
+			isDefault: true,
+		});
 	});
 
 	test('POST /accounts/update through the management handler, and a 409 as JSON', async () => {

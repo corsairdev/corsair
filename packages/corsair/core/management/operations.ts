@@ -334,6 +334,7 @@ const MAX_NAME = 60;
 const MAX_NOTE = 280;
 
 function choiceString(
+	// unknown: straight from a request body (JSON), checked here before use.
 	value: unknown,
 	field: 'name' | 'note',
 	max: number,
@@ -369,8 +370,12 @@ export async function updateAccount(
 	}
 	const plugin = rawPlugin.trim();
 	findPlugin(internal, plugin);
-	const tenantId =
-		(typeof input.tenantId === 'string' && input.tenantId.trim()) || 'default';
+	const rawTenantId = input?.tenantId;
+	// A tenant given as anything but a string is refused, not read as the default tenant.
+	if (rawTenantId != null && typeof rawTenantId !== 'string') {
+		throw badRequest('tenantId must be a string');
+	}
+	const tenantId = rawTenantId?.trim() || 'default';
 	const account = typeof input.account === 'string' ? input.account.trim() : '';
 	if (!account)
 		throw badRequest('account is required', { missingFields: ['account'] });
@@ -427,15 +432,26 @@ export async function updateAccount(
 				);
 			}
 		}
-		await writeAccountChoices(trx, target, kek, {
-			name,
-			note,
-			isDefault: input.default,
-		});
+		// Each row is read again and locked as it is written, so a token refresh
+		// saved meanwhile survives the edit.
+		const lockRow = internal.database?.isPg === true;
+		await writeAccountChoices(
+			trx,
+			target.id,
+			kek,
+			{ name, note, isDefault: input.default },
+			{ lockRow },
+		);
 		if (input.default === true) {
 			for (const other of all) {
 				if (other.id !== target.id && other.isDefault) {
-					await writeAccountChoices(trx, other, kek, { isDefault: false });
+					await writeAccountChoices(
+						trx,
+						other.id,
+						kek,
+						{ isDefault: false },
+						{ lockRow },
+					);
 				}
 			}
 		}

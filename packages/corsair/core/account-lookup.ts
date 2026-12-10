@@ -538,7 +538,11 @@ export async function upsertAccount(i: {
 		// Named inside the lock, so two adds at once can't both take "Account 2".
 		const identity =
 			i.identity.label === undefined && i.nameNew
-				? { ...i.identity, label: nextAccountLabel(known.map((k) => k.label)) }
+				? {
+						...i.identity,
+						// A name someone gave an account is taken too: `as` checks labels first.
+						label: nextAccountLabel(known.flatMap((k) => [k.label, k.name])),
+					}
 				: i.identity;
 		if (i.rowId) {
 			const requested = known.find((k) => k.row.id === i.rowId);
@@ -590,8 +594,8 @@ export async function upsertAccount(i: {
 			throw new AccountSelectionError(
 				'account_limit',
 				`Account limit reached: tenant "${tenantId}" already has ${rows.length} accounts for "${i.integrationName}".`,
-				known.map(({ row, ref, label }) =>
-					summarize({ id: row.id, ref, label }),
+				known.map(({ row, ...identity }) =>
+					summarize({ id: row.id, ...identity }),
 				),
 			);
 		}
@@ -641,13 +645,25 @@ async function writeIdentity(
  * Sets or clears the fields a person chooses for an account (its name, the
  * note for agents, whether it is the default), keeping its tokens and
  * identity. `null` clears a field; `undefined` leaves it.
+ *
+ * The row is read again here, just before the write and (on Postgres) locked,
+ * so a token refresh saved since the caller's read is kept rather than
+ * overwritten with the older tokens.
  */
 export async function writeAccountChoices(
 	trx: Kysely<CorsairKyselyDatabase>,
-	row: { id: string; config: AccountConfig; dek?: string | null },
+	accountId: string,
 	kek: string,
 	patch: { name?: string | null; note?: string | null; isDefault?: boolean },
+	opts: { lockRow?: boolean } = {},
 ): Promise<void> {
+	const row = await trx
+		.selectFrom('corsair_accounts')
+		.select(['id', 'config', 'dek'])
+		.where('id', '=', accountId)
+		.$if(opts.lockRow === true, (q) => q.forUpdate())
+		.executeTakeFirst();
+	if (!row) throw new Error(`Account ${accountId} is gone`);
 	const dek = row.dek ? await decryptDEK(row.dek, kek) : generateDEK();
 	const stored = parseConfig(row.config);
 	// A null-DEK row's config was never sealed, so its values are plaintext.
