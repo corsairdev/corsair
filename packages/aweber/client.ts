@@ -7,8 +7,8 @@ import type {
 import { ApiError, request } from 'corsair/http';
 
 /**
- * AWeber's HTTP API (https://api.aweber.com/). Every route takes the account's API key in
- * the `Authorization` header.
+ * AWeber's HTTP API (https://api.aweber.com/). Every route takes the account's
+ * OAuth 2 access token as `Authorization: Bearer <token>`.
  */
 export const AWEBER_API_BASE = 'https://api.aweber.com/1.0';
 
@@ -40,6 +40,8 @@ export async function tryGetStoredKey(
 export type AWeberCallContext = {
 	key: string;
 	options: object;
+	/** Core's token refresh for this call (OAuth 2): one refresh per call. */
+	_refreshAuth?: () => Promise<string>;
 };
 
 /**
@@ -150,6 +152,22 @@ export function isAWeberRateLimit(status: number, body: unknown): boolean {
 }
 
 /**
+ * The 403s AWeber's Troubleshooting page says to "try again using an
+ * exponential backoff": not a sign-in problem, so never a reconnect.
+ */
+const AWEBER_TRY_LATER =
+	/the email address provided cannot be accepted at this time|this account is not accepting requests at this time|your request cannot be processed at this time/i;
+
+/** One of AWeber's documented "try again later" 403s. */
+// `unknown` because the error body is untrusted provider JSON.
+export function isAWeberTryLater(status: number, body: unknown): boolean {
+	return (
+		status === 403 &&
+		AWEBER_TRY_LATER.test(aweberErrorMessage(status, '', body))
+	);
+}
+
+/**
  * The waits before retrying AWeber's 403 rate limit, which carries no
  * Retry-After: 5, 10 and 20 seconds, 35 in all, inside the one-minute window.
  */
@@ -169,6 +187,14 @@ export function aWeberRetryWaitMs(
 ): number | undefined {
 	if (attempt > AWEBER_MAX_RETRIES) return undefined;
 	if (isAWeberRateLimit(error.status, error.body)) {
+		return AWEBER_RATE_LIMIT_WAITS_MS[attempt - 1];
+	}
+	// A "try again later" 403 is retried on reads; a write may be refused for
+	// its own content (the email address), so it is reported instead.
+	if (
+		error.request?.method === 'GET' &&
+		isAWeberTryLater(error.status, error.body)
+	) {
 		return AWEBER_RATE_LIMIT_WAITS_MS[attempt - 1];
 	}
 	if (error.status !== 429) return undefined;
@@ -196,7 +222,9 @@ export async function makeAWeberRequest(
 		throw new AuthMissingError('aweber', 'oauth_2');
 	}
 	const base = AWEBER_API_BASE;
-	const config = configFor(base, ctx.key);
+	let key = ctx.key;
+	let config = configFor(base, key);
+	let refreshed = false;
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
@@ -218,6 +246,20 @@ export async function makeAWeberRequest(
 				rateLimitConfig: AWEBER_RATE_LIMIT_CONFIG,
 			});
 		} catch (error) {
+			// AWeber's refresh invalidates the previous access token, so a token
+			// another connection refreshed first gets a 401. AWeber did nothing
+			// then: one refresh and one replay is safe for any method (Y94).
+			if (
+				error instanceof ApiError &&
+				error.status === 401 &&
+				!refreshed &&
+				typeof ctx._refreshAuth === 'function'
+			) {
+				refreshed = true;
+				key = await ctx._refreshAuth();
+				config = configFor(base, key);
+				continue;
+			}
 			const wait =
 				error instanceof ApiError
 					? aWeberRetryWaitMs(error, attempt)
@@ -230,7 +272,7 @@ export async function makeAWeberRequest(
 			if (error instanceof ApiError) {
 				throw withoutRequestData(
 					error,
-					ctx.key,
+					key,
 					base,
 					options.sensitive,
 					options.plain,
@@ -248,8 +290,8 @@ const MAX_ERROR_DEPTH = 6;
 
 /**
  * Core keeps the sent body on `ApiError.request`. AWeber requests and responses carry subscribers' personal data (emails, names, IP addresses, locations, activity) so the error
- * is rebuilt without it (and without request headers, which carry the API
- * key), keeping the status and rate-limit fields the error handlers and
+ * is rebuilt without it (and without request headers, which carry the
+ * access token), keeping the status and rate-limit fields the error handlers and
  * core's retries read. Strings the call sent are also scrubbed from the error
  * body, in case AWeber quotes them back.
  *
@@ -427,7 +469,12 @@ export function aweberErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `AWeber ${status}: ${reason || statusText || 'request failed'}`;
+	// A documented "try again later" refusal says so: reconnecting won't help.
+	const later =
+		status === 403 && reason && AWEBER_TRY_LATER.test(reason)
+			? " AWeber asks to try again later with backoff; reconnecting won't help."
+			: '';
+	const text = `AWeber ${status}: ${reason || statusText || 'request failed'}${later}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -598,9 +645,18 @@ const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
 
 type SentString = { text: string; wholeWord: boolean };
 
+/** Headers every call sends the same way: not values the caller chose. */
+const TRANSPORT_HEADERS = new Set([
+	'accept',
+	'authorization',
+	'content-type',
+	'user-agent',
+]);
+
 /**
- * Every string this call sent (JSON body, query values, path values), longest
- * first, so a message that quotes one back loses it while keeping its reason.
+ * Every string this call sent (JSON body, query values, path values, caller
+ * headers), longest first, so a message that quotes one back loses it while
+ * keeping its reason.
  * Any of them can be user data (a note, a name); under 3 characters only ids
  * and secrets count (Y49), and short ones are matched as whole words, so they
  * can't take out letters or digits inside other words.
@@ -619,7 +675,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
-			if (value.length >= 3 || secret) {
+			if (value.length >= 3 || (secret && value.length > 0)) {
 				// The same text sent twice (a link and a token) is matched anywhere
 				// when any of its occurrences needs that (a long secret).
 				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
@@ -627,12 +683,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only when it was sent as an id or a secret: an
+		// amount, a coordinate or a page size is part of the reason (Y98).
+		if (typeof value === 'number' && secret) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -654,7 +707,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(formFields(request) ?? request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Each path value and caller header by its own name (Y81): ids and secrets at
+	// any length, other values from 3 characters, enum members kept.
+	visit(request.path, 0, false);
+	visit(
+		Object.fromEntries(
+			Object.entries(request.headers ?? {}).filter(
+				([name]) => !TRANSPORT_HEADERS.has(name.toLowerCase()),
+			),
+		),
+		0,
+		false,
+	);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -728,6 +792,15 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * its outermost mark. A sent value that holds an email still matches in
  * full, and an email that holds a sent value still goes whole.
  */
+/**
+ * The vendor's own addresses (aweber.com hosts and emails, a support address)
+ * in a reason are never the caller's data: a sent value inside one doesn't
+ * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
+ * path or query after it is scrubbed as usual.
+ */
+const VENDOR_ADDRESS =
+	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*aweber\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
+
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
@@ -741,6 +814,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string matches at every index: the loops below would never end
+		// or would mark every word boundary (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -760,10 +836,20 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
+	// The vendor's own addresses stay whole (Y97).
+	const vendorSpans = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter(
+			(mark) =>
+				!vendorSpans.some(
+					(span) => mark.start < span.end && mark.end > span.start,
+				),
+		)
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;
@@ -875,7 +961,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 	const visit = (value: unknown, depth: number, credential: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (credential) found.add(value);
+			if (credential && value.length > 0) found.add(value);
 			return;
 		}
 		if (Array.isArray(value)) {

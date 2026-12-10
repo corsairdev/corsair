@@ -14,6 +14,17 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
+/** AWeber's "try again using an exponential backoff" 403s (Troubleshooting). */
+const TRY_LATER = /at this time/;
+
+/**
+ * 403s about the account's state (Troubleshooting): suspended, on hold,
+ * subscriber complaints, the plan's subscriber limit, a body over 1 MB.
+ * Reconnecting doesn't change any of them.
+ */
+const ACCOUNT_STATE =
+	/account temporarily suspended|not available while the account is on hold|subscriber complaints error|subscriber limit reached|resource temporarily unavailable/;
+
 /** Routes that only read, whatever their method (a search sent as POST). */
 const READ_ROUTES = new Set(
 	aweberOperations
@@ -47,6 +58,20 @@ export const errorHandlers = {
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},
+	// The client has already retried a read; a write is reported as refused
+	// for now, never as a sign-in problem.
+	TEMPORARY_REFUSAL: {
+		match: (error: Error) =>
+			status(error) === 403 && TRY_LATER.test(text(error)),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	PERMISSION_ERROR: {
+		match: (error: Error) =>
+			status(error) === 403 && ACCOUNT_STATE.test(text(error)),
+		handler: async () => ({ maxRetries: 0 }),
+	},
+	// A 401 (after the client's one refresh), or a 403 about the app's access:
+	// the "Manage All Email Communications" permission, or an OAuth scope.
 	AUTH_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);

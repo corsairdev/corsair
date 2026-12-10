@@ -118,6 +118,55 @@ export function queryValue(value: unknown): unknown {
 }
 
 /**
+ * The values the plugin filled in from the spec's defaults (fields the caller
+ * left out): not the caller's data, so never scrubbed from a reason (Y98).
+ */
+// `unknown` because the raw input is whatever the caller passed.
+function filledDefaults(input: unknown, data: object): string[] {
+	const given = typeof input === 'object' && input !== null ? input : {};
+	return Object.entries(data)
+		.filter(
+			([name, value]) =>
+				!(name in given) &&
+				(typeof value === 'string' || typeof value === 'number'),
+		)
+		.map(([, value]) => String(value));
+}
+
+/**
+ * The input without `custom_fields`: its keys name the account's fields,
+ * not a subscriber's data (Y49).
+ */
+function withoutCustomFields(data: object): object {
+	const { custom_fields: _names, ...rest } = data as Record<string, unknown>;
+	return rest;
+}
+
+/** A 2xx body as text (an undocumented answer), when it came back as bytes. */
+// `unknown` because the value is whatever core's transport returned.
+function bodyText(value: unknown): unknown {
+	return isBinaryResponse(value)
+		? new TextDecoder().decode(value.bytes)
+		: value;
+}
+
+/**
+ * What a write AWeber accepted (2xx) returns when the answer isn't the
+ * documented one: done, why, and the answer as it came (long text cut).
+ */
+// `unknown` because the answer is whatever AWeber sent.
+export function landedWrite(id: string, problem: string, answer: unknown) {
+	return {
+		done: true,
+		note: `AWeber accepted ${id} (2xx), but ${problem}. It has happened: don't send it again.`,
+		answer:
+			typeof answer === 'string' && answer.length > 2000
+				? `${answer.slice(0, 2000)}...`
+				: (answer ?? null),
+	};
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
@@ -176,8 +225,18 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
-			plain: aweberPlainValues(id),
+			// Custom field names are the names the account gave its fields: the agent
+			// needs them to fix a call, so they stay in a reason; their values are
+			// still scrubbed (Y49).
+			sensitive: customerMapKeys(
+				operation.input,
+				withoutCustomFields(parsedInput.data),
+			),
+			plain: [
+				...aweberPlainValues(id),
+				// Defaults the plugin filled in are not the caller's (Y98).
+				...filledDefaults(input, parsedInput.data),
+			],
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -204,51 +263,76 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// A write AWeber answered with a 2xx has happened: an answer in a shape
+		// the reference doesn't describe comes back as it is, with a note, never
+		// as an error that would make the agent send it again (Y90). A read with
+		// such an answer is an error.
+		const wrote = operation.method !== 'GET';
+		let landed: string | undefined;
 		if (AWEBER_LOCATION_OPERATIONS.has(id)) {
 			// The 201/202 body is empty; the record's URL is in `Location`.
 			const location = await makeAWeberRequest(ctx, {
 				...request,
 				responseHeader: 'Location',
 			});
-			response =
-				typeof location === 'string' && /^https:\/\//.test(location)
-					? { location }
-					: {};
+			if (typeof location === 'string' && /^https:\/\//.test(location)) {
+				response = { location };
+			} else {
+				response = location;
+				landed = 'it sent no `Location` header naming the record';
+			}
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: any body there (JSON or not) means the route did
-			// something other than documented, so it throws instead of counting
-			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeAWeberRequest(ctx, request),
-			);
-			if (answer !== EMPTY) {
+			// is still read: on a read it means the route did something other than
+			// documented, so it throws.
+			const raw = await makeAWeberRequest(ctx, request);
+			// `unknown` because the body is whatever AWeber sent.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!wrote) throw error;
+				answer = bodyText(raw);
+			}
+			if (answer === EMPTY) {
+				response = { success: true };
+			} else if (wrote) {
+				response = answer;
+				landed = 'it answered with a body; the route is documented without one';
+			} else {
 				throw new Error(
 					`AWeber ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
 			const result = await makeAWeberRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a AWeber answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`AWeber ${id} answered with an HTML page, not JSON`);
-			}
-			if (result === undefined) {
-				throw new Error(`AWeber ${id} answered without a valid JSON body`);
+			const html =
+				typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
+			if (html || result === undefined) {
+				const problem = html
+					? 'it answered with an HTML page, not JSON'
+					: 'it answered without a valid JSON body';
+				if (!wrote) throw new Error(`AWeber ${id}: ${problem}`);
+				landed = problem;
 			}
 			response = result;
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getAWeberOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			throw new Error(
-				`AWeber ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
-			);
+		if (landed === undefined) {
+			// The output schema is built from the documented response; a read whose
+			// body doesn't match it is an error, never replaced with a default.
+			const parsedOutput = getAWeberOutputSchema(id).safeParse(response);
+			if (parsedOutput.success) {
+				response = parsedOutput.data;
+			} else if (wrote) {
+				landed = `its answer did not match the documented schema (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`;
+			} else {
+				throw new Error(
+					`AWeber ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				);
+			}
 		}
 
 		// Inputs and results hold subscriber emails, names, IP addresses, locations and activity: log only which operation ran.
@@ -258,6 +342,8 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as AWeberOperationOutputs[Id];
+		return (
+			landed === undefined ? response : landedWrite(id, landed, response)
+		) as AWeberOperationOutputs[Id];
 	};
 }

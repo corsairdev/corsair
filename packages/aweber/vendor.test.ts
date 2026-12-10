@@ -1,7 +1,7 @@
 // Literal requests and responses from AWeber's API reference
 // (api.aweber.com/swagger.yaml, changelog 1.4.1) and guide: URLs, methods,
 // bodies and the documented error bodies, word for word except the example
-// email and link domains (contoso.com). The reference prints one whole 2xx
+// email and link domains (example.com). The reference prints one whole 2xx
 // example (a beta route this plugin leaves out), so the response bodies below
 // are its documented field examples, assembled per schema.
 import { ApiError } from 'corsair/http';
@@ -73,7 +73,7 @@ const SUBSCRIBER = {
 	country: 'United States',
 	custom_fields: { apple: 'fuji', pear: 'bosc' },
 	dma_code: 504,
-	email: 'user@contoso.com',
+	email: 'user@example.com',
 	id: 789,
 	ip_address: '204.194.222.28',
 	last_followup_sent_at: '2015-12-17T14:06:26.861089-05:00',
@@ -148,7 +148,7 @@ describe('reads', () => {
 			start: 0,
 			size: 50,
 		});
-		expect(found.entries?.[0]?.email).toBe('user@contoso.com');
+		expect(found.entries?.[0]?.email).toBe('user@example.com');
 		const url = sent[0]?.url as URL;
 		expect(url.pathname).toBe('/1.0/accounts/123/lists/456/subscribers');
 		expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -182,12 +182,12 @@ describe('reads', () => {
 		respond([200, { entries: [SUBSCRIBER], start: 0 }]);
 		await op('subscribers.findInAccount')(context(), {
 			accountId: 123,
-			email: 'user@contoso.com',
+			email: 'user@example.com',
 		});
 		expect(sent[0]?.url.pathname).toBe('/1.0/accounts/123');
 		expect(Object.fromEntries(sent[0]?.url.searchParams ?? [])).toEqual({
 			'ws.op': 'findSubscribers',
-			email: 'user@contoso.com',
+			email: 'user@example.com',
 		});
 	});
 
@@ -295,7 +295,7 @@ describe('writes', () => {
 		const example = {
 			ad_tracking: 'ebook',
 			custom_fields: { apple: 'fuji', pear: 'bosc' },
-			email: 'user@contoso.com',
+			email: 'user@example.com',
 			ip_address: '204.194.222.28',
 			name: 'John Doe',
 			tags: ['slow', 'fast', 'lightspeed'],
@@ -355,12 +355,12 @@ describe('writes', () => {
 				accountId: 123,
 				listId: 456,
 				currency: 'USD',
-				email: 'user@contoso.com',
+				email: 'user@example.com',
 				event_note: '123456789',
 				event_time: '2015-07-31T11:36:34-04:00',
 				ip_address: '204.194.222.28',
 				product_name: 'Teddy Bear',
-				url: 'https://contoso.com/teddy-bear',
+				url: 'https://example.com/teddy-bear',
 				value: 1,
 				vendor: 'Example',
 			}),
@@ -393,11 +393,11 @@ describe('writes', () => {
 			op('subscribers.deleteByEmail')(context(), {
 				accountId: 123,
 				listId: 456,
-				subscriber_email: 'user@contoso.com',
+				subscriber_email: 'user@example.com',
 			}),
 		).resolves.toEqual({ success: true });
 		expect(sent[0]?.method).toBe('DELETE');
-		expect(sent[0]?.url.search).toBe('?subscriber_email=user%40contoso.com');
+		expect(sent[0]?.url.search).toBe('?subscriber_email=user%40example.com');
 	});
 });
 
@@ -456,7 +456,7 @@ describe('input checks', () => {
 				{
 					ad_tracking: 'ebook',
 					custom_fields: { apple: 'fuji', pear: 'bosc' },
-					email: 'user@contoso.com',
+					email: 'user@example.com',
 					ip_address: '204.194.222.28',
 					name: 'John Doe',
 					tags: ['slow', 'fast', 'lightspeed'],
@@ -466,7 +466,7 @@ describe('input checks', () => {
 			[
 				'subscribers.updateByEmail',
 				{
-					subscriber_email: 'user@contoso.com',
+					subscriber_email: 'user@example.com',
 					ad_tracking: 'ebook',
 					custom_fields: { apple: 'fuji', pear: 'bosc' },
 					misc_notes: 'Open House 2015',
@@ -499,7 +499,7 @@ describe('input checks', () => {
 					ad_tracking: 'ebook',
 					currency: 'USD',
 					custom_fields: { apple: 'fuji', pear: 'bosc' },
-					email: 'user@contoso.com',
+					email: 'user@example.com',
 					event_note: '123456789',
 					event_time: '2015-07-31T11:36:34-04:00',
 					ip_address: '204.194.222.28',
@@ -507,7 +507,7 @@ describe('input checks', () => {
 					name: 'John Doe',
 					product_name: 'Teddy Bear',
 					tags: ['slow', 'fast', 'lightspeed'],
-					url: 'https://contoso.com/teddy-bear',
+					url: 'https://example.com/teddy-bear',
 					value: 1,
 					vendor: 'Example',
 				},
@@ -673,12 +673,12 @@ describe('errors', () => {
 		const error = await op('subscribers.create')(context(), {
 			accountId: 123,
 			listId: 456,
-			email: 'user@contoso.com',
+			email: 'user@example.com',
 			name: 'John Doe',
 		}).catch((caught: unknown) => caught);
 		const text = JSON.stringify(error, Object.getOwnPropertyNames(error));
 		expect(text).not.toContain(KEY);
-		expect(text).not.toContain('user@contoso.com');
+		expect(text).not.toContain('user@example.com');
 		expect(text).not.toContain('John Doe');
 	});
 
@@ -751,6 +751,39 @@ describe('errors', () => {
 		);
 	});
 
+	it('keeps the whole reason when a value was sent empty, under a secret or personal name or a plain one (Y91)', () => {
+		const reason =
+			"email: Invalid email address ''. See docs: https://api.aweber.com/#tag/Subscribers (a-b).";
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'PATCH',
+					url: '/accounts/123/lists/456/subscribers/2345',
+					path: { accountId: 123, listId: 456, subscriberId: 2345 },
+					body: {
+						email: '',
+						api_secret: '',
+						listId: '',
+						name: '',
+						misc_notes: '',
+					},
+				},
+				{
+					url: 'https://api.aweber.com/1.0/accounts/123/lists/456/subscribers/2345',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(reason, 'BadRequestError'),
+				},
+				'Bad Request',
+			),
+			KEY,
+			undefined,
+			[''],
+		);
+		expect(error.message).toBe(`AWeber 400: ${reason} (BadRequestError)`);
+	});
+
 	it('scrubs a short postal code and last name, and a string sent as both a link and a token anywhere (CodeRabbit)', () => {
 		const error = withoutRequestData(
 			new ApiError(
@@ -781,6 +814,252 @@ describe('errors', () => {
 		);
 		expect(error.message).toBe(
 			'AWeber 400: Invalid ZIP [REDACTED] for [REDACTED] in PL; token [REDACTED]Z rejected (BadRequestError)',
+		);
+	});
+});
+
+describe('review 5', () => {
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	it('keeps a custom field name in the reason and scrubs its value (Y49)', async () => {
+		respond([
+			400,
+			errorBody(
+				'Custom field Favorite does not exist (value cobalt-blue)',
+				'BadRequestError',
+			),
+		]);
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'user@example.com',
+				custom_fields: { Favorite: 'cobalt-blue' },
+			}),
+		).rejects.toThrow(
+			'AWeber 400: Custom field Favorite does not exist (value [REDACTED]) (BadRequestError)',
+		);
+	});
+
+	it('refreshes once and replays a write that got a 401: a refresh elsewhere invalidated the token (Y94)', async () => {
+		const refresh = jest.fn(async () => 'aweber-fresh-token-9a1b');
+		respond(
+			[
+				401,
+				{
+					error: 'invalid_token',
+					error_description: 'The access token is invalid',
+				},
+			],
+			[
+				201,
+				undefined,
+				{ Location: `${BASE}/accounts/123/lists/456/subscribers/789` },
+			],
+		);
+		await expect(
+			op('subscribers.create')(
+				{ ...context(), _refreshAuth: refresh } as never,
+				{
+					accountId: 123,
+					listId: 456,
+					email: 'user@example.com',
+				},
+			),
+		).resolves.toEqual({
+			location: `${BASE}/accounts/123/lists/456/subscribers/789`,
+		});
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent).toHaveLength(2);
+		expect(sent[1]?.method).toBe('POST');
+		expect(sent[1]?.headers.get('authorization')).toBe(
+			'Bearer aweber-fresh-token-9a1b',
+		);
+	});
+
+	it('refreshes only once: a second 401 is the error', async () => {
+		const refresh = jest.fn(async () => 'aweber-fresh-token-9a1b');
+		respond([
+			401,
+			{
+				error: 'invalid_token',
+				error_description: 'The access token is invalid',
+			},
+		]);
+		await expect(
+			op('broadcasts.schedule')(
+				{ ...context(), _refreshAuth: refresh } as never,
+				{
+					accountId: 123,
+					listId: 456,
+					broadcastId: 789,
+					scheduled_for: '2026-12-18T15:00:00+00:00',
+				},
+			),
+		).rejects.toMatchObject({ status: 401 });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('retries a documented "try again later" 403 on a read, and never calls it a sign-in problem', async () => {
+		jest.useFakeTimers();
+		const later = errorBody(
+			'Your request cannot be processed at this time',
+			'ForbiddenError',
+			'forbidden',
+		);
+		respond([403, later], [200, 7]);
+		const count = op('lists.count')(context(), { accountId: 123 });
+		await jest.advanceTimersByTimeAsync(5_000);
+		await expect(count).resolves.toBe(7);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('reports a "try again later" 403 on a write once, as temporary, not as auth', async () => {
+		const { errorHandlers } = await import('./error-handlers');
+		respond([
+			403,
+			errorBody(
+				'The email address provided cannot be accepted at this time',
+				'ForbiddenError',
+				'forbidden',
+			),
+		]);
+		const error = (await op('subscribers.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			email: 'user@example.com',
+		}).catch((caught: unknown) => caught)) as Error;
+		expect(sent).toHaveLength(1);
+		expect(error.message).toBe(
+			"AWeber 403: The email address provided cannot be accepted at this time (ForbiddenError) AWeber asks to try again later with backoff; reconnecting won't help.",
+		);
+		expect(errorHandlers.TEMPORARY_REFUSAL.match(error)).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
+		// Handlers are tried in order: the temporary refusal comes before auth.
+		expect(
+			Object.keys(errorHandlers).indexOf('TEMPORARY_REFUSAL'),
+		).toBeLessThan(Object.keys(errorHandlers).indexOf('AUTH_ERROR'));
+	});
+
+	it("reports an account-state 403 as the account's state, before auth", async () => {
+		const { errorHandlers } = await import('./error-handlers');
+		respond([
+			403,
+			errorBody('Account Temporarily Suspended', 'ForbiddenError', 'forbidden'),
+		]);
+		const error = (await op('lists.list')(context(), { accountId: 123 }).catch(
+			(caught: unknown) => caught,
+		)) as Error;
+		expect(errorHandlers.PERMISSION_ERROR.match(error)).toBe(true);
+		expect(errorHandlers.TEMPORARY_REFUSAL.match(error)).toBe(false);
+		expect(Object.keys(errorHandlers).indexOf('PERMISSION_ERROR')).toBeLessThan(
+			Object.keys(errorHandlers).indexOf('AUTH_ERROR'),
+		);
+	});
+
+	it('returns a create AWeber accepted without a Location as done, never as an error (Y90)', async () => {
+		respond([201, undefined]);
+		const result = (await op('customFields.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			name: 'Favorite color',
+		})) as unknown as { done: boolean; note: string };
+		expect(result).toMatchObject({ done: true });
+		expect(result.note).toContain("It has happened: don't send it again.");
+		expect(sent).toHaveLength(1);
+	});
+
+	it('returns a write AWeber answered 2xx with an HTML page as done, but refuses that on a read (Y90)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(
+			async () =>
+				new Response('<html><body>Moved</body></html>', {
+					status: 200,
+					headers: { 'content-type': 'text/html' },
+				}),
+		);
+		await expect(
+			op('broadcasts.cancel')(context(), {
+				accountId: 123,
+				listId: 456,
+				broadcastId: 789,
+			}),
+		).resolves.toMatchObject({ done: true });
+		await expect(
+			op('lists.list')(context(), { accountId: 123 }),
+		).rejects.toThrow(
+			'AWeber lists.list: it answered with an HTML page, not JSON',
+		);
+	});
+
+	it("refuses an empty update email and a subject over the reference's 120 characters", async () => {
+		await expect(
+			op('subscribers.update')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriberId: 2345,
+				email: '',
+			}),
+		).rejects.toThrow('Invalid input for aweber subscribers.update');
+		await expect(
+			op('broadcasts.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				subject: 'x'.repeat(121),
+				body_html: '<p>Hi</p>',
+				body_text: 'Hi',
+			}),
+		).rejects.toThrow('Invalid input for aweber broadcasts.create');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('keeps an enum path value (the campaign type) and the whole reason (Y81)', async () => {
+		respond([
+			404,
+			errorBody(
+				'No campaign of type b with id 789 on this list',
+				'NotFoundError',
+				'notfound',
+			),
+		]);
+		await expect(
+			op('campaigns.get')(context(), {
+				accountId: 123,
+				listId: 456,
+				campaignType: 'b',
+				campaignId: 789,
+			}),
+		).rejects.toThrow(
+			'AWeber 404: No campaign of type b with id [REDACTED] on this list (NotFoundError)',
+		);
+	});
+
+	it("keeps AWeber's own support address when a sent value is inside it (Y97), and an amount (Y98)", async () => {
+		respond([
+			400,
+			errorBody(
+				'Purchase of 19.99 for aweber-club refused: contact help@aweber.com or see https://help.aweber.com',
+				'BadRequestError',
+			),
+		]);
+		await expect(
+			op('purchases.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'user@example.com',
+				ip_address: '204.194.222.28',
+				vendor: 'aweber',
+				product_name: 'aweber-club',
+				event_note: 'help',
+				currency: 'USD',
+				value: 19.99,
+				event_time: '2026-12-01T11:36:34-04:00',
+				url: 'https://example.com/orders/1001',
+			}),
+		).rejects.toThrow(
+			'AWeber 400: Purchase of 19.99 for [REDACTED] refused: contact help@aweber.com or see https://help.aweber.com (BadRequestError)',
 		);
 	});
 });

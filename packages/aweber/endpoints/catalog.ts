@@ -183,7 +183,7 @@ export const aweberEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a broadcast message draft. (Please be aware that only drafts created the API are able to be deleted) Deletes the draft broadcast.',
+			'Deletes a draft broadcast. Only drafts created through the API can be deleted.',
 	},
 	'broadcasts.get': {
 		riskLevel: 'read',
@@ -217,7 +217,7 @@ export const aweberEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Schedule a broadcast. Schedules the broadcast to go to the list (and its linked Facebook or X account) at `scheduled_for`; a time now or in the past sends it right away, and a sent email can't be recalled.",
+			"Schedule a broadcast. Schedules the broadcast to go to the list (and its linked Facebook or X account) at `scheduled_for`: the current time sends it right away (a time in the past is refused, `BroadcastDatetimeExpired`), and a sent email can't be recalled.",
 	},
 	'broadcasts.update': {
 		riskLevel: 'destructive',
@@ -263,8 +263,9 @@ export const aweberEndpointMeta = {
 			'Get a paginated collection of custom fields under the specified account and list. Returns one page of `entries`; `start` is the zero-based offset of the first entry and `size` takes up to 100 (100 by default).',
 	},
 	'customFields.update': {
-		riskLevel: 'write',
-		description: 'Update the information for the specified custom field.',
+		riskLevel: 'destructive',
+		description:
+			'Update the information for the specified custom field. Renaming a field breaks the personalization snippets, sign-up forms and segments that use the old name, and nothing in AWeber points at them afterwards.',
 	},
 	'integrations.get': {
 		riskLevel: 'read',
@@ -312,7 +313,7 @@ export const aweberEndpointMeta = {
 	'purchases.create': {
 		riskLevel: 'destructive',
 		description:
-			"This endpoint creates a purchase (a pageview tracked event) for a subscriber. If the subscriber does not exist, it is created. If the subscriber exists, then it will be updated. This endpoint combines 3 api calls into one, which will account toward the rate limit. Adds the buyer as a subscriber (or updates them) and tags them, which starts the list's follow-up series and the campaigns the tags trigger.",
+			"Records a purchase (a tracked pageview event) for a subscriber: creates the subscriber when they don't exist and updates them when they do. AWeber makes 3 API calls for it, which count toward the rate limit.",
 	},
 	'segments.get': {
 		riskLevel: 'read',
@@ -342,13 +343,13 @@ export const aweberEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a subscriber and related information by the subscriber\'s ID. If you just want to unsubscribe the subscriber, then make a PATCH request to set the status to "unsubscribed" instead. When a subscriber is DELETED, the subscriber is unsubscribed from the list and all related analytics activity is removed from the customer account for the subscriber. Any references to clicks or opens are shown as "Deleted Subscriber" afterwards. Removes the subscriber and their activity history from the list.',
+			'Delete a subscriber and related information by the subscriber\'s ID. If you just want to unsubscribe the subscriber, then make a PATCH request to set the status to "unsubscribed" instead. When a subscriber is DELETED, the subscriber is unsubscribed from the list and all related analytics activity is removed from the customer account for the subscriber. Any references to clicks or opens are shown as "Deleted Subscriber" afterwards.',
 	},
 	'subscribers.deleteByEmail': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a subscriber and related information by the subscriber\'s email. If you just want to unsubscribe the subscriber, then make a PATCH request to set the status to "unsubscribed" instead. When a subscriber is DELETED, the subscriber is unsubscribed from the list and all related analytics activity is removed from the customer account for the subscriber. Any references to clicks or opens are shown as "Deleted Subscriber" afterwards. Removes the subscriber and their activity history from the list.',
+			'Delete a subscriber and related information by the subscriber\'s email. If you just want to unsubscribe the subscriber, then make a PATCH request to set the status to "unsubscribed" instead. When a subscriber is DELETED, the subscriber is unsubscribed from the list and all related analytics activity is removed from the customer account for the subscriber. Any references to clicks or opens are shown as "Deleted Subscriber" afterwards.',
 	},
 	'subscribers.find': {
 		riskLevel: 'read',

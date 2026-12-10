@@ -1,4 +1,3 @@
-import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	AWeberOpenApiSchema,
@@ -27,11 +26,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  * array, object) are still checked.
  */
 type SchemaMode = 'request' | 'response';
-
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const AWeberFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
 
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
@@ -332,9 +326,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? AWeberFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);

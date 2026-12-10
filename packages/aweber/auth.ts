@@ -59,13 +59,26 @@ export async function resolveAWeberTenantLink(
 			credentials: 'omit',
 			signal: AbortSignal.timeout(10_000),
 		});
-		if (!response.ok) return null;
+		if (!response.ok) return unrouted(`accounts answered ${response.status}`);
 		const body = (await response.json()) as {
 			entries?: { uuid?: unknown }[];
 		};
 		const uuid = accountUuidOf(body.entries?.[0]?.uuid);
-		return uuid ? { linkType: AWEBER_TENANT_LINK, externalId: uuid } : null;
-	} catch {
-		return null;
+		return uuid
+			? { linkType: AWEBER_TENANT_LINK, externalId: uuid }
+			: unrouted('accounts held no account UUID');
+	} catch (error) {
+		return unrouted(error instanceof Error ? error.name : 'the call failed');
 	}
+}
+
+/**
+ * Says why the account has no `account_uuid` (its webhooks can't route) and
+ * how to repair it. The reason holds no token or account data.
+ */
+function unrouted(reason: string): null {
+	console.warn(
+		`AWeber: couldn't read the account UUID after sign-in (${reason}). Webhooks for this account won't route until it is set with keys.set_account_uuid (accounts.get \`uuid\`) or the account reconnects.`,
+	);
+	return null;
 }

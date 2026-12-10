@@ -47,8 +47,8 @@ export type AWeberPluginOptions = {
 	key?: string;
 	/**
 	 * The default tenant's webhook Verification Key, base64 as the AWeber
-	 * developer account shows it (several separated by spaces while one
-	 * replaces another). It belongs to the AWeber app, so other tenants use the
+	 * developer account shows it (several separated by commas or new lines
+	 * while one replaces another). It belongs to the AWeber app, so other tenants use the
 	 * integration's `webhook_secret`.
 	 */
 	webhookSecret?: string;
@@ -201,7 +201,8 @@ export function aweber<const T extends AWeberPluginOptions>(
 			// Access tokens last about 2 hours; core refreshes against AWeber's
 			// token URL (`grant_type=refresh_token` with HTTP Basic client auth,
 			// the parameters AWeber documents) and stores the new pair. A refresh
-			// invalidates the previous access token.
+			// invalidates the previous access token, so the client refreshes once
+			// and replays any call that gets a 401 (makeAWeberRequest, Y94).
 			return getOAuthAccessToken(ctx, {
 				plugin: 'aweber',
 				tokenUrl: AWEBER_OAUTH_TOKEN_URL,

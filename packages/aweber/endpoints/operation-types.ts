@@ -972,7 +972,7 @@ export type AWeberOperationInputs = {
 		/** If true, notify when stats are available on a sent broadcast message */
 		notify_on_send?: boolean;
 		/** URL to the Segment to send this broadcast to. Use the `self_link` of the segment here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>/segments/<segment_id>`. If not specified, the broadcast will be sent to the “Active Subscribers” segment. */
-		segment_link?: AWeberJsonValue;
+		segment_link?: string;
 		/** The broadcast subject line. Subject must not be empty nor contain only whitespace. */
 		subject: string;
 		/** URL to the Twitter broadcast integration to use for this broadcast. When the broadcast is sent, the subject of the broadcast will be tweeted - e.g., `https://api.aweber.com/1.0/accounts/<account_id>/integrations/<integration_id>` */

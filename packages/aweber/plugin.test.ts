@@ -61,7 +61,7 @@ function oauthKeys(stored: {
 			get_integration_credentials: async () => ({
 				client_id: 'aweber-client-id',
 				client_secret: 'aweber-client-secret',
-				redirect_url: 'https://app.contoso.com/oauth/aweber',
+				redirect_url: 'https://app.example.com/oauth/aweber',
 				...stored.integration,
 			}),
 			get_access_token: async () => stored.accessToken ?? null,

@@ -97,12 +97,13 @@ export function aweberWebhookKeyOf(value: string): AWeberWebhookKey {
 
 /**
  * The HMAC keys in a stored secret: base64 Verification Keys as AWeber shows
- * them, several separated by spaces, commas or new lines (while one replaces
- * another).
+ * them, several separated by commas or new lines (while one replaces
+ * another). Each key is compared whole: never split on spaces (Y90).
  */
 export function aweberVerificationKeys(secret: string): Buffer[] {
 	return secret
-		.split(/[\s,]+/)
+		.split(/[,\r\n]+/)
+		.map((part) => part.trim())
 		.filter((part) => /^[A-Za-z0-9+/_-]+={0,2}$/.test(part))
 		.map((part) => Buffer.from(part, 'base64'))
 		.filter((key) => key.length > 0);
@@ -202,12 +203,21 @@ export const AWeberWebhookEventSchema = z.object({
 	payload: AWeberWebhookSubscriberSchema,
 });
 
-/** The delivery body AWeber POSTs. */
+/**
+ * The delivery body AWeber POSTs. Each item is read on its own: a type this
+ * plugin doesn't know (or a payload not as documented) goes to `unhandled`.
+ */
 export const AWeberWebhookDeliverySchema = z.looseObject({
 	account: z.string().nullable(),
 	client_id: z.string(),
 	callback: z.string(),
-	data: z.array(AWeberWebhookEventSchema),
+	data: z.array(z.looseObject({ event: z.string() })),
+});
+
+/** An item of the batch this plugin didn't hand on, by its type. */
+export const AWeberUnhandledEventSchema = z.object({
+	event: z.string(),
+	reason: z.enum(['unknown event type', 'payload not as documented']),
 });
 
 /** What the webhook hands on: the batch, without the app's client id. */
@@ -219,12 +229,22 @@ export const AWeberWebhookBatchSchema = z.object({
 	/** The callback (one customer's webhook URL setting) this delivery went to. */
 	callback: z.string(),
 	events: z.array(AWeberWebhookEventSchema),
+	/**
+	 * Items left out of `events`: a type AWeber added later, or a payload not
+	 * as documented. The delivery still gets a 2xx, so AWeber keeps sending
+	 * (Y93).
+	 */
+	unhandled: z.array(AWeberUnhandledEventSchema),
 });
 
 export type AWeberWebhookBatch = z.output<typeof AWeberWebhookBatchSchema>;
 export type AWeberWebhookEvent = z.output<typeof AWeberWebhookEventSchema>;
 
-/** A body shaped like an AWeber delivery: client id, callback and a list of documented events. */
+/**
+ * A body shaped like an AWeber delivery: client id, callback and a list of
+ * events, each with its type. One type this plugin doesn't know doesn't
+ * make the whole batch someone else's (Y93).
+ */
 function isDelivery(request: BodySource): boolean {
 	const body = bodyOf(request);
 	const data = fieldOf(body, 'data');
@@ -232,11 +252,32 @@ function isDelivery(request: BodySource): boolean {
 		typeof fieldOf(body, 'client_id') === 'string' &&
 		typeof fieldOf(body, 'callback') === 'string' &&
 		Array.isArray(data) &&
-		data.every((item) => {
-			const event = fieldOf(item, 'event');
-			return typeof event === 'string' && EVENT_TYPES.has(event);
-		})
+		data.every((item) => typeof fieldOf(item, 'event') === 'string')
 	);
+}
+
+/** The known events of a batch, and the rest by type. */
+function splitEvents(data: readonly { event: string }[]): {
+	events: AWeberWebhookEvent[];
+	unhandled: z.output<typeof AWeberUnhandledEventSchema>[];
+} {
+	const events: AWeberWebhookEvent[] = [];
+	const unhandled: z.output<typeof AWeberUnhandledEventSchema>[] = [];
+	for (const item of data) {
+		if (!EVENT_TYPES.has(item.event)) {
+			unhandled.push({ event: item.event, reason: 'unknown event type' });
+			continue;
+		}
+		const parsed = AWeberWebhookEventSchema.safeParse(item);
+		if (parsed.success) events.push(parsed.data);
+		else {
+			unhandled.push({
+				event: item.event,
+				reason: 'payload not as documented',
+			});
+		}
+	}
+	return { events, unhandled };
 }
 
 const subscriberEvents: CorsairWebhook<
@@ -282,7 +323,7 @@ const subscriberEvents: CorsairWebhook<
 				...(deliveryId ? { deliveryId } : {}),
 				account: parsed.data.account,
 				callback: parsed.data.callback,
-				events: parsed.data.data,
+				...splitEvents(parsed.data.data),
 			},
 		};
 	},
@@ -295,24 +336,33 @@ export const aweberWebhooksNested = {
 export const aweberWebhookSchemas = {
 	'subscribers.events': {
 		description:
-			'A batch of AWeber subscriber events (subscriber.added, subscriber.subscribed, subscriber.unsubscribed); each payload is the subscriber as AWeber saw it when it processed the event.',
+			'A batch of AWeber subscriber events (subscriber.added, subscriber.subscribed, subscriber.unsubscribed); each payload is the subscriber as AWeber saw it when it processed the event. Items of a type the plugin does not know are listed under `unhandled` by type.',
 		payload: AWeberWebhookBatchSchema,
 	},
 } as const;
 
 /**
  * Claims an AWeber delivery by its body (`client_id`, `callback`, `data` of
- * documented events). Hub names the plugin on retries, which carry no
- * signature header.
+ * typed events). Hub names the plugin on retries, which carry no signature
+ * header.
  */
 export function matchAWeberWebhook(request: RawWebhookRequest): boolean {
 	return isDelivery(request);
 }
 
-/** The account a delivery belongs to: `account`, the AWeber account's UUID. */
+/**
+ * The account a delivery belongs to: `account`, the AWeber account's UUID;
+ * when that is empty, the first event's `payload.account` (the guide's
+ * examples carry the same UUID in both).
+ */
 export function matchAWeberTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const uuid = accountUuidOf(fieldOf(bodyOf(request), 'account'));
+	const body = bodyOf(request);
+	const data = fieldOf(body, 'data');
+	const first = Array.isArray(data) ? data[0] : undefined;
+	const uuid =
+		accountUuidOf(fieldOf(body, 'account')) ??
+		accountUuidOf(fieldOf(fieldOf(first, 'payload'), 'account'));
 	return uuid ? { linkType: AWEBER_TENANT_LINK, externalId: uuid } : null;
 }

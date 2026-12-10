@@ -12,7 +12,7 @@ import {
 
 // AWeber's webhook guide (api.aweber.com, "Webhooks"), word for word: the
 // headers and bodies of its four examples (the subscriber email's domain
-// changed to contoso.com), and the Verification Key of its signature
+// changed to example.com), and the Verification Key of its signature
 // walkthrough. Read with require: a JSON import is outside the
 // package's tsconfig file list (TS6307).
 type Example = { headers: Record<string, string>; body: string };
@@ -100,15 +100,32 @@ describe('signature', () => {
 
 	it('accepts either key while one Verification Key replaces another', () => {
 		const { headers, body } = examples.empty;
+		for (const stored of [
+			`${OTHER_KEY},${GUIDE_KEY}`,
+			`${OTHER_KEY}\n${GUIDE_KEY}`,
+		]) {
+			expect(
+				verifyAWeberSignature(
+					{ headers: headersOf(headers), rawBody: body },
+					stored,
+				),
+			).toBe(true);
+		}
+		expect(aweberVerificationKeys(`${OTHER_KEY}, ${GUIDE_KEY}`)).toHaveLength(
+			2,
+		);
+	});
+
+	it('compares a stored key whole: a space never splits it (Y90)', () => {
+		const { headers, body } = examples.empty;
+		expect(aweberVerificationKeys(`${OTHER_KEY} ${GUIDE_KEY}`)).toHaveLength(0);
 		expect(
 			verifyAWeberSignature(
 				{ headers: headersOf(headers), rawBody: body },
 				`${OTHER_KEY} ${GUIDE_KEY}`,
 			),
-		).toBe(true);
-		expect(aweberVerificationKeys(`${OTHER_KEY}, ${GUIDE_KEY}`)).toHaveLength(
-			2,
-		);
+		).toBe(false);
+		expect(aweberVerificationKeys(' , \n')).toHaveLength(0);
 	});
 
 	it('refuses a signature that is not sha256=<64 hex>', () => {
@@ -259,16 +276,61 @@ describe('subscribers.events', () => {
 		});
 	});
 
+	it('hands on the known events of a batch and lists the rest under `unhandled`, still with a 2xx (Y93)', async () => {
+		const added = JSON.parse(
+			(examples['subscriber.added'] as { body: string }).body,
+		);
+		const mixed = {
+			...added,
+			data: [
+				added.data[0],
+				{ ...added.data[0], event: 'subscriber.deleted' },
+				{
+					event: 'subscriber.subscribed',
+					payload: { email: 'user@example.com' },
+				},
+			],
+		};
+		expect(matchAWeberWebhook({ headers: {}, body: mixed })).toBe(true);
+		const result = await deliver({}, JSON.stringify(mixed), '', {
+			hubVerified: true,
+		});
+		expect(result).toMatchObject({
+			success: true,
+			data: {
+				events: [
+					{
+						event: 'subscriber.added',
+						payload: { id: added.data[0].payload.id },
+					},
+				],
+				unhandled: [
+					{ event: 'subscriber.deleted', reason: 'unknown event type' },
+					{
+						event: 'subscriber.subscribed',
+						reason: 'payload not as documented',
+					},
+				],
+			},
+		});
+		const onlyUnknown = {
+			...added,
+			data: [{ ...added.data[0], event: 'subscriber.deleted' }],
+		};
+		await expect(
+			deliver({}, JSON.stringify(onlyUnknown), '', { hubVerified: true }),
+		).resolves.toMatchObject({
+			success: true,
+			data: { events: [], unhandled: [{ event: 'subscriber.deleted' }] },
+		});
+	});
+
 	it('claims only bodies shaped like an AWeber delivery', () => {
 		const added = JSON.parse(
 			(examples['subscriber.added'] as { body: string }).body,
 		);
-		const unknownEvent = {
-			...added,
-			data: [{ ...added.data[0], event: 'subscriber.deleted' }],
-		};
 		for (const body of [
-			unknownEvent,
+			{ ...added, data: [{ payload: {} }] },
 			{ type: 'contact_added', contact: {} },
 			{ data: [], callback: 'x' },
 			[],
@@ -289,10 +351,24 @@ describe('tenant matcher', () => {
 		});
 		const empty = JSON.parse(examples.empty.body);
 		expect(matchAWeberTenantWebhook({ headers: {}, body: empty })).toBeNull();
+		// No UUID at the top: the first event's payload.account names the same account.
 		expect(
 			matchAWeberTenantWebhook({
 				headers: {},
-				body: { ...added, account: '000000' },
+				body: { ...added, account: null },
+			}),
+		).toEqual({
+			linkType: 'account_uuid',
+			externalId: 'c6501188-693a-472d-b426-296833f7e0ac',
+		});
+		expect(
+			matchAWeberTenantWebhook({
+				headers: {},
+				body: {
+					...added,
+					account: '000000',
+					data: [{ event: 'subscriber.added', payload: {} }],
+				},
 			}),
 		).toBeNull();
 	});
