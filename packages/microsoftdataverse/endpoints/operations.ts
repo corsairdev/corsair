@@ -1,0 +1,276 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import type { BinaryResponse, FileInput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
+import type { z } from 'zod';
+import { dataverseEnvironmentOrigin } from '../auth';
+import { makeDataverseRequest, tryGetStoredKey } from '../client';
+import type { MicrosoftDataverseContext } from '../index';
+import type { DataverseOperationId } from './definitions';
+import { DATAVERSE_UPLOAD_MAX_BYTES, dataverseOperations } from './definitions';
+
+export type DataverseOperationInputs = {
+	[Id in DataverseOperationId]: z.input<
+		(typeof dataverseOperations)[Id]['input']
+	>;
+};
+
+export type DataverseOperationOutputs = {
+	[Id in DataverseOperationId]: z.output<
+		(typeof dataverseOperations)[Id]['output']
+	>;
+};
+
+export type DataverseOperationEndpoint<Id extends DataverseOperationId> =
+	CorsairEndpoint<
+		MicrosoftDataverseContext,
+		DataverseOperationInputs[Id],
+		DataverseOperationOutputs[Id]
+	>;
+
+/** What an endpoint needs to find the account's environment. */
+export type DataverseEnvironmentContext = {
+	tenantId?: string;
+	options?: { environmentUrl?: string };
+	keys?: { get_environment_url?: () => Promise<string | null | undefined> };
+};
+
+/**
+ * The account's environment origin: the `environmentUrl` option for the
+ * default tenant, else the account's stored `environment_url`. Every other
+ * tenant uses its own stored value.
+ */
+export async function resolveEnvironmentOrigin(
+	ctx: DataverseEnvironmentContext,
+): Promise<string> {
+	const tenant = ctx.tenantId ?? 'default';
+	const fromOptions =
+		tenant === 'default' ? ctx.options?.environmentUrl : undefined;
+	const value =
+		fromOptions ??
+		(await tryGetStoredKey(() => ctx.keys?.get_environment_url?.()));
+	if (!value) {
+		const error = new AuthMissingError('microsoftdataverse', 'api_key');
+		error.message = `${error.message} The account has no environment_url (https://<org>.crm.dynamics.com).`;
+		throw error;
+	}
+	return dataverseEnvironmentOrigin(value);
+}
+
+type Issue = {
+	path: readonly PropertyKey[];
+	message: string;
+	code?: string;
+	keys?: readonly string[];
+};
+
+/**
+ * Zod's reasons, with the path of each: zod 4 messages name what was
+ * expected, never the value sent. An unknown top-level key lists the fields
+ * the operation takes.
+ */
+export function describeIssues(
+	id: DataverseOperationId,
+	issues: readonly Issue[],
+	mode: 'input' | 'output',
+	limit: number,
+): string {
+	return issues
+		.slice(0, limit)
+		.map((issue) => {
+			const where =
+				issue.path.map(String).join('.') ||
+				(mode === 'input' ? 'input' : 'response');
+			if (issue.code === 'unrecognized_keys') {
+				const count = issue.keys?.length ?? 0;
+				const fields =
+					issue.path.length === 0 && mode === 'input'
+						? `; this operation takes ${inputFieldNames(id).join(', ') || 'no fields'}`
+						: '';
+				return `${where}: ${count} unknown field${count === 1 ? '' : 's'} (${(issue.keys ?? []).join(', ')})${fields}`;
+			}
+			return `${where}: ${issue.message || (issue.code ?? 'invalid value').replaceAll('_', ' ')}`;
+		})
+		.join('; ');
+}
+
+function inputFieldNames(id: DataverseOperationId): string[] {
+	const schema = dataverseOperations[id].input as unknown as {
+		shape?: Record<string, unknown>;
+	};
+	return Object.keys(schema.shape ?? {});
+}
+
+// `unknown` because the value came from core's binary transport.
+function isBinaryResponse(value: unknown): value is BinaryResponse {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'bytes' in value &&
+		value.bytes instanceof Uint8Array
+	);
+}
+
+/** True when a binary answer came back with no body (a 204). */
+// `unknown` because the value came from core's binary transport.
+function isEmptyAnswer(value: unknown): boolean {
+	if (value === undefined || value === null || value === '') return true;
+	if (!isBinaryResponse(value)) return false;
+	return new TextDecoder().decode(value.bytes).trim().length === 0;
+}
+
+/** File extensions for the content types downloads come back as. */
+const EXTENSIONS: Record<string, string> = {
+	'application/pdf': 'pdf',
+	'application/zip': 'zip',
+	'application/json': 'json',
+	'text/csv': 'csv',
+	'text/plain': 'txt',
+	'image/png': 'png',
+	'image/jpeg': 'jpg',
+	'image/gif': 'gif',
+	'image/webp': 'webp',
+};
+
+export function fileNameFor(contentType?: string | null): string {
+	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+	const extension = EXTENSIONS[type];
+	return `dataverse-file${extension ? `.${extension}` : ''}`;
+}
+
+/**
+ * The JSON text inside a Dataverse search answer
+ * (`{ "response": "{\"Error\":null,\"Value\":[…]}" }`), parsed.
+ */
+// `unknown` because the answer is untrusted until the output schema parses it.
+export function decodeSearchResponse(answer: unknown): unknown {
+	if (typeof answer !== 'object' || answer === null) return answer;
+	const text = (answer as { response?: unknown }).response;
+	if (typeof text !== 'string') {
+		throw new Error('Dataverse search answered without a response');
+	}
+	try {
+		return JSON.parse(text);
+	} catch {
+		throw new Error(
+			'Dataverse search answered with a response that is not JSON',
+		);
+	}
+}
+
+/**
+ * One endpoint per operation in definitions.ts. The input is checked with the
+ * operation's schema (strict at every depth), the request is built from what
+ * was validated, and the answer is checked with the documented output schema.
+ */
+export function createDataverseOperation<Id extends DataverseOperationId>(
+	id: Id,
+): DataverseOperationEndpoint<Id> {
+	return async (ctx, input) => {
+		const operation = dataverseOperations[id];
+		const parsed = operation.input.safeParse(input ?? {});
+		if (!parsed.success) {
+			throw new Error(
+				`Invalid input for microsoftdataverse ${id}: ${describeIssues(id, parsed.error.issues, 'input', 5)}`,
+			);
+		}
+		const origin = await resolveEnvironmentOrigin(ctx);
+		// `never` because each operation's builder takes its own validated input type.
+		const request = await operation.build(parsed.data as never, { origin });
+		if (id === 'files.upload') {
+			const { file } = parsed.data as { file: FileInput };
+			const resolved = await resolveFileInput(file, {
+				maxBytes: DATAVERSE_UPLOAD_MAX_BYTES,
+				fallbackName: 'file',
+			});
+			request.body = resolved.file;
+		}
+		if (
+			operation.response === 'empty' ||
+			operation.response === 'jsonOrEmpty'
+		) {
+			request.responseType = 'binary';
+		}
+		if (operation.response === 'file') request.responseType = 'binary';
+
+		const answer = await makeDataverseRequest(
+			{ key: ctx.key, environmentOrigin: origin },
+			request,
+		);
+
+		// `unknown` because the answer is untrusted until the output schema parses it.
+		let response: unknown;
+		switch (operation.response) {
+			case 'file': {
+				if (!isBinaryResponse(answer)) {
+					throw new Error(`Dataverse ${id} returned no file`);
+				}
+				const type = (answer.contentType ?? '').toLowerCase();
+				if (type.includes('html')) {
+					throw new Error(
+						`Dataverse ${id} answered with an HTML page, not a file`,
+					);
+				}
+				response = toFileOutput(answer.bytes, answer.contentType, {
+					filename: fileNameFor(answer.contentType),
+				});
+				break;
+			}
+			case 'empty': {
+				if (!isEmptyAnswer(answer)) {
+					throw new Error(
+						`Dataverse ${id} answered with a body; the route is documented as 204 No Content`,
+					);
+				}
+				response = { success: true };
+				break;
+			}
+			case 'jsonOrEmpty': {
+				if (isEmptyAnswer(answer)) {
+					response = { success: true };
+					break;
+				}
+				const text = isBinaryResponse(answer)
+					? new TextDecoder().decode(answer.bytes)
+					: undefined;
+				try {
+					response = text === undefined ? answer : JSON.parse(text);
+				} catch {
+					throw new Error(
+						`Dataverse ${id} answered with a body that is not JSON`,
+					);
+				}
+				break;
+			}
+			case 'search':
+				response = decodeSearchResponse(answer);
+				break;
+			default:
+				if (answer === undefined) {
+					throw new Error(`Dataverse ${id} answered without a JSON body`);
+				}
+				if (typeof answer === 'string' && /^\s*</.test(answer)) {
+					throw new Error(
+						`Dataverse ${id} answered with an HTML page, not JSON`,
+					);
+				}
+				response = answer;
+		}
+
+		const output = operation.output.safeParse(response);
+		if (!output.success) {
+			throw new Error(
+				`Dataverse ${id} response did not match its documented schema: ${describeIssues(id, output.error.issues, 'output', 3)}`,
+			);
+		}
+
+		// Rows are customer data (contacts, cases, emails): log only which operation ran.
+		await logEventFromContext(
+			ctx,
+			'microsoftdataverse.operation',
+			{ operationId: id },
+			'completed',
+		);
+		return output.data as DataverseOperationOutputs[Id];
+	};
+}

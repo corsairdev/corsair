@@ -621,6 +621,7 @@ export const BaseProviders = [
 	'microsoftadvertising',
 	'microsoftbookings',
 	'microsoftclarity',
+	'microsoftdataverse',
 	'microsoftdefender',
 	'microsoftentraid',
 	'microsoftintune',
@@ -1718,6 +1719,7 @@ export const ProviderDisplayNames = {
 	microsoftadvertising: 'Microsoft Advertising',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
+	microsoftdataverse: 'Microsoft Dataverse',
 	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
 	microsoftintune: 'Microsoft Intune',
@@ -2822,6 +2824,7 @@ export type AllProviders =
 	| 'microsoftadvertising'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
+	| 'microsoftdataverse'
 	| 'microsoftdefender'
 	| 'microsoftentraid'
 	| 'microsoftintune'
