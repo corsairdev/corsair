@@ -801,16 +801,29 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
  * feeds without a sign-in. A push channel's `signature` ("The signature for
  * the channel", Get task, Get conversation, Get action) signs a subscription
  * to that object's realtime events, so it goes too, but only beside a
- * `channel` (Y101): other fields called `signature` stay.
+ * `channel` (Y101): other fields called `signature` stay. An integration's
+ * `config` (Get integration) holds the source's sign-in: Zendesk's
+ * `password`, Campaign Monitor's API `key` (Evernote's `token` goes with the
+ * rest), so those two go from any `config` object.
  */
 export const PODIO_SECRET_OUTPUT_FIELDS: ReadonlySet<string> = new Set([
 	'token',
 	'calendar_code',
 ]);
 
+/** Fields dropped from an integration's `config` (Integrations area). */
+const PODIO_CONFIG_SECRET_FIELDS: ReadonlySet<string> = new Set([
+	'password',
+	'key',
+]);
+
 /** A copy of an answer without `PODIO_SECRET_OUTPUT_FIELDS`, at any depth. */
 // `unknown` because an answer is any JSON Podio sent.
-export function withoutSecretOutputs(value: unknown, depth = 0): unknown {
+export function withoutSecretOutputs(
+	value: unknown,
+	depth = 0,
+	inConfig = false,
+): unknown {
 	if (depth > 64 || typeof value !== 'object' || value === null) return value;
 	if (Array.isArray(value)) {
 		return value.map((item) => withoutSecretOutputs(item, depth + 1));
@@ -821,7 +834,8 @@ export function withoutSecretOutputs(value: unknown, depth = 0): unknown {
 	for (const [key, inner] of Object.entries(value)) {
 		if (PODIO_SECRET_OUTPUT_FIELDS.has(key)) continue;
 		if (pushChannel && key === 'signature') continue;
-		result[key] = withoutSecretOutputs(inner, depth + 1);
+		if (inConfig && PODIO_CONFIG_SECRET_FIELDS.has(key)) continue;
+		result[key] = withoutSecretOutputs(inner, depth + 1, key === 'config');
 	}
 	return result;
 }

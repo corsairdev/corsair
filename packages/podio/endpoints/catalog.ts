@@ -3047,9 +3047,10 @@ export const podioEndpointMeta = {
 		description: 'Update answer in Voting. Changes text of Answer in Voting.',
 	},
 	'votings.updateMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			"Batch update votings. Update app voting with new voting's provided in body. Allows for CRUD operation in one batch.",
+			"Batch update votings. Update app voting with new voting's provided in body. Allows for CRUD operation in one batch. It replaces the app's whole voting list: votings left out are deleted with their votes. Podio's API has no way to restore it.",
 	},
 	'votings.vote': {
 		riskLevel: 'write',

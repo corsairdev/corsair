@@ -2707,16 +2707,49 @@ export type PodioOperationInputs = {
 		url?: string;
 	};
 	'references.search': {
-		/** The target use of the references: must be one of {"task_reference", "task_responsible", "alert", "conversation", "conversation_presence", "grant", "item_field", "item_created_by", "item_created_via", "item_location", "item_tags", "global_nav", "script_variables", "apps", "invite", "extension",… */
-		target?: string;
-		/** , "hash_tag", "search_in" and "search_by" */
-		giphys?: PodioJsonValue;
-		/** Any target-specific extra parameters */
+		/** The target use of the references. */
+		target:
+			| 'task_reference'
+			| 'task_responsible'
+			| 'alert'
+			| 'conversation'
+			| 'conversation_presence'
+			| 'grant'
+			| 'item_field'
+			| 'item_created_by'
+			| 'item_created_via'
+			| 'item_location'
+			| 'item_tags'
+			| 'global_nav'
+			| 'script_variables'
+			| 'apps'
+			| 'invite'
+			| 'extension'
+			| 'spaces'
+			| 'flow_app_dependencies'
+			| 'giphys'
+			| 'hash_tag'
+			| 'search_in'
+			| 'search_by';
+		/** The target's own parameters: item_field takes field_id (and not_item_ids); item_created_by, item_created_via and item_tags take app_id; item_location takes field_id and subfield; script_variables takes app_id (and field_id); task_responsible takes task_id; hash_tag takes context. */
 		target_params?: {
-			/** Id of the field to search for. Currently only fields of type "app" and "contact" are supported */
+			/** The field to search (item_field, item_location, script_variables). */
 			field_id?: number;
-			/** A list of id's that should be excluded from the result */
+			/** Item ids to leave out of the result (item_field). */
 			not_item_ids?: Array<number>;
+			/** The app (item_created_by, item_created_via, item_tags, script_variables). */
+			app_id?: number;
+			/** The location part to search on (item_location). */
+			subfield?: 'country' | 'state' | 'city' | 'postal_code';
+			/** The task you are editing (task_responsible). */
+			task_id?: number;
+			/** The context the hash tag will be on (hash_tag). */
+			context?: {
+				/** The type of the context. */
+				type?: string;
+				/** The id of the context. */
+				id?: number;
+			};
 		};
 		/** The text to search for (optional) */
 		text?: string;

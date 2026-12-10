@@ -226,3 +226,70 @@ describe('bodies the reference draws with placeholders (Y102)', () => {
 		});
 	});
 });
+
+describe('review 7', () => {
+	it("drops an integration config's password and API key", async () => {
+		answer(
+			200,
+			JSON.stringify({
+				app_id: 26394110,
+				type: 'zendesk',
+				status: 'active',
+				config: {
+					username: 'support-reader',
+					password: 'Wq8!tZr4pLx2',
+					domain: 'acme.zendesk.com',
+				},
+				mapping: { '238541176': 'subject' },
+			}),
+		);
+		await expect(
+			run('integrations.get', { app_id: 26394110 }),
+		).resolves.toEqual({
+			app_id: 26394110,
+			type: 'zendesk',
+			status: 'active',
+			config: { username: 'support-reader', domain: 'acme.zendesk.com' },
+			mapping: { '238541176': 'subject' },
+		});
+		answer(
+			200,
+			JSON.stringify({
+				app_id: 26394111,
+				type: 'campaign_monitor',
+				config: { key: '6f1c9a2e7b4d40f8a3c5e9d1b2a7f640' },
+			}),
+		);
+		await expect(
+			run('integrations.get', { app_id: 26394111 }),
+		).resolves.toEqual({
+			app_id: 26394111,
+			type: 'campaign_monitor',
+			config: {},
+		});
+	});
+
+	it("references.search takes each target's own params", async () => {
+		answer(200, JSON.stringify([]));
+		for (const [target, target_params] of [
+			['item_created_by', { app_id: 26394110 }],
+			['item_location', { field_id: 238541176, subfield: 'city' }],
+			['script_variables', { app_id: 26394110, field_id: 238541176 }],
+			['task_responsible', { task_id: 238511734 }],
+			['hash_tag', { context: { type: 'item', id: 2148306524 } }],
+		] as const) {
+			await run('references.search', { target, target_params, text: 'Ac' });
+		}
+		expect(sent.map((call) => JSON.parse(call.body ?? '{}').target)).toEqual([
+			'item_created_by',
+			'item_location',
+			'script_variables',
+			'task_responsible',
+			'hash_tag',
+		]);
+		expect(JSON.parse(sent[1]?.body ?? '{}').target_params).toEqual({
+			field_id: 238541176,
+			subfield: 'city',
+		});
+	});
+});

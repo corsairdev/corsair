@@ -9755,28 +9755,77 @@
         "properties": {
           "target": {
             "type": "string",
-            "description": "The target use of the references: must be one of {\"task_reference\", \"task_responsible\", \"alert\", \"conversation\", \"conversation_presence\", \"grant\", \"item_field\", \"item_created_by\", \"item_created_via\", \"item_location\", \"item_tags\", \"global_nav\", \"script_variables\", \"apps\", \"invite\", \"extension\", \"spaces\", \"flow_app_dependencies\""
-          },
-          "giphys": {
-            "description": ", \"hash_tag\", \"search_in\" and \"search_by\""
+            "enum": [
+              "task_reference",
+              "task_responsible",
+              "alert",
+              "conversation",
+              "conversation_presence",
+              "grant",
+              "item_field",
+              "item_created_by",
+              "item_created_via",
+              "item_location",
+              "item_tags",
+              "global_nav",
+              "script_variables",
+              "apps",
+              "invite",
+              "extension",
+              "spaces",
+              "flow_app_dependencies",
+              "giphys",
+              "hash_tag",
+              "search_in",
+              "search_by"
+            ],
+            "description": "The target use of the references."
           },
           "target_params": {
             "type": "object",
+            "additionalProperties": false,
+            "description": "The target's own parameters: item_field takes field_id (and not_item_ids); item_created_by, item_created_via and item_tags take app_id; item_location takes field_id and subfield; script_variables takes app_id (and field_id); task_responsible takes task_id; hash_tag takes context.",
             "properties": {
               "field_id": {
                 "type": "integer",
-                "description": "Id of the field to search for. Currently only fields of type \"app\" and \"contact\" are supported"
+                "description": "The field to search (item_field, item_location, script_variables)."
               },
               "not_item_ids": {
                 "type": "array",
                 "items": {
                   "type": "integer"
                 },
-                "description": "A list of id's that should be excluded from the result"
+                "description": "Item ids to leave out of the result (item_field)."
+              },
+              "app_id": {
+                "type": "integer",
+                "description": "The app (item_created_by, item_created_via, item_tags, script_variables)."
+              },
+              "subfield": {
+                "type": "string",
+                "enum": ["country", "state", "city", "postal_code"],
+                "description": "The location part to search on (item_location)."
+              },
+              "task_id": {
+                "type": "integer",
+                "description": "The task you are editing (task_responsible)."
+              },
+              "context": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The context the hash tag will be on (hash_tag).",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "The type of the context."
+                  },
+                  "id": {
+                    "type": "integer",
+                    "description": "The id of the context."
+                  }
+                }
               }
-            },
-            "additionalProperties": false,
-            "description": "Any target-specific extra parameters"
+            }
           },
           "text": {
             "type": "string",
@@ -9787,7 +9836,8 @@
             "description": "The maximum number of results to return (optional)"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["target"]
       },
       "output": {
         "type": "array",

@@ -423,7 +423,7 @@ pnpm add @corsair-dev/podio
 | `votings.unvote` | `podio.api.votings.unvote` | `write` | Unset user vote on an item in voting. Delete user vote on an item in concrete voting object. |
 | `votings.update` | `podio.api.votings.update` | `write` | Update voting object. Update voting question with question specified in POST in Voting. |
 | `votings.updateAnswer` | `podio.api.votings.updateAnswer` | `write` | Update answer in Voting. Changes text of Answer in Voting. |
-| `votings.updateMany` | `podio.api.votings.updateMany` | `write` | Batch update votings. Update app voting with new voting's provided in body. Allows for CRUD operation in one batch. |
+| `votings.updateMany` | `podio.api.votings.updateMany` | `destructive` | Batch update votings. Update app voting with new voting's provided in body. Allows for CRUD operation in one batch. It replaces the app's whole voting list: votings left out are deleted with their votes. Podio's API has no way to restore it. |
 | `votings.vote` | `podio.api.votings.vote` | `write` | Vote on an item. Sends `rating` for a rating or fivestar voting, or `answer_id` for an answer voting. |
 | `widgets.clone` | `podio.api.widgets.clone` | `write` | Clone widget. Clones the widget to a new position. The widget will be placed at the bottom of existing widgets. |
 | `widgets.create` | `podio.api.widgets.create` | `write` | Create widget. Create a new widget on the given reference. Supported references are organizations, spaces, apps and users. Not all widgets types can references all of the reference types, e.g. a widget of type "apps" can only reference a user. |

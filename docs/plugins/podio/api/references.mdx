@@ -136,16 +136,15 @@ Search references. Search for references for use in various contexts.
 **Risk:** `read`
 
 ```ts
-await corsair.podio.api.references.search({});
+await corsair.podio.api.references.search({ target: 'task_reference' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `target` | `string` | No | The target use of the references: must be one of &#123;"task_reference", "task_responsible", "alert", "conversation", "conversation_presence", "grant", "item_field", "item_created_by", "item_created_via", "item_location", "item_tags", "global_nav", "script_variables", "apps", "invite", "extension", "spaces", "flow_app_dependencies" |
-| `giphys` | `any` | No | , "hash_tag", "search_in" and "search_by" |
-| `target_params` | `object` | No | Any target-specific extra parameters |
+| `target` | `task_reference \| task_responsible \| alert \| conversation \| conversation_presence \| grant \| item_field \| item_created_by \| item_created_via \| item_location \| item_tags \| global_nav \| script_variables \| apps \| invite \| extension \| spaces \| flow_app_dependencies \| giphys \| hash_tag \| search_in \| search_by` | Yes | The target use of the references. |
+| `target_params` | `object` | No | The target's own parameters: item_field takes field_id (and not_item_ids); item_created_by, item_created_via and item_tags take app_id; item_location takes field_id and subfield; script_variables takes app_id (and field_id); task_responsible takes task_id; hash_tag takes context. |
 | `text` | `string` | No | The text to search for (optional) |
 | `limit` | `number` | No | The maximum number of results to return (optional) |
 
@@ -155,7 +154,14 @@ await corsair.podio.api.references.search({});
 ```text
 {
   field_id?: number,
-  not_item_ids?: number[]
+  not_item_ids?: number[],
+  app_id?: number,
+  subfield?: country | state | city | postal_code,
+  task_id?: number,
+  context?: {
+    type?: string,
+    id?: number
+  }
 }
 ```
 </Accordion>
