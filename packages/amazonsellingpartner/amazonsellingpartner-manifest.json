@@ -6785,6 +6785,39 @@
 			}
 		},
 		{
+			"id": "fulfillmentOutbound.downloadDeliveryImage",
+			"method": "GET",
+			"path": "/fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}#deliveryImage",
+			"tag": "fbaOutbound",
+			"summary": "Download a package's delivery image",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"sellerFulfillmentOrderId": {
+						"type": "string",
+						"maxLength": 40,
+						"description": "The identifier assigned to the item by the seller when the fulfillment order was created.",
+						"x-corsair-in": "path"
+					},
+					"packageNumber": {
+						"type": "integer",
+						"minimum": 1,
+						"description": "The package's packageNumber, as fulfillmentOutbound.getFulfillmentOrder lists it.",
+						"x-corsair-in": "select"
+					}
+				},
+				"required": [
+					"sellerFulfillmentOrderId",
+					"packageNumber"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedFile"
+			}
+		},
+		{
 			"id": "fulfillmentOutbound.getFeatureInventory",
 			"method": "GET",
 			"path": "/fba/outbound/2020-07-01/features/inventory/{featureName}",
@@ -11464,7 +11497,7 @@
 							"Year",
 							"Total"
 						],
-						"description": "The granularity of the grouping of order metrics, based on a unit of time. Specifying granularity=Hour results in a successful request only if the interval specified is less than or equal to 30 days from now. For all other granularities, the interval specified must be less or equal to 2 years from now. Specifying granularity=Total results in order metrics that are aggregated over the entire interval that you specify. If the interval start and end date don’t align with the specified granularity, the head and tail end of the response interval will contain partial data. Example: Day to get a daily breakdown of the request interval, where the day boundary is defined by the granularityTimeZone.",
+						"description": "The granularity of the grouping of order metrics, based on a unit of time. Specifying granularity=Hour results in a successful request only if the interval specified is less than or equal to 30 days from now. For all other granularities, the interval specified must be less or equal to 2 years from now. Specifying granularity=Total results in order metrics that are aggregated over the entire interval that you specify. If the interval start and end date don\u2019t align with the specified granularity, the head and tail end of the response interval will contain partial data. Example: Day to get a daily breakdown of the request interval, where the day boundary is defined by the granularityTimeZone.",
 						"x-corsair-in": "query"
 					},
 					"buyerType": {
@@ -14229,6 +14262,43 @@
 			},
 			"output": {
 				"$ref": "SupplySources20200701ErrorList"
+			}
+		},
+		{
+			"id": "support.downloadAttachment",
+			"method": "GET",
+			"path": "/support/2025-02-01/cases/{caseId}/contacts#attachment",
+			"tag": "support",
+			"summary": "Download a support case attachment",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"caseId": {
+						"type": "string",
+						"description": "The case identifier.",
+						"x-corsair-in": "path"
+					},
+					"nextToken": {
+						"type": "string",
+						"description": "A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages.",
+						"x-corsair-in": "query"
+					},
+					"attachmentName": {
+						"type": "string",
+						"minLength": 1,
+						"description": "The attachment name, as support.listContacts lists it.",
+						"x-corsair-in": "select"
+					}
+				},
+				"required": [
+					"caseId",
+					"attachmentName"
+				]
+			},
+			"output": {
+				"$ref": "DownloadedFile"
 			}
 		},
 		{
@@ -23682,13 +23752,9 @@
 				"documentType": {
 					"type": "string",
 					"description": "The delivery document type. The only possible value is `DELIVERY_IMAGE`."
-				},
-				"url": {
-					"type": "string",
-					"description": "A URL that is valid for one hour to download the document. In case of URL expiry, call the API again to get a new url. The URL will have a Content-Type header."
 				}
 			},
-			"description": "A delivery document for a package."
+			"description": "A delivery document for a package. Its download link is left out: it works for anyone holding it for an hour. fulfillmentOutbound.downloadDeliveryImage returns the image."
 		},
 		"DeliveryDocumentList": {
 			"type": "array",
@@ -24604,6 +24670,33 @@
 			"required": [
 				"url"
 			]
+		},
+		"DownloadedFile": {
+			"type": "object",
+			"required": [
+				"contentType",
+				"size",
+				"contentBase64"
+			],
+			"properties": {
+				"fileName": {
+					"type": "string",
+					"description": "The file name Amazon gives the file, when it gives one."
+				},
+				"contentType": {
+					"type": "string",
+					"description": "The file's media type, from the download's Content-Type."
+				},
+				"size": {
+					"type": "integer",
+					"description": "The file size in bytes."
+				},
+				"contentBase64": {
+					"type": "string",
+					"description": "The file's bytes, base64-encoded."
+				}
+			},
+			"description": "A file downloaded through its presigned link, which is not returned."
 		},
 		"Dpi": {
 			"type": "integer",
@@ -45206,7 +45299,7 @@
 					"description": "The instructions for the prescription as provided by the approver of the regulated product."
 				}
 			},
-			"description": "Information about the prescription that is used to verify a regulated product. This must be provided once per order and reflect the seller’s own records. Only approved orders can have prescriptions."
+			"description": "Information about the prescription that is used to verify a regulated product. This must be provided once per order and reflect the seller\u2019s own records. Only approved orders can have prescriptions."
 		},
 		"PresenceStatus": {
 			"description": "Whether the element is present or absent.",
@@ -48482,7 +48575,7 @@
 			"type": "object",
 			"properties": {
 				"discountPercentage": {
-					"description": "The seller-funded Subscribe & Save discount on the offer, as a percentage (0–100). For example, `5` means 5% off; `0` means the selling partner funds no discount.",
+					"description": "The seller-funded Subscribe & Save discount on the offer, as a percentage (0\u2013100). For example, `5` means 5% off; `0` means the selling partner funds no discount.",
 					"type": "integer"
 				}
 			},
@@ -51270,7 +51363,7 @@
 					"$ref": "ShipmentInvoicingV0MarketplaceTaxInfo"
 				},
 				"SellerDisplayName": {
-					"description": "The seller’s friendly name registered in the marketplace.",
+					"description": "The seller\u2019s friendly name registered in the marketplace.",
 					"type": "string"
 				},
 				"ShipmentItems": {
@@ -55271,7 +55364,7 @@
 			"type": "object"
 		},
 		"Support20250201Attachment": {
-			"description": "A file attachment. Its download link is left out: it works for anyone holding it for 15 minutes.",
+			"description": "A file attachment. Its download link is left out: it works for anyone holding it for 15 minutes. support.downloadAttachment returns the file.",
 			"properties": {
 				"name": {
 					"description": "The name of the attachment.",
@@ -57677,7 +57770,7 @@
 				},
 				"defectTypes": {
 					"type": "array",
-					"description": "List of defect types associated with the variance. These represent root cause classifications for the variance. Possible values for PPV (Purchase Price Variance): * `DEALBUY`: Amazon raised discounted POs at vendor-accepted discount costs, but the vendor invoiced at regular costs. * `PRODUCT_COST_NOT_ACTIVE`: Vendor is using a cost that is not currently active; it may be pending approval or is a historical cost. * `PRODUCT_COST_NOT_REGISTERED`: Vendor is using a cost that is not registered in Amazon's system, often due to offline negotiations not yet updated. * `VENDOR_LOWERING_COST_AT_PO_CONFIRMATION`: Vendor confirmed the PO at a lower cost but invoiced at a different (higher) amount. * `CCOGS_PRICE_PROTECTION_AGREEMENT_PPA`: A Price Protection clause in the vendor's Terms and Conditions agreement applies to this ASIN. * `FALSE_CCOGS_PPA`: Invoiced cost exceeded the confirmed PO cost due to a cost price adjustment by Amazon, likely from a previous cost decrease within the same period. * `AMAZON_POC_LOWERING_COST_ON_PO`: Amazon's systems reduced the cost price for this ASIN post PO confirmation, most likely due to a previous cost price decrease or on request. * `REJECTED_PRICE_INCREASE_ON_PO`: Vendor submitted a cost price increase that was denied, but still invoiced at the increased cost. * `LIST_PRICE_DISCOUNT_ISSUES`: The List Price on the PO and invoice do not match, or the Discount code on the PO does not match the invoice. * `ROUNDING_ISSUES`: Price variance caused by foreign exchange currency conversion or decimal place rounding differences. * `OTHER`: Defect type not belonging to a predefined category. Possible values for PQV (Purchase Quantity Variance): * `UNRECOGNISED_ASIN`: The ASIN on the invoice is not recognized or does not match Amazon's records. * `OVERBILLING`: The invoiced quantity exceeds the quantity received or expected by Amazon. * `DUPLICATE_INVOICE_DEFECT`: The invoice is a duplicate of a previously submitted invoice. * `DELETED_APPOINTMENT`: The delivery appointment associated with this shipment was deleted. * `NO_APPOINTMENT`: No delivery appointment was found for this shipment. * `SHORTAGES_IN_TRANSIT`: Quantity shortages detected during transit — fewer units arrived than were shipped. * `ASIN_MISMATCH`: Amazon's systems received an ASIN with a different cost than the one ordered on the PO, possibly due to incorrect smart-matching or cross-matching. * `FEED_DEFECTS`: Vendor's price feed contains defects such as unrecognized UPC/EAN codes or incorrect supplier IDs for multi-supplier updates. * `REJECTED_LINE_ITEM_ON_PO`: Vendor confirmed this PO line item as Rejected or On-hold but still shipped the products. * `FAILED_PO_CONFIRMATION`: Vendor's latest PO confirmation message for this line item failed processing and was not translated correctly. * `OTHER`: Defect type not belonging to a predefined category.",
+					"description": "List of defect types associated with the variance. These represent root cause classifications for the variance. Possible values for PPV (Purchase Price Variance): * `DEALBUY`: Amazon raised discounted POs at vendor-accepted discount costs, but the vendor invoiced at regular costs. * `PRODUCT_COST_NOT_ACTIVE`: Vendor is using a cost that is not currently active; it may be pending approval or is a historical cost. * `PRODUCT_COST_NOT_REGISTERED`: Vendor is using a cost that is not registered in Amazon's system, often due to offline negotiations not yet updated. * `VENDOR_LOWERING_COST_AT_PO_CONFIRMATION`: Vendor confirmed the PO at a lower cost but invoiced at a different (higher) amount. * `CCOGS_PRICE_PROTECTION_AGREEMENT_PPA`: A Price Protection clause in the vendor's Terms and Conditions agreement applies to this ASIN. * `FALSE_CCOGS_PPA`: Invoiced cost exceeded the confirmed PO cost due to a cost price adjustment by Amazon, likely from a previous cost decrease within the same period. * `AMAZON_POC_LOWERING_COST_ON_PO`: Amazon's systems reduced the cost price for this ASIN post PO confirmation, most likely due to a previous cost price decrease or on request. * `REJECTED_PRICE_INCREASE_ON_PO`: Vendor submitted a cost price increase that was denied, but still invoiced at the increased cost. * `LIST_PRICE_DISCOUNT_ISSUES`: The List Price on the PO and invoice do not match, or the Discount code on the PO does not match the invoice. * `ROUNDING_ISSUES`: Price variance caused by foreign exchange currency conversion or decimal place rounding differences. * `OTHER`: Defect type not belonging to a predefined category. Possible values for PQV (Purchase Quantity Variance): * `UNRECOGNISED_ASIN`: The ASIN on the invoice is not recognized or does not match Amazon's records. * `OVERBILLING`: The invoiced quantity exceeds the quantity received or expected by Amazon. * `DUPLICATE_INVOICE_DEFECT`: The invoice is a duplicate of a previously submitted invoice. * `DELETED_APPOINTMENT`: The delivery appointment associated with this shipment was deleted. * `NO_APPOINTMENT`: No delivery appointment was found for this shipment. * `SHORTAGES_IN_TRANSIT`: Quantity shortages detected during transit \u2014 fewer units arrived than were shipped. * `ASIN_MISMATCH`: Amazon's systems received an ASIN with a different cost than the one ordered on the PO, possibly due to incorrect smart-matching or cross-matching. * `FEED_DEFECTS`: Vendor's price feed contains defects such as unrecognized UPC/EAN codes or incorrect supplier IDs for multi-supplier updates. * `REJECTED_LINE_ITEM_ON_PO`: Vendor confirmed this PO line item as Rejected or On-hold but still shipped the products. * `FAILED_PO_CONFIRMATION`: Vendor's latest PO confirmation message for this line item failed processing and was not translated correctly. * `OTHER`: Defect type not belonging to a predefined category.",
 					"items": {
 						"type": "string"
 					}

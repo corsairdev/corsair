@@ -21,7 +21,8 @@ const OperationSchema = z
 	.object({
 		id: z.string().regex(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/),
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
-		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
+		// A download operation's route is its source route plus `#<file>` (operations.ts sends the source route).
+		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*(#[A-Za-z]+)?$/),
 		tag: z.string(),
 		summary: z.string(),
 		/** `json`: a JSON body. `none`: no body. */

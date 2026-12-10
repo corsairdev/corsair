@@ -24,7 +24,7 @@ import type { AmazonSellingPartnerContext } from './index';
 import { amazonsellingpartner } from './index';
 
 // Each operation's documented 2xx example (the response `examples`, else its first static
-// sandbox answer), written by the generator from Amazon's models: 284 of 351 operations. Lists
+// sandbox answer), written by the generator from Amazon's models: 284 of 353 operations. Lists
 // keep their first item, base64 label or document text its first 64 characters, and Amazon's
 // `<**-redacted-**>` markers are left out. Not here: the operations that answer with no body (the
 // client returns `{ success: true }`), those Amazon documents no example for, and
@@ -88,6 +88,70 @@ function call(id: string, input: unknown, region?: string): Promise<unknown> {
 	return createAmazonSellingPartnerOperation(
 		id as Parameters<typeof createAmazonSellingPartnerOperation>[0],
 	)(context(region), input as never);
+}
+
+/** The source route answers `answer`; each presigned link answers its file. */
+function files(
+	// `unknown` because the source answer is the route's own JSON.
+	answer: unknown,
+	links: Record<string, [string, Uint8Array]>,
+) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		sent.push({
+			url: String(input),
+			method: String(init?.method ?? 'GET'),
+			headers: new Headers(init?.headers),
+			body: init?.body,
+		});
+		const file = links[String(input)];
+		if (file) {
+			return new Response(file[1], {
+				status: 200,
+				headers: { 'content-type': file[0] },
+			});
+		}
+		return new Response(JSON.stringify(answer), {
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+}
+
+/** A Multi-Channel Fulfillment order (2020-07-01) with one shipment of these packages. */
+function mcfOrder(packages: Record<string, unknown>[]) {
+	return {
+		payload: {
+			fulfillmentOrder: {
+				sellerFulfillmentOrderId: 'NW-MCF-20261208-001',
+				marketplaceId: 'ATVPDKIKX0DER',
+				displayableOrderId: 'NW-1042',
+				displayableOrderDate: '2026-12-08T15:04:05Z',
+				displayableOrderComment: 'Thank you for your order.',
+				shippingSpeedCategory: 'Standard',
+				destinationAddress: {
+					name: 'Dana Reyes',
+					addressLine1: '410 Terry Ave N',
+					postalCode: '98109',
+					countryCode: 'US',
+				},
+				fulfillmentOrderStatus: 'Complete',
+				receivedDate: '2026-12-08T15:05:00Z',
+				statusUpdatedDate: '2026-12-10T18:00:00Z',
+			},
+			fulfillmentOrderItems: [],
+			fulfillmentShipments: [
+				{
+					amazonShipmentId: 'DBA-8F3K2L9Q',
+					fulfillmentCenterId: 'SEA8',
+					fulfillmentShipmentStatus: 'SHIPPED',
+					fulfillmentShipmentItem: [],
+					fulfillmentShipmentPackage: packages,
+				},
+			],
+			returnItems: [],
+			returnAuthorizations: [],
+		},
+	};
 }
 
 type KeyBuilder = (
@@ -256,10 +320,62 @@ describe('Amazon SP-API calls', () => {
 		).safeParse(input);
 		expect(parsed.success).toBe(false);
 		respond([200, {}]);
-		await expect(
-			call('fulfillmentOutbound.createFulfillmentOrder', input),
-		).rejects.toThrow();
+		const error = await call(
+			'fulfillmentOutbound.createFulfillmentOrder',
+			input,
+		).catch((caught: unknown) => caught);
+		// Y47: the object's own fields are named, never the key that was sent.
+		expect(String(error)).toContain(
+			'destinationAddress: 1 unknown field; this object takes name, addressLine1, addressLine2',
+		);
+		expect(String(error)).not.toContain('zipCode');
 		expect(sent).toHaveLength(0);
+	});
+
+	it("keeps zod's reason for a wrong input type, without the value (Y47)", async () => {
+		respond([200, {}]);
+		const error = await call('orders.searchOrders', {
+			marketplaceIds: 'ATVPDKIKX0DER',
+		}).catch((caught: unknown) => caught);
+		expect(String(error)).toContain(
+			'Invalid input for amazonsellingpartner orders.searchOrders: marketplaceIds: Invalid input: expected array, received string',
+		);
+		expect(String(error)).not.toContain('ATVPDKIKX0DER');
+		expect(sent).toHaveLength(0);
+	});
+
+	it("keeps Amazon's reason when it names an enum value the call sent, scrubbing the free text (Y49)", async () => {
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message:
+							'Priority is not available for this address. Comment: Gift for Dana',
+					},
+				],
+			},
+		]);
+		const error = await call('fulfillmentOutbound.createFulfillmentOrder', {
+			marketplaceId: 'ATVPDKIKX0DER',
+			sellerFulfillmentOrderId: 'NW-MCF-20261208-002',
+			displayableOrderId: 'NW-1043',
+			displayableOrderDate: '2026-12-08T15:04:05Z',
+			displayableOrderComment: 'Gift for Dana',
+			shippingSpeedCategory: 'Priority',
+			destinationAddress: {
+				name: 'Dana Reyes',
+				addressLine1: '410 Terry Ave N',
+				postalCode: '98109',
+				countryCode: 'US',
+			},
+			items: [],
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: Priority is not available for this address. Comment: [REDACTED] (InvalidInput)',
+		);
 	});
 
 	it("mints a Restricted Data Token for the call's own path and keeps it through a 429 retry", async () => {
@@ -322,6 +438,154 @@ describe('Amazon SP-API calls', () => {
 		expect(JSON.stringify(result)).not.toContain('X-Amz-Signature');
 	});
 
+	it('downloads a support attachment on the server and never returns its link (Y54)', async () => {
+		const link =
+			'https://cu-attachments.s3.amazonaws.com/tent-damage.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=5d2c';
+		files(
+			{
+				contacts: [
+					{
+						contactId: 'C-20261201-0042',
+						attachments: [
+							{
+								name: 'packing-slip.pdf',
+								downloadUrl: 'https://cu-attachments.s3.amazonaws.com/slip.pdf',
+							},
+							{ name: 'tent-damage.jpg', downloadUrl: link },
+						],
+					},
+				],
+			},
+			{ [link]: ['image/jpeg', new Uint8Array([0xff, 0xd8, 0xff, 0xe0])] },
+		);
+		const result = await call('support.downloadAttachment', {
+			caseId: '17594736221',
+			attachmentName: 'tent-damage.jpg',
+		});
+		expect(result).toEqual({
+			fileName: 'tent-damage.jpg',
+			contentType: 'image/jpeg',
+			size: 4,
+			contentBase64: '/9j/4A==',
+		});
+		// One page of 50 contacts, the selector never sent; the file without Amazon's token.
+		expect(sent.map((s) => s.url)).toEqual([
+			`${NA}/support/2025-02-01/cases/17594736221/contacts?maxResults=50`,
+			link,
+		]);
+		expect(sent[0]?.headers.get('x-amz-access-token')).toBe(KEY);
+		expect(sent[1]?.headers.get('x-amz-access-token')).toBeNull();
+		expect(JSON.stringify(result)).not.toContain('X-Amz');
+	});
+
+	it('names the next page when the attachment is not on this one, and refuses a file over 5 MB', async () => {
+		files(
+			{ contacts: [{ contactId: 'C-1', attachments: [] }], nextToken: 'p2' },
+			{},
+		);
+		await expect(
+			call('support.downloadAttachment', {
+				caseId: '17594736221',
+				attachmentName: 'tent-damage.jpg',
+			}),
+		).rejects.toThrow(
+			'Amazon SP-API support.downloadAttachment: no attachment with that name on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
+		);
+		const link =
+			'https://cu-attachments.s3.amazonaws.com/big.mov?X-Amz-Signature=1';
+		sent = [];
+		files(
+			{ contacts: [{ attachments: [{ name: 'big.mov', downloadUrl: link }] }] },
+			{ [link]: ['video/quicktime', new Uint8Array(5 * 1024 * 1024 + 1)] },
+		);
+		const error = await call('support.downloadAttachment', {
+			caseId: '17594736221',
+			attachmentName: 'big.mov',
+		}).catch((caught: unknown) => caught);
+		expect(String(error)).toContain(
+			'the file is over 5 MB; open it in Seller Central',
+		);
+		expect(String(error)).not.toContain('X-Amz');
+	});
+
+	it("leaves an MCF package's one-hour delivery image link out and downloads the image instead (Y20, Y54)", async () => {
+		const link =
+			'https://mcf-delivery.s3.amazonaws.com/pkg-2.jpg?X-Amz-Expires=3600&X-Amz-Signature=9e1f';
+		const order = mcfOrder([
+			{ packageNumber: 1, carrierCode: 'UPS' },
+			{
+				packageNumber: 2,
+				carrierCode: 'UPS',
+				deliveryInformation: {
+					deliveryDocumentList: [{ documentType: 'DELIVERY_IMAGE', url: link }],
+				},
+			},
+		]);
+		respond([200, order]);
+		const read = await call('fulfillmentOutbound.getFulfillmentOrder', {
+			sellerFulfillmentOrderId: 'NW-MCF-20261208-001',
+		});
+		expect(JSON.stringify(read)).toContain('DELIVERY_IMAGE');
+		expect(JSON.stringify(read)).not.toContain('mcf-delivery');
+
+		jest.restoreAllMocks();
+		sent = [];
+		files(order, { [link]: ['image/jpeg', new Uint8Array([1, 2, 3])] });
+		const image = await call('fulfillmentOutbound.downloadDeliveryImage', {
+			sellerFulfillmentOrderId: 'NW-MCF-20261208-001',
+			packageNumber: 2,
+		});
+		expect(image).toEqual({
+			contentType: 'image/jpeg',
+			size: 3,
+			contentBase64: 'AQID',
+		});
+		expect(sent.map((s) => s.url)).toEqual([
+			`${NA}/fba/outbound/2020-07-01/fulfillmentOrders/NW-MCF-20261208-001`,
+			link,
+		]);
+		await expect(
+			call('fulfillmentOutbound.downloadDeliveryImage', {
+				sellerFulfillmentOrderId: 'NW-MCF-20261208-001',
+				packageNumber: 1,
+			}),
+		).rejects.toThrow('no delivery image for that package');
+	});
+
+	it('strips signing parameters from links in reads, and keeps them where the link is what an approved call is for (Y50)', async () => {
+		respond([
+			200,
+			{
+				payload: {
+					packageNumber: 1,
+					trackingNumber: '1Z999AA10123456784',
+					customerTrackingLink:
+						'https://www.swiship.com/track?id=TBA123&X-Amz-Signature=abc&token=t0k',
+				},
+			},
+		]);
+		const tracking = await call(
+			'fulfillmentOutbound.getPackageTrackingDetails',
+			{
+				packageNumber: 1,
+			},
+		);
+		expect(JSON.stringify(tracking)).toContain(
+			'"customerTrackingLink":"https://www.swiship.com/track?id=TBA123"',
+		);
+		jest.restoreAllMocks();
+		const signed =
+			'https://tortuga-prod-na.s3.amazonaws.com/Report_47700.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=77aa';
+		respond([200, { reportDocumentId: 'amzn1.spdoc.1.4', url: signed }]);
+		const document = await call('reports.getReportDocument', {
+			reportDocumentId: 'amzn1.spdoc.1.4',
+		});
+		expect(document).toEqual({
+			reportDocumentId: 'amzn1.spdoc.1.4',
+			url: signed,
+		});
+	});
+
 	it("waits each route's documented rate before retrying a 429, and fails at once past a minute (Y14)", async () => {
 		// The default backoff, then the least wait a slow route's usage plan allows.
 		expect(amazonSellingPartnerRetryWaitMs(quota(), 1)).toBe(1000);
@@ -381,6 +645,8 @@ describe('Amazon SP-API calls', () => {
 			'merchantFulfillment.getShipment',
 			'productPricing.getPricing',
 			'support.listContacts',
+			'support.downloadAttachment',
+			'fulfillmentOutbound.downloadDeliveryImage',
 			'notifications.getDestinations',
 		]) {
 			expect([id, levelOf(id)]).toEqual([id, 'read']);

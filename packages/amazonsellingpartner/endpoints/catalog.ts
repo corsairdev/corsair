@@ -274,6 +274,7 @@ export const amazonsellingpartnerEndpointsNested = {
 		createFulfillmentReturn: op('fulfillmentOutbound.createFulfillmentReturn'),
 		createOrder: op('fulfillmentOutbound.createOrder'),
 		deliveryOffers: op('fulfillmentOutbound.deliveryOffers'),
+		downloadDeliveryImage: op('fulfillmentOutbound.downloadDeliveryImage'),
 		getFeatureInventory: op('fulfillmentOutbound.getFeatureInventory'),
 		getFeatureSKU: op('fulfillmentOutbound.getFeatureSKU'),
 		getFeatures: op('fulfillmentOutbound.getFeatures'),
@@ -508,6 +509,7 @@ export const amazonsellingpartnerEndpointsNested = {
 		updateSupplySourceStatus: op('supplySources.updateSupplySourceStatus'),
 	},
 	support: {
+		downloadAttachment: op('support.downloadAttachment'),
 		getCase: op('support.getCase'),
 		listCases: op('support.listCases'),
 		listContacts: op('support.listContacts'),
@@ -1066,6 +1068,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 	'fulfillmentOutbound.deliveryOffers': amazonsellingpartnerSchemaEntry(
 		'fulfillmentOutbound.deliveryOffers',
 	),
+	'fulfillmentOutbound.downloadDeliveryImage': amazonsellingpartnerSchemaEntry(
+		'fulfillmentOutbound.downloadDeliveryImage',
+	),
 	'fulfillmentOutbound.getFeatureInventory': amazonsellingpartnerSchemaEntry(
 		'fulfillmentOutbound.getFeatureInventory',
 	),
@@ -1531,6 +1536,9 @@ export const amazonsellingpartnerEndpointSchemas = {
 	),
 	'supplySources.updateSupplySourceStatus': amazonsellingpartnerSchemaEntry(
 		'supplySources.updateSupplySourceStatus',
+	),
+	'support.downloadAttachment': amazonsellingpartnerSchemaEntry(
+		'support.downloadAttachment',
 	),
 	'support.getCase': amazonsellingpartnerSchemaEntry('support.getCase'),
 	'support.listCases': amazonsellingpartnerSchemaEntry('support.listCases'),
@@ -2432,6 +2440,11 @@ export const amazonsellingpartnerEndpointMeta = {
 		description:
 			'Returns delivery options that include an estimated delivery date and offer expiration, based on criteria that you specify. Body: product (required), terms (required). Amazon allows deliveryOffers 5 calls a second (burst 30).',
 	},
+	'fulfillmentOutbound.downloadDeliveryImage': {
+		riskLevel: 'read',
+		description:
+			"Downloads the delivery image (the carrier's photo at drop-off) of one package of a Multi-Channel Fulfillment order and returns its bytes, base64-encoded, with its media type. Amazon has it only after delivery, for some carriers and marketplaces. Files over 5 MB are refused. Query: packageNumber (required). Amazon allows downloadDeliveryImage 2 calls a second (burst 30).",
+	},
 	'fulfillmentOutbound.getFeatureInventory': {
 		riskLevel: 'read',
 		description:
@@ -3222,6 +3235,11 @@ export const amazonsellingpartnerEndpointMeta = {
 	'supplySources.updateSupplySourceStatus': {
 		riskLevel: 'write',
 		description: 'Update the status of a supply source. Body: status.',
+	},
+	'support.downloadAttachment': {
+		riskLevel: 'read',
+		description:
+			"Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. Files over 5 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required). Amazon allows downloadAttachment 6 calls a minute (burst 10).",
 	},
 	'support.getCase': {
 		riskLevel: 'read',

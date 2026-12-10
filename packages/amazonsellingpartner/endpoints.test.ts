@@ -121,120 +121,114 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(amazonsellingpartnerOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
-		async (id, operation) => {
-			const output = resolveSchema(operation.output);
-			if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
-			const args = docs.apiExamples[id]?.args ?? {};
-			const routeKey = `${operation.method} ${operation.path}`;
-			const sandbox = AMAZON_SP_SANDBOX_ROUTES.has(routeKey);
-			const restricted = AMAZON_SP_RESTRICTED_ROUTES.has(routeKey);
-			const host = amazonSellingPartnerHost(
-				'na',
-				sandbox ? 'sandbox' : 'production',
+	// Download operations make a second call for the file; vendor.test.ts covers them.
+	it.each(
+		amazonsellingpartnerOperations
+			.filter((o) => !o.path.includes('#'))
+			.map((o) => [o.id, o] as const),
+	)('%s sends its documented method, route and auth', async (id, operation) => {
+		const output = resolveSchema(operation.output);
+		if (operation.response === 'empty') {
+			reply(204, undefined);
+		} else {
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
 			);
-			const result = await endpointFor(id)(
-				ctx(sandbox ? { region: 'na', environment: 'sandbox' } : undefined),
-				args,
+		}
+		const args = docs.apiExamples[id]?.args ?? {};
+		const routeKey = `${operation.method} ${operation.path}`;
+		const sandbox = AMAZON_SP_SANDBOX_ROUTES.has(routeKey);
+		const restricted = AMAZON_SP_RESTRICTED_ROUTES.has(routeKey);
+		const host = amazonSellingPartnerHost(
+			'na',
+			sandbox ? 'sandbox' : 'production',
+		);
+		const result = await endpointFor(id)(
+			ctx(sandbox ? { region: 'na', environment: 'sandbox' } : undefined),
+			args,
+		);
+		if (restricted) {
+			// The RDT request names this call's method and path.
+			const minted = calls.shift();
+			expect(minted?.url).toBe(`${host}/tokens/2021-03-01/restrictedDataToken`);
+			expect(minted?.headers['x-amz-access-token']).toBe(KEY);
+			const resource = JSON.parse(String(minted?.body)).restrictedResources[0];
+			expect(resource.method).toBe(operation.method);
+			expect(`${host}${resource.path}`).toBe(
+				String(calls[0]?.url).split('?')[0],
 			);
-			if (restricted) {
-				// The RDT request names this call's method and path.
-				const minted = calls.shift();
-				expect(minted?.url).toBe(
-					`${host}/tokens/2021-03-01/restrictedDataToken`,
-				);
-				expect(minted?.headers['x-amz-access-token']).toBe(KEY);
-				const resource = JSON.parse(String(minted?.body))
-					.restrictedResources[0];
-				expect(resource.method).toBe(operation.method);
-				expect(`${host}${resource.path}`).toBe(
-					String(calls[0]?.url).split('?')[0],
-				);
-			}
-			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
-			const url = new URL(String(calls[0]?.url));
-			const base = new URL(host);
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
-			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
-			);
-			expect(url.host).toBe(base.host);
-			expect(decodeURIComponent(url.pathname)).toBe(
-				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
-			);
-			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['x-amz-access-token']).toBe(
-				restricted ? RDT : KEY,
-			);
-			if (operation.request === 'json' && !operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
-			// Every query field of the example reaches the URL.
+		}
+		expect(calls).toHaveLength(1);
+		if (operation.response === 'empty') {
+			expect(result).toEqual({ success: true });
+		}
+		const url = new URL(String(calls[0]?.url));
+		const base = new URL(host);
+		const properties = (operation.input.properties ?? {}) as Record<
+			string,
+			// `unknown` because property schemas are raw JSON Schema documents.
+			Record<string, unknown>
+		>;
+		const byWire = new Map(
+			Object.entries(properties).map(([name, schema]) => [
+				(schema['x-corsair-name'] as string | undefined) ?? name,
+				name,
+			]),
+		);
+		const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+		);
+		expect(url.host).toBe(base.host);
+		expect(decodeURIComponent(url.pathname)).toBe(
+			decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+		);
+		expect(calls[0]?.method).toBe(operation.method);
+		expect(calls[0]?.headers['x-amz-access-token']).toBe(
+			restricted ? RDT : KEY,
+		);
+		if (operation.request === 'json' && !operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
+				const where = properties[name]?.['x-corsair-in'] ?? 'body';
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
-				expect([wire, url.searchParams.getAll(wire)]).toEqual([
-					wire,
-					(Array.isArray(sent) ? sent : [sent]).map(String),
-				]);
+				if (where === 'body') {
+					// Every body field of the example goes out as sent.
+					expect([wire, body[wire]]).toEqual([wire, value]);
+				} else {
+					expect(body).not.toHaveProperty(name);
+				}
 			}
-		},
-	);
+		}
+		if (operation.request === 'json' && operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+			expect(body).toEqual(args[operation.bodyField]);
+		}
+		// Every query field of the example reaches the URL.
+		for (const [name, value] of Object.entries(args)) {
+			if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+			// Maps go out as name[key]=value; vendor tests check those.
+			if (typeof value === 'object' && value !== null && !Array.isArray(value))
+				continue;
+			const wire =
+				(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+			const join = properties[name]?.['x-corsair-join'] as string | undefined;
+			const sent = queryValue(value, join);
+			expect([wire, url.searchParams.getAll(wire)]).toEqual([
+				wire,
+				(Array.isArray(sent) ? sent : [sent]).map(String),
+			]);
+		}
+	});
 });
 
 describe('requests', () => {

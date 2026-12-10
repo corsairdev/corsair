@@ -146,6 +146,7 @@ export const AMAZON_SP_SECONDS_PER_CALL: Readonly<Record<string, number>> = {
 	'GET /sellers/v1/marketplaceParticipations': 62.5,
 	'GET /support/2025-02-01/cases/{caseId}': 10,
 	'GET /support/2025-02-01/cases/{caseId}/contacts': 10,
+	'GET /support/2025-02-01/cases/{caseId}/contacts#attachment': 10,
 	'PATCH /orders/v0/orders/{orderId}/regulatedInfo': 2,
 	'POST /batches/products/pricing/2022-05-01/items/competitiveSummary': 30.3,
 	'POST /batches/products/pricing/2022-05-01/offer/featuredOfferExpectedPrice': 30.3,
@@ -500,8 +501,8 @@ export async function makeAmazonSellingPartnerRequest(
 				requestOptions,
 				{ rateLimitConfig: AMAZONSELLINGPARTNER_RATE_LIMIT_CONFIG },
 			);
-			const dropped = AMAZON_SP_DROPPED_FIELDS[route];
-			return dropped ? withoutFields(answer, dropped) : answer;
+			// operations.ts cleans the decoded answer (withoutLinkSecrets).
+			return answer;
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
@@ -528,8 +529,253 @@ export async function makeAmazonSellingPartnerRequest(
  * `downloadUrl` works for anyone holding it for 15 minutes.
  */
 const AMAZON_SP_DROPPED_FIELDS: Readonly<Record<string, readonly string[]>> = {
+	'GET /fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}': [
+		'url',
+	],
 	'GET /support/2025-02-01/cases/{caseId}/contacts': ['downloadUrl'],
 };
+
+/**
+ * Routes of operations that need approval and answer a link (report, feed and
+ * Data Kiosk documents, labels, invoices, upload destinations): the link is
+ * what the call is for, so it stays signed (Y32).
+ */
+export const AMAZON_SP_LINK_ROUTES: ReadonlySet<string> = new Set([
+	'GET /awd/2024-05-09/inboundShipments/{shipmentId}/labels',
+	'GET /dataKiosk/2023-11-15/documents/{documentId}',
+	'GET /fba/inbound/v0/shipments/{shipmentId}/billOfLading',
+	'GET /fba/inbound/v0/shipments/{shipmentId}/labels',
+	'GET /feeds/2021-06-30/documents/{feedDocumentId}',
+	'GET /inbound/fba/2024-03-20/inboundPlans/{inboundPlanId}/shipments/{shipmentId}/deliveryChallanDocument',
+	'GET /reports/2021-06-30/documents/{reportDocumentId}',
+	'GET /tax/invoices/2024-06-19/documents/{invoicesDocumentId}',
+	'GET /tax/invoices/2024-06-19/governmentInvoiceRequests/{shipmentId}',
+	'POST /aplus/2020-11-01/media',
+	'POST /feeds/2021-06-30/documents',
+	'POST /fulfillment/outbound/2026-07-04/orders',
+	'POST /inbound/fba/2024-03-20/items/labels',
+	'POST /messaging/2026-04-20/automationConfigurations',
+	'POST /service/v1/documents',
+	'POST /uploads/2020-11-01/uploadDestinations/{resource}',
+	'PUT /externalFulfillment/2024-09-11/shipments/{shipmentId}/shipLabels',
+	'PUT /fba/outbound/2020-07-01/fulfillmentOrders/{sellerFulfillmentOrderId}/return',
+	'PUT /messaging/2026-04-20/automationConfigurations/{automationId}',
+	'PUT /shipping/v2/carrierAccounts/{carrierId}/unlink',
+]);
+
+/**
+ * An answer as the caller gets it: the dropped link fields out (Y20) and,
+ * outside the approval operations that answer a link (Y32), every link's
+ * signing parameters removed (Y50). `route` is the method and route template.
+ */
+// `unknown` because the answer is untrusted provider JSON walked as it is.
+export function withoutLinkSecrets(route: string, answer: unknown): unknown {
+	const dropped = AMAZON_SP_DROPPED_FIELDS[route];
+	const kept = dropped ? withoutFields(answer, dropped) : answer;
+	return AMAZON_SP_LINK_ROUTES.has(route) ? kept : withoutSignedLinks(kept);
+}
+
+/** Query parameters that sign or key a link: S3 and CloudFront signatures, access keys and tokens. */
+const SIGNING_PARAMETER =
+	/^(x-amz-.+|signature|awsaccesskeyid|expires|key-pair-id|policy|access_?key|access_token|token|sig)$/i;
+
+/**
+ * The answer with every link's signing parameters and user info removed
+ * (Y50): a presigned or keyed link works for whoever holds it. The rest of
+ * the link stays, so it still names the file.
+ */
+// `unknown` because the answer is untrusted provider JSON walked as it is.
+function withoutSignedLinks(value: unknown, depth = 0): unknown {
+	if (depth > 64) return value;
+	if (typeof value === 'string') return unsignedLink(value);
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutSignedLinks(item, depth + 1));
+	}
+	// Plain JSON objects only (from any realm): bytes and class instances stay as they are.
+	if (
+		typeof value !== 'object' ||
+		value === null ||
+		ArrayBuffer.isView(value) ||
+		Object.prototype.toString.call(value) !== '[object Object]'
+	) {
+		return value;
+	}
+	return Object.fromEntries(
+		Object.entries(value).map(([key, inner]) => [
+			key,
+			withoutSignedLinks(inner, depth + 1),
+		]),
+	);
+}
+
+/** A link without its signing parameters and user info; any other text as it is. */
+function unsignedLink(text: string): string {
+	if (!/^https?:\/\//i.test(text)) return text;
+	let url: URL;
+	try {
+		url = new URL(text);
+	} catch {
+		return text;
+	}
+	const signing = [...url.searchParams.keys()].filter((name) =>
+		SIGNING_PARAMETER.test(name),
+	);
+	if (signing.length === 0 && !url.username && !url.password) return text;
+	for (const name of new Set(signing)) url.searchParams.delete(name);
+	url.username = '';
+	url.password = '';
+	return url.toString();
+}
+
+/** The largest file a download operation returns (base64 adds a third). */
+export const AMAZON_SP_DOWNLOAD_LIMIT_BYTES = 5 * 1024 * 1024;
+
+type AmazonSellingPartnerDownload = {
+	/** Query values the source route always gets. */
+	query?: Record<string, number>;
+	/** The link (and file name) the selector names in the source answer. */
+	find: (
+		// `unknown` because the source answer is provider JSON walked as it is.
+		answer: unknown,
+		// `unknown` because each selector keeps its validated type.
+		select: Record<string, unknown>,
+	) => { url: string; fileName?: string } | undefined;
+	/** Why nothing matched. */
+	missing: string;
+};
+
+/**
+ * Server-side downloads for the links left out of reads (Y54): each reads its
+ * source route with the link kept, fetches the file the selector names and
+ * returns its bytes; the link itself is never returned.
+ */
+export const AMAZON_SP_DOWNLOADS: Readonly<
+	Record<string, AmazonSellingPartnerDownload>
+> = {
+	'fulfillmentOutbound.downloadDeliveryImage': {
+		find: (answer, select) => {
+			for (const item of objectsIn(answer)) {
+				if (item.packageNumber !== select.packageNumber) continue;
+				for (const document of objectsIn(item)) {
+					if (
+						document.documentType === 'DELIVERY_IMAGE' &&
+						typeof document.url === 'string'
+					) {
+						return { url: document.url };
+					}
+				}
+			}
+			return undefined;
+		},
+		missing:
+			'no delivery image for that package: Amazon has one only after delivery, and only for some carriers and marketplaces',
+	},
+	'support.downloadAttachment': {
+		query: { maxResults: 50 },
+		find: (answer, select) => {
+			for (const item of objectsIn(answer)) {
+				if (
+					item.name === select.attachmentName &&
+					typeof item.downloadUrl === 'string'
+				) {
+					return { url: item.downloadUrl, fileName: String(item.name) };
+				}
+			}
+			return undefined;
+		},
+		missing:
+			'no attachment with that name on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
+	},
+};
+
+/** Every object inside a JSON value, the value itself first. */
+// `unknown` because the walk covers provider JSON of any shape.
+function* objectsIn(
+	value: unknown,
+	depth = 0,
+): Generator<Record<string, unknown>> {
+	if (depth > 64 || typeof value !== 'object' || value === null) return;
+	if (Array.isArray(value)) {
+		for (const item of value) yield* objectsIn(item, depth + 1);
+		return;
+	}
+	const record = value as Record<string, unknown>;
+	yield record;
+	for (const inner of Object.values(record)) yield* objectsIn(inner, depth + 1);
+}
+
+/**
+ * Fetches the file a download operation found through its presigned link: no
+ * Amazon token goes with it, one attempt, at most
+ * AMAZON_SP_DOWNLOAD_LIMIT_BYTES, and the link is never part of the answer
+ * or an error.
+ */
+export async function amazonSellingPartnerDownload(
+	id: string,
+	// `unknown` because the source answer is provider JSON walked as it is.
+	answer: unknown,
+	// `unknown` because each selector keeps its validated type.
+	select: Record<string, unknown>,
+): Promise<{
+	fileName?: string;
+	contentType: string;
+	size: number;
+	contentBase64: string;
+}> {
+	const download = AMAZON_SP_DOWNLOADS[id];
+	if (!download) throw new Error(`Amazon SP-API ${id} is not a download`);
+	const found = download.find(answer, select);
+	if (!found) throw new Error(`Amazon SP-API ${id}: ${download.missing}`);
+	if (!/^https:\/\//i.test(found.url)) {
+		throw new Error(`Amazon SP-API ${id}: the file link is not https`);
+	}
+	const tooLarge = () =>
+		new Error(
+			`Amazon SP-API ${id}: the file is over ${AMAZON_SP_DOWNLOAD_LIMIT_BYTES / 1024 / 1024} MB; open it in Seller Central`,
+		);
+	let response: Response;
+	try {
+		response = await fetch(found.url, { signal: AbortSignal.timeout(60_000) });
+	} catch (error) {
+		throw new Error(
+			`Amazon SP-API ${id}: the file download failed (${error instanceof Error ? error.name : 'network error'})`,
+		);
+	}
+	if (!response.ok) {
+		throw new Error(
+			`Amazon SP-API ${id}: the file download answered ${response.status}`,
+		);
+	}
+	if (
+		Number(response.headers.get('content-length') ?? 0) >
+		AMAZON_SP_DOWNLOAD_LIMIT_BYTES
+	) {
+		throw tooLarge();
+	}
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	if (response.body) {
+		const reader = response.body.getReader();
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			size += value.byteLength;
+			if (size > AMAZON_SP_DOWNLOAD_LIMIT_BYTES) {
+				await reader.cancel();
+				throw tooLarge();
+			}
+			chunks.push(value);
+		}
+	}
+	return {
+		...(found.fileName ? { fileName: found.fileName } : {}),
+		contentType:
+			response.headers.get('content-type')?.split(';')[0]?.trim() ||
+			'application/octet-stream',
+		size,
+		contentBase64: Buffer.concat(chunks).toString('base64'),
+	};
+}
 
 /** The answer without the named fields, at any depth. */
 // `unknown` because the answer is untrusted provider JSON walked as it is.

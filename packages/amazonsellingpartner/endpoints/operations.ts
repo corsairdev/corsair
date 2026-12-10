@@ -2,9 +2,15 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import type { AmazonSellingPartnerRequest } from '../client';
-import { makeAmazonSellingPartnerRequest } from '../client';
+import {
+	AMAZON_SP_DOWNLOADS,
+	amazonSellingPartnerDownload,
+	makeAmazonSellingPartnerRequest,
+	withoutLinkSecrets,
+} from '../client';
 import type { AmazonSellingPartnerContext } from '../index';
 import {
+	amazonsellingpartnerFieldsAt,
 	amazonsellingpartnerInputFields,
 	amazonsellingpartnerOperationFor,
 	getAmazonSellingPartnerInputSchema,
@@ -35,8 +41,9 @@ type Issue = {
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
- * value sent. Map keys (metadata keys) are masked, and so is every unknown key
- * the caller sent; the message lists the fields the operation takes instead.
+ * value sent ("Invalid input: expected string, received number"). Map keys
+ * (metadata keys) are masked, and so is every unknown key the caller sent; the
+ * message lists the fields that object takes instead (Y47).
  */
 export function describeIssues(
 	id: string,
@@ -51,18 +58,19 @@ export function describeIssues(
 				maskedIssuePath(id, issue.path, mode) ||
 				(mode === 'input' ? 'input' : 'response');
 			const unknown = issue.keys?.length ?? 0;
+			const fields = (names: readonly string[]) =>
+				names.length > 40
+					? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more`
+					: names.join(', ') || 'no fields';
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}; ${
 							issue.path.length === 0 && mode === 'input'
-								? `; this operation takes ${
-										amazonsellingpartnerInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
+								? `this operation takes ${fields(amazonsellingpartnerInputFields(id).map((field) => field.name))}`
+								: `this object takes ${fields(amazonsellingpartnerFieldsAt(id, issue.path, mode))}`
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message ||
+						(issue.code ?? 'invalid value').replaceAll('_', ' ');
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -149,6 +157,9 @@ export function createAmazonSellingPartnerOperation<
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
 		const headers: Record<string, string> = {};
+		// What a download operation looks for in its source answer; never sent.
+		// `unknown` because each selector keeps its validated type.
+		const select: Record<string, unknown> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
 		for (const field of fields) {
@@ -171,12 +182,16 @@ export function createAmazonSellingPartnerOperation<
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
 					break;
+				case 'select':
+					select[field.name] = value;
+					break;
 			}
 		}
 
 		const request: AmazonSellingPartnerRequest = {
 			method: operation.method,
-			path: operation.path,
+			// A download operation's route is its source route plus `#<file>`.
+			path: operation.path.replace(/#.*$/, ''),
 			pathParameters,
 			query,
 			headers,
@@ -187,6 +202,8 @@ export function createAmazonSellingPartnerOperation<
 				? { responseType: 'binary' as const }
 				: {}),
 		};
+		const download = AMAZON_SP_DOWNLOADS[id];
+		if (download) Object.assign(query, download.query);
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
@@ -234,6 +251,10 @@ export function createAmazonSellingPartnerOperation<
 			}
 			bodyOnly = operation.emptyOk === true && result !== EMPTY;
 			response = result === EMPTY ? { success: true } : result;
+			// A download fetches the file its link names; any other answer loses its link secrets.
+			response = download
+				? await amazonSellingPartnerDownload(id, response, select)
+				: withoutLinkSecrets(`${request.method} ${request.path}`, response);
 		}
 
 		// The output schema is built from the documented response; a body that

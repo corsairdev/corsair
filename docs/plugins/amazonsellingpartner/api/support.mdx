@@ -1,12 +1,47 @@
 ---
 title: "Amazon Selling Partner API: Support"
 sidebarTitle: "Support"
-description: "Amazon Selling Partner API reference for Support: 3 `amazonsellingpartner.api.*` operations with input and output types."
+description: "Amazon Selling Partner API reference for Support: 4 `amazonsellingpartner.api.*` operations with input and output types."
 ---
 
 <Info>
 Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## downloadAttachment
+
+`support.downloadAttachment`
+
+Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. Files over 5 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required). Amazon allows downloadAttachment 6 calls a minute (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.support.downloadAttachment({ caseId: '1234567890', attachmentName: 'carton-damage.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `caseId` | `string` | Yes | The case identifier. |
+| `nextToken` | `string` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
+| `attachmentName` | `string` | Yes | The attachment name, as support.listContacts lists it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileName` | `string \| null` | No | The file name Amazon gives the file, when it gives one. |
+| `contentType` | `string \| null` | No | The file's media type, from the download's Content-Type. |
+| `size` | `number \| null` | No | The file size in bytes. |
+| `contentBase64` | `string \| null` | No | The file's bytes, base64-encoded. |
+
+
+
+---
 
 ## getCase
 

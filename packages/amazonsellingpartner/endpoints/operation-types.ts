@@ -171,6 +171,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'fulfillmentOutbound.createFulfillmentReturn',
 	'fulfillmentOutbound.createOrder',
 	'fulfillmentOutbound.deliveryOffers',
+	'fulfillmentOutbound.downloadDeliveryImage',
 	'fulfillmentOutbound.getFeatureInventory',
 	'fulfillmentOutbound.getFeatureSKU',
 	'fulfillmentOutbound.getFeatures',
@@ -327,6 +328,7 @@ export const AMAZONSELLINGPARTNER_OPERATION_IDS = [
 	'supplySources.getSupplySources',
 	'supplySources.updateSupplySource',
 	'supplySources.updateSupplySourceStatus',
+	'support.downloadAttachment',
 	'support.getCase',
 	'support.listCases',
 	'support.listContacts',
@@ -8496,12 +8498,10 @@ export type AmazonSellingPartnerDeliveryChannel = {
 	operationalConfiguration?: AmazonSellingPartnerOperationalConfiguration | null;
 };
 
-/** A delivery document for a package. */
+/** A delivery document for a package. Its download link is left out: it works for anyone holding it for an hour. fulfillmentOutbound.downloadDeliveryImage returns the image. */
 export type AmazonSellingPartnerDeliveryDocument = {
 	/** The delivery document type. The only possible value is `DELIVERY_IMAGE`. */
 	documentType?: string | null;
-	/** A URL that is valid for one hour to download the document. In case of URL expiry, call the API again to get a new url. The URL will have a Content-Type header. */
-	url?: string | null;
 };
 
 /** A list of delivery documents for a package. */
@@ -8809,6 +8809,18 @@ export type AmazonSellingPartnerDocumentType = string;
 export type AmazonSellingPartnerDocumentV2 = {
 	/** A presigned URL to fetch the ship label file using an HTTP GET request. To determine file type, use the `contentType` header of the file response. The file retrieved will be in one of the following supported formats: - ZPL: `x.application/zpl` - PDF: `application/pdf` - PNG: `image/png` - Plain… */
 	url?: string | null;
+};
+
+/** A file downloaded through its presigned link, which is not returned. */
+export type AmazonSellingPartnerDownloadedFile = {
+	/** The file name Amazon gives the file, when it gives one. */
+	fileName?: string | null;
+	/** The file's media type, from the download's Content-Type. */
+	contentType?: string | null;
+	/** The file size in bytes. */
+	size?: number | null;
+	/** The file's bytes, base64-encoded. */
+	contentBase64?: string | null;
 };
 
 /** The dots per inch (DPI) value used in printing. This value represents a measure of the resolution of the document. */
@@ -19264,7 +19276,7 @@ export type AmazonSellingPartnerSupport20250201Appointment = {
 	status?: string | null;
 };
 
-/** A file attachment. Its download link is left out: it works for anyone holding it for 15 minutes. */
+/** A file attachment. Its download link is left out: it works for anyone holding it for 15 minutes. support.downloadAttachment returns the file. */
 export type AmazonSellingPartnerSupport20250201Attachment = {
 	/** The name of the attachment. */
 	name?: string | null;
@@ -22398,6 +22410,12 @@ export type AmazonSellingPartnerOperationInputs = {
 		/** The terms for the delivery offer. */
 		terms: AmazonSellingPartnerGetDeliveryOffersTermsInput;
 	};
+	'fulfillmentOutbound.downloadDeliveryImage': {
+		/** The identifier assigned to the item by the seller when the fulfillment order was created. */
+		sellerFulfillmentOrderId: string;
+		/** The package's packageNumber, as fulfillmentOutbound.getFulfillmentOrder lists it. */
+		packageNumber: number;
+	};
 	'fulfillmentOutbound.getFeatureInventory': {
 		/** The marketplace for which to return a list of the inventory that is eligible for the specified feature. */
 		marketplaceId: string;
@@ -23860,6 +23878,14 @@ export type AmazonSellingPartnerOperationInputs = {
 		supplySourceId: string;
 		status?: AmazonSellingPartnerSupplySourceStatusInput;
 	};
+	'support.downloadAttachment': {
+		/** The case identifier. */
+		caseId: string;
+		/** A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a… */
+		nextToken?: string;
+		/** The attachment name, as support.listContacts lists it. */
+		attachmentName: string;
+	};
 	'support.getCase': {
 		/** The case identifier. */
 		caseId: string;
@@ -24448,6 +24474,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	'fulfillmentOutbound.createFulfillmentReturn': AmazonSellingPartnerCreateFulfillmentReturnResponse;
 	'fulfillmentOutbound.createOrder': (AmazonSellingPartnerCreateOrderResponse | AmazonSellingPartnerCreateOrderAcceptedResponse);
 	'fulfillmentOutbound.deliveryOffers': AmazonSellingPartnerGetDeliveryOffersResponse;
+	'fulfillmentOutbound.downloadDeliveryImage': AmazonSellingPartnerDownloadedFile;
 	'fulfillmentOutbound.getFeatureInventory': AmazonSellingPartnerGetFeatureInventoryResponse;
 	'fulfillmentOutbound.getFeatureSKU': AmazonSellingPartnerGetFeatureSkuResponse;
 	'fulfillmentOutbound.getFeatures': AmazonSellingPartnerGetFeaturesResponse;
@@ -24631,6 +24658,7 @@ export type AmazonSellingPartnerOperationOutputs = {
 	'supplySources.getSupplySources': AmazonSellingPartnerGetSupplySourcesResponse;
 	'supplySources.updateSupplySource': (AmazonSellingPartnerSupplySources20200701ErrorList) | { /** Amazon SP-API accepted the call; it answered with no body. */ success: true; };
 	'supplySources.updateSupplySourceStatus': (AmazonSellingPartnerSupplySources20200701ErrorList) | { /** Amazon SP-API accepted the call; it answered with no body. */ success: true; };
+	'support.downloadAttachment': AmazonSellingPartnerDownloadedFile;
 	'support.getCase': AmazonSellingPartnerCase;
 	'support.listCases': AmazonSellingPartnerListCasesResult;
 	'support.listContacts': AmazonSellingPartnerListContactsResult;

@@ -650,13 +650,15 @@ export const amazonsellingpartnerOutputSchemas = lazyRecord(
  * - `path`, `query`, `header`: the named parameter.
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
+ * - `select`: what a download operation picks from its source answer; never sent.
  */
 export type AmazonSellingPartnerFieldLocation =
 	| 'path'
 	| 'query'
 	| 'header'
 	| 'body'
-	| 'rawBody';
+	| 'rawBody'
+	| 'select';
 
 const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
 	'path',
@@ -664,6 +666,7 @@ const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
 	'header',
 	'body',
 	'rawBody',
+	'select',
 ]);
 
 export type AmazonSellingPartnerInputField = {
@@ -716,6 +719,42 @@ export function amazonsellingpartnerInputFields(
 	});
 	fieldCache.set(id, fields);
 	return fields;
+}
+
+/**
+ * The fields the object at `path` declares (every union member's), for an
+ * unknown-key error: names from the spec, never the keys the caller sent.
+ */
+export function amazonsellingpartnerFieldsAt(
+	id: string,
+	path: readonly PropertyKey[],
+	mode: 'input' | 'output',
+): string[] {
+	const operation = amazonsellingpartnerOperationFor(id);
+	// `unknown` is necessary because the walk covers raw JSON Schema documents.
+	let current: unknown = mode === 'input' ? operation.input : operation.output;
+	for (const segment of path) {
+		const options = alternatives(current);
+		if (typeof segment === 'number') {
+			current = options.find((option) => option.items !== undefined)?.items;
+			continue;
+		}
+		const key = String(segment);
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		current =
+			declared && isRecord(declared.properties)
+				? declared.properties[key]
+				: options.find((option) => isRecord(option.additionalProperties))
+						?.additionalProperties;
+	}
+	const names = new Set<string>();
+	for (const option of alternatives(current)) {
+		if (!isRecord(option.properties)) continue;
+		for (const name of Object.keys(option.properties)) names.add(name);
+	}
+	return [...names];
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
