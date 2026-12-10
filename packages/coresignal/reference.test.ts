@@ -684,3 +684,37 @@ it('preserves country codes and common words in filter errors without exposing c
 		'Let us know if US is not in range for [REDACTED]. The filter expects an ISO2 code.',
 	);
 });
+
+it('keeps country and industry classifications while masking a title in a vendor error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message:
+					'location_country United States is unsupported for Sales titles. industry Software Development is invalid.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.employees.searchByFilters({
+			location_country: 'United States',
+			active_experience_title: 'Sales',
+			active_experience_company_industry: 'Software Development',
+		} as never),
+	).rejects.toMatchObject({
+		message:
+			'Coresignal HTTP 400: location_country United States is unsupported for [REDACTED] titles. industry Software Development is invalid.',
+	});
+});
+
+it('lists accepted fields for a nested bulk query typo', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.companies.startByQuery({
+			es_dsl_query: { query: { match_all: {} }, bogus: true },
+		} as never),
+	).rejects.toThrow(
+		'es_dsl_query: 1 unknown field; es_dsl_query takes query, sort',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});

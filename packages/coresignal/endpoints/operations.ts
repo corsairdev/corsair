@@ -34,16 +34,20 @@ function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
 	return issues.flatMap((issue) => {
 		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
 		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
-			const score = (branch: InputIssue[]) =>
-				branch.reduce(
-					(sum, child) =>
-						sum +
-						(child.message.includes('received undefined')
-							? -10
-							: child.path.length + 1),
-					0,
-				);
-			return score(b) - score(a);
+			const mismatches = (branch: readonly InputIssue[]) =>
+				branch.filter(
+					(child) =>
+						child.code === 'invalid_value' &&
+						child.path.length === 1 &&
+						['type', 'kind', 'mode', 'identifier', 'inputType'].includes(
+							String(child.path[0]),
+						),
+				).length;
+			const tagDifference = mismatches(a) - mismatches(b);
+			const missing = (branch: readonly InputIssue[]) =>
+				branch.filter((child) => child.message.includes('received undefined'))
+					.length;
+			return tagDifference || a.length - b.length || missing(a) - missing(b);
 		});
 		return (ranked[0] ?? [issue]).map((child) => ({
 			...child,
@@ -149,8 +153,8 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			path,
 			query,
 			body: operation.request === 'json' ? json : undefined,
-			sentValues: errorEchoInput(values, operation.input),
-			read: operation.retryOnServerError ?? false,
+			sentValues: errorEchoInput(input, operation.input),
+			retryOnServerError: operation.retryOnServerError ?? false,
 			singleAttempt: operation.singleAttempt,
 		});
 

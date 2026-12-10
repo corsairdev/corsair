@@ -23,7 +23,7 @@ type Request = {
 	query: URLSearchParams;
 	body: Record<string, unknown> | undefined;
 	sentValues: Record<string, unknown>;
-	read: boolean;
+	retryOnServerError: boolean;
 	singleAttempt?: boolean;
 };
 
@@ -125,7 +125,7 @@ export async function sendCoresignal(
 		const canRetry =
 			(response.status === 429 && attempt < 3 && !options.singleAttempt) ||
 			(response.status === 503 &&
-				options.read &&
+				options.retryOnServerError &&
 				retryAfter !== undefined &&
 				attempt === 0);
 		if (canRetry && wait <= retryWaitRemaining) {

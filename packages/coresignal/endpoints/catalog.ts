@@ -169,7 +169,7 @@ export const coresignalEndpointMeta = {
 			'Build an Elasticsearch query from a natural-language prompt. Creating a query costs 100 credits. Clarification turns are free. Generate a UUID v4 session_id for the first request and reuse it for any follow-up. Set return_data to return up to 20 matches. This endpoint allows 10 requests per hour.',
 	},
 	'bulkRequests.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Download a completed bulk export in JSON.gz format. Files are available for 30 days after job submission.',
 	},

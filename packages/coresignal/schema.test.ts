@@ -150,7 +150,7 @@ describe('risk levels (R8)', () => {
 
 	it('distinguishes export approval from metered searches', () => {
 		expect(coresignalEndpointMeta['bulkRequests.download'].riskLevel).toBe(
-			'destructive',
+			'read',
 		);
 		expect(coresignalEndpointMeta['companies.startByIds'].riskLevel).toBe(
 			'destructive',
@@ -194,4 +194,29 @@ it('accepts valid post publication dates and requires a reasoning session UUID',
 			session_id: '2bf83608-98f4-400b-8724-ec96c5b4141b',
 		}).success,
 	).toBe(true);
+});
+
+it('only retries safe admissions and all regular GETs', () => {
+	const operations = coresignalOperations;
+	expect(
+		operations
+			.filter(
+				(operation) =>
+					operation.retryOnServerError &&
+					(operation.id.includes('.start') ||
+						(operation.id.startsWith('subscriptions.') &&
+							operation.method !== 'GET')),
+			)
+			.map((operation) => operation.id),
+	).toEqual([]);
+	expect(
+		operations
+			.filter(
+				(operation) =>
+					operation.method === 'GET' &&
+					operation.id !== 'bulkRequests.download' &&
+					!operation.retryOnServerError,
+			)
+			.map((operation) => operation.id),
+	).toEqual([]);
 });

@@ -15,7 +15,7 @@ pnpm add @corsair-dev/coresignal
 | `agenticSearch.search` | `coresignal.api.agenticSearch.search` | `read` | Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches. |
 | `agenticSearch.searchAdvanced` | `coresignal.api.agenticSearch.searchAdvanced` | `read` | Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches. |
 | `agenticSearch.searchWithClarification` | `coresignal.api.agenticSearch.searchWithClarification` | `read` | Build an Elasticsearch query from a natural-language prompt. Creating a query costs 100 credits. Clarification turns are free. Generate a UUID v4 session_id for the first request and reuse it for any follow-up. Set return_data to return up to 20 matches. This endpoint allows 10 requests per hour. |
-| `bulkRequests.download` | `coresignal.api.bulkRequests.download` | `destructive` | Download a completed bulk export in JSON.gz format. Files are available for 30 days after job submission. |
+| `bulkRequests.download` | `coresignal.api.bulkRequests.download` | `read` | Download a completed bulk export in JSON.gz format. Files are available for 30 days after job submission. |
 | `bulkRequests.listFiles` | `coresignal.api.bulkRequests.listFiles` | `read` | List the files produced by a bulk export. A pending request can return an empty file list. |
 | `companies.enrich` | `coresignal.api.companies.enrich` | `read` | Collect company data from website or professional-profile URL. A full record costs 20 credits. |
 | `companies.get` | `coresignal.api.companies.get` | `read` | Collect a company record by Coresignal ID. A full record costs 20 credits. |
