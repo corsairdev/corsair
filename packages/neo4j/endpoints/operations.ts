@@ -1,6 +1,12 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
+import {
+	agentAnswerOf,
+	NEO4J_AGENT_TIMEOUT_MS,
+	sendNeo4jDirect,
+	startedImportOf,
+} from '../aura-direct';
 import { isNeo4jQueryOperation } from '../auth';
 import type { Neo4jRequest } from '../client';
 import { makeNeo4jRequest } from '../client';
@@ -200,7 +206,17 @@ export function createNeo4jOperation<Id extends Neo4jOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
-		if (isNeo4jQueryOperation(id)) {
+		if (id === 'projects.agents.invoke') {
+			// Read with fetch: the invocation id comes back as a header, and
+			// an invocation may run Neo4j's full 3 minutes (aura-direct.ts).
+			response = agentAnswerOf(
+				await sendNeo4jDirect(ctx, request, NEO4J_AGENT_TIMEOUT_MS),
+			);
+		} else if (id === 'projects.unstructuredImportJobs.create') {
+			// The job has started once Neo4j answers 2xx: its Location and any
+			// body come back as they are, never as an error (Y58, Y90).
+			response = startedImportOf(await sendNeo4jDirect(ctx, request));
+		} else if (isNeo4jQueryOperation(id)) {
 			// The Query API runs on the account's database server (query-api.ts).
 			response = await makeNeo4jQueryRequest(ctx, id, request);
 		} else if (operation.response === 'empty') {

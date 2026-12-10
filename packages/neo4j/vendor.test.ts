@@ -259,7 +259,7 @@ describe('Aura API errors (the specs: errors[] of message, reason, field)', () =
 		);
 	});
 
-	it('keeps a listed value the call sent in the reason, and scrubs free text (Y49)', async () => {
+	it('keeps the region and type the call sent in the reason (Y49, Y81)', async () => {
 		// The specs document the error shape (message, reason, field), not this text.
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			answer(400, {
@@ -282,9 +282,10 @@ describe('Aura API errors (the specs: errors[] of message, reason, field)', () =
 			tenant_id: PROJECT,
 			cloud_provider: 'gcp',
 		}).catch((e: unknown) => e);
-		const message = (error as ApiError).message;
-		expect(message).toContain('Instance type professional-db is not offered');
-		expect(message).not.toContain('europe-west9');
+		// The region is a setting from Neo4j's own list, so it stays (Y81).
+		expect((error as ApiError).message).toBe(
+			'Neo4j 400: type: Instance type professional-db is not offered in europe-west9 for this project (invalid-instance-configuration)',
+		);
 	});
 
 	it("reads the middleware's {error} shape", async () => {
@@ -459,6 +460,10 @@ describe('Query API (the account database server, Basic auth)', () => {
 		"CALL gds.graph.project('people', 'Person', 'KNOWS')",
 		"RETURN genai.vector.encode('text', 'OpenAI', {token: $key})",
 		"RETURN '//' AS x, apoc.util.sha1(['a'])",
+		// Review 5: plugins outside APOC fetch URLs in read mode too.
+		'CALL n10s.rdf.stream.fetch("http://169.254.169.254/latest/meta-data/", "Turtle")',
+		"RETURN semantics.importRDF('http://169.254.169.254/', 'Turtle')",
+		'CALL custom.export.toFile($path)',
 	])('query.read refuses %s', async (statement) => {
 		const fetch = jest.spyOn(globalThis, 'fetch');
 		await expect(
@@ -468,6 +473,21 @@ describe('Query API (the account database server, Basic auth)', () => {
 			}),
 		).rejects.toThrow('query.read runs plain reads only');
 		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		'CALL db.labels() YIELD label RETURN label',
+		"RETURN date.truncate('month', date()) AS month",
+		'RETURN vector.similarity.cosine($a, $b) AS score',
+		'MATCH (p:Person) RETURN p.name AS name, count(*) AS n',
+	])('query.read runs the built-in call %s', async (statement) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(answer(202, people));
+		await expect(
+			createNeo4jOperation('query.read')(ctx(QUERY), {
+				database: 'neo4j',
+				statement,
+			}),
+		).resolves.toHaveProperty('data');
 	});
 
 	it('query.read runs a statement whose variables share those names', async () => {

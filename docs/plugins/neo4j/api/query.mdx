@@ -44,7 +44,7 @@ await corsair.neo4j.api.query.discover({});
 
 `query.read`
 
-Run one read-only Cypher statement in an implicit transaction (Query API, on the account's database host). Neo4j runs it in read access mode and refuses any write (Neo.ClientError.Statement.AccessMode). The plugin also refuses LOAD CSV and APOC, dbms, GenAI and GDS procedures, which can reach other hosts or change the server: use query.run for those. Pass values as `$name` placeholders in `parameters`. Rows come back as `data.values`, in the order of `data.fields`; integers above 2^53 lose precision in JSON, so return big ones with toString().
+Run one read-only Cypher statement in an implicit transaction (Query API, on the account's database host). Neo4j runs it in read access mode and refuses any write (Neo.ClientError.Statement.AccessMode). The plugin also refuses LOAD CSV and any procedure or function outside the built-in namespaces (db, tx, date and time, duration, point, vector, graph): APOC, neosemantics, GDS, GenAI, dbms and other plugins can reach other hosts or change the server, so use query.run for those. Pass values as `$name` placeholders in `parameters`. Rows come back as `data.values`, in the order of `data.fields`; integers above 2^53 lose precision in JSON, so return big ones with toString().
 
 **Risk:** `read`
 

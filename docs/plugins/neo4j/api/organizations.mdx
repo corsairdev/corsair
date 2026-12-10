@@ -12,7 +12,7 @@ Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operati
 
 `organizations.billing.getLedger`
 
-Returns credit ledger rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Ledger data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns credit ledger rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Ledger data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)
 
 **Risk:** `read`
 
@@ -73,7 +73,7 @@ await corsair.neo4j.api.organizations.billing.getLedger({ start: '2026-11-01', e
 
 `organizations.billing.getUsage`
 
-Returns usage rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Usage data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns usage rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Usage data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)
 
 **Risk:** `read`
 
@@ -154,7 +154,7 @@ await corsair.neo4j.api.organizations.billing.getUsage({ start: '2026-11-01', en
 
 `organizations.get`
 
-Get an organization by its ID. Returns information about an Aura Organization. (Aura API v2beta1, a beta: Neo4j may change it.)
+Get an organization by its ID. Returns information about an Aura Organization. (v2beta1)
 
 **Risk:** `read`
 
@@ -196,7 +196,7 @@ await corsair.neo4j.api.organizations.get({ organization_id: 'c4ea09e5-44b2-418e
 
 `organizations.graphAnalyticsSessions.list`
 
-Lists sessions visible to either an organization owner or admin, optionally filtered by instance, database, owner, and creation date, with pagination. (Aura API v2beta1, a beta: Neo4j may change it.)
+Lists sessions visible to either an organization owner or admin, optionally filtered by instance, database, owner, and creation date, with pagination. (v2beta1)
 
 **Risk:** `read`
 
@@ -281,15 +281,15 @@ await corsair.neo4j.api.organizations.graphAnalyticsSessions.list({
 
 `organizations.invites.create`
 
-Creates an Aura Organization invite. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Emails an invitation that gives a person a role in the organization.
+Creates an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Emails an invitation that gives a person a role in the organization.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.neo4j.api.organizations.invites.create({
 	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
-	email: 'jane.doe@acme.com',
-	roles: ['organization-owner'],
+	email: 'morpheus@nebuchadnezzar.net',
+	roles: ['organization-member'],
 	project_invites: [{
 		project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac',
 		project_roles: ['namespace-viewer'],
@@ -355,7 +355,7 @@ await corsair.neo4j.api.organizations.invites.create({
 
 `organizations.invites.delete`
 
-Deletes an Aura Organization invite. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Withdraws the invitation.
+Deletes an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Withdraws the invitation.
 
 **Risk:** `destructive`
 
@@ -386,7 +386,7 @@ await corsair.neo4j.api.organizations.invites.delete({ organization_id: 'c4ea09e
 
 `organizations.invites.list`
 
-Returns a list of pending and historical invites for an Aura Organization. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns a list of pending and historical invites for an Aura Organization. Requires the caller to be an organization admin. (v2beta1)
 
 **Risk:** `read`
 
@@ -437,12 +437,16 @@ await corsair.neo4j.api.organizations.invites.list({ organization_id: 'c4ea09e5-
 
 `organizations.ipFilters.create`
 
-Creates a new IP filter for the organization. Create a new IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes which IP addresses can reach the organization's instances.
+Creates a new IP filter for the organization. Create a new IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.neo4j.api.organizations.ipFilters.create({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38' });
+await corsair.neo4j.api.organizations.ipFilters.create({
+	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
+	name: 'Office network',
+	allow_list: [{ address: '192.168.1.0', prefix_len: 24, description: 'Office network' }],
+});
 ```
 
 **Input**
@@ -450,6 +454,34 @@ await corsair.neo4j.api.organizations.ipFilters.create({ organization_id: 'c4ea0
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | The ID of the Organization. |
+| `name` | `string` | Yes | The name of the IP filter. |
+| `description` | `string` | No | A description of the IP filter. |
+| `allow_list` | `object[]` | Yes | A list of CIDR that are allowed by the filter |
+| `filtered_entities` | `object` | No | The instances and projects the filter applies to. |
+| `filtering_disabled` | `boolean` | No | Turns the filter off without deleting it. |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address: string,
+  description?: string,
+  prefix_len: number
+}[]
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -498,7 +530,7 @@ await corsair.neo4j.api.organizations.ipFilters.create({ organization_id: 'c4ea0
 
 `organizations.ipFilters.delete`
 
-Deletes an existing IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Removes the IP filter: instances it covered accept connections from more addresses.
+Deletes an existing IP filter. (v2beta1) Needs approval: Removes the IP filter: instances it covered accept connections from more addresses.
 
 **Risk:** `destructive`
 
@@ -529,7 +561,7 @@ await corsair.neo4j.api.organizations.ipFilters.delete({ organization_id: 'c4ea0
 
 `organizations.ipFilters.get`
 
-Returns a specific IP filter by its ID. For an IP filter's status on individual instances see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns a specific IP filter by its ID. For an IP filter's status on individual instances see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)
 
 **Risk:** `read`
 
@@ -591,7 +623,7 @@ await corsair.neo4j.api.organizations.ipFilters.get({ organization_id: 'c4ea09e5
 
 `organizations.ipFilters.list`
 
-Returns a list of IP filters of the organization. For an IP filter's status on individual databases please see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns a list of IP filters of the organization. For an IP filter's status on individual databases please see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)
 
 **Risk:** `read`
 
@@ -642,12 +674,12 @@ await corsair.neo4j.api.organizations.ipFilters.list({ organization_id: 'c4ea09e
 
 `organizations.ipFilters.update`
 
-Updates an existing IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes which IP addresses can reach the organization's instances.
+Updates an existing IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.neo4j.api.organizations.ipFilters.update({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', ip_filter_id: '12345678' });
+await corsair.neo4j.api.organizations.ipFilters.update({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', ip_filter_id: '12345678', name: 'Office and VPN' });
 ```
 
 **Input**
@@ -656,6 +688,34 @@ await corsair.neo4j.api.organizations.ipFilters.update({ organization_id: 'c4ea0
 |------|------|----------|-------------|
 | `organization_id` | `string` | Yes | The ID of the Organization. |
 | `ip_filter_id` | `string` | Yes | The ID of the IP Filter. |
+| `name` | `string` | No | The name of the IP filter. |
+| `description` | `string` | No | A description of the IP filter. |
+| `allow_list` | `object[]` | No | A list of CIDR that are allowed by the filter |
+| `filtered_entities` | `object` | No | The instances and projects the filter applies to. |
+| `filtering_disabled` | `boolean` | No | Turns the filter off without deleting it. |
+
+<AccordionGroup>
+<Accordion title="allow_list full type">
+
+```text
+{
+  address: string,
+  description?: string,
+  prefix_len: number
+}[]
+```
+</Accordion>
+
+<Accordion title="filtered_entities full type">
+
+```text
+{
+  instances?: string[],
+  projects?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -704,7 +764,7 @@ await corsair.neo4j.api.organizations.ipFilters.update({ organization_id: 'c4ea0
 
 `organizations.list`
 
-Get a list of organizations. Returns a list of Aura Organizations. (Aura API v2beta1, a beta: Neo4j may change it.)
+Get a list of organizations. Returns a list of Aura Organizations. (v2beta1)
 
 **Risk:** `read`
 
@@ -741,7 +801,7 @@ await corsair.neo4j.api.organizations.list({});
 
 `organizations.listActivity`
 
-Get activity feed for the given organization. (Aura API v2beta1, a beta: Neo4j may change it.)
+Get activity feed for the given organization. (v2beta1)
 
 **Risk:** `read`
 
@@ -817,7 +877,7 @@ await corsair.neo4j.api.organizations.listActivity({
 
 `organizations.listUserActivities`
 
-List user activities for the given organization. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (Aura API v2beta2, a beta: Neo4j may change it.)
+List user activities for the given organization. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (v2beta2)
 
 **Risk:** `read`
 
@@ -888,7 +948,7 @@ await corsair.neo4j.api.organizations.listUserActivities({ organization_id: 'c4e
 
 `organizations.users.get`
 
-Returns detailed information about a user in an Aura Organization, including their organization roles, project memberships, and MFA status. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns detailed information about a user in an Aura Organization, including their organization roles, project memberships, and MFA status. Requires the caller to be an organization admin. (v2beta1)
 
 **Risk:** `read`
 
@@ -944,7 +1004,7 @@ await corsair.neo4j.api.organizations.users.get({ organization_id: 'c4ea09e5-44b
 
 `organizations.users.list`
 
-Returns a list of all users in an Aura Organization. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)
+Returns a list of all users in an Aura Organization. Requires the caller to be an organization admin. (v2beta1)
 
 **Risk:** `read`
 
@@ -994,7 +1054,7 @@ await corsair.neo4j.api.organizations.users.list({ organization_id: 'c4ea09e5-44
 
 `organizations.users.remove`
 
-Remove a user from an organization. Remove an Aura User from an Aura Organization. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Removes the user from the organization and its projects.
+Remove a user from an organization. Remove an Aura User from an Aura Organization. (v2beta1) Needs approval: Removes the user from the organization and its projects.
 
 **Risk:** `destructive`
 
@@ -1025,7 +1085,7 @@ await corsair.neo4j.api.organizations.users.remove({ organization_id: 'c4ea09e5-
 
 `organizations.users.update`
 
-Updates a user's role in an organization. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes a user's role in the organization.
+Updates a user's role in an organization. (v2beta1) Needs approval: Changes a user's role in the organization.
 
 **Risk:** `destructive`
 
@@ -1033,7 +1093,7 @@ Updates a user's role in an organization. (Aura API v2beta1, a beta: Neo4j may c
 await corsair.neo4j.api.organizations.users.update({
 	organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38',
 	user_id: '89fcc404-a509-488e-a3a4-53d3e80b99b7',
-	organization_roles: ['organization-owner'],
+	organization_roles: ['organization-member'],
 });
 ```
 

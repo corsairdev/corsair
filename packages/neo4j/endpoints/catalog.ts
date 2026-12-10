@@ -569,9 +569,9 @@ export const neo4jEndpointMeta = {
 			'This endpoint returns a list containing a summary of each of your customer managed keys. To find out more about a specific key, retrieve the details using the GET /customer-managed-keys/{customerManagedKeyId} endpoint. You can filter keys in a particular project using GET /customer-managed-keys?tenantId={tenantId}. If the project query parameter is not specified, this endpoint lists all keys a user has access to across all projects.',
 	},
 	'graphAnalytics.sessions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Get or create a GDS Session. If no session with a matching name and project is found, one will be created. A session is either attached to an instance, or standalone.',
+			'Get or create a GDS Session. If no session with a matching name and project is found, one will be created. A session is either attached to an instance, or standalone. Needs approval: Starts (or reuses) a Graph Analytics session billed per session minute, with a 10-minute minimum; the cost grows with `memory` and `ttl` (1 hour unless set).',
 	},
 	'graphAnalytics.sessions.delete': {
 		riskLevel: 'destructive',
@@ -595,64 +595,62 @@ export const neo4jEndpointMeta = {
 	'graphqlApis.authProviders.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates an Authentication Provider for a GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Adds a way to call the GraphQL API and returns its API key.',
+			'Creates an Authentication Provider for a GraphQL Data API. (v1beta5) Needs approval: Adds a way to call the GraphQL API and returns its API key.',
 	},
 	'graphqlApis.authProviders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an authentication provider. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Deletes the auth provider; its API key or JWKS sign-ins stop working.',
+			'Deletes an authentication provider. (v1beta5) Needs approval: Deletes the auth provider; its API key or JWKS sign-ins stop working.',
 	},
 	'graphqlApis.authProviders.get': {
 		riskLevel: 'read',
 		description:
-			'Returns details of an authentication provider of a GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.)',
+			'Returns details of an authentication provider of a GraphQL Data API. (v1beta5)',
 	},
 	'graphqlApis.authProviders.list': {
 		riskLevel: 'read',
 		description:
-			'Returns Authentication Providers of a GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.)',
+			'Returns Authentication Providers of a GraphQL Data API. (v1beta5)',
 	},
 	'graphqlApis.authProviders.update': {
 		riskLevel: 'destructive',
 		description:
-			'Edits an authentication provider configuration. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Can turn an auth provider on or off or change its JWKS URL, which decides who can call the GraphQL API.',
+			'Edits an authentication provider configuration. (v1beta5) Needs approval: Can turn an auth provider on or off or change its JWKS URL, which decides who can call the GraphQL API.',
 	},
 	'graphqlApis.create': {
 		riskLevel: 'destructive',
 		description:
-			'This endpoint starts the creation process of an Aura GraphQL Data API. Creating a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. Once the status transitions from "creating" to "ready" you may begin to use your GraphQL Data API. This endpoint returns your GraphQL Data API ID, any API keys, and connection URL in the response body for you to use once the GraphQL Data API is running. It is important to store any API keys as you cannot get the value of these API keys again. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Creates a GraphQL API callable from the internet and returns the key of each API-key auth provider it creates.',
+			'This endpoint starts the creation process of an Aura GraphQL Data API. Creating a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. Once the status transitions from "creating" to "ready" you may begin to use your GraphQL Data API. This endpoint returns your GraphQL Data API ID, any API keys, and connection URL in the response body for you to use once the GraphQL Data API is running. It is important to store any API keys as you cannot get the value of these API keys again. (v1beta5) Needs approval: Creates a GraphQL API callable from the internet and returns the key of each API-key auth provider it creates.',
 	},
 	'graphqlApis.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Deletes the GraphQL API; its URL and keys stop working.',
+			'Deletes a GraphQL Data API. (v1beta5) Needs approval: Deletes the GraphQL API; its URL and keys stop working.',
 	},
 	'graphqlApis.get': {
 		riskLevel: 'read',
-		description:
-			'Returns GraphQL Data API details. (Aura API v1beta5, a beta: Neo4j may change it.)',
+		description: 'Returns GraphQL Data API details. (v1beta5)',
 	},
 	'graphqlApis.list': {
 		riskLevel: 'read',
-		description:
-			'Returns a list of GraphQL Data APIs. (Aura API v1beta5, a beta: Neo4j may change it.)',
+		description: 'Returns a list of GraphQL Data APIs. (v1beta5)',
 	},
 	'graphqlApis.pause': {
 		riskLevel: 'write',
 		description:
-			'This endpoint starts the pausing process of an existing Aura GraphQL Data API. Pausing a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. The GraphQL Data API will only be paused once the status transitions from "pausing" to "paused". (Aura API v1beta5, a beta: Neo4j may change it.)',
+			'This endpoint starts the pausing process of an existing Aura GraphQL Data API. Pausing a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. The GraphQL Data API will only be paused once the status transitions from "pausing" to "paused". (v1beta5)',
 	},
 	'graphqlApis.resume': {
 		riskLevel: 'write',
 		description:
-			'This endpoint starts the resuming process of an existing Aura GraphQL Data API. Resuming a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. Once the status transitions from "resuming" to "ready" you may begin to use your GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.)',
+			'This endpoint starts the resuming process of an existing Aura GraphQL Data API. Resuming a GraphQL Data API is an asynchronous operation. You can poll the current status of this operation by periodically getting the GraphQL Data API details for the GraphQL Data API ID using the GET /data-apis/graphql/{data-apiId} endpoint. Once the status transitions from "resuming" to "ready" you may begin to use your GraphQL Data API. (v1beta5)',
 	},
 	'graphqlApis.update': {
 		riskLevel: 'destructive',
 		description:
-			'Edits a GraphQL Data API. (Aura API v1beta5, a beta: Neo4j may change it.) Needs approval: Can change the CORS origins allowed to call the GraphQL API and the type definitions it exposes.',
+			'Edits a GraphQL Data API. (v1beta5) Needs approval: Can change the CORS origins allowed to call the GraphQL API and the type definitions it exposes.',
 	},
 	'instances.create': {
 		riskLevel: 'destructive',
@@ -708,9 +706,9 @@ export const neo4jEndpointMeta = {
 			"This endpoint starts the restore process of an Aura instance with the specified snapshot ID. Restoring a snapshot is an asynchronous operation. You can poll the current status of this operation by periodically getting the instance details for the instance ID using the GET /instances/{instanceId} endpoint. If another operation is being performed on the instance you are trying to restore, a 409 Conflict HTTP response code will be returned that indicates that restore cannot be performed. As restore is an asynchronous operation, the endpoint returns a 202 Accepted HTTP response code. Needs approval: Replaces the instance's data with the snapshot's.",
 	},
 	'instances.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'This endpoint allows you to rename, resize and update the secondary count or the CDC enrichment mode, configure vector optimization and enable Graph Analytics on an Aura instance. These are asynchronous operations. The instance remains available throughout.',
+			'This endpoint allows you to rename and resize it, configure vector optimization and enable Graph Analytics on an Aura instance. These are asynchronous operations. The instance remains available throughout. Needs approval: Can resize the instance (`memory`, `storage`), which changes what it costs.',
 	},
 	'instances.upgrade': {
 		riskLevel: 'destructive',
@@ -721,557 +719,549 @@ export const neo4jEndpointMeta = {
 	'organizations.billing.getLedger': {
 		riskLevel: 'read',
 		description:
-			'Returns credit ledger rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Ledger data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns credit ledger rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Ledger data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)',
 	},
 	'organizations.billing.getUsage': {
 		riskLevel: 'read',
 		description:
-			'Returns usage rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Usage data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns usage rows for a given organization and time range. The `start` and `end` parameters are required and must be RFC3339 timestamps (e.g., `2024-01-02T00:00:00Z`). Rate limit: 10 requests per organization per 24 hours. Data freshness: Usage data is refreshed once daily and may lag up to 48 hours behind real-time changes. Neo4j allows 10 calls a day per organization to the billing routes, so a 429 here is not retried. (v2beta1)',
 	},
 	'organizations.get': {
 		riskLevel: 'read',
 		description:
-			'Get an organization by its ID. Returns information about an Aura Organization. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get an organization by its ID. Returns information about an Aura Organization. (v2beta1)',
 	},
 	'organizations.graphAnalyticsSessions.list': {
 		riskLevel: 'read',
 		description:
-			'Lists sessions visible to either an organization owner or admin, optionally filtered by instance, database, owner, and creation date, with pagination. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Lists sessions visible to either an organization owner or admin, optionally filtered by instance, database, owner, and creation date, with pagination. (v2beta1)',
 	},
 	'organizations.invites.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates an Aura Organization invite. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Emails an invitation that gives a person a role in the organization.',
+			'Creates an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Emails an invitation that gives a person a role in the organization.',
 	},
 	'organizations.invites.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes an Aura Organization invite. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Withdraws the invitation.',
+			'Deletes an Aura Organization invite. Requires the caller to be an organization admin. (v2beta1) Needs approval: Withdraws the invitation.',
 	},
 	'organizations.invites.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of pending and historical invites for an Aura Organization. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a list of pending and historical invites for an Aura Organization. Requires the caller to be an organization admin. (v2beta1)',
 	},
 	'organizations.ipFilters.create': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a new IP filter for the organization. Create a new IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes which IP addresses can reach the organization's instances.",
+			"Creates a new IP filter for the organization. Create a new IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.",
 	},
 	'organizations.ipFilters.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes an existing IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Removes the IP filter: instances it covered accept connections from more addresses.',
+			'Deletes an existing IP filter. (v2beta1) Needs approval: Removes the IP filter: instances it covered accept connections from more addresses.',
 	},
 	'organizations.ipFilters.get': {
 		riskLevel: 'read',
 		description:
-			"Returns a specific IP filter by its ID. For an IP filter's status on individual instances see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Returns a specific IP filter by its ID. For an IP filter's status on individual instances see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)",
 	},
 	'organizations.ipFilters.list': {
 		riskLevel: 'read',
 		description:
-			"Returns a list of IP filters of the organization. For an IP filter's status on individual databases please see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Returns a list of IP filters of the organization. For an IP filter's status on individual databases please see the `/organizations/{organizationId}/projects/{projectId}/instances/{instanceId}ip-filters` endpoint. (v2beta1)",
 	},
 	'organizations.ipFilters.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates an existing IP filter. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes which IP addresses can reach the organization's instances.",
+			"Updates an existing IP filter. (v2beta1) Needs approval: Changes which IP addresses can reach the organization's instances.",
 	},
 	'organizations.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of organizations. Returns a list of Aura Organizations. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get a list of organizations. Returns a list of Aura Organizations. (v2beta1)',
 	},
 	'organizations.listActivity': {
 		riskLevel: 'read',
-		description:
-			'Get activity feed for the given organization. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Get activity feed for the given organization. (v2beta1)',
 	},
 	'organizations.listUserActivities': {
 		riskLevel: 'read',
 		description:
-			'List user activities for the given organization. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'List user activities for the given organization. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (v2beta2)',
 	},
 	'organizations.users.get': {
 		riskLevel: 'read',
 		description:
-			'Returns detailed information about a user in an Aura Organization, including their organization roles, project memberships, and MFA status. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns detailed information about a user in an Aura Organization, including their organization roles, project memberships, and MFA status. Requires the caller to be an organization admin. (v2beta1)',
 	},
 	'organizations.users.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of all users in an Aura Organization. Requires the caller to be an organization admin. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a list of all users in an Aura Organization. Requires the caller to be an organization admin. (v2beta1)',
 	},
 	'organizations.users.remove': {
 		riskLevel: 'destructive',
 		description:
-			'Remove a user from an organization. Remove an Aura User from an Aura Organization. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Removes the user from the organization and its projects.',
+			'Remove a user from an organization. Remove an Aura User from an Aura Organization. (v2beta1) Needs approval: Removes the user from the organization and its projects.',
 	},
 	'organizations.users.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates a user's role in an organization. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes a user's role in the organization.",
+			"Updates a user's role in an organization. (v2beta1) Needs approval: Changes a user's role in the organization.",
 	},
 	'projects.agents.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an agent. Creates a new agent for the specified project. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
+			'Create an agent. Creates a new agent for the specified project. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
 	},
 	'projects.agents.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an agent. Deletes an agent by its ID. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Delete an agent. Deletes an agent by its ID. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a ground-truth evaluation dataset containing between 1 and 50 questions. The service assigns each question a stable question identifier. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Creates a ground-truth evaluation dataset containing between 1 and 50 questions. The service assigns each question a stable question identifier. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an evaluation dataset, its questions, and its terminal runs. A dataset with a queued or running evaluation cannot be deleted. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Deletes an evaluation dataset, its questions, and its terminal runs. A dataset with a queued or running evaluation cannot be deleted. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.get': {
 		riskLevel: 'read',
 		description:
-			'Get an evaluation dataset. Returns an evaluation dataset and all of its questions. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get an evaluation dataset. Returns an evaluation dataset and all of its questions. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.getVersion': {
 		riskLevel: 'read',
 		description:
-			'Returns the selected version’s complete question set with the dataset’s current shared metadata. The id field identifies the selected version; dataset_id identifies its parent dataset. created_at is the selected version’s creation time; dataset_created_at and dataset_updated_at describe the parent dataset. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns the selected version’s complete question set with the dataset’s current shared metadata. The id field identifies the selected version; dataset_id identifies its parent dataset. created_at is the selected version’s creation time; dataset_created_at and dataset_updated_at describe the parent dataset. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a cursor-paginated page of evaluation datasets in the specified project, newest first by default. Question counts include only the current dataset version. Follow links.next until it is absent, retaining the same sort order. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a cursor-paginated page of evaluation datasets in the specified project, newest first by default. Question counts include only the current dataset version. Follow links.next until it is absent, retaining the same sort order. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.listVersions': {
 		riskLevel: 'read',
 		description:
-			'Returns immutable question-set versions, newest first. This list is not paginated: versions are scoped to a single dataset, the history stays short in practice, and the console version switcher renders the complete list. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns immutable question-set versions, newest first. This list is not paginated: versions are scoped to a single dataset, the history stays short in practice, and the console version switcher renders the complete list. (v2beta1)',
 	},
 	'projects.agents.evaluationDatasets.update': {
 		riskLevel: 'write',
 		description:
-			"Updates an evaluation dataset's name, description, or complete question set. Existing runs remain pinned to the dataset version they started with. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Updates an evaluation dataset's name, description, or complete question set. Existing runs remain pinned to the dataset version they started with. (v2beta1)",
 	},
 	'projects.agents.evaluationRuns.cancel': {
 		riskLevel: 'write',
 		description:
-			'Cancels a queued or running evaluation. The run becomes cancelled before the response, while any in-flight question work settles cooperatively. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Cancels a queued or running evaluation. The run becomes cancelled before the response, while any in-flight question work settles cooperatively. (v2beta1)',
 	},
 	'projects.agents.evaluationRuns.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a terminal evaluation run and its question and metric results. A queued or running evaluation cannot be deleted. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Deletes a terminal evaluation run and its question and metric results. A queued or running evaluation cannot be deleted. (v2beta1)',
 	},
 	'projects.agents.evaluationRuns.get': {
 		riskLevel: 'read',
 		description:
-			"Returns an evaluation run's status, progress, aggregate scores, and one result entry per dataset question. Poll this job resource while the run executes. Unavailable scores, latency, and timestamps are omitted; recorded zero values are included. Arrays are never null. A failed run carries error_detail inside data; question and metric failures carry their own error fields. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Returns an evaluation run's status, progress, aggregate scores, and one result entry per dataset question. Poll this job resource while the run executes. Unavailable scores, latency, and timestamps are omitted; recorded zero values are included. Arrays are never null. A failed run carries error_detail inside data; question and metric failures carry their own error fields. (v2beta1)",
 	},
 	'projects.agents.evaluationRuns.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a cursor-paginated page of evaluation runs in the specified project, newest first by default. Each run includes progress and aggregate scores but not per-question results. Unavailable scores and timestamps are omitted; recorded zero values are included. Follow links.next until it is absent, retaining the same agent filter and sort order. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a cursor-paginated page of evaluation runs in the specified project, newest first by default. Each run includes progress and aggregate scores but not per-question results. Unavailable scores and timestamps are omitted; recorded zero values are included. Follow links.next until it is absent, retaining the same agent filter and sort order. (v2beta1)',
 	},
 	'projects.agents.evaluationRuns.start': {
 		riskLevel: 'write',
 		description:
-			'Starts an asynchronous evaluation of an agent against a stored dataset. The run is a job resource representing one execution and its results: poll links.resource for progress and results rather than a separate operation endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Starts an asynchronous evaluation of an agent against a stored dataset. The run is a job resource representing one execution and its results: poll links.resource for progress and results rather than a separate operation endpoint. (v2beta1)',
 	},
 	'projects.agents.get': {
 		riskLevel: 'read',
 		description:
-			'Get an agent. Returns the details of a specific agent. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get an agent. Returns the details of a specific agent. (v2beta1)',
 	},
 	'projects.agents.invoke': {
 		riskLevel: 'write',
 		description:
-			'Invokes an agent with the given input. Set `stream: true` to receive output as Server-Sent Events. Subject to a 3-minute timeout and per-organization token quota. Assistant messages in the input may carry a `thought_signature` returned by a previous invocation; echo it back unchanged so the model can resume its prior reasoning. The response carries the invocation ID in the `X-Agent-Invocation-Id` header, for both streaming and non-streaming responses; quote it when reporting a problem with an invocation. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			"Invoke an agent with the given input and wait for its answer (Neo4j allows up to 3 minutes; each invocation uses the organization's token quota, and a spent quota answers 429, which is not retried). Assistant messages in the input may carry a `thought_signature` from a previous invocation: send it back unchanged so the model can resume its reasoning. The answer carries `invocationId` (the `X-Agent-Invocation-Id` header), which Neo4j support asks for. (v2beta1)",
 	},
 	'projects.agents.list': {
 		riskLevel: 'read',
 		description:
-			'List agents. Returns a list of agents for the specified project. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'List agents. Returns a list of agents for the specified project. (v2beta1)',
 	},
 	'projects.agents.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update an agent. Updates an existing agent. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
+			'Update an agent. Updates an existing agent. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
 	},
 	'projects.agents.update': {
 		riskLevel: 'destructive',
 		description:
-			'Partially updates an agent. When `tools` is provided it fully replaces the existing tool list. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
+			'Partially updates an agent. When `tools` is provided it fully replaces the existing tool list. (v2beta1) Needs approval: Can make the agent public (`is_private: false`), with a REST endpoint and MCP server that query the database.',
 	},
 	'projects.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a new project in the referenced organization. The caller is added as an admin of the new project. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Creates a new project in the referenced organization. The caller is added as an admin of the new project. (v2beta1)',
 	},
 	'projects.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Request deletion of a project by its ID. This will also suspend all resources within the project. Billing will stop immediately. Make sure to backup all your data before starting the deletion process. The project can be restored within 30 days after the deletion request. Requires the caller to be a project admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Requests deletion of the project and every instance in it; projects.restore undoes it while the deletion is pending.',
+			'Request deletion of a project by its ID. This will also suspend all resources within the project. Billing will stop immediately. Make sure to backup all your data before starting the deletion process. The project can be restored within 30 days after the deletion request. Requires the caller to be a project admin. (v2beta1) Needs approval: Requests deletion of the project and every instance in it; projects.restore undoes it while the deletion is pending.',
 	},
 	'projects.fleetManager.deployments.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new deployment. Create a new Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Create a new deployment. Create a new Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.createToken': {
 		riskLevel: 'destructive',
 		description:
-			'Create a deployment token. Create a Fleet Manager deployment token. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Returns a new Fleet Manager deployment token.',
+			'Create a deployment token. Create a Fleet Manager deployment token. (v2beta1) Needs approval: Returns a new Fleet Manager deployment token.',
 	},
 	'projects.fleetManager.deployments.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Unregister a deployment. Unregister a Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Unregister a deployment. Unregister a Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.deleteToken': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete a deployment token. Delete a Fleet Manager deployment token. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Deletes the deployment's token; its agent stops reporting.",
+			"Delete a deployment token. Delete a Fleet Manager deployment token. (v2beta1) Needs approval: Deletes the deployment's token; its agent stops reporting.",
 	},
 	'projects.fleetManager.deployments.get': {
 		riskLevel: 'read',
 		description:
-			'This endpoint returns detailed information about the given Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'This endpoint returns detailed information about the given Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.list': {
 		riskLevel: 'read',
 		description:
-			'This endpoint returns a list containing a summary of each of your Fleet Manager deployments. To find out more about a specific deployment, retrieve the details using the GET /deployments/{deploymentId} endpoint. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'This endpoint returns a list containing a summary of each of your Fleet Manager deployments. To find out more about a specific deployment, retrieve the details using the GET /deployments/{deploymentId} endpoint. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.listDatabases': {
 		riskLevel: 'read',
 		description:
-			'This endpoint returns details for the logical databases on the given Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'This endpoint returns details for the logical databases on the given Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.listServerDatabases': {
 		riskLevel: 'read',
 		description:
-			'This endpoint returns details for the physical databases on the server on the given Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'This endpoint returns details for the physical databases on the server on the given Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.listServers': {
 		riskLevel: 'read',
 		description:
-			'This endpoint returns details for the servers on the given Fleet Manager deployment. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'This endpoint returns details for the servers on the given Fleet Manager deployment. (v2beta1)',
 	},
 	'projects.fleetManager.deployments.replaceToken': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new Fleet Manager deployment token for a deployment that is already registered. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.',
+			'Create a new Fleet Manager deployment token for a deployment that is already registered. (v2beta1) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.',
 	},
 	'projects.get': {
 		riskLevel: 'read',
 		description:
-			'Fetch details of a specific project by its ID within the referenced organization. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Fetch details of a specific project by its ID within the referenced organization. (v2beta1)',
 	},
 	'projects.graphAnalytics.sessions.createOrGet': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Returns an existing GDS session, or creates one when no session matches the request's name, memory, and console user. A session is either attached to an instance (an AuraDB instance/database, a virtual graph, or a composite) or standalone. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Returns an existing GDS session, or creates one when no session matches the request's name, memory, and console user. A session is either attached to an instance (an AuraDB instance/database, a virtual graph, or a composite) or standalone. (v2beta1) Needs approval: Starts (or reuses) a Graph Analytics session billed per session minute, with a 10-minute minimum; the cost grows with `memory` and `ttl` (1 hour unless set).",
 	},
 	'projects.graphAnalytics.sessions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a single GDS session by its id. The caller must own the session or hold delete permission on the project. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Deletes a single GDS session by its id. The caller must own the session or hold delete permission on the project. (v2beta1)',
 	},
 	'projects.graphAnalytics.sessions.estimateSize': {
 		riskLevel: 'read',
 		description:
-			'Estimates the memory size of a session from node count, relationship count, property counts, and algorithm categories. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Estimates the memory size of a session from node count, relationship count, property counts, and algorithm categories. (v2beta1)',
 	},
 	'projects.graphAnalytics.sessions.get': {
 		riskLevel: 'read',
 		description:
-			'Get session. Returns a single GDS session by its id. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get session. Returns a single GDS session by its id. (v2beta1)',
 	},
 	'projects.graphAnalytics.sessions.list': {
 		riskLevel: 'read',
 		description:
-			'Lists sessions visible to the caller, optionally filtered by instance, database, owner, start and end date, with pagination. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Lists sessions visible to the caller, optionally filtered by instance, database, owner, start and end date, with pagination. (v2beta1)',
 	},
 	'projects.importJobs.cancel': {
 		riskLevel: 'write',
 		description:
-			'Cancel an import job. Cancel an existing import job. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Cancel an import job. Cancel an existing import job. (v2beta1)',
 	},
 	'projects.importJobs.create': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Create a new import job by the specified import model ID, Aura instance ID and optional Aura credentials. The model ID can be found in the URL as such `console-preview.neo4j.io/tools/import/model/ `. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: A bulk import (`importConfig.importType`) overwrites all existing data in the database.',
+			'Create a new import job by the specified import model ID, Aura instance ID and optional Aura credentials. The model ID can be found in the URL as such `console-preview.neo4j.io/tools/import/model/ `. (v2beta1) Needs approval: A bulk import (`importConfig.importType`) overwrites all existing data in the database.',
 	},
 	'projects.importJobs.get': {
 		riskLevel: 'read',
 		description:
-			'Get job by ID. Retrieves a single job details by its ID. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get job by ID. Retrieves a single job details by its ID. (v2beta1)',
 	},
 	'projects.instances.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an Instance. Instance creation typically takes a few minutes, but can occasionally take up to 10 minutes. Wait until the instance is active in the Aura Console before connecting. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Creates a billed instance and returns its initial database password.',
+			'Create an Instance. Instance creation typically takes a few minutes, but can occasionally take up to 10 minutes. Wait until the instance is active in the Aura Console before connecting. (v2beta1) Needs approval: Creates a billed instance and returns its initial database password.',
 	},
 	'projects.instances.createBackup': {
 		riskLevel: 'write',
 		description:
-			'Requests a whole-instance Backup to create a Restore Point, backing up the system database and all user databases of the given Instance. This is only supported for Multi Database Instances with multi-database backup and restore enabled. No request body is required. The Backup is taken asynchronously; a 202 Accepted response with no body confirms that it has been scheduled. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Requests a whole-instance Backup to create a Restore Point, backing up the system database and all user databases of the given Instance. This is only supported for Multi Database Instances with multi-database backup and restore enabled. No request body is required. The Backup is taken asynchronously; a 202 Accepted response with no body confirms that it has been scheduled. (v2beta1)',
 	},
 	'projects.instances.databases.create': {
 		riskLevel: 'write',
-		description:
-			'Create a Database in a given Instance. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Create a Database in a given Instance. (v2beta1)',
 	},
 	'projects.instances.databases.createBackup': {
 		riskLevel: 'write',
 		description:
-			'Requests a new Backup of the given Database. The Backup is taken asynchronously. The response returns a `backup_id` which can be used to poll the status of the Backup. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Requests a new Backup of the given Database. The Backup is taken asynchronously. The response returns a `backup_id` which can be used to poll the status of the Backup. (v2beta1)',
 	},
 	'projects.instances.databases.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Database by ID. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Deletes the database and its data.',
+			'Delete Database by ID. (v2beta1) Needs approval: Deletes the database and its data.',
 	},
 	'projects.instances.databases.get': {
 		riskLevel: 'read',
-		description:
-			'Get Database by ID. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Get Database by ID. (v2beta1)',
 	},
 	'projects.instances.databases.getBackup': {
 		riskLevel: 'read',
 		description:
-			'Get a Database Backup by ID. Returns details of a specific Backup of the given Database. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Get a Database Backup by ID. Returns details of a specific Backup of the given Database. (v2beta1)',
 	},
 	'projects.instances.databases.list': {
 		riskLevel: 'read',
-		description:
-			'List Databases for a given Instance. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'List Databases for a given Instance. (v2beta1)',
 	},
 	'projects.instances.databases.listBackups': {
 		riskLevel: 'read',
 		description:
-			'List Backups for a given Database. Returns a list of Backups for the given Database. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'List Backups for a given Database. Returns a list of Backups for the given Database. (v2beta1)',
 	},
 	'projects.instances.databases.promote': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Promotes the given replica Database to a standalone Database. The Database stops replicating from its upstream Database and starts accepting writes. Promotion cannot be undone. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Promotes a replica database to the primary, changing which copy takes writes.',
+			'Promotes the given replica Database to a standalone Database. The Database stops replicating from its upstream Database and starts accepting writes. Promotion cannot be undone. (v2beta1) Needs approval: Promotes a replica database to the primary, changing which copy takes writes.',
 	},
 	'projects.instances.databases.restore': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Restores the given Database from a Backup. The restore is performed asynchronously; you can poll the Database details using the GET endpoint to track its progress. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Replaces the database's data with the backup's.",
+			"Restores the given Database from a Backup. The restore is performed asynchronously; you can poll the Database details using the GET endpoint to track its progress. (v2beta1) Needs approval: Replaces the database's data with the backup's.",
 	},
 	'projects.instances.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Instance by ID. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Deletes the instance and all its data.',
+			'Delete Instance by ID. (v2beta1) Needs approval: Deletes the instance and all its data.',
 	},
 	'projects.instances.get': {
 		riskLevel: 'read',
-		description:
-			'Get Instance by ID. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Get Instance by ID. (v2beta1)',
 	},
 	'projects.instances.getRestorePoint': {
 		riskLevel: 'read',
 		description:
-			'Returns the Restore Point of the given Instance: the latest Backup of the system database and of each user database at or before the `latest_before` timestamp. This is only supported for Multi Database Instances. A database with no Backup at or before the given time reports `backup` as `null`; restoring the Instance resets such a database to an empty one. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns the Restore Point of the given Instance: the latest Backup of the system database and of each user database at or before the `latest_before` timestamp. This is only supported for Multi Database Instances. A database with no Backup at or before the given time reports `backup` as `null`; restoring the Instance resets such a database to an empty one. (v2beta1)',
 	},
 	'projects.instances.list': {
 		riskLevel: 'read',
-		description:
-			'Get instances for a given project. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Get instances for a given project. (v2beta1)',
 	},
 	'projects.instances.listIpFilters': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of IP filters for the organization. Returns the IP filter with its status applied to an instance, if present. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a list of IP filters for the organization. Returns the IP filter with its status applied to an instance, if present. (v2beta1)',
 	},
 	'projects.instances.pause': {
 		riskLevel: 'write',
 		description:
-			'Sets the desired state of the given Instance to paused. The Instance is paused asynchronously; you can poll the Instance details using the GET endpoint to track its progress. Notice: To maintain compatibility, your instance will automatically resume after 30 days and you will be billed at the normal running rate. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Sets the desired state of the given Instance to paused. The Instance is paused asynchronously; you can poll the Instance details using the GET endpoint to track its progress. Notice: To maintain compatibility, your instance will automatically resume after 30 days and you will be billed at the normal running rate. (v2beta1)',
 	},
 	'projects.instances.restore': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Restores the given Instance to the Restore Point for the `latest_before` timestamp. Each Database is restored to its latest Backup at or before that time; a Database with no such Backup is restored to an empty Database. This is only supported for Multi Database Instances. The restore is performed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Restores every database of the instance to a restore point; a database with no backup by then becomes empty.',
+			'Restores the given Instance to the Restore Point for the `latest_before` timestamp. Each Database is restored to its latest Backup at or before that time; a Database with no such Backup is restored to an empty Database. This is only supported for Multi Database Instances. The restore is performed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (v2beta1) Needs approval: Restores every database of the instance to a restore point; a database with no backup by then becomes empty.',
 	},
 	'projects.instances.resume': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Sets the desired state of the given paused Instance to running. The Instance is resumed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Sets the desired state of the given paused Instance to running. The Instance is resumed asynchronously; you can poll the Instance details using the GET endpoint to track its progress. (v2beta1) Needs approval: Resumes a paused instance, which is billed in full again while it runs.',
 	},
 	'projects.instances.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Instance by ID. Update an Instance's configuration & details. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Can change which networks reach the instance (ingress type, private endpoints) and its size, which changes its cost.",
+			"Update Instance by ID. Update an Instance's configuration & details. (v2beta1) Needs approval: Can change which networks reach the instance (ingress type, private endpoints) and its size, which changes its cost.",
 	},
 	'projects.list': {
 		riskLevel: 'read',
 		description:
-			'List projects. Returns a list of projects with status active for a given Aura organization. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'List projects. Returns a list of projects with status active for a given Aura organization. (v2beta1)',
 	},
 	'projects.listActivity': {
 		riskLevel: 'read',
-		description:
-			'Get activity feed for the given project. (Aura API v2beta1, a beta: Neo4j may change it.)',
+		description: 'Get activity feed for the given project. (v2beta1)',
 	},
 	'projects.listUserActivities': {
 		riskLevel: 'read',
 		description:
-			'List user activities for the given project. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'List user activities for the given project. The list is always sorted by stored_at, newest first, and sort_by and sort_order are not supported. It returns 100 entries per page by default. (v2beta2)',
 	},
 	'projects.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Restores a project that has been requested for deletion, making it active again. This endpoint is only available for projects that are in a pending deletion state. The request completes immediately and the project is set to an active state again. This in turn triggers the reactivation of all resources within the project, which continues asynchronously after the response is returned. Any previously billed items will also resume, and charges will continue based on their prior configuration. Requires the `organization-admin` role. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Restores a project that has been requested for deletion, making it active again. This endpoint is only available for projects that are in a pending deletion state. The request completes immediately and the project is set to an active state again. This in turn triggers the reactivation of all resources within the project, which continues asynchronously after the response is returned. Any previously billed items will also resume, and charges will continue based on their prior configuration. Requires the `organization-admin` role. (v2beta1) Needs approval: Restores a project pending deletion: its billed items resume and charges continue.',
 	},
 	'projects.selfManagedDeployments.create': {
 		riskLevel: 'write',
 		description:
-			'Registers a new self-managed deployment in the given project. The address of the new deployment is returned in `links.resource`. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Registers a new self-managed deployment in the given project. The address of the new deployment is returned in `links.resource`. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.createToken': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a token for the given self-managed deployment. The DBMS exchanges the token for its first connection when it registers with Fleet Manager. The token value is only returned by this request, and rotates automatically before it expires. (Aura API v2beta2, a beta: Neo4j may change it.) Needs approval: Returns a new deployment token.',
+			'Creates a token for the given self-managed deployment. The DBMS exchanges the token for its first connection when it registers with Fleet Manager. The token value is only returned by this request, and rotates automatically before it expires. (v2beta2) Needs approval: Returns a new deployment token.',
 	},
 	'projects.selfManagedDeployments.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Unregisters the given self-managed deployment from Fleet Manager. The deployment itself is not affected. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Unregisters the given self-managed deployment from Fleet Manager. The deployment itself is not affected. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.deleteToken': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Deletes the token of the given self-managed deployment. The deployment stays registered, but any DBMS data the token reported is discarded, and the deployment can report again once a new token is created. (Aura API v2beta2, a beta: Neo4j may change it.) Needs approval: Deletes the deployment's token; its agent stops reporting.",
+			"Deletes the token of the given self-managed deployment. The deployment stays registered, but any DBMS data the token reported is discarded, and the deployment can report again once a new token is created. (v2beta2) Needs approval: Deletes the deployment's token; its agent stops reporting.",
 	},
 	'projects.selfManagedDeployments.get': {
 		riskLevel: 'read',
 		description:
-			'Returns the given self-managed deployment, including its DBMS once it is registered. The token is returned by the deployment token endpoint. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns the given self-managed deployment, including its DBMS once it is registered. The token is returned by the deployment token endpoint. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.getToken': {
 		riskLevel: 'read',
 		description:
-			'Returns the token registered to the given self-managed deployment. The token value itself is only returned when the token is created or regenerated. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns the token registered to the given self-managed deployment. The token value itself is only returned when the token is created or regenerated. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.list': {
 		riskLevel: 'read',
 		description:
-			'Returns every self-managed deployment registered in the given project. The list is not paginated, and the order is not guaranteed. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns every self-managed deployment registered in the given project. The list is not paginated, and the order is not guaranteed. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.listDatabases': {
 		riskLevel: 'read',
 		description:
-			'Returns the databases of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns the databases of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.listServerDatabases': {
 		riskLevel: 'read',
 		description:
-			'Returns the databases on the given server of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns the databases on the given server of the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.listServers': {
 		riskLevel: 'read',
 		description:
-			'Returns the servers that make up the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (Aura API v2beta2, a beta: Neo4j may change it.)',
+			'Returns the servers that make up the given self-managed deployment. The list is not paginated, and the order is not guaranteed. (v2beta2)',
 	},
 	'projects.selfManagedDeployments.regenerateToken': {
 		riskLevel: 'destructive',
 		description:
-			'Replaces the token of the given self-managed deployment with a new one. The previous token stops working, and the new token value is only returned by this request. (Aura API v2beta2, a beta: Neo4j may change it.) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.',
+			'Replaces the token of the given self-managed deployment with a new one. The previous token stops working, and the new token value is only returned by this request. (v2beta2) Needs approval: Replaces the deployment token and returns the new one; the old one stops working.',
 	},
 	'projects.unstructuredImportJobs.create': {
 		riskLevel: 'write',
 		description:
-			'Starts a Document Intelligence import. Extraction and load run as one job. The response is accepted before the work finishes; poll the operation link until it reaches a terminal status. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Start a Document Intelligence import job. Neo4j answers 202 when the import has started; the answer gives the `location` Neo4j returned with the job and operation ids it names (poll them with projects.unstructuredImportJobs.get and getOperation until a terminal status), and any body as it came back. (v2beta1)',
 	},
 	'projects.unstructuredImportJobs.get': {
 		riskLevel: 'read',
 		description:
-			'Returns one Document Intelligence import job: the schema that was submitted, and graph statistics once the load has produced them. Status and progress of the run are on the operation. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns one Document Intelligence import job: the schema that was submitted, and graph statistics once the load has produced them. Status and progress of the run are on the operation. (v2beta1)',
 	},
 	'projects.unstructuredImportJobs.getOperation': {
 		riskLevel: 'read',
 		description:
-			'Returns the status of the work started by creating an import job. This is the endpoint a client polls. A failed import is still HTTP 200; failure is status failed. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns the status of the work started by creating an import job. This is the endpoint a client polls. A failed import is still HTTP 200; failure is status failed. (v2beta1)',
 	},
 	'projects.update': {
 		riskLevel: 'write',
 		description:
-			'Update details of a specific project by its ID within the referenced organization. Requires the caller to be a project admin. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Update details of a specific project by its ID within the referenced organization. Requires the caller to be a project admin. (v2beta1)',
 	},
 	'projects.users.add': {
 		riskLevel: 'destructive',
 		description:
-			'Add a user to a project. Adds a new user to an Aura Project. Requires the caller to be a project admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Gives a user a role in the project.',
+			'Add a user to a project. Adds a new user to an Aura Project. Requires the caller to be a project admin. (v2beta1) Needs approval: Gives a user a role in the project.',
 	},
 	'projects.users.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of all users in an Aura Project. Requires the caller to be a project admin. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Returns a list of all users in an Aura Project. Requires the caller to be a project admin. (v2beta1)',
 	},
 	'projects.users.remove': {
 		riskLevel: 'destructive',
 		description:
-			'Remove a user from a project. Removes a user from an Aura Project. Requires the caller to be a project admin. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Removes the user from the project.',
+			'Remove a user from a project. Removes a user from an Aura Project. Requires the caller to be a project admin. (v2beta1) Needs approval: Removes the user from the project.',
 	},
 	'projects.users.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates the role of a user in an Aura Project. Requires the caller to be a project admin. A user can only be assigned a single project role at a time. (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Changes a user's role in the project.",
+			"Updates the role of a user in an Aura Project. Requires the caller to be a project admin. A user can only be assigned a single project role at a time. (v2beta1) Needs approval: Changes a user's role in the project.",
 	},
 	'projects.virtualGraphs.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a Virtual Graph instance from an existing data source and data model. Provisioning completes asynchronously; the response returns immediately with status creating and a Location header pointing at the new instance (its GET endpoint). Requires the `enable-graph-engine` feature flag for the organization and write access to the project (`namespace-member` or `namespace-admin`). (Aura API v2beta1, a beta: Neo4j may change it.) Needs approval: Creates a virtual graph and returns its password (plain_password).',
+			'Creates a Virtual Graph instance from an existing data source and data model. Provisioning completes asynchronously; the response returns immediately with status creating and a Location header pointing at the new instance (its GET endpoint). Requires the `enable-graph-engine` feature flag for the organization and write access to the project (`namespace-member` or `namespace-admin`). (v2beta1) Needs approval: Creates a virtual graph and returns its password (plain_password).',
 	},
 	'projects.virtualGraphs.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a Virtual Graph instance from the project. Deletion completes asynchronously. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Deletes a Virtual Graph instance from the project. Deletion completes asynchronously. (v2beta1)',
 	},
 	'projects.virtualGraphs.get': {
 		riskLevel: 'read',
 		description:
-			"Get a virtual graph. Returns a single Virtual Graph instance by ID in the caller's project. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Get a virtual graph. Returns a single Virtual Graph instance by ID in the caller's project. (v2beta1)",
 	},
 	'projects.virtualGraphs.getAllowedConfigs': {
 		riskLevel: 'read',
 		description:
-			"Returns the selectable memory configurations and the default for Virtual Graph instances in the caller's project. (Aura API v2beta1, a beta: Neo4j may change it.)",
+			"Returns the selectable memory configurations and the default for Virtual Graph instances in the caller's project. (v2beta1)",
 	},
 	'projects.virtualGraphs.list': {
 		riskLevel: 'read',
 		description:
-			'Lists Virtual Graph instances in the specified project, newest first. Soft-deleted instances are omitted. Results are cursor-paginated: pass page_limit to size the page and the returned links.next as page_token to fetch the next page. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			'Lists Virtual Graph instances in the specified project, newest first. Soft-deleted instances are omitted. Results are cursor-paginated: pass page_limit to size the page and the returned links.next as page_token to fetch the next page. (v2beta1)',
 	},
 	'projects.virtualGraphs.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Renames a Virtual Graph instance, resizes its memory allocation, and/or updates its graph model schema. (Aura API v2beta1, a beta: Neo4j may change it.)',
+			"Renames a Virtual Graph instance, resizes its memory allocation, and/or updates its graph model schema. (v2beta1) Needs approval: Can resize the virtual graph's memory, billed per hour, and replaces its graph model (`import_model_id`).",
 	},
 	'query.discover': {
 		riskLevel: 'read',
@@ -1281,7 +1271,7 @@ export const neo4jEndpointMeta = {
 	'query.read': {
 		riskLevel: 'read',
 		description:
-			"Run one read-only Cypher statement in an implicit transaction (Query API, on the account's database host). Neo4j runs it in read access mode and refuses any write (Neo.ClientError.Statement.AccessMode). The plugin also refuses LOAD CSV and APOC, dbms, GenAI and GDS procedures, which can reach other hosts or change the server: use query.run for those. Pass values as `$name` placeholders in `parameters`. Rows come back as `data.values`, in the order of `data.fields`; integers above 2^53 lose precision in JSON, so return big ones with toString().",
+			"Run one read-only Cypher statement in an implicit transaction (Query API, on the account's database host). Neo4j runs it in read access mode and refuses any write (Neo.ClientError.Statement.AccessMode). The plugin also refuses LOAD CSV and any procedure or function outside the built-in namespaces (db, tx, date and time, duration, point, vector, graph): APOC, neosemantics, GDS, GenAI, dbms and other plugins can reach other hosts or change the server, so use query.run for those. Pass values as `$name` placeholders in `parameters`. Rows come back as `data.values`, in the order of `data.fields`; integers above 2^53 lose precision in JSON, so return big ones with toString().",
 	},
 	'query.run': {
 		riskLevel: 'destructive',

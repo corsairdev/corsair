@@ -52,20 +52,45 @@ export function neo4jQueryTimeoutMs(body: unknown): number {
 }
 
 /**
+ * Namespaces of Neo4j's built-in functions and procedures (`db.labels`,
+ * `date.truncate`, `vector.similarity.cosine`, `graph.names`). A call into
+ * any other namespace comes from a server plugin (APOC, GDS, neosemantics,
+ * GenAI, a custom one), which can fetch a URL (`n10s.rdf.stream.fetch`),
+ * write a file or call a billed model even in a read transaction.
+ */
+const BUILT_IN_NAMESPACES = [
+	'db',
+	'tx',
+	'date',
+	'datetime',
+	'localdatetime',
+	'localtime',
+	'time',
+	'duration',
+	'point',
+	'vector',
+	'graph',
+];
+const BUILT_IN = `(?:${BUILT_IN_NAMESPACES.join('|')})\\s*\\.`;
+
+/**
  * Cypher that `query.read` refuses: statements that reach outside the
  * database or change the server even in a read transaction. `LOAD CSV`
- * fetches a URL or reads a server file; APOC procedures and functions load
- * URLs (`apoc.load.json`) and write files (`apoc.export.*`); `dbms.*` runs
- * server administration; `genai.*` and `ai.*` call an external model with a
- * provider key (billed per call); GDS writes results back to the graph and
- * holds server memory. `query.run` (approval) runs them.
+ * fetches a URL or reads a server file; a procedure or function outside the
+ * built-in namespaces comes from a plugin; `dbms.*` runs server
+ * administration. `query.run` (approval) runs them.
  */
 const READ_REFUSED: readonly RegExp[] = [
 	/\bload\s+csv\b/i,
-	// A procedure call, with or without parentheses (`CALL dbms.components`).
-	/\bcall\s+(?:apoc|dbms|genai|ai|gds)\s*\./i,
-	// A function or procedure call anywhere (`RETURN apoc.convert.toJson(n)`).
-	/(?<![\w$.])(?:apoc|dbms|genai|ai|gds)(?:\s*\.\s*[A-Za-z_]\w*)+\s*\(/i,
+	// A procedure call outside the built-in namespaces, with or without
+	// parentheses (`CALL dbms.components`, `CALL n10s.rdf.stream.fetch(...)`).
+	new RegExp(`\\bcall\\s+(?!${BUILT_IN})[A-Za-z_]\\w*\\s*\\.`, 'i'),
+	// A namespaced function or procedure call anywhere outside them
+	// (`RETURN apoc.convert.toJson(n)`).
+	new RegExp(
+		`(?<![\\w$.])(?!${BUILT_IN})[A-Za-z_]\\w*(?:\\s*\\.\\s*[A-Za-z_]\\w*)+\\s*\\(`,
+		'i',
+	),
 ];
 
 /**
@@ -169,7 +194,7 @@ export async function makeNeo4jQueryRequest(
 				: undefined;
 		if (typeof statement === 'string' && isRefusedReadStatement(statement)) {
 			throw new Error(
-				'Neo4j query.read runs plain reads only: LOAD CSV and calls into apoc.*, dbms.*, gds.*, genai.* or ai.* reach outside the database or change the server. Use query.run, which needs approval.',
+				'Neo4j query.read runs plain reads only: LOAD CSV and procedures or functions outside the built-in namespaces (db, tx, date, datetime, time, duration, point, vector, graph), such as apoc.*, n10s.*, gds.*, genai.* or dbms.*, can reach outside the database or change the server. Use query.run, which needs approval.',
 			);
 		}
 		// The server refuses any write in a read transaction.

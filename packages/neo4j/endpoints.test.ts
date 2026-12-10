@@ -418,10 +418,23 @@ describe('errors', () => {
 			neo4jErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
 		).toBe('Neo4j 400: nested');
 		expect(
-			neo4jErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			neo4jErrorMessage(400, 'Bad Request', {
+				errors: [
+					{
+						message: 'page_limit must be between 1 and 1000',
+						reason: 'invalid_page_limit',
+						field: 'page_limit',
+					},
+				],
 			}),
-		).toBe('Neo4j 422: name: field required');
+		).toBe(
+			'Neo4j 400: page_limit: page_limit must be between 1 and 1000 (invalid_page_limit)',
+		);
+		expect(
+			neo4jErrorMessage(400, 'Bad Request', {
+				error: 'Authorization field missing',
+			}),
+		).toBe('Neo4j 400: Authorization field missing');
 		expect(neo4jErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'Neo4j 502: Bad Gateway',
 		);

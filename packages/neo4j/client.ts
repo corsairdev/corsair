@@ -453,9 +453,10 @@ export function neo4jErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, so they can't
- * take out letters or digits inside other words; under 3 characters only
- * path ids and secret fields are matched at all.
+ * Credentials shorter than this are matched as whole words only, so they
+ * can't take out letters or digits inside other words. Sent values are
+ * always matched as whole words (secrets anywhere), and under 3 characters
+ * only under a secret field.
  */
 const WHOLE_WORD_BELOW = 6;
 /**
@@ -500,6 +501,37 @@ function isSecretKey(key: string): boolean {
 	return parts.length === 1 && (parts[0] === 'to' || parts[0] === 'from');
 }
 
+/**
+ * Fields whose sent value is a setting from Neo4j's own vocabulary (a region,
+ * a size, a version): the error scrub keeps them, so the vendor's reason can
+ * still name the value it refused (Y49, Y81).
+ */
+const KEPT_FIELDS: ReadonlySet<string> = new Set([
+	'accessMode',
+	'cdc_enrichment_mode',
+	'cloud_provider',
+	'database',
+	'graph_analytics_plugin',
+	'instance_type',
+	'memory',
+	'region',
+	'storage',
+	'tier',
+	'traffic_type',
+	'ttl',
+	'type',
+	'vector_optimized',
+	'version',
+]);
+
+/**
+ * Field names that hold an identifier (`account_id`, `accountId`, `phone`):
+ * a number sent under one is scrubbed at five digits or more; any other
+ * number (a count, an amount, a coordinate) stays in the message (Y98).
+ */
+const IDENTIFIER_KEY =
+	/(?:^|_)(?:id|ids|no|num|number|account|phone|zip|ssn|ein|tin)$|[a-z](?:Id|Ids|No|Num|Number)$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -512,45 +544,61 @@ type SentString = { text: string; wholeWord: boolean };
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (
-		value: unknown,
-		depth: number,
-		secret: boolean,
-		sentBody = false,
-	) => {
+	const visit = (value: unknown, depth: number, secret: boolean) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			// A value under 3 characters (`US`, `is`) is a common word: it is
-			// scrubbed only as a path id or under a secret field (Y49).
-			if ((value.length >= 3 || secret) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			// scrubbed only under a secret field (Y49, Y81).
+			if (
+				value.length > 0 &&
+				(value.length >= 3 || secret) &&
+				!found.has(value)
+			) {
+				// Whole words at every length, so `default` or `neo4j` never takes
+				// letters out of other words; a secret goes wherever it appears.
+				found.set(value, !secret);
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed under a secret field, or at five digits or more
+		// (an account or card number). A count, size or limit (`threads: 0`)
+		// stays, so the reason ("greater than or equal to 1") reads whole.
+		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || isSecretKey(key), sentBody);
+				// A setting from the vendor's own vocabulary is not personal text.
+				if (
+					!secret &&
+					KEPT_FIELDS.has(key) &&
+					(typeof inner === 'string' || typeof inner === 'number')
+				)
+					continue;
+				// A count, size, amount or coordinate is not an identifier (Y98).
+				if (
+					!secret &&
+					!IDENTIFIER_KEY.test(key) &&
+					(typeof inner === 'number' ||
+						(Array.isArray(inner) &&
+							inner.every((item) => typeof item === 'number')))
+				)
+					continue;
+				visit(inner, depth + 1, secret || isSecretKey(key));
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values follow the same rules (Y81): an enum or a short id stays.
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -582,6 +630,10 @@ const PHONE =
  * Patterns replaced whether the call sent them or not. When a pattern has a
  * capture group, the text it captured stays (a URL's host and path).
  */
+/** Neo4j's own addresses (neo4j.com, neo4j.io): an email or host there is never scrubbed. */
+const VENDOR_HOST = /(?:neo4j\.com|neo4j\.io)(?![A-Za-z0-9-])/gi;
+const ADDRESS_CHAR = /[A-Za-z0-9._%+@-]/;
+
 const UNSENT: readonly (readonly [RegExp, string])[] = [
 	[EMAIL, '[email]'],
 	[PHONE, '[phone]'],
@@ -595,9 +647,19 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
+	// The vendor's own addresses stay readable (Y97); a secret still goes.
+	const vendor = [...text.matchAll(VENDOR_HOST)].map((match) => {
+		// Back over the rest of the address (`support@`, `help.`), one pass.
+		let start = match.index ?? 0;
+		while (start > 0 && ADDRESS_CHAR.test(text[start - 1] ?? '')) start -= 1;
+		return { start, end: (match.index ?? 0) + match[0].length };
+	});
+	const isVendor = (start: number, end: number) =>
+		vendor.some((range) => start < range.end && end > range.start);
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
+			if (isVendor(at, at + match[0].length)) continue;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
 				end: at + match[0].length,
@@ -606,6 +668,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty value matches everywhere: indexOf('') never moves on (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -613,6 +677,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (isVendor(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;

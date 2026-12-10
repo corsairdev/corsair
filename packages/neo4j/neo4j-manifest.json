@@ -1837,7 +1837,7 @@
       "path": "/v2beta1/organizations/{organization_id}/ip-filters",
       "tag": "ip-filters",
       "summary": "Creates a new IP filter for the organization",
-      "request": "none",
+      "request": "json",
       "response": "json",
       "input": {
         "type": "object",
@@ -1846,9 +1846,65 @@
             "type": "string",
             "description": "The ID of the Organization.",
             "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the IP filter."
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the IP filter."
+          },
+          "allow_list": {
+            "description": "A list of CIDR that are allowed by the filter",
+            "items": {
+              "properties": {
+                "address": {
+                  "description": "The CIDR IP address",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "A human-friendly description of the CIDR",
+                  "type": "string"
+                },
+                "prefix_len": {
+                  "description": "The prefix length of the CIDR",
+                  "type": "integer"
+                }
+              },
+              "required": ["address", "prefix_len"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "filtered_entities": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The instances and projects the filter applies to.",
+            "properties": {
+              "instances": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Aura instance ids."
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Project ids."
+              }
+            }
+          },
+          "filtering_disabled": {
+            "type": "boolean",
+            "description": "Turns the filter off without deleting it."
           }
         },
-        "required": ["organization_id"]
+        "additionalProperties": false,
+        "required": ["organization_id", "name", "allow_list"]
       },
       "output": {
         "$ref": "V2B1IpFilter"
@@ -1939,7 +1995,7 @@
       "path": "/v2beta1/organizations/{organization_id}/ip-filters/{ip_filter_id}",
       "tag": "ip-filters",
       "summary": "Updates an existing IP filter",
-      "request": "none",
+      "request": "json",
       "response": "json",
       "input": {
         "type": "object",
@@ -1953,8 +2009,64 @@
             "type": "string",
             "description": "The ID of the IP Filter.",
             "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the IP filter."
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the IP filter."
+          },
+          "allow_list": {
+            "description": "A list of CIDR that are allowed by the filter",
+            "items": {
+              "properties": {
+                "address": {
+                  "description": "The CIDR IP address",
+                  "type": "string"
+                },
+                "description": {
+                  "description": "A human-friendly description of the CIDR",
+                  "type": "string"
+                },
+                "prefix_len": {
+                  "description": "The prefix length of the CIDR",
+                  "type": "integer"
+                }
+              },
+              "required": ["address", "prefix_len"],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "filtered_entities": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The instances and projects the filter applies to.",
+            "properties": {
+              "instances": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Aura instance ids."
+              },
+              "projects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Project ids."
+              }
+            }
+          },
+          "filtering_disabled": {
+            "type": "boolean",
+            "description": "Turns the filter off without deleting it."
           }
         },
+        "additionalProperties": false,
         "required": ["organization_id", "ip_filter_id"]
       },
       "output": {
@@ -3236,6 +3348,7 @@
       "summary": "Invoke an agent",
       "request": "json",
       "response": "json",
+      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3282,10 +3395,6 @@
                 "type": "array"
               }
             ]
-          },
-          "stream": {
-            "description": "When `true`, the response is delivered as a Server-Sent Events stream.",
-            "type": "boolean"
           }
         },
         "required": ["organization_id", "project_id", "agent_id", "input"]
@@ -5800,7 +5909,8 @@
           },
           "traffic_type": {
             "description": "The desired ingress traffic type for the Instance. One of public_only, private_only, hybrid.",
-            "type": "string"
+            "type": "string",
+            "enum": ["public_only", "private_only", "hybrid"]
           }
         },
         "additionalProperties": false,
@@ -6512,7 +6622,7 @@
       "tag": "unstructured-import-jobs",
       "summary": "Create an import job",
       "request": "json",
-      "response": "empty",
+      "response": "json",
       "input": {
         "type": "object",
         "properties": {
@@ -6547,6 +6657,41 @@
           "data_source_id",
           "instance_id",
           "schema"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "Neo4j's 2xx status (202: the import has started)."
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "description": "The `Location` header Neo4j answered with, if any."
+          },
+          "unstructured_import_job_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The job id the Location (or body) names: poll projects.unstructuredImportJobs.get."
+          },
+          "operation_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The operation id the Location (or body) names: poll projects.unstructuredImportJobs.getOperation."
+          },
+          "body": {
+            "nullable": true,
+            "description": "Any body Neo4j sent, as it came back."
+          }
+        },
+        "required": [
+          "status",
+          "location",
+          "unstructured_import_job_id",
+          "operation_id",
+          "body"
         ]
       }
     },
@@ -6878,7 +7023,7 @@
             "type": "integer"
           },
           "memory": {
-            "description": "Optional. Memory allocation (for example 4Gi). Must be one of the values from GET …/virtual-graphs/allowed-configs.",
+            "description": "Optional. Memory allocation (for example 4Gi). Must be one of the values from GET \u2026/virtual-graphs/allowed-configs.",
             "type": "string"
           },
           "name": {
@@ -7110,7 +7255,7 @@
             "type": "string"
           },
           "memory": {
-            "description": "New memory allocation (for example 8Gi). Must be one of the values from GET …/virtual-graphs/allowed-configs.",
+            "description": "New memory allocation (for example 8Gi). Must be one of the values from GET \u2026/virtual-graphs/allowed-configs.",
             "type": "string"
           },
           "name": {
@@ -9775,11 +9920,11 @@
           "type": "string"
         },
         "current_version_id": {
-          "description": "The dataset’s current version identifier",
+          "description": "The dataset\u2019s current version identifier",
           "type": "string"
         },
         "current_version_label": {
-          "description": "The dataset’s current version label",
+          "description": "The dataset\u2019s current version label",
           "type": "string"
         },
         "dataset_name": {
@@ -9865,11 +10010,11 @@
           "type": "string"
         },
         "current_version_id": {
-          "description": "The dataset’s current version identifier",
+          "description": "The dataset\u2019s current version identifier",
           "type": "string"
         },
         "current_version_label": {
-          "description": "The dataset’s current version label",
+          "description": "The dataset\u2019s current version label",
           "type": "string"
         },
         "dataset_name": {
@@ -9971,11 +10116,11 @@
           "type": "string"
         },
         "current_version_id": {
-          "description": "The dataset’s current version identifier",
+          "description": "The dataset\u2019s current version identifier",
           "type": "string"
         },
         "current_version_label": {
-          "description": "The dataset’s current version label",
+          "description": "The dataset\u2019s current version label",
           "type": "string"
         },
         "dataset_created_at": {

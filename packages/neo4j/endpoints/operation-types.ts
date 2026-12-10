@@ -2251,6 +2251,28 @@ export type Neo4jOperationInputs = {
 	'organizations.ipFilters.create': {
 		/** The ID of the Organization. */
 		organization_id: string;
+		/** The name of the IP filter. */
+		name: string;
+		/** A description of the IP filter. */
+		description?: string;
+		/** A list of CIDR that are allowed by the filter */
+		allow_list: Array<{
+			/** The CIDR IP address */
+			address: string;
+			/** A human-friendly description of the CIDR */
+			description?: string;
+			/** The prefix length of the CIDR */
+			prefix_len: number;
+		}>;
+		/** The instances and projects the filter applies to. */
+		filtered_entities?: {
+			/** Aura instance ids. */
+			instances?: Array<string>;
+			/** Project ids. */
+			projects?: Array<string>;
+		};
+		/** Turns the filter off without deleting it. */
+		filtering_disabled?: boolean;
 	};
 	'organizations.ipFilters.delete': {
 		/** The ID of the Organization. */
@@ -2273,6 +2295,28 @@ export type Neo4jOperationInputs = {
 		organization_id: string;
 		/** The ID of the IP Filter. */
 		ip_filter_id: string;
+		/** The name of the IP filter. */
+		name?: string;
+		/** A description of the IP filter. */
+		description?: string;
+		/** A list of CIDR that are allowed by the filter */
+		allow_list?: Array<{
+			/** The CIDR IP address */
+			address: string;
+			/** A human-friendly description of the CIDR */
+			description?: string;
+			/** The prefix length of the CIDR */
+			prefix_len: number;
+		}>;
+		/** The instances and projects the filter applies to. */
+		filtered_entities?: {
+			/** Aura instance ids. */
+			instances?: Array<string>;
+			/** Project ids. */
+			projects?: Array<string>;
+		};
+		/** Turns the filter off without deleting it. */
+		filtering_disabled?: boolean;
 	};
 	'organizations.list': Record<string, never>;
 	'organizations.listActivity': {
@@ -2580,8 +2624,6 @@ export type Neo4jOperationInputs = {
 					/** Opaque model reasoning token. Only meaningful on assistant messages: echo it back byte-identical so the model can resume prior reasoning. Omit when the turn has none. */
 					thought_signature?: string;
 			  }>;
-		/** When `true`, the response is delivered as a Server-Sent Events stream. */
-		stream?: boolean;
 	};
 	'projects.agents.list': {
 		/** The ID of the Organization. */
@@ -3197,7 +3239,7 @@ export type Neo4jOperationInputs = {
 		/** The desired storage for the Instance. Must be provided together with memory. */
 		storage?: string;
 		/** The desired ingress traffic type for the Instance. One of public_only, private_only, hybrid. */
-		traffic_type?: string;
+		traffic_type?: 'public_only' | 'private_only' | 'hybrid';
 	};
 	'projects.list': {
 		/** Filter projects by status */
@@ -3836,7 +3878,10 @@ export type Neo4jOperationOutputs = {
 		} | null;
 	};
 	'projects.agents.get': Neo4jV2B1AgentDetails;
-	'projects.agents.invoke': Neo4jV2B1InvokeAgentResponse;
+	'projects.agents.invoke': Neo4jV2B1InvokeAgentResponse & {
+		/** The `X-Agent-Invocation-Id` header: quote it when reporting a problem with this invocation. */
+		invocationId: string | null;
+	};
 	'projects.agents.list': Array<Neo4jV2B1AgentSummary>;
 	'projects.agents.replace': Neo4jV2B1AgentDetails;
 	'projects.agents.update': Neo4jV2B1AgentDetails;
@@ -4045,8 +4090,16 @@ export type Neo4jOperationOutputs = {
 		} | null;
 	};
 	'projects.unstructuredImportJobs.create': {
-		/** Neo4j accepted the call; it answered with no body. */
-		success: true;
+		/** Neo4j's 2xx status (202: the import has started). */
+		status: number;
+		/** The `Location` header Neo4j answered with, if any. */
+		location: string | null;
+		/** The job id the Location (or body) names: poll projects.unstructuredImportJobs.get. */
+		unstructured_import_job_id: string | null;
+		/** The operation id the Location (or body) names: poll projects.unstructuredImportJobs.getOperation. */
+		operation_id: string | null;
+		/** Any body Neo4j sent, as it came back. */
+		body: unknown;
 	};
 	'projects.unstructuredImportJobs.get': {
 		/** Neo4j accepted the call; it answered with no body. */

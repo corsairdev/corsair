@@ -14,7 +14,7 @@ overviewNote: |
 
   Aura allows 25 requests a minute on Free and trial accounts without billing and 125 on the others; the billing routes allow 10 a day. Requests time out after 45 seconds. Operations marked v1beta5, v2beta1 or v2beta2 are Aura API betas Neo4j may change.
 
-  `query.read` runs in read access mode (Neo4j refuses writes) and refuses LOAD CSV and APOC, dbms, GenAI and GDS procedures; `query.run` and the transaction operations run any Cypher with write access and need approval.
+  `query.read` runs in read access mode (Neo4j refuses writes) and refuses LOAD CSV and procedures or functions outside the built-in namespaces (APOC, neosemantics, GDS, GenAI, dbms and other plugins); `query.run` and the transaction operations run any Cypher with write access and need approval.
 examples:
   read:
     path: query.read
@@ -100,13 +100,13 @@ apiExamples:
   organizations.graphAnalyticsSessions.list:
     args: {"list_only_owned": "true", "include_deleted": "false", "start_date": "2026-11-01", "end_date": "2026-11-30", "page": "1", "page_size": "50", "organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
   organizations.invites.create:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "email": "jane.doe@acme.com", "roles": ["organization-owner"], "project_invites": [{"project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "project_roles": ["namespace-viewer"]}]}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "email": "morpheus@nebuchadnezzar.net", "roles": ["organization-member"], "project_invites": [{"project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "project_roles": ["namespace-viewer"]}]}
   organizations.invites.delete:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "invite_id": "3f2a8c1e-6b4d-4e9a-9c7f-1d2e3b4a5c6d"}
   organizations.invites.list:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
   organizations.ipFilters.create:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "name": "Office network", "allow_list": [{"address": "192.168.1.0", "prefix_len": 24, "description": "Office network"}]}
   organizations.ipFilters.delete:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678"}
   organizations.ipFilters.get:
@@ -114,7 +114,7 @@ apiExamples:
   organizations.ipFilters.list:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38"}
   organizations.ipFilters.update:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678"}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "ip_filter_id": "12345678", "name": "Office and VPN"}
   organizations.list:
     args: {}
   organizations.listActivity:
@@ -128,7 +128,7 @@ apiExamples:
   organizations.users.remove:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7"}
   organizations.users.update:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "organization_roles": ["organization-owner"]}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "organization_roles": ["organization-member"]}
   projects.agents.create:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "dbid": "2f49c2b3", "is_private": true, "tools": [{"type": "cypherTemplate", "name": "Supply chain assistant", "description": "Answers questions about suppliers, parts and plants.", "config": {"template": "cypher_template"}}]}
   projects.agents.delete:
@@ -288,13 +288,13 @@ apiExamples:
   projects.update:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "name": "Supply chain (EU)"}
   projects.users.add:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "8d50d267-2997-59bf-82af-d06a23f08cb2", "project_roles": ["project-admin"]}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "8d50d267-2997-59bf-82af-d06a23f08cb2", "project_roles": ["project-viewer"]}
   projects.users.list:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac"}
   projects.users.remove:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7"}
   projects.users.update:
-    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "project_roles": ["project-admin"]}
+    args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "user_id": "89fcc404-a509-488e-a3a4-53d3e80b99b7", "project_roles": ["project-viewer"]}
   projects.virtualGraphs.create:
     args: {"organization_id": "c4ea09e5-44b2-418e-9aae-0c98c37d1f38", "project_id": "9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac", "data_source_id": "7f3e9a2b-d73f-4e91-856a-8d2c1f6e4a9c", "import_model_id": "3ca1e9b8-4c8d-4b21-b5a3-bc4f73d91642", "name": "lakehouse-orders", "cloud_provider": "gcp", "region": "europe-west1"}
   projects.virtualGraphs.delete:

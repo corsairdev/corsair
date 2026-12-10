@@ -97,7 +97,7 @@ describe('schemas', () => {
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		const bodyless = neo4jOperations.filter((o) => o.request === 'none');
-		expect(bodyless).toHaveLength(108);
+		expect(bodyless).toHaveLength(106);
 		for (const operation of bodyless) {
 			const result = getNeo4jInputSchema(operation.id).safeParse({
 				__not_a_field__: 1,
@@ -107,7 +107,7 @@ describe('schemas', () => {
 			);
 		}
 		const withPath = bodyless.filter((o) => /\{[\w.-]+\}/.test(o.path));
-		expect(withPath).toHaveLength(102);
+		expect(withPath).toHaveLength(100);
 		for (const operation of withPath) {
 			expect(getNeo4jInputSchema(operation.id).safeParse({}).success).toBe(
 				false,
@@ -127,7 +127,8 @@ describe('schemas', () => {
 				resolved(o.output).type === 'object' &&
 				Boolean(resolved(o.output).properties),
 		);
-		expect(objects).toHaveLength(126);
+		// unstructuredImportJobs.create answers with the started job (Y90).
+		expect(objects).toHaveLength(127);
 		for (const operation of objects) {
 			const parsed = getNeo4jOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
