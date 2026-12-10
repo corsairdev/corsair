@@ -157,6 +157,7 @@ export {
 	GARMIN_OPERATION_IDS,
 	getGarminInputSchema,
 	getGarminOutputSchema,
+	getGarminResultSchema,
 } from './endpoints';
 export type {
 	GarminEndpointInputs,

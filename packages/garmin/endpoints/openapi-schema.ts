@@ -322,6 +322,14 @@ function schemaFromOpenApi(
 			}
 			cache.set(cacheKey, schema);
 		}
+		// A `const` or `enum` next to the `$ref` narrows it (`$ref: type,
+		// const: MANUAL` on one union member): a request must match the
+		// narrower set, or the wrong member of a union would accept it.
+		if (strict && ('const' in value || Array.isArray(value.enum))) {
+			const members =
+				'const' in value ? [value.const] : (value.enum as unknown[]);
+			schema = enumSchema(members);
+		}
 		return value.nullable === true ? schema.nullable() : schema;
 	}
 
@@ -605,6 +613,46 @@ export function getGarminOutputSchema(id: string): z.ZodType {
 	return schema;
 }
 
+/**
+ * What a write resolves with when it landed (2xx) but the answer isn't the
+ * documented shape (Y90): see `GarminLandedWrite` in operation-types.ts.
+ */
+const landedWriteSchema = z.union([
+	z.object({
+		success: z.literal(true),
+		status: z.number(),
+		// `unknown` because the body is whatever Garmin answered.
+		body: z.unknown().optional(),
+	}),
+	z.object({
+		status: z.number(),
+		// `unknown` because the body is whatever Garmin answered.
+		body: z.unknown(),
+		schemaMismatch: z.string(),
+	}),
+]);
+
+const resultSchemaCache = new Map<string, z.ZodType>();
+
+/**
+ * The schema of what an operation resolves with: the documented answer, and
+ * for a write also the landed-write shapes. The provider's answer itself is
+ * still checked against the documented schema alone (operations.ts).
+ */
+export function getGarminResultSchema(id: string): z.ZodType {
+	let schema = resultSchemaCache.get(id);
+	if (!schema) {
+		const operation = garminOperationFor(id);
+		const output = getGarminOutputSchema(id);
+		schema =
+			operation.retrySafe === true || operation.response === 'file'
+				? output
+				: z.union([output, landedWriteSchema]);
+		resultSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
 /** `input` and `output` are getters, so a schema is built only when something reads it. */
 export function garminSchemaEntry(id: string): {
 	readonly input: z.ZodType;
@@ -636,6 +684,9 @@ function lazyRecord(
 /** Every operation's schemas by id. Reading a key builds that schema (then cached). */
 export const garminInputSchemas = lazyRecord(getGarminInputSchema);
 export const garminOutputSchemas = lazyRecord(getGarminOutputSchema);
+
+/** What each operation resolves with, landed-write shapes included (`getGarminResultSchema`). */
+export const garminResultSchemas = lazyRecord(getGarminResultSchema);
 
 /**
  * - `path`, `query`: the named parameter.
