@@ -618,13 +618,27 @@ function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 
 type SentString = { text: string; wholeWord: boolean };
 
-// Preserve the structured values used for JSON multipart parts before wrapping them.
-const multipartJson = new WeakMap<FormData, unknown>();
+// Preserve the input values used to build text and JSON multipart Blobs.
+const multipartValues = new WeakMap<FormData, unknown[]>();
+
+export function appendNutrientMultipartValue(
+	form: FormData,
+	name: string,
+	value: unknown,
+	part: Blob,
+	filename: string,
+): void {
+	form.append(name, part, filename);
+	const values = multipartValues.get(form);
+	if (values) values.push(value);
+	else multipartValues.set(form, [value]);
+}
 
 export function appendNutrientJsonPart(form: FormData, value: unknown): void {
-	multipartJson.set(form, value);
-	form.append(
+	appendNutrientMultipartValue(
+		form,
 		'data',
+		value,
 		new Blob([JSON.stringify(value)], { type: 'application/json' }),
 		'data.json',
 	);
@@ -745,8 +759,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			const json = multipartJson.get(value);
-			if (json !== undefined) visit(json, nodes, depth + 1, secret);
+			for (const part of multipartValues.get(value) ?? []) {
+				visit(part, nodes, depth + 1, secret);
+			}
 			// Multipart text and uploaded filenames can be echoed. Do not read file bytes.
 			value.forEach((entry, key) => {
 				const child = nodes.flatMap((node) =>

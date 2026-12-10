@@ -4,6 +4,7 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { NutrientRequest } from '../client';
 import {
 	appendNutrientJsonPart,
+	appendNutrientMultipartValue,
 	makeNutrientRequest,
 	NUTRIENT_UPLOAD_MAX_BYTES,
 } from '../client';
@@ -440,8 +441,21 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 						'Nutrient Markdown, HTML and assets exceed the 50 MiB upload limit',
 					);
 				const form = new FormData();
-				form.append('markdown', markdownFile, 'document.md');
-				if (htmlFile) form.append('html', htmlFile, 'template.html');
+				appendNutrientMultipartValue(
+					form,
+					'markdown',
+					markdown,
+					markdownFile,
+					'document.md',
+				);
+				if (htmlFile)
+					appendNutrientMultipartValue(
+						form,
+						'html',
+						html,
+						htmlFile,
+						'template.html',
+					);
 				if (Object.keys(data).length > 0) appendNutrientJsonPart(form, data);
 				for (const [name, value] of assets) {
 					if (remaining <= 0)

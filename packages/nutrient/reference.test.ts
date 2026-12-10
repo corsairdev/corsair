@@ -589,3 +589,23 @@ it('uploads Markdown with its inline HTML, JSON options and named image assets',
 		type: 'image/png',
 	});
 });
+
+it('scrubs echoed Markdown and HTML parts and keeps the full reason', async () => {
+	const markdown = '# Mock customer invoice';
+	const html = '<main data-value="mock-private-template">{{content}}</main>';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errorMessage: `Cannot render Markdown ${markdown} using template ${html}. Use a valid HTML template.`,
+				errorCode: 'invalid_template',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().processor.markdownToPdf({ markdown, html }),
+	).rejects.toHaveProperty(
+		'message',
+		'Nutrient 400: Cannot render Markdown [REDACTED] using template [REDACTED]. Use a valid HTML template. (invalid_template)',
+	);
+});
