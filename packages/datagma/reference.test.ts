@@ -283,3 +283,27 @@ it.each([
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it.each([
+	[
+		'a sent number inside a list',
+		() => api.phones.resolve({ number: '5550100', code: 'US' }),
+		'Invalid numbers: 5550100,5550101',
+		'Datagma HTTP 400: Invalid numbers: [REDACTED],5550101 (code 3 INVALID_ARGUMENT)',
+	],
+	[
+		'a caller subdomain of the vendor domain',
+		() =>
+			api.emails.findWork({
+				fullName: 'Jane Doe',
+				company: 'customer.datagma.com',
+			}),
+		'Unknown company customer.datagma.com; see https://doc.datagma.com/errors',
+		'Datagma HTTP 400: Unknown company [REDACTED]; see https://doc.datagma.com/errors (code 3 INVALID_ARGUMENT)',
+	],
+])('masks %s in a vendor reason', async (_label, call, message, expected) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ code: 3, message }));
+	await expect(call()).rejects.toMatchObject({ message: expected });
+});
