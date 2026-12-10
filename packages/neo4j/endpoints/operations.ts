@@ -130,6 +130,63 @@ export function queryValue(value: unknown): unknown {
 	return value;
 }
 
+/** What a 2xx answer held, read from its bytes. */
+type Answer =
+	| { kind: 'empty' }
+	| { kind: 'json'; value: unknown }
+	| { kind: 'other'; why: string; value: string };
+
+/**
+ * A 2xx answer: nothing (or whitespace) is an empty answer, JSON is parsed,
+ * and anything else is kept as text (cut to 2,000 characters) with what it
+ * was. Core turns an empty body and JSON it can't read both into
+ * `undefined`, so JSON routes are read as bytes to tell them apart.
+ */
+// `unknown` because the value is core's binary answer, a parsed body or text.
+export function readAnswer(raw: unknown): Answer {
+	if (raw === undefined || raw === null) return { kind: 'empty' };
+	const text = isBinaryResponse(raw)
+		? new TextDecoder().decode(raw.bytes)
+		: typeof raw === 'string'
+			? raw
+			: undefined;
+	if (text === undefined) return { kind: 'json', value: raw };
+	if (text.trim().length === 0) return { kind: 'empty' };
+	try {
+		return { kind: 'json', value: JSON.parse(text) };
+	} catch {
+		return {
+			kind: 'other',
+			why: /^\s*<(!doctype|html)/i.test(text)
+				? 'an HTML page, not JSON'
+				: 'a body that is not JSON',
+			value: text.slice(0, 2000),
+		};
+	}
+}
+
+/**
+ * Y90: a write Neo4j answered with a 2xx has landed. When its answer is not
+ * the documented shape (a body where none is documented, an HTML page, text,
+ * other fields), it comes back as it came, masked like any answer (Y110),
+ * with a note: never as an error, which would invite the agent to send the
+ * write again. Core hands back a success without its exact code, so the
+ * status is `2xx`.
+ */
+export function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever Neo4j sent.
+	answer: unknown,
+): { landed: true; status: '2xx'; note: string; answer: unknown } {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `Neo4j answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: answer ?? null,
+	};
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -206,6 +263,11 @@ export function createNeo4jOperation<Id extends Neo4jOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// Y90: a write answered with a 2xx has landed (landedWrite);
+		// Y105: an empty 2xx is a success on every route.
+		const write = operation.method !== 'GET';
+		let unexpected: string | undefined;
+		let emptyAnswer = false;
 		if (id === 'projects.agents.invoke') {
 			// Read with fetch: the invocation id comes back as a header, and
 			// an invocation may run Neo4j's full 3 minutes (aura-direct.ts).
@@ -224,29 +286,63 @@ export function createNeo4jOperation<Id extends Neo4jOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(id, await makeNeo4jRequest(ctx, request));
-			if (answer !== EMPTY) {
+			const answer = readAnswer(await makeNeo4jRequest(ctx, request));
+			if (answer.kind === 'empty') {
+				emptyAnswer = true;
+				response = { success: true };
+			} else if (write) {
+				unexpected =
+					answer.kind === 'json'
+						? 'a body, where the route is documented without one'
+						: answer.why;
+				response = answer.value;
+			} else {
 				throw new Error(
 					`Neo4j ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
+			// Read as bytes, so an empty 2xx is told from a body that isn't JSON (Y105).
+			request.responseType = 'binary';
 			const result = await makeNeo4jRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Neo4j answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Neo4j ${id} answered with an HTML page, not JSON`);
+			const answer = readAnswer(result);
+			if (answer.kind === 'empty') {
+				emptyAnswer = true;
+				response = { success: true };
+			} else if (answer.kind === 'json') {
+				response = answer.value;
+			} else if (write) {
+				unexpected = answer.why;
+				response = answer.value;
+			} else {
+				throw new Error(`Neo4j ${id} answered with ${answer.why}`);
 			}
-			if (result === undefined) {
-				throw new Error(`Neo4j ${id} answered without a valid JSON body`);
-			}
-			response = result;
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getNeo4jOutputSchema(id).safeParse(response);
+		const parsedOutput = emptyAnswer
+			? ({ success: true, data: response } as const)
+			: getNeo4jOutputSchema(id).safeParse(response);
+		if (write && (unexpected !== undefined || !parsedOutput.success)) {
+			await logEventFromContext(
+				ctx,
+				'neo4j.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// The write landed: its answer comes back masked, as it came (Y90, Y110).
+			return landedWrite(
+				id,
+				unexpected ??
+					(parsedOutput.success
+						? 'not the documented shape'
+						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+				response,
+			) as unknown as Neo4jOperationOutputs[Id];
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Neo4j ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

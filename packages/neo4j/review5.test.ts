@@ -449,3 +449,112 @@ describe('error scrub (Y49, Y81, Y91)', () => {
 		);
 	});
 });
+
+// Review 6 rules: a sent value with no letter or digit (Y106), Neo4j's exact
+// addresses (Y117) and the spec's string formats on inputs (Y103).
+describe('review 6 (Y103, Y106, Y117)', () => {
+	it('keeps the reason whole when an instance name is a dash (Y106)', async () => {
+		// Before Y106 the quoted ` - ` was scrubbed: "Instance name '[REDACTED]' ...".
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(400, {
+				errors: [
+					{
+						message: "Instance name ' - ' must contain a letter or digit",
+						reason: 'invalid-name',
+						field: 'name',
+					},
+				],
+			}),
+		);
+		const error = await createNeo4jOperation('instances.update')(ctx(TOKEN), {
+			instanceId: '2f49c2b3',
+			name: ' - ',
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			"Neo4j 400: name: Instance name ' - ' must contain a letter or digit (invalid-name)",
+		);
+	});
+
+	it('keeps the reason whole with a space under a secret-named parameter and a dash under an id (Y106)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(202, {
+				errors: [
+					{
+						code: 'Neo.ClientError.Statement.ArgumentError',
+						message: "Invalid input ' - ': expected a node id",
+					},
+				],
+			}),
+		);
+		const error = await createNeo4jOperation('query.run')(ctx(QUERY), {
+			database: 'neo4j',
+			statement: 'MATCH (n) WHERE elementId(n) = $user_id RETURN n',
+			parameters: { password: ' ', user_id: ' - ' },
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			"Neo4j 400: Invalid input ' - ': expected a node id (Neo.ClientError.Statement.ArgumentError)",
+		);
+	});
+
+	it("keeps only Neo4j's exact address and hosts (Y117)", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(202, {
+				errors: [
+					{
+						code: 'Neo.ClientError.Statement.ArgumentError',
+						message:
+							'Invite for bob@notneo4j.io failed; group Private Client support@neo4j.com exists; https://neo4j.io.evil.net/hook is not https://api.neo4j.io; write to support@neo4j.com',
+					},
+				],
+			}),
+		);
+		const error = await createNeo4jOperation('query.run')(ctx(QUERY), {
+			database: 'neo4j',
+			statement: 'CREATE (:Invite {owner: $owner, team: $team, hook: $hook})',
+			parameters: {
+				owner: 'bob',
+				team: 'Private Client support@neo4j.com',
+				hook: 'https://neo4j.io.evil.net/hook',
+			},
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'Neo4j 400: Invite for [email] failed; group [REDACTED]support@neo4j.com exists; [REDACTED] is not https://api.neo4j.io; write to support@neo4j.com (Neo.ClientError.Statement.ArgumentError)',
+		);
+	});
+
+	it.each([
+		[{ project_id: 'my-project' }, 'project_id: Invalid UUID'],
+		[
+			{ project_id: PROJECT, stored_at_from: 'yesterday' },
+			'stored_at_from: Invalid date-time',
+		],
+	])(
+		'refuses user activities for %j before any call (Y103)',
+		async (extra, reason) => {
+			const fetch = jest.spyOn(globalThis, 'fetch');
+			await expect(
+				createNeo4jOperation('projects.listUserActivities')(ctx(TOKEN), {
+					organization_id: ORG,
+					...extra,
+				} as never),
+			).rejects.toThrow(reason);
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it('sends a date-time with an offset', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(404, {
+				errors: [{ message: 'Not found', reason: 'not-found' }],
+			}),
+		);
+		await createNeo4jOperation('projects.listUserActivities')(ctx(TOKEN), {
+			organization_id: ORG,
+			project_id: PROJECT,
+			stored_at_from: '2026-12-01T09:30:00+05:30',
+		}).catch((e: unknown) => e);
+		expect(urlOf(fetch.mock.calls[0])).toContain(
+			'stored_at_from=2026-12-01T09%3A30%3A00%2B05%3A30',
+		);
+	});
+});
