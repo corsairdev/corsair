@@ -138,6 +138,12 @@ export type Account = {
 	id: string;
 	ref?: string;
 	label?: string;
+	/** The name the person gave it ("work"); `as` picks it by this too. */
+	name?: string;
+	/** What agents should know when choosing it ("use this one for sending"). */
+	note?: string;
+	/** Used when a call names no account. One per tenant and plugin. */
+	isDefault?: boolean;
 	config: AccountConfig;
 	dek: string | null;
 };
@@ -150,7 +156,14 @@ type AccountIdentityScope = {
 };
 
 type AccountIdentity = { id: string; label?: string };
-export type AccountSummary = { id: string; ref?: string; label?: string };
+export type AccountSummary = {
+	id: string;
+	ref?: string;
+	label?: string;
+	name?: string;
+	note?: string;
+	isDefault?: boolean;
+};
 
 export class AccountSelectionError extends Error {
 	code: 'account_required' | 'account_not_found' | 'account_limit';
@@ -189,15 +202,40 @@ const toAccount = (r: {
 	dek?: string | null;
 }): Account => ({ id: r.id, config: r.config, dek: r.dek ?? null });
 
+/** Sealed config fields that say who an account is and how it is picked, beside its tokens. */
+export const ACCOUNT_FIELDS = {
+	ref: 'account_ref',
+	label: 'account_label',
+	name: 'account_name',
+	note: 'account_note',
+	isDefault: 'account_default',
+} as const;
+
+export type AccountIdentityFields = {
+	ref?: string;
+	label?: string;
+	name?: string;
+	note?: string;
+	isDefault?: boolean;
+};
+
 export async function readIdentity(
 	row: { config: AccountConfig; dek?: string | null },
 	kek: string,
-): Promise<{ ref?: string; label?: string }> {
+): Promise<AccountIdentityFields> {
 	const config = parseConfig(row.config);
-	if (!row.dek || !config?.account_ref) return {};
+	// Field names are stored in the clear, so a row with none of them costs no decrypt.
+	if (!row.dek || !Object.values(ACCOUNT_FIELDS).some((f) => config?.[f]))
+		return {};
 	try {
 		const plain = decryptConfig(config, await decryptDEK(row.dek, kek));
-		return { ref: plain.account_ref, label: plain.account_label };
+		return {
+			...(plain.account_ref ? { ref: plain.account_ref } : {}),
+			...(plain.account_label ? { label: plain.account_label } : {}),
+			...(plain.account_name ? { name: plain.account_name } : {}),
+			...(plain.account_note ? { note: plain.account_note } : {}),
+			...(plain.account_default === '1' ? { isDefault: true } : {}),
+		};
 	} catch {
 		return {};
 	}
@@ -240,10 +278,12 @@ export async function answersTo(
 	kek: string,
 ): Promise<boolean> {
 	if (row.id === ref) return true;
-	const { ref: own, label } = await readIdentity(row, kek);
+	const { ref: own, label, name } = await readIdentity(row, kek);
+	const wanted = ref.toLowerCase();
 	return (
 		own === ref ||
-		label?.toLowerCase() === ref.toLowerCase() ||
+		label?.toLowerCase() === wanted ||
+		name?.toLowerCase() === wanted ||
 		hasShortName([own, label], shortWanted(ref))
 	);
 }
@@ -289,11 +329,21 @@ export async function listAccounts(
 	return withIdentity(await orderedAccountsQuery(i.db, i).execute(), i.kek);
 }
 
-const displayName = (a: AccountSummary) => a.label ?? a.ref ?? a.id;
-const summarize = ({ id, ref, label }: AccountSummary): AccountSummary => ({
+const displayName = (a: AccountSummary) => a.name ?? a.label ?? a.ref ?? a.id;
+const summarize = ({
 	id,
 	ref,
 	label,
+	name,
+	note,
+	isDefault,
+}: AccountSummary): AccountSummary => ({
+	id,
+	ref,
+	label,
+	...(name ? { name } : {}),
+	...(note ? { note } : {}),
+	...(isDefault ? { isDefault } : {}),
 });
 
 /**
@@ -325,7 +375,7 @@ export async function fanOutAccounts(i: {
 		integrationId: integration.id,
 		tenantId: i.tenantId,
 	});
-	return list.map((a) => ({ id: a.id, label: a.label ?? a.ref }));
+	return list.map((a) => ({ id: a.id, label: a.name ?? a.label ?? a.ref }));
 }
 
 /** A tenant's accounts for a plugin, oldest first. Identity only, never credentials. */
@@ -373,6 +423,11 @@ export async function resolveAccount(
 	if (byId) return toAccount(byId);
 
 	const accounts = await withIdentity(rows, i.kek);
+	// Nothing named: the person's default, when they set one.
+	if (!i.ref) {
+		const chosen = accounts.filter((a) => a.isDefault);
+		if (chosen.length === 1) return chosen[0];
+	}
 	const wanted = i.ref?.toLowerCase();
 	const exact = i.ref ? accounts.find((a) => a.ref === i.ref) : undefined;
 	if (exact) return exact;
@@ -380,9 +435,15 @@ export async function resolveAccount(
 		? accounts.filter((a) => a.label?.toLowerCase() === wanted)
 		: [];
 	if (byLabel.length === 1) return byLabel[0];
+	// The name the person gave it: unique per tenant and plugin (updateAccount).
+	const byName =
+		i.ref && byLabel.length === 0
+			? accounts.filter((a) => a.name?.toLowerCase() === wanted)
+			: [];
+	if (byName.length === 1) return byName[0];
 	// Only when nothing matched in full: "pranay" for pranay@corsair.dev.
 	const byShort =
-		i.ref && byLabel.length === 0
+		i.ref && byLabel.length === 0 && byName.length === 0
 			? accounts.filter((a) =>
 					hasShortName([a.ref, a.label], shortWanted(i.ref!)),
 				)
@@ -566,6 +627,66 @@ async function writeIdentity(
 		})
 		.where('id', '=', row.id)
 		.execute();
+}
+
+/**
+ * Sets or clears the fields a person chooses for an account (its name, the
+ * note for agents, whether it is the default), keeping its tokens and
+ * identity. `null` clears a field; `undefined` leaves it.
+ */
+export async function writeAccountChoices(
+	trx: Kysely<CorsairKyselyDatabase>,
+	row: { id: string; config: AccountConfig; dek?: string | null },
+	kek: string,
+	patch: { name?: string | null; note?: string | null; isDefault?: boolean },
+): Promise<void> {
+	const dek = row.dek ? await decryptDEK(row.dek, kek) : generateDEK();
+	const stored = parseConfig(row.config);
+	// A null-DEK row's config was never sealed, so its values are plaintext.
+	const next: SealedFields = {
+		...(row.dek ? decryptConfig(stored, dek) : stored),
+	};
+	const set = (field: string, value: string | null | undefined) => {
+		if (value === undefined) return;
+		if (value === null) delete next[field];
+		else next[field] = value;
+	};
+	set(ACCOUNT_FIELDS.name, patch.name);
+	set(ACCOUNT_FIELDS.note, patch.note);
+	if (patch.isDefault !== undefined)
+		set(ACCOUNT_FIELDS.isDefault, patch.isDefault ? '1' : null);
+	await trx
+		.updateTable('corsair_accounts')
+		.set({
+			config: encryptConfig(next, dek),
+			dek: row.dek ?? (await encryptDEK(dek, kek)),
+			updated_at: new Date(),
+		})
+		.where('id', '=', row.id)
+		.execute();
+}
+
+/**
+ * Whether `name` would pick another account than `self`: another's name, id,
+ * ref, label, or short name. A name must pick its own account alone, or `as`
+ * stops meaning one thing.
+ */
+export function nameTakenBy(
+	accounts: AccountSummary[],
+	self: string,
+	name: string,
+): AccountSummary | undefined {
+	const wanted = name.toLowerCase();
+	const short = shortWanted(name);
+	return accounts.find(
+		(a) =>
+			a.id !== self &&
+			(a.id.toLowerCase() === wanted ||
+				a.ref?.toLowerCase() === wanted ||
+				a.label?.toLowerCase() === wanted ||
+				a.name?.toLowerCase() === wanted ||
+				hasShortName([a.ref, a.label], short)),
+	);
 }
 
 async function insertRow(

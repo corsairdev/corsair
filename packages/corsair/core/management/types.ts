@@ -12,6 +12,9 @@ export type Tenant = {
 		accountId: string;
 		ref?: string;
 		label?: string;
+		name?: string;
+		note?: string;
+		isDefault?: boolean;
 		hasCredentials: boolean;
 	}>;
 	connectedPlugins: string[];
@@ -114,6 +117,31 @@ export type DisconnectInput = {
 	tenantId?: string;
 	/** Remove only this account (row id, provider id or label); omit for all. */
 	account?: string;
+};
+
+export type UpdateAccountInput = {
+	plugin: string;
+	tenantId?: string;
+	/** Which account: row id, provider id, label, name or short name. */
+	account: string;
+	/** A name `{ as }` picks it by ("work"); null or "" clears it. Up to 60 characters. */
+	name?: string | null;
+	/** What agents should know when choosing it; null or "" clears it. Up to 280 characters. */
+	note?: string | null;
+	/** true: calls naming no account go here (the others stop being default). false: no longer. */
+	default?: boolean;
+};
+
+export type UpdateAccountResult = {
+	ok: true;
+	account: {
+		id: string;
+		ref?: string;
+		label?: string;
+		name?: string;
+		note?: string;
+		isDefault?: boolean;
+	};
 };
 
 export type DisconnectResult = {
