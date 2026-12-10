@@ -1299,7 +1299,7 @@ export const deelEndpointMeta = {
 	'atsCandidates.setTags': {
 		riskLevel: 'destructive',
 		description:
-			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `GET /rest/ats/tags` or creating them with `POST /rest/ats/upsertions/bulk-tags`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it needs approval. Deel scopes: ats:write, worker:write.",
+			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `GET /rest/ats/tags` or creating them with `POST /rest/ats/upsertions/bulk-tags`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.",
 	},
 	'atsCandidates.update': {
 		riskLevel: 'write',
@@ -1445,7 +1445,7 @@ export const deelEndpointMeta = {
 	'contractCustomFields.setForContract': {
 		riskLevel: 'destructive',
 		description:
-			'Creates or updates custom field values on the specified contract. This is a full replacement operation — any custom field values not included in the request body will be removed. The call replaces every custom field value on the contract, so it needs approval. Deel scope: contracts:write.',
+			'Creates or updates custom field values on the specified contract. This is a full replacement operation — any custom field values not included in the request body will be removed. The call replaces every custom field value on the contract, so it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.',
 	},
 	'contractTemplates.list': {
 		riskLevel: 'read',
@@ -1465,7 +1465,7 @@ export const deelEndpointMeta = {
 	'contracts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `POST /contracts/{contract_id}/invitations`. The contract binds the organization once both sides sign; creating it needs approval. Deel scope: contracts:write.',
+			'Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `POST /contracts/{contract_id}/invitations`. The contract binds the organization once both sides sign; creating it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.',
 	},
 	'contracts.get': {
 		riskLevel: 'read',
@@ -1701,7 +1701,7 @@ export const deelEndpointMeta = {
 	'eorHiring.listBenefits': {
 		riskLevel: 'destructive',
 		description:
-			"Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The answer carries pre-signed links to the benefit plans' attachments (`url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scope: benefits:read.",
+			"Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The answer carries pre-signed links to the benefit plans' attachments (`url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: benefits:read.",
 	},
 	'eorJobScopes.list': {
 		riskLevel: 'read',
@@ -2033,7 +2033,7 @@ export const deelEndpointMeta = {
 	'immigration.getRightToWorkDocument': {
 		riskLevel: 'destructive',
 		description:
-			"Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The answer carries pre-signed links to the document's files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scopes: immigration:read, worker:read.",
+			"Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The answer carries pre-signed links to the document's files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.listCases': {
 		riskLevel: 'read',
@@ -2053,7 +2053,7 @@ export const deelEndpointMeta = {
 	'immigration.listWorkerDocuments': {
 		riskLevel: 'destructive',
 		description:
-			"Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. The answer carries pre-signed links to the documents' files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scopes: immigration:read, worker:read.",
+			"Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. The answer carries pre-signed links to the documents' files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.uploadRightToWorkDocument': {
 		riskLevel: 'write',
@@ -2581,7 +2581,7 @@ export const deelEndpointMeta = {
 	'people.setDepartment': {
 		riskLevel: 'destructive',
 		description:
-			'Assigns a worker to a department by their HRIS profile ID. By default the new assignment appends to existing positions; set `replace_other_positions` to true to replace all current positions instead. With `replace_other_positions: true` the call removes every other position, so it needs approval. Deel scope: people:write.',
+			'Assigns a worker to a department by their HRIS profile ID. By default the new assignment appends to existing positions; set `replace_other_positions` to true to replace all current positions instead. With `replace_other_positions: true` the call removes every other position, so it is rated destructive: with a permission policy set, it waits for approval. Deel scope: people:write.',
 	},
 	'people.setWorkingLocation': {
 		riskLevel: 'destructive',
@@ -2627,7 +2627,7 @@ export const deelEndpointMeta = {
 	'positions.applyChanges': {
 		riskLevel: 'destructive',
 		description:
-			'Applies a batch of add, edit, and delete operations to positions within a single request. Multiple operation types may be submitted together; callers should ensure each operation in the batch targets a valid, existing position where applicable. A batch can delete positions, so the call needs approval. Deel scope: profile:write.',
+			'Applies a batch of add, edit, and delete operations to positions within a single request. Multiple operation types may be submitted together; callers should ensure each operation in the batch targets a valid, existing position where applicable. A batch can delete positions, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: profile:write.',
 	},
 	'positions.listForProfile': {
 		riskLevel: 'read',
@@ -2997,7 +2997,7 @@ export const deelEndpointMeta = {
 	'timeTrackingTimesheets.get': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The answer carries pre-signed links to the uploaded file (`file_data.download_url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scope: time-tracking:read.',
+			'Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The answer carries pre-signed links to the uploaded file (`file_data.download_url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: time-tracking:read.',
 	},
 	'timeTrackingTimesheets.review': {
 		riskLevel: 'destructive',
@@ -3114,7 +3114,7 @@ export const deelEndpointMeta = {
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			"Register a webhook subscription so Deel delivers events to your endpoint as they occur, letting you react to changes in real time instead of polling for them. Each delivery is signed so your endpoint can verify it originated from Deel. Deel sends this organization's events (people, contracts, pay) to the URL, so the call needs approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
+			"Register a webhook subscription so Deel delivers events to your endpoint as they occur, letting you react to changes in real time instead of polling for them. Each delivery is signed so your endpoint can verify it originated from Deel. Deel sends this organization's events (people, contracts, pay) to the URL, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
@@ -3140,7 +3140,7 @@ export const deelEndpointMeta = {
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via POST /rest/webhooks whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call needs approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
+			"Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via POST /rest/webhooks whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
 	},
 	'workStatementPaymentPolicies.create': {
 		riskLevel: 'destructive',
@@ -3219,12 +3219,12 @@ export const deelEndpointMeta = {
 	'workerRelations.setChild': {
 		riskLevel: 'destructive',
 		description:
-			'Replaces all child relationships of a given type for the specified HRIS profile. Any existing child relationships of that type not included in the request will be removed. The call replaces every child relation of that type, so it needs approval. Deel scope: profile:write.',
+			'Replaces all child relationships of a given type for the specified HRIS profile. Any existing child relationships of that type not included in the request will be removed. The call replaces every child relation of that type, so it is rated destructive: with a permission policy set, it waits for approval. Deel scope: profile:write.',
 	},
 	'workerRelations.setChildByExternalId': {
 		riskLevel: 'destructive',
 		description:
-			'Creates or replaces the child worker relation for the HrisProfile identified by the given external ID. If a child relation already exists for this profile, it is overwritten with the supplied data. The call replaces the child relation, so it needs approval. Deel scope: profile:write.',
+			'Creates or replaces the child worker relation for the HrisProfile identified by the given external ID. If a child relation already exists for this profile, it is overwritten with the supplied data. The call replaces the child relation, so it is rated destructive: with a permission policy set, it waits for approval. Deel scope: profile:write.',
 	},
 	'workerRelations.setParent': {
 		riskLevel: 'write',
