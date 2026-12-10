@@ -264,7 +264,7 @@ export const vlmrunEndpointMeta = {
 	'embeddings.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate and return embeddings for text or media using a Gateway model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
+			'Generate and return embeddings for text or media using a Gateway model. Billing is based on input usage at the model rate in USD. Authenticated requests have no per-call dollar cap.',
 	},
 	'evaluations.optimize': {
 		riskLevel: 'destructive',
@@ -413,7 +413,7 @@ export const vlmrunEndpointMeta = {
 	'transcriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Upload a supported audio file and transcribe spoken audio with a Gateway model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
+			'Upload a supported audio file and transcribe it with a Gateway model. Billing is based on input audio duration at the model rate in USD. Authenticated requests have no per-call dollar cap.',
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',

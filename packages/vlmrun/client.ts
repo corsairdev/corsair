@@ -637,23 +637,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'data_extraction_schema',
 					'output_schema',
 				].includes(key) &&
-				recordOf(inner) &&
-				(recordOf(recordOf(inner)?.schema) ||
-					Object.keys(inner as WireSchema).some((name) =>
-						[
-							'type',
-							'properties',
-							'required',
-							'$schema',
-							'$ref',
-							'allOf',
-							'anyOf',
-							'oneOf',
-							'items',
-						].includes(name),
-					))
+				matching.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
 			) {
-				visitSchema(inner, depth + 1);
+				const envelope = key === 'json_schema' ? recordOf(inner) : undefined;
+				const document = recordOf(envelope?.schema);
+				if (envelope && document) {
+					const { schema: _schema, name, ...fields } = envelope;
+					if (typeof name === 'string') add(name, secret, true);
+					visit(fields, [], depth + 1, secret);
+				}
+				visitSchema(document ?? inner, depth + 1);
 				continue;
 			}
 
@@ -696,7 +691,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							`(?<![A-Za-z0-9_])${escapeRegExp(item.text)}(?![A-Za-z0-9_])`,
 							'g',
 						),
 						REDACTED,

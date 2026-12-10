@@ -402,3 +402,40 @@ it('lists artifacts from an execution with the documented pagination query', asy
 		'https://api.vlm.run/v1/artifacts?execution_id=exec_example&limit=20&offset=40',
 	);
 });
+
+it('redacts a gateway JSON Schema label and preserves its field path', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						message:
+							"Invalid schema customerLedger: missing 'customerLedger_total' in required",
+					},
+				},
+				{ status: 422 },
+			),
+		);
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	await expect(
+		client.gatewayChat.create({
+			model: 'vlmrun-orion-1',
+			messages: [{ role: 'user', content: 'Read the balance.' }],
+			response_format: {
+				type: 'json_schema',
+				json_schema: {
+					name: 'customerLedger',
+					schema: {
+						type: 'object',
+						properties: { customerLedger_total: { type: 'number' } },
+					},
+				},
+			},
+		}),
+	).rejects.toThrow(
+		"Invalid schema [REDACTED]: missing '[REDACTED]' in required",
+	);
+});
