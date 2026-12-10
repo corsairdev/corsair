@@ -68,12 +68,12 @@ function useFunnelEvents(api: PassageApi): PassageApi {
 
 function StepHeader({ step, onBack }: { step: 1 | 2 | 3; onBack: () => void }) {
 	return (
-		<div className="mb-4 flex h-8 items-center justify-between text-[13px] text-[#1c1c1c99]">
+		<div className="mb-4 flex h-8 items-center justify-between text-[13px] text-muted-foreground">
 			{step > 1 ? (
 				<button
 					type="button"
 					onClick={onBack}
-					className="-ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-[#1c1c1c0d] hover:text-[#1c1c1c]"
+					className="-ml-1.5 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 transition-colors hover:bg-foreground/5 hover:text-foreground"
 				>
 					<ArrowLeft size={14} aria-hidden />
 					Back
@@ -90,7 +90,7 @@ function StepHeader({ step, onBack }: { step: 1 | 2 | 3; onBack: () => void }) {
 							className={cn(
 								'h-1 rounded-full transition-[width,background-color] duration-300',
 								n === step ? 'w-[18px]' : 'w-1.5',
-								n <= step ? 'bg-[#4a38f5]' : 'bg-[#1c1c1c26]',
+								n <= step ? 'bg-primary' : 'bg-foreground/15',
 							)}
 						/>
 					))}
@@ -116,14 +116,14 @@ function UrlRow({
 	return (
 		<div className="px-5 py-4 sm:px-6">
 			<div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-				<p className="flex min-w-0 flex-1 flex-wrap items-baseline font-[family-name:var(--landing-font-mono)] text-[clamp(16px,2.2vw,20px)] tracking-[-0.02em] text-[#1c1c1c]">
-					<span className="hidden text-[#1c1c1c66] sm:inline">https://</span>
+				<p className="flex min-w-0 flex-1 flex-wrap items-baseline font-[family-name:var(--font-code)] text-[clamp(16px,2.2vw,20px)] tracking-[-0.02em] text-foreground">
+					<span className="hidden text-foreground/40 sm:inline">https://</span>
 					<span className="ph-no-capture break-all">{p.handle}</span>
-					<span className="text-[#1c1c1c66]">.lug.dev</span>
+					<span className="text-foreground/40">.lug.dev</span>
 					{review ? (
 						<>
-							<span className="text-[#1c1c1c66]">/</span>
-							<span className="rounded-[5px] bg-[#4a38f5]/10 px-1 text-[#4a38f5]">
+							<span className="text-foreground/40">/</span>
+							<span className="rounded-[5px] bg-primary/10 px-1 text-primary">
 								<input
 									aria-label="Path"
 									value={p.link}
@@ -136,7 +136,7 @@ function UrlRow({
 										send({ type: 'typeLink', raw: e.target.value })
 									}
 									style={{ width: `${Math.max(p.link.length, 4) + 0.5}ch` }}
-									className="ph-no-capture max-w-full bg-transparent outline-none placeholder:text-[#4a38f5]/50"
+									className="ph-no-capture max-w-full bg-transparent outline-none placeholder:text-primary/50"
 								/>
 							</span>
 						</>
@@ -166,7 +166,7 @@ function ChosenApps({
 	const first = agents[0];
 	const count = p.apps.length;
 	return (
-		<div className="flex min-h-[57px] flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1c1c1c1a] px-5 py-3 text-[13px] text-[#1c1c1c99] sm:px-6">
+		<div className="flex min-h-[57px] flex-wrap items-center gap-x-4 gap-y-2 border-t border-border px-5 py-3 text-[13px] text-muted-foreground sm:px-6">
 			{count ? (
 				<div className="flex items-center">
 					{p.apps.map((id, i) => {
@@ -178,7 +178,7 @@ function ChosenApps({
 								onClick={() => send({ type: 'toggleApp', id })}
 								title={`Remove ${name}`}
 								aria-label={`Remove ${name}`}
-								className="relative -ml-1.5 grid size-8 place-items-center rounded-lg bg-white ring-1 ring-[#1c1c1c1a] transition-transform first:ml-0 hover:-translate-y-0.5"
+								className="relative -ml-1.5 grid size-8 place-items-center rounded-lg bg-card ring-1 ring-foreground/10 transition-transform first:ml-0 hover:-translate-y-0.5"
 								style={{ zIndex: 20 - i }}
 							>
 								<AppIcon id={id} name={name} size={20} />
@@ -187,8 +187,8 @@ function ChosenApps({
 					})}
 				</div>
 			) : null}
-			<span className="flex items-center gap-2 font-[family-name:var(--landing-font-mono)] tabular-nums">
-				<span aria-hidden className="size-1.5 rounded-full bg-[#4a38f5]" />
+			<span className="flex items-center gap-2 font-[family-name:var(--font-code)] tabular-nums">
+				<span aria-hidden className="size-1.5 rounded-full bg-primary" />
 				{count
 					? `${count} ${count === 1 ? 'app' : 'apps'} · ${catalog.actionsOf(p.apps).toLocaleString('en-US')} actions`
 					: 'No apps yet'}
@@ -201,7 +201,7 @@ function ChosenApps({
 							<ClientIcon key={c.id} domain={c.domain} size={16} />
 						))}
 					</span>
-					<span className="text-[#1c1c1c]">
+					<span className="text-foreground">
 						{agents.length === 1
 							? first.name
 							: `${first.name} +${agents.length - 1}`}
@@ -270,10 +270,10 @@ export function StartFlow({
 		<div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-10">
 			<div className="mx-auto max-w-[760px] pt-8 pb-20 md:pt-14 md:pb-28">
 				<StepHeader step={step} onBack={() => send({ type: 'back' })} />
-				<h1 className="mb-3 text-balance font-[family-name:var(--landing-font-serif)] text-[clamp(2rem,4.5vw,3rem)] font-light leading-[1.08] tracking-[-0.03em] text-[#1c1c1c]">
+				<h1 className="mb-3 text-balance font-[family-name:var(--font-sign)] text-[clamp(2rem,4.5vw,3rem)] leading-[1.08] tracking-[0.02em] text-foreground">
 					Set up your MCP URL
 				</h1>
-				<p className="mb-8 max-w-[560px] text-[16px] leading-relaxed text-[#1c1c1c99] md:text-[17px]">
+				<p className="mb-8 max-w-[560px] text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
 					One address for your apps that works in every agent you use. Name it,
 					pick the apps, choose the agents, then sign in.
 				</p>
@@ -286,7 +286,7 @@ export function StartFlow({
 						if (p.step === 'review') handOff();
 						else if (p.step === 'pick' || claimReady) send({ type: 'next' });
 					}}
-					className="min-h-[164px] overflow-hidden rounded-2xl border border-[#1c1c1c1a] bg-white shadow-[0_18px_50px_-30px_rgba(0,0,0,0.3)]"
+					className="min-h-[164px] overflow-hidden rounded-2xl border border-border bg-card shadow-[0_18px_50px_-30px_rgba(0,0,0,0.3)]"
 				>
 					{!ready ? null : p.step === 'claim' ? (
 						<NameStep api={api} skills={skills} />
@@ -309,7 +309,7 @@ export function StartFlow({
 				</form>
 
 				{ready ? (
-					<p className="mt-5 text-[14px] text-[#1c1c1c99]">
+					<p className="mt-5 text-[14px] text-muted-foreground">
 						Already have an MCP URL?{' '}
 						<a
 							href={hubSignInUrl(
@@ -319,7 +319,7 @@ export function StartFlow({
 								currentCampaign(),
 							)}
 							onClick={() => track('lug_handoff', { kind: 'sign_in' })}
-							className="font-medium text-[#4a38f5] underline-offset-4 hover:underline"
+							className="font-medium text-primary underline-offset-4 hover:underline"
 						>
 							Sign in
 						</a>

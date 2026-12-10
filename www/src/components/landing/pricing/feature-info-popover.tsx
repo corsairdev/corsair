@@ -85,7 +85,7 @@ export function FeatureInfoPopover({
 			<button
 				ref={buttonRef}
 				type="button"
-				className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-[#1c1c1c]/35 transition-colors hover:text-[#1c1c1c]/70"
+				className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-foreground/35 transition-colors hover:text-foreground/70"
 				aria-label={`More information about ${label}`}
 				aria-expanded={open}
 				aria-controls={popoverId}
@@ -106,10 +106,10 @@ export function FeatureInfoPopover({
 							ref={popoverRef}
 							id={popoverId}
 							role="tooltip"
-							className="fixed z-[100] w-[300px] rounded-md border border-[#1c1c1c1a] bg-white p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.1)]"
+							className="fixed z-[100] w-[300px] rounded-md border border-border bg-card p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.1)]"
 							style={{ top: position.top, left: position.left }}
 						>
-							<div className="flex flex-col gap-2.5 text-[13px] leading-[1.6] text-[#1c1c1c99]">
+							<div className="flex flex-col gap-2.5 text-[13px] leading-[1.6] text-muted-foreground">
 								{content}
 							</div>
 						</div>,
