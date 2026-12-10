@@ -105,7 +105,7 @@ export function AppWindow({ children }: { children: ReactNode }) {
 		<div
 			ref={shellRef}
 			onPointerDown={activate}
-			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-[#1c1c1c1a] bg-white transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
+			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
 				previewLayout.isMobile ? 'max-md:rounded-2xl' : 'touch-none'
 			}`}
 			style={{
