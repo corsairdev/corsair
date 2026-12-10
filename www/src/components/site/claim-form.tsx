@@ -88,6 +88,12 @@ function statusLine(
 			tone: 'bad',
 		};
 	}
+	// The claim still goes through: Hub checks the name again after sign-in.
+	if (handle && state.status === 'error')
+		return {
+			text: "Couldn't check this name. Hub will check it when you sign in.",
+			tone: '',
+		};
 	return { text: 'Free to start. No card.', tone: '' };
 }
 
