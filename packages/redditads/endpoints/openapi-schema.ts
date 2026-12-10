@@ -65,8 +65,11 @@ const FORMATS: Record<
 		message: 'Invalid UUID: expected 8-4-4-4-12 hex digits',
 	},
 	date: {
+		// Specs often show a full ISO time in a `date` field; the day is what counts.
 		test: (text) =>
-			/^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)),
+			/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/i.test(
+				text,
+			) && !Number.isNaN(Date.parse(text.slice(0, 10))),
 		message: 'Invalid date: expected YYYY-MM-DD',
 	},
 	'date-time': {
@@ -769,7 +772,12 @@ export const redditAdsResultSchemas = lazyRecord(getRedditAdsResultSchema);
  * - `path`, `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
  */
-export type RedditAdsFieldLocation = 'path' | 'query' | 'header' | 'body';
+export type RedditAdsFieldLocation =
+	| 'path'
+	| 'query'
+	| 'header'
+	| 'body'
+	| 'bodyRoot';
 
 const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
 	'path',
