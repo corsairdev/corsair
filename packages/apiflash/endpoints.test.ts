@@ -132,13 +132,11 @@ it('does not retry a throttled capture', async () => {
 
 it('only uses the effective viewport for the full-page WebP size check', async () => {
 	const url = 'https://example.com';
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response(new Uint8Array([1]), {
-				headers: { 'content-type': 'image/webp' },
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(new Uint8Array([1]), {
+			headers: { 'content-type': 'image/webp' },
+		}),
+	);
 	const input = {
 		url,
 		format: 'webp' as const,
