@@ -344,3 +344,22 @@ describe("only the vendor's exact span survives (Y117)", () => {
 		expect(message).not.toContain('jane.doe');
 	});
 });
+
+describe('short names (CR-names)', () => {
+	it('scrubs a two-letter first and last name, and keeps short words elsewhere', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v1/payees',
+					body: { firstName: 'Li', lastName: 'Wu', country: 'US' },
+				},
+				{ message: 'Payee Li Wu cannot be updated in US.' },
+			),
+			'key-7d1e9c',
+			'https://api-p.tipalti.com',
+		);
+		expect(error.message).not.toMatch(/\bLi\b|\bWu\b/);
+		expect(error.message).toContain('cannot be updated in US.');
+	});
+});

@@ -480,6 +480,13 @@ const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
 /** Y98: keys whose number values identify something (`accountNumber`, `invoiceNo`). */
 const NUMBERED_KEY = /(?:Number|number|No|_no)$/;
 
+/**
+ * CR-names (CodeRabbit tipalti #3318): keys whose values are a person's or
+ * company's name (`name`, `firstName`, `payeeName`); a short one (`Li`) is
+ * scrubbed too, as a whole word.
+ */
+const NAME_KEY = /(?:^n|N|_n)ames?$/;
+
 /** A string to scrub; `secret` ones (the key, credentials) are scrubbed even inside the vendor's own spans (Y117). */
 type SentString = { text: string; wholeWord: boolean; secret?: boolean };
 
@@ -500,6 +507,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		sentBody = false,
 		identifier = false,
 		numbered = false,
+		named = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
@@ -509,7 +517,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			// Y91: an empty value is never collected (it matches everywhere).
 			if (
 				value.length > 0 &&
-				(value.length >= 3 || identifier) &&
+				(value.length >= 3 || identifier || secret || named) &&
 				!found.has(value)
 			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
@@ -528,7 +536,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (Array.isArray(value)) {
 			for (const item of value) {
-				visit(item, depth + 1, secret, sentBody, identifier, numbered);
+				visit(item, depth + 1, secret, sentBody, identifier, numbered, named);
 			}
 			return;
 		}
@@ -541,6 +549,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					sentBody,
 					identifier || IDENTIFIER_KEY.test(key),
 					numbered || NUMBERED_KEY.test(key),
+					named || NAME_KEY.test(key),
 				);
 			}
 		}

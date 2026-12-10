@@ -469,4 +469,27 @@ describe('the token exchange (client credentials)', () => {
 			'Tipalti refused the client credentials (HTTP 400: invalid_client)',
 		);
 	});
+
+	it('redacts the secret before cutting a long reason (CodeRabbit auth.ts:122)', async () => {
+		// The secret starts at character 290, across the 300-character cap.
+		respond({
+			status: 400,
+			body: {
+				error: 'invalid_client',
+				error_description: `${'x'.repeat(273)} client-secret-cut was refused`,
+			},
+		});
+		const failure = await keyBuilder(tipalti())(
+			{
+				tenantId: 'cut',
+				meteredOperationId: 'glAccounts.list',
+				keys: stored(null, 'cut'),
+			},
+			'endpoint',
+		).catch((caught: unknown) => caught);
+		const message = String((failure as Error).message);
+		expect(message).toContain('[REDACTED]');
+		expect(message).not.toContain('client-secret');
+		expect(message).not.toContain('client-sec');
+	});
 });

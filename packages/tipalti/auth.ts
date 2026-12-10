@@ -119,11 +119,13 @@ function tokenErrorReason(
 		(part): part is string => typeof part === 'string' && part.trim() !== '',
 	);
 	if (parts.length === 0) return { code };
-	let reason = parts.join(': ').slice(0, 300);
+	// Redacted before the length cap (CodeRabbit auth.ts:122): cut first, a
+	// secret across the cut would leave its first characters behind.
+	let reason = parts.join(': ');
 	for (const value of [credential.clientSecret, credential.clientId]) {
 		if (value) reason = reason.split(value).join('[REDACTED]');
 	}
-	return { code, reason };
+	return { code, reason: reason.slice(0, 300) };
 }
 
 /**

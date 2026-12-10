@@ -260,6 +260,19 @@ describe('personal ids (Y100)', () => {
 		expect(masked).toEqual({ id: 'inv_1', payeeVatNumber: '****6789' });
 	});
 
+	it('masks a non-string value under a masked key (CodeRabbit mask.ts:77)', () => {
+		const masked = maskTipaltiBankDetails({
+			accountNumber: 123456789,
+			dateOfBirth: { year: 1980 },
+			taxId: null,
+		});
+		expect(masked).toEqual({
+			accountNumber: '****',
+			dateOfBirth: '****',
+			taxId: null,
+		});
+	});
+
 	it('leaves out a value nested past the depth limit instead of passing it through', () => {
 		let nested: Record<string, unknown> = { accountNumber: '123456789' };
 		for (let level = 0; level < 20; level++) nested = { inner: nested };

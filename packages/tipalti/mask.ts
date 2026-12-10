@@ -74,12 +74,17 @@ export function maskTipaltiBankDetails(value: unknown, depth = 0): unknown {
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
 		if (DROPPED.has(key)) continue;
-		if (PERSONAL.has(key) && typeof inner === 'string') {
-			result[key] = '****';
-			continue;
-		}
-		if (MASKED.has(key) && typeof inner === 'string') {
-			result[key] = NOT_A_NUMBER.has(inner) ? inner : maskValue(inner);
+		if (PERSONAL.has(key) || MASKED.has(key)) {
+			// Checked by key before type (CodeRabbit mask.ts:77): Tipalti documents
+			// these as strings, and anything else under them (a number, an object)
+			// is masked whole, never passed through. null stays null.
+			if (inner === null || inner === undefined) {
+				result[key] = inner;
+			} else if (PERSONAL.has(key) || typeof inner !== 'string') {
+				result[key] = '****';
+			} else {
+				result[key] = NOT_A_NUMBER.has(inner) ? inner : maskValue(inner);
+			}
 			continue;
 		}
 		result[key] = maskTipaltiBankDetails(inner, depth + 1);
