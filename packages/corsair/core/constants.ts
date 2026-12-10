@@ -880,6 +880,7 @@ export const BaseProviders = [
 	'salesflare',
 	'salesforce',
 	'salesloft',
+	'samsara',
 	'sanity',
 	'saperly',
 	'sapsuccessfactors',
@@ -2030,6 +2031,7 @@ export const ProviderDisplayNames = {
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
 	salesloft: 'Salesloft',
+	samsara: 'Samsara',
 	sanity: 'Sanity',
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
@@ -3187,6 +3189,7 @@ export type AllProviders =
 	| 'salesflare'
 	| 'salesforce'
 	| 'salesloft'
+	| 'samsara'
 	| 'sanity'
 	| 'saperly'
 	| 'sapsuccessfactors'

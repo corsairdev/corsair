@@ -1,0 +1,196 @@
+---
+title: "Samsara API: Installer"
+sidebarTitle: "Installer"
+description: "Samsara API reference for Installer: 3 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFleetPhotoUpload
+
+`installer.createFleetPhotoUpload`
+
+Create a fleet installer photo upload. Creates a fleet installer photo upload session and returns a presigned S3 PUT URL. Upload the file bytes directly to the presigned URL using the headers in uploadContext, then call POST /fleet/installer/photo-uploads/complete to finalize. Rate limit: 100 requests/min. Token scope: Write Devices (Devices). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.installer.createFleetPhotoUpload({
+	contentMd5: 'rL0Y20zC+Fzt72VPzMSk2A==',
+	deviceId: '281474977961335',
+	fileFormatType: 'imageJpeg',
+	fileName: 'front_camera_install.jpg',
+	hardwareType: 'vehicleGateway',
+	photoType: 'installPhoto',
+	sizeBytes: 482193,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentMd5` | `string` | Yes | Base64-encoded MD5 of the file bytes. Signed into the presigned URL as Content-MD5; object storage verifies upload integrity on PUT. Must be exactly 24 characters (base64-encoded 16-byte MD5 digest). |
+| `deviceId` | `string` | Yes | Samsara device ID. The device must belong to the caller's organization. |
+| `fileFormatType` | `imageJpeg \| imagePng` | Yes | File format. Samsara maps this to the corresponding MIME type for the presigned URL. Valid values: `imageJpeg`, `imagePng` |
+| `fileName` | `string` | Yes | Original file name. Max 255 characters; printable characters only; no null bytes or path separators (/ or \\). |
+| `hardwareType` | `vehicleGateway \| assetGateway \| camera \| cameraConnector \| environmentalMonitor \| assetTag \| trackingLabel` | Yes | Hardware category of the device being installed. Valid values: `vehicleGateway`, `assetGateway`, `camera`, `cameraConnector`, `environmentalMonitor`, `assetTag`, `trackingLabel` |
+| `photoType` | `installPhoto \| assetPhoto` | Yes | Purpose of the photo. Valid values: `installPhoto`, `assetPhoto` |
+| `sizeBytes` | `number` | Yes | File size in bytes. Validated against the maximum allowed size (10 MB) and signed into the presigned URL as Content-Length. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Upload session with presigned S3 context. uploadContext is present only in the POST create response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contentMd5?: string | number | null,
+  createdAtTime?: string | number | null,
+  deviceId?: string | number | null,
+  fileFormatType?: string | null,
+  fileName?: string | number | null,
+  hardwareType?: string | null,
+  id?: string | number | null,
+  photoType?: string | null,
+  processingStatus?: string | null,
+  sizeBytes?: number | string | null,
+  updatedAtTime?: string | number | null,
+  uploadContext?: {
+    expiresAtTime?: string | number | null,
+    headers?: Record<string, string | number> | null,
+    uploadUrl?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFleetPhotoUploadComplete
+
+`installer.createFleetPhotoUploadComplete`
+
+Complete a fleet installer photo upload. Marks a fleet installer photo upload session as complete after the file bytes have been uploaded to S3. Triggers async processing of the photo. Poll GET /fleet/installer/photo-uploads to observe the final state. Rate limit: 100 requests/min. Token scope: Write Devices (Devices). Samsara marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.samsara.api.installer.createFleetPhotoUploadComplete({ id: '495335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Upload session ID to mark as complete. Accepts exactly one ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A fleet installer photo upload session. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contentMd5?: string | number | null,
+  createdAtTime?: string | number | null,
+  deviceId?: string | number | null,
+  fileFormatType?: string | null,
+  fileName?: string | number | null,
+  hardwareType?: string | null,
+  id?: string | number | null,
+  photoType?: string | null,
+  processingStatus?: string | null,
+  sizeBytes?: number | string | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFleetPhotoUploads
+
+`installer.listFleetPhotoUploads`
+
+List fleet installer photo uploads. Returns fleet installer photo upload sessions for the caller's org. Results are ordered by updatedAtTime ascending and paginated (up to 25 per page). Supports filtering by session IDs, startTime, and endTime. Omitting startTime returns all sessions for the org. endTime requires startTime. Rate limit: 100 requests/min. Token scope: Read Devices (Devices). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.installer.listFleetPhotoUploads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Comma-separated list of upload session IDs to filter by. Max 100 IDs. When a single ID is provided and not found, returns 404. When multiple IDs are provided and any are not found, returns 400. |
+| `startTime` | `string` | No | A start time in RFC 3339 format. When provided, returns sessions where updatedAtTime &gt;= startTime. Omit to return sessions regardless of time. Combine with endTime for a bounded window. |
+| `endTime` | `string` | No | An end time in RFC 3339 format. Returns sessions where updatedAtTime &lt; endTime. Requires startTime — returns 400 if provided without startTime. Must be after startTime. Millisecond precision and timezones are supported. (Examples: 2026-06-13T19:08:25Z, 2026-06-13T19:08:25.455Z, OR 2026-06-13T14:00:12-04:00). |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Upload sessions ordered by updatedAtTime ascending. Up to 25 results per page. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contentMd5?: string | number | null,
+  createdAtTime?: string | number | null,
+  deviceId?: string | number | null,
+  fileFormatType?: string | null,
+  fileName?: string | number | null,
+  hardwareType?: string | null,
+  id?: string | number | null,
+  photoType?: string | null,
+  processingStatus?: string | null,
+  sizeBytes?: number | string | null,
+  updatedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
