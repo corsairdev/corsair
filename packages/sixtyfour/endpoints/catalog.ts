@@ -329,8 +329,7 @@ export const sixtyfourEndpointMeta = {
 	},
 	'atlas.getHistoryPdf': {
 		riskLevel: 'read',
-		description:
-			"Downloads an earlier report's stored PDF. X-Report-Name contains its URL-encoded name.",
+		description: "Downloads an earlier report's stored PDF.",
 	},
 	'atlas.getInvestigation': {
 		riskLevel: 'read',
@@ -474,9 +473,9 @@ export const sixtyfourEndpointMeta = {
 			'Removes a file from your library. Existing Jobs keep their data.',
 	},
 	'intelligence.enrichLinkedIn': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Enrich a profile for 0.3 credits per request, including requests that find no profile.',
+			'Start a LinkedIn enrichment job for 0.3 credits, even if no profile is found. Poll jobs.getJob if it is still running.',
 	},
 	'intelligence.researchCompanies': {
 		riskLevel: 'destructive',

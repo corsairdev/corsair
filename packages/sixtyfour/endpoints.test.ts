@@ -145,6 +145,22 @@ it('returns the monitor snapshot as a file', async () => {
 	});
 });
 
+it('does not replay an unkeyed LinkedIn enrichment job after a 503', async () => {
+	fetchMock.mockImplementationOnce(async (url, init) => {
+		assertRequest(url, init, 'POST', '/v1/people/linkedin-enrichment');
+		return Response.json(
+			{ detail: 'Temporarily unavailable', retryable: true },
+			{ status: 503 },
+		);
+	});
+	await expect(
+		api.intelligence.enrichLinkedIn({
+			linkedin_url: 'https://www.linkedin.com/in/example-person',
+		}),
+	).rejects.toMatchObject({ status: 503 });
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 it('retains the exact documented validation error fields', async () => {
 	const body = {
 		error_code: 'validation_error',

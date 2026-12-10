@@ -2,7 +2,7 @@ const { basename } = require('node:path');
 
 beforeEach(() => {
 	if (
-		process.env.CORSAIR_sixtyfour_LIVE === '1' &&
+		process.env.CORSAIR_PLUGIN_LIVE === '1' &&
 		basename(expect.getState().testPath ?? '') === 'api.test.ts'
 	)
 		return;

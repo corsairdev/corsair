@@ -21,7 +21,7 @@ pnpm add @corsair-dev/sixtyfour
 | `atlas.getCurrentReportPdf` | `sixtyfour.api.atlas.getCurrentReportPdf` | `read` | Read the latest Atlas report PDF, including its freshness headers. While a build runs, the result gives the retry interval. Start a missing report with atlas.generateReport. |
 | `atlas.getEvents` | `sixtyfour.api.atlas.getEvents` | `read` | Read paged Atlas sessions, turn summaries and tool event metadata. Raw tool inputs, outputs and reasoning are removed from payloads. |
 | `atlas.getGraph` | `sixtyfour.api.atlas.getGraph` | `read` | The attribution graph: `nodes` (findings with source URLs and quotes) and `edges` (confidence-weighted links). |
-| `atlas.getHistoryPdf` | `sixtyfour.api.atlas.getHistoryPdf` | `read` | Downloads an earlier report's stored PDF. X-Report-Name contains its URL-encoded name. |
+| `atlas.getHistoryPdf` | `sixtyfour.api.atlas.getHistoryPdf` | `read` | Downloads an earlier report's stored PDF. |
 | `atlas.getInvestigation` | `sixtyfour.api.atlas.getInvestigation` | `read` | One investigation, in the shape `GET /v1/atlas/investigations` lists: its name, status, subject (`lead_info`), cost and, when another team shared it with yours, who shared it. |
 | `atlas.getOutput` | `sixtyfour.api.atlas.getOutput` | `read` | Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. Org chart relationship certainty and its confidence entries are omitted. Empty data means the current run has not published output yet. |
 | `atlas.getReportDocument` | `sixtyfour.api.atlas.getReportDocument` | `write` | Reads the latest published report without forcing a rewrite. If none exists, starts a build unless cached_only is true. |
@@ -51,7 +51,7 @@ pnpm add @corsair-dev/sixtyfour
 | `files.getFile` | `sixtyfour.api.files.getFile` | `read` | Read one file’s metadata. Use files.download for the file contents. |
 | `files.getFiles` | `sixtyfour.api.files.getFiles` | `read` | Lists files you can access, from newest to oldest. |
 | `files.removeFile` | `sixtyfour.api.files.removeFile` | `destructive` | Removes a file from your library. Existing Jobs keep their data. |
-| `intelligence.enrichLinkedIn` | `sixtyfour.api.intelligence.enrichLinkedIn` | `read` | Enrich a profile for 0.3 credits per request, including requests that find no profile. |
+| `intelligence.enrichLinkedIn` | `sixtyfour.api.intelligence.enrichLinkedIn` | `destructive` | Start a LinkedIn enrichment job for 0.3 credits, even if no profile is found. Poll jobs.getJob if it is still running. |
 | `intelligence.researchCompanies` | `sixtyfour.api.intelligence.researchCompanies` | `destructive` | Start a paid company research job. At most 25 rows. Pricing is 0.3, 1, 5 or 15 credits per row by tier, up to 375 credits per request. |
 | `intelligence.researchPeople` | `sixtyfour.api.intelligence.researchPeople` | `destructive` | Start a paid person research job. At most 25 rows. Pricing is 0.3, 1, 20 or 40 credits per row by tier, up to 1,000 credits per request. |
 | `intelligence.verifyBusiness` | `sixtyfour.api.intelligence.verifyBusiness` | `destructive` | Verify the supplied facts against public sources. An Agentic KYB check costs 50 credits per record. |
