@@ -129,6 +129,14 @@ it.each(Object.entries(API_FIXTURES))(
 	},
 );
 
+const waterfallExample = docs.apiExamples['search.waterfall']?.args;
+const waterfallCascade: unknown = waterfallExample?.cascade;
+if (!Array.isArray(waterfallCascade)) {
+	throw new Error(
+		'Expected the documented waterfall example to have a cascade',
+	);
+}
+
 const searchRequestBodies = {
 	'search.findPeople': {
 		max_results: 10,
@@ -144,14 +152,9 @@ const searchRequestBodies = {
 	},
 	'jobs.search': docs.apiExamples['jobs.search']?.args,
 	'search.waterfall': {
-		...docs.apiExamples['search.waterfall']?.args,
+		...waterfallExample,
 		profile_min_connections: 0,
-		cascade: (
-			docs.apiExamples['search.waterfall']?.args?.cascade as Record<
-				string,
-				unknown
-			>[]
-		).map((entry) => ({
+		cascade: waterfallCascade.map((entry: Record<string, unknown>) => ({
 			...entry,
 			include_active_jobs: true,
 			include_past_jobs: false,
