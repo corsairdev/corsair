@@ -124,9 +124,9 @@ export async function apiFlashRequest<T>(
 			) {
 				throw error;
 			}
-			const wait = error.retryAfter ?? 1;
-			if (!Number.isFinite(wait) || wait < 0 || wait > 60) throw error;
-			await delay(wait * 1_000);
+			const wait = error.retryAfter ?? 1_000;
+			if (!Number.isFinite(wait) || wait < 0 || wait > 60_000) throw error;
+			await delay(wait);
 			return send();
 		});
 	} catch (error) {

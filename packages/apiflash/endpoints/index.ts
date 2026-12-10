@@ -68,7 +68,7 @@ async function download(
 	input: ApiFlashEndpointInputs['screenshots.download'],
 ) {
 	const { url } = downloadSchema.input.parse(input);
-	const link = new URL(url);
+	const link = new URL(stripAccessKeys(url));
 	const query = Object.fromEntries(
 		[...link.searchParams].filter(
 			([name]) => name.toLowerCase() !== 'access_key',

@@ -121,14 +121,12 @@ it('keeps the error reason, target status and request ID while removing echoed d
 });
 
 it('does not retry a throttled capture', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			new Response('<p>Too many API calls have been made.</p>', {
-				status: 429,
-				headers: { 'content-type': 'text/html' },
-			}),
-		);
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('<p>Too many API calls have been made.</p>', {
+			status: 429,
+			headers: { 'content-type': 'text/html' },
+		}),
+	);
 	const error = await api()
 		.screenshots.capture({ url: 'https://example.com' })
 		.catch((value: unknown) => value);
@@ -205,7 +203,7 @@ it('retries a quota request once after a burst limit', async () => {
 		.mockResolvedValueOnce(
 			new Response('<p>Too many API calls have been made.</p>', {
 				status: 429,
-				headers: { 'retry-after': '0', 'content-type': 'text/html' },
+				headers: { 'retry-after': '1', 'content-type': 'text/html' },
 			}),
 		)
 		.mockResolvedValueOnce(Response.json(quota));
