@@ -155,7 +155,7 @@ pnpm add @corsair-dev/keap
 | `dealCustomFields.create` | `keap.api.dealCustomFields.create` | `write` | Creates a custom field for deals: its name, label, type, options and validators. |
 | `dealCustomFields.delete` | `keap.api.dealCustomFields.delete` | `destructive` | Deletes a custom field for deals. |
 | `dealCustomFields.list` | `keap.api.dealCustomFields.list` | `read` | Retrieves a list of custom fields in a tenant. |
-| `dealCustomFields.update` | `keap.api.dealCustomFields.update` | `write` | Updates a custom field for deals. |
+| `dealCustomFields.update` | `keap.api.dealCustomFields.update` | `destructive` | Updates a custom field for deals. With `deleted: true` it deletes the custom field. |
 | `deals.bulkCreate` | `keap.api.deals.bulkCreate` | `destructive` | Creates multiple deals in bulk. Each deal created in a stage can start the automations set on that stage, which can send automated emails. |
 | `deals.bulkCreateNotes` | `keap.api.deals.bulkCreateNotes` | `write` | Creates new notes in bulk. |
 | `deals.bulkDelete` | `keap.api.deals.bulkDelete` | `destructive` | Deletes a list of deals by their IDs. |

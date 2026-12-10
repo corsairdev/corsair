@@ -182,6 +182,8 @@ describe('risk levels (R8, Y29, Y73, Y87, review 6 #2)', () => {
 		'deals.create',
 		'deals.bulkCreate',
 		'opportunities.update',
+		// Y118: `deleted: true` deletes the custom field.
+		'dealCustomFields.update',
 	] as const)('%s is destructive', (id) => {
 		expect(keapEndpointMeta[id].riskLevel).toBe('destructive');
 	});

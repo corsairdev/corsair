@@ -2041,8 +2041,9 @@ export const keapEndpointMeta = {
 		description: 'Retrieves a list of custom fields in a tenant.',
 	},
 	'dealCustomFields.update': {
-		riskLevel: 'write',
-		description: 'Updates a custom field for deals.',
+		riskLevel: 'destructive',
+		description:
+			'Updates a custom field for deals. With `deleted: true` it deletes the custom field.',
 	},
 	'deals.bulkCreate': {
 		riskLevel: 'destructive',
