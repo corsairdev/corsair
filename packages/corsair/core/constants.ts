@@ -87,6 +87,7 @@ export const BaseProviders = [
 	'aviationstack',
 	'aviato',
 	'avoma',
+	'aweber',
 	'aws',
 	'axiom',
 	'ayrshare',
@@ -1209,6 +1210,7 @@ export const ProviderDisplayNames = {
 	aviationstack: 'Aviationstack',
 	aviato: 'Aviato',
 	avoma: 'Avoma',
+	aweber: 'AWeber',
 	aws: 'AWS',
 	axiom: 'Axiom',
 	ayrshare: 'Ayrshare',
@@ -2338,6 +2340,7 @@ export type AllProviders =
 	| 'aviationstack'
 	| 'aviato'
 	| 'avoma'
+	| 'aweber'
 	| 'aws'
 	| 'axiom'
 	| 'ayrshare'
