@@ -456,3 +456,26 @@ it('does not return a proxy JSON envelope as a rendered recording', async () => 
 		}),
 	).rejects.toThrow('answered without a file');
 });
+
+it('redacts values under schema-shaped template inputs without losing the support ID', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				statusCode: 400,
+				message: 'Invalid render for synthetic-private-token',
+				referenceId: { message: 'example-reference', toString: 'invalid' },
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().images.create({
+			html: '<p>Example template</p>',
+			template_values: {
+				schema: { schema: {}, token: 'synthetic-private-token' },
+			},
+		}),
+	).rejects.toThrow(
+		'Invalid render for [REDACTED] reference ID example-reference',
+	);
+});
