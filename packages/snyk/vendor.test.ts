@@ -505,8 +505,8 @@ describe('Snyk v1', () => {
 		);
 		const create = createSnykOperation('webhooks.create');
 		const keys = {
-			get_webhook_signature: async () =>
-				'acme-snyk-webhook-secret other-secret',
+			// Used whole, as stored: a space is part of the secret (Y90).
+			get_webhook_signature: async () => 'acme-snyk webhook secret',
 		};
 		await create(ctx({ keys } as Partial<SnykContext>), {
 			orgId: ORG,
@@ -517,7 +517,7 @@ describe('Snyk v1', () => {
 		);
 		expect(bodyOf(fetch.mock.calls[0])).toEqual({
 			url: 'https://my.app.com/webhook-handler/snyk123',
-			secret: 'acme-snyk-webhook-secret',
+			secret: 'acme-snyk webhook secret',
 		});
 		await expect(
 			create(ctx({ keys } as Partial<SnykContext>), {

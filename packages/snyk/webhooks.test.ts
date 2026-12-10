@@ -109,13 +109,18 @@ const SNAPSHOT = {
 };
 
 describe('signature', () => {
-	it('accepts the HMAC-SHA256 of the raw body under any of the stored secrets', () => {
+	it('accepts the HMAC-SHA256 of the raw body under the stored secret, used whole (Y90)', () => {
 		const { body, headers } = delivery('ping/v0', PING);
 		const signature = headers['x-hub-signature'];
 		expect(verifySnykSignature(body, signature, SECRET)).toBe(true);
+		// The stored value is one secret: it is never split on spaces.
 		expect(verifySnykSignature(body, signature, `old-secret ${SECRET}`)).toBe(
-			true,
+			false,
 		);
+		const spaced = 'acme snyk secret';
+		const signedSpaced = `sha256=${createHmac('sha256', spaced).update(body).digest('hex')}`;
+		expect(verifySnykSignature(body, signedSpaced, spaced)).toBe(true);
+		expect(verifySnykSignature(body, signedSpaced, 'acme')).toBe(false);
 		expect(verifySnykSignature(body, signature, 'another-secret')).toBe(false);
 		expect(verifySnykSignature(`${body} `, signature, SECRET)).toBe(false);
 		expect(

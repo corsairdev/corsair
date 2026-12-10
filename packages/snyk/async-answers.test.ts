@@ -93,18 +93,33 @@ describe('redirect and Location answers (Y58)', () => {
 		});
 	});
 
-	it('fails a search answer without a Location instead of returning no id', async () => {
+	it('returns a search answer without a Location as landed, never as a search with no id (Y90)', async () => {
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(answer(302, { jsonapi: { version: '1.0' } }));
-		await expect(
-			createSnykOperation('groups.inventoryAssets.createSearch')(ctx(), {
-				group_id: GROUP,
-				data: { type: 'searches', attributes: {} },
-			}),
-		).rejects.toThrow(
-			'answered 302 without a Location that names the search_id',
+		const result = await createSnykOperation(
+			'groups.inventoryAssets.createSearch',
+		)(ctx(), {
+			group_id: GROUP,
+			data: { type: 'searches', attributes: {} },
+		});
+		expect(result).toMatchObject({ landed: true, status: '2xx' });
+		expect(result).not.toHaveProperty('search_id');
+		expect(String((result as { note?: unknown }).note)).toMatch(
+			'302 without a Location that names the search_id',
 		);
+	});
+
+	it('still fails a job read that answers an undocumented redirect', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(answer(307, { jsonapi: { version: '1.0' } }));
+		await expect(
+			createSnykOperation('tests.getJob')(ctx(), {
+				org_id: ORG,
+				job_id: JOB,
+			}),
+		).rejects.toThrow('a redirect the route does not document');
 	});
 
 	it('returns a running test job with result_ready false (200)', async () => {

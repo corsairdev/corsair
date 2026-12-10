@@ -72,28 +72,22 @@ export function snykEventOf(
 /**
  * Checks `X-Hub-Signature`: `sha256=` and the hex HMAC-SHA256 of the raw body
  * keyed with the webhook's secret ("Validation and versioning of payloads").
- * `secrets` may hold several, separated by whitespace (one per webhook).
+ * The secret is used whole, as stored (Y90): a space in it is part of it.
  */
 export function verifySnykSignature(
 	rawBody: string,
 	signature: string | undefined,
-	secrets: string,
+	secret: string,
 ): boolean {
 	const match = /^sha256=([0-9a-f]{64})$/i.exec(signature?.trim() ?? '');
-	if (!match?.[1]) return false;
+	if (!match?.[1] || !secret) return false;
 	const received = Buffer.from(match[1], 'hex');
-	return secrets
-		.split(/\s+/)
-		.filter(Boolean)
-		.some((secret) => {
-			const expected = createHmac('sha256', secret)
-				.update(rawBody, 'utf8')
-				.digest();
-			return (
-				received.length === expected.length &&
-				timingSafeEqual(received, expected)
-			);
-		});
+	const expected = createHmac('sha256', secret)
+		.update(rawBody, 'utf8')
+		.digest();
+	return (
+		received.length === expected.length && timingSafeEqual(received, expected)
+	);
 }
 
 /** Every Snyk delivery carries X-Snyk-Event and Snyk's webhook User-Agent. */

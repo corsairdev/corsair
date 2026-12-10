@@ -659,7 +659,7 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 			// A value under 3 characters (`US`, `is`) is a common word: it is
 			// scrubbed only under a secret field (Y49, Y81).
 			if (
-				value.length > 0 &&
+				HAS_WORD.test(value) &&
 				(value.length >= 3 || secret) &&
 				!found.has(value)
 			) {
@@ -727,6 +727,9 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
+/** A letter or digit: a sent value without one is never scrubbed (Y106). */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -753,9 +756,14 @@ const PHONE =
  * Patterns replaced whether the call sent them or not. When a pattern has a
  * capture group, the text it captured stays (a URL's host and path).
  */
-/** Snyk's own addresses (snyk.io): an email or host there is never scrubbed. */
-const VENDOR_HOST = /(?:snyk\.io)(?![A-Za-z0-9-])/gi;
-const ADDRESS_CHAR = /[A-Za-z0-9._%+@-]/;
+/**
+ * Snyk's own addresses, never scrubbed (Y97): support@snyk.io, with both edges
+ * anchored, and hosts under snyk.io as whole labels, so
+ * `bob@notsnyk.io` or `snyk.io.evil.net` is not one (Y117). An
+ * email at a Snyk host other than these is still an email.
+ */
+const VENDOR_ADDRESS =
+	/(?<![A-Za-z0-9._%+-])(?:support@snyk\.io)(?![A-Za-z0-9-]|\.[A-Za-z0-9])|(?<![A-Za-z0-9._%+@-])(?:[A-Za-z0-9-]+\.)*(?:snyk\.io)(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
 
 const UNSENT: readonly (readonly [RegExp, string])[] = [
 	[EMAIL, '[email]'],
@@ -770,29 +778,37 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
-	// The vendor's own addresses stay readable (Y97); a secret still goes.
-	const vendor = [...text.matchAll(VENDOR_HOST)].map((match) => {
-		// Back over the rest of the address (`support@`, `help.`), one pass.
-		let start = match.index ?? 0;
-		while (start > 0 && ADDRESS_CHAR.test(text[start - 1] ?? '')) start -= 1;
-		return { start, end: (match.index ?? 0) + match[0].length };
-	});
-	const isVendor = (start: number, end: number) =>
-		vendor.some((range) => start < range.end && end > range.start);
+	// The vendor's own addresses stay readable (Y97), but only their exact
+	// span: the rest of a sent value or an email around one still goes
+	// (Y117). Secrets (the indexOf marks below) are never kept.
+	const vendor = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
+	const markOutsideVendor = (start: number, end: number, label: string) => {
+		let from = start;
+		for (const range of vendor) {
+			if (range.end <= from || range.start >= end) continue;
+			if (range.start > from)
+				marks.push({ start: from, end: range.start, label });
+			from = Math.max(from, range.end);
+		}
+		if (from < end) marks.push({ start: from, end, label });
+	};
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
-			if (isVendor(at, at + match[0].length)) continue;
-			marks.push({
-				start: at + (match[1]?.length ?? 0),
-				end: at + match[0].length,
+			markOutsideVendor(
+				at + (match[1]?.length ?? 0),
+				at + match[0].length,
 				label,
-			});
+			);
 		}
 	}
 	for (const item of sent) {
-		// An empty value matches everywhere: indexOf('') never moves on (Y91).
-		if (!item.text) continue;
+		// A value with no letter or digit (``, ` `, `-`) matches all over the
+		// message, and indexOf('') never moves on (Y91, Y106).
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -800,8 +816,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
-				if (isVendor(at, at + match[0].length)) continue;
-				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+				markOutsideVendor(at, at + match[0].length, REDACTED);
 			}
 			continue;
 		}

@@ -78,6 +78,22 @@ export function snykLocationId(
 	}
 }
 
+/**
+ * A write's answer that isn't the documented one (a started search without
+ * its Location). The write has landed, so the operation returns it with a
+ * note instead of an error (Y90).
+ */
+export class SnykUnexpectedAnswer extends Error {
+	constructor(
+		readonly why: string,
+		// `unknown` because the answer is whatever Snyk sent.
+		readonly answer: unknown,
+	) {
+		super(`Snyk answered ${why}`);
+		this.name = 'SnykUnexpectedAnswer';
+	}
+}
+
 /** A JSON object body, or `{}` for none. */
 // `unknown` because the body is untrusted provider JSON; the output schema checks it next.
 function jsonObjectOf(id: string, text: string): Record<string, unknown> {
@@ -125,9 +141,15 @@ export async function makeSnykAsyncRequest(
 	};
 	if (route.required && route.id && !found) {
 		// Core's output schemas leave every field optional, so this is checked here.
-		throw new Error(
-			`Snyk ${id} answered ${answer.status} without a Location that names the ${route.id.field}`,
-		);
+		const why = `${answer.status} without a Location that names the ${route.id.field}`;
+		if (request.method !== 'GET') {
+			throw new SnykUnexpectedAnswer(why, {
+				status: answer.status,
+				...pointer,
+				...(answer.text.trim() ? { body: answer.text.slice(0, 2000) } : {}),
+			});
+		}
+		throw new Error(`Snyk ${id} answered ${why}`);
 	}
 	if (route.kind === 'started') return pointer;
 	if (answer.status >= 300 && answer.status !== 303) {

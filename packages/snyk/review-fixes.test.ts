@@ -191,29 +191,71 @@ describe('which sent values are scrubbed (Y49, Y78, Y79)', () => {
 		);
 	});
 
-	// Y91: indexOf('') never moves on; an empty value must not reach the scrub.
-	it('returns with an empty value under a secret-named field', () => {
+	// Y91 + Y106: a sent value with no letter or digit never reaches the scrub.
+	// Without the guard, `''` under a secret field never leaves the indexOf
+	// loop, and ` ` or ` - ` marks every space or dash in Snyk's reason.
+	const REASON = 'Bad request - the email filter (if set) must be valid.';
+
+	it('returns the whole reason with an empty value under a secret-named field', () => {
 		const error = withoutRequestData(
-			rejected('api_key may not be blank'),
+			rejected(REASON),
 			KEY,
 			'https://api.snyk.io',
 			[],
 			[],
-			{ sent: { body: { api_key: '', token: '' } } },
+			{ sent: { body: { credentials: { password: '' }, api_key: '' } } },
 		);
-		expect(error.message).toBe('Snyk 422: api_key may not be blank');
+		expect(error.message).toBe(`Snyk 422: ${REASON}`);
 	});
 
-	it('returns with an empty value under a normal field', () => {
+	it('returns the whole reason with blank or dash values under an email, a user name and a name', () => {
 		const error = withoutRequestData(
-			rejected('name may not be blank'),
+			rejected(REASON),
 			KEY,
 			'https://api.snyk.io',
 			[],
 			[],
-			{ sent: { body: { name: '', description: '' }, query: { names: '' } } },
+			{
+				sent: {
+					body: { username: '', name: ' - ' },
+					query: { email: '' },
+				},
+			},
 		);
-		expect(error.message).toBe('Snyk 422: name may not be blank');
+		expect(error.message).toBe(`Snyk 422: ${REASON}`);
+	});
+
+	it('returns the whole reason with a space under a secret-named field (Y106)', () => {
+		const error = withoutRequestData(
+			rejected(REASON),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{ sent: { body: { credentials: { password: ' ' } } } },
+		);
+		expect(error.message).toBe(`Snyk 422: ${REASON}`);
+	});
+
+	it('keeps the reason whole when a real call sends a user name and a user id with no letter (Y106)', async () => {
+		// Snyk quotes the filter back. Before Y106 the quoted ` - ` was scrubbed:
+		// "the username filter '[REDACTED]' and ...".
+		const detail =
+			"Bad request: the username filter ' - ' and the user_id filter ' ' must contain a letter or digit.";
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(400, {
+				jsonapi: { version: '1.0' },
+				errors: [{ status: '400', detail }],
+			}),
+		);
+		const error = await failureOf(
+			createSnykOperation('memberships.list')(ctx(), {
+				org_id: ORG,
+				username: ' - ',
+				user_id: ' ',
+			}),
+		);
+		expect(error.message).toBe(`Snyk 400: ${detail}`);
 	});
 
 	it("keeps Snyk's support address when the call sent its name (Y97)", () => {
@@ -227,6 +269,30 @@ describe('which sent values are scrubbed (Y49, Y78, Y79)', () => {
 		);
 		expect(error.message).toBe(
 			'Snyk 422: Group [REDACTED] is locked; contact support@snyk.io',
+		);
+	});
+
+	it("keeps only Snyk's exact address and hosts (Y117)", () => {
+		const error = withoutRequestData(
+			rejected(
+				'Invite for bob@notsnyk.io failed; team Private Client support@snyk.io exists; https://snyk.io.evil.net/hook is not https://api.snyk.io; write to support@snyk.io',
+			),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{
+				sent: {
+					body: {
+						username: 'bob',
+						name: 'Private Client support@snyk.io',
+						url: 'https://snyk.io.evil.net/hook',
+					},
+				},
+			},
+		);
+		expect(error.message).toBe(
+			'Snyk 422: Invite for [email] failed; team [REDACTED]support@snyk.io exists; [REDACTED] is not https://api.snyk.io; write to support@snyk.io',
 		);
 	});
 
@@ -390,11 +456,74 @@ describe('risk levels (Y60)', () => {
 		'tenants.brokerConnections.createIntegration',
 		'settings.privateRegistries.update',
 		'settings.ecosystemBroker.update',
+		// Review 6 (Y118): request values that hide findings, delete images
+		// or turn off a check.
+		'groups.secretsRuleExtensions.create',
+		'groups.secretsRuleExtensions.update',
+		'groups.sastRuleExtensions.create',
+		'groups.sastRuleExtensions.update',
+		'groups.ruleExtensionAssignments.create',
+		'containerImportPolicies.create',
+		'containerImportPolicies.update',
+		'settings.iac.update',
+		'groups.iacSettings.update',
+		'settings.openSourceLanguages.update',
+		'groups.pullRequestTemplate.create',
 	] as const)('marks %s destructive', (id) => {
 		expect(snykEndpointMeta[id].riskLevel).toBe('destructive');
 	});
 
 	it('keeps webhooks.ping a write: it sends a ping to our own webhook URL', () => {
 		expect(snykEndpointMeta['webhooks.ping'].riskLevel).toBe('write');
+	});
+});
+
+describe('a write that landed (Y90, Y110)', () => {
+	// `unknown` because the docs examples are free-form YAML values.
+	const docs = require('./plugin-docs.yaml') as {
+		apiExamples: Record<string, { args: Record<string, unknown> }>;
+	};
+
+	it("masks a service account's key in an answer of another shape", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(200, [
+				{
+					id: 'sa-1',
+					api_key: 'sk-live-leak-7f3e',
+					client_secret: 'cs-leak-91',
+				},
+			]),
+		);
+		const result = await createSnykOperation('serviceAccounts.update')(
+			ctx(),
+			(docs.apiExamples['serviceAccounts.update']?.args ?? {}) as never,
+		);
+		expect(result).toMatchObject({
+			landed: true,
+			status: '2xx',
+			answer: [{ id: 'sa-1' }],
+		});
+		expect(JSON.stringify(result)).not.toContain('leak');
+	});
+
+	it('returns a started search without its Location as landed, with the status', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { location: '/rest/elsewhere' },
+			}),
+		);
+		const result = await createSnykOperation('inventoryAssets.createSearch')(
+			ctx(),
+			(docs.apiExamples['inventoryAssets.createSearch']?.args ?? {}) as never,
+		);
+		expect(result).toMatchObject({
+			landed: true,
+			status: '2xx',
+			answer: { status: 302, location: '/rest/elsewhere' },
+		});
+		expect(String((result as { note?: unknown }).note)).toMatch(
+			/without a Location that names the search_id/,
+		);
 	});
 });

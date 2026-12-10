@@ -2,7 +2,11 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import { toFileOutput } from 'corsair/http';
-import { makeSnykAsyncRequest, SNYK_ASYNC_ROUTES } from '../async-answers';
+import {
+	makeSnykAsyncRequest,
+	SNYK_ASYNC_ROUTES,
+	SnykUnexpectedAnswer,
+} from '../async-answers';
 import type { SnykRequest } from '../client';
 import { makeSnykRequest, tryGetStoredKey } from '../client';
 import type { SnykContext } from '../index';
@@ -105,8 +109,7 @@ export function fileNameFor(id: string, contentType?: string | null): string {
  * The webhook secret new Snyk webhooks are signed with: the `webhookSecret`
  * option (default tenant only), else the account's stored webhook_signature.
  * webhooks.create sends it, so the secret never passes through the agent and
- * deliveries verify against it. With several (one per webhook, separated by
- * whitespace), the first is used.
+ * deliveries verify against it. The stored value is used whole (Y90).
  */
 export async function storedWebhookSecret(
 	ctx: SnykContext,
@@ -118,7 +121,7 @@ export async function storedWebhookSecret(
 	const secrets =
 		fromOptions ||
 		(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()));
-	return secrets?.trim().split(/\s+/)[0] || undefined;
+	return secrets?.trim() ? secrets : undefined;
 }
 
 /** Marks a 2xx that came back without a body. */
@@ -193,6 +196,63 @@ export function queryValue(value: unknown, join?: string): unknown {
 	}
 	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
 	return value;
+}
+
+/** What a 2xx answer held, read from its bytes. */
+type Answer =
+	| { kind: 'empty' }
+	| { kind: 'json'; value: unknown }
+	| { kind: 'other'; why: string; value: string };
+
+/**
+ * A 2xx answer: nothing (or whitespace) is an empty answer, JSON is parsed,
+ * and anything else is kept as text (cut to 2,000 characters) with what it
+ * was. Core turns an empty body and JSON it can't read both into
+ * `undefined`, so JSON routes are read as bytes to tell them apart.
+ */
+// `unknown` because the value is core's binary answer, a parsed body or text.
+export function readAnswer(raw: unknown): Answer {
+	if (raw === undefined || raw === null) return { kind: 'empty' };
+	const text = isBinaryResponse(raw)
+		? new TextDecoder().decode(raw.bytes)
+		: typeof raw === 'string'
+			? raw
+			: undefined;
+	if (text === undefined) return { kind: 'json', value: raw };
+	if (text.trim().length === 0) return { kind: 'empty' };
+	try {
+		return { kind: 'json', value: JSON.parse(text) };
+	} catch {
+		return {
+			kind: 'other',
+			why: /^\s*<(!doctype|html)/i.test(text)
+				? 'an HTML page, not JSON'
+				: 'a body that is not JSON',
+			value: text.slice(0, 2000),
+		};
+	}
+}
+
+/**
+ * Y90: a write Snyk answered with a 2xx has landed. When its answer is not
+ * the documented shape (a body where none is documented, an HTML page, text,
+ * other fields), it comes back as it came, masked like any answer (Y110),
+ * with a note: never as an error, which would invite the agent to send the
+ * write again. Core hands back a success without its exact code, so the
+ * status is `2xx`.
+ */
+export function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever Snyk sent.
+	answer: unknown,
+): { landed: true; status: '2xx'; note: string; answer: unknown } {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `Snyk answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: answer ?? null,
+	};
 }
 
 /**
@@ -302,12 +362,25 @@ export function createSnykOperation<Id extends SnykOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// Y90: a write answered with a 2xx has landed (landedWrite);
+		// Y105: an empty 2xx is a success on every route.
+		const write = operation.method !== 'GET';
+		let unexpected: string | undefined;
+		let emptyAnswer = false;
 		// A body came back on a route that may answer without one.
 		let bodyOnly = false;
 		if (SNYK_ASYNC_ROUTES[id]) {
 			// A redirect or Location answer (async-answers.ts): core would follow
 			// the redirect or drop the header.
-			response = await makeSnykAsyncRequest(ctx, request, id);
+			try {
+				response = await makeSnykAsyncRequest(ctx, request, id);
+			} catch (error) {
+				// A started search or import (a POST) has landed: an answer
+				// without its Location comes back with a note (Y90).
+				if (!(write && error instanceof SnykUnexpectedAnswer)) throw error;
+				unexpected = error.why;
+				response = error.answer;
+			}
 		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeSnykRequest(ctx, request);
@@ -323,13 +396,21 @@ export function createSnykOperation<Id extends SnykOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(id, await makeSnykRequest(ctx, request));
-			if (answer !== EMPTY) {
+			const answer = readAnswer(await makeSnykRequest(ctx, request));
+			if (answer.kind === 'empty') {
+				emptyAnswer = true;
+				response = { success: true };
+			} else if (write) {
+				unexpected =
+					answer.kind === 'json'
+						? 'a body, where the route is documented without one'
+						: answer.why;
+				response = answer.value;
+			} else {
 				throw new Error(
 					`Snyk ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
 			// `unknown` because the answer is validated by the output schema below.
 			let result: unknown;
@@ -343,28 +424,52 @@ export function createSnykOperation<Id extends SnykOperationId>(
 						? { ...page.body, paging: page.pages }
 						: page.body;
 			} else {
+				// Read as bytes, so an empty 2xx is told from a body that isn't JSON (Y105).
+				request.responseType = 'binary';
 				result = await makeSnykRequest(ctx, request);
 			}
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Snyk answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Snyk ${id} answered with an HTML page, not JSON`);
+			const answer = readAnswer(result);
+			if (answer.kind === 'empty') {
+				emptyAnswer = true;
+				response = { success: true };
+			} else if (answer.kind === 'json') {
+				bodyOnly = operation.emptyOk === true;
+				response = answer.value;
+			} else if (write) {
+				unexpected = answer.why;
+				response = answer.value;
+			} else {
+				throw new Error(`Snyk ${id} answered with ${answer.why}`);
 			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			if (result === undefined) {
-				throw new Error(`Snyk ${id} answered without a valid JSON body`);
-			}
-			bodyOnly = operation.emptyOk === true && result !== EMPTY;
-			response = result === EMPTY ? { success: true } : result;
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = (
-			bodyOnly ? getSnykResponseBodySchema(id) : getSnykOutputSchema(id)
-		).safeParse(response);
+		const parsedOutput = emptyAnswer
+			? ({ success: true, data: response } as const)
+			: (bodyOnly
+					? getSnykResponseBodySchema(id)
+					: getSnykOutputSchema(id)
+				).safeParse(response);
+		if (write && (unexpected !== undefined || !parsedOutput.success)) {
+			await logEventFromContext(
+				ctx,
+				'snyk.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// The write landed: its answer comes back masked, as it came (Y90, Y110).
+			return landedWrite(
+				id,
+				unexpected ??
+					(parsedOutput.success
+						? 'not the documented shape'
+						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+				withoutSnykSecrets(id, response),
+			) as unknown as SnykOperationOutputs[Id];
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Snyk ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

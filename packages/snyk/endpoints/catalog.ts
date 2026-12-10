@@ -1390,9 +1390,9 @@ export const snykEndpointMeta = {
 			'List instances of image target references for a container image.',
 	},
 	'containerImportPolicies.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Create a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
+			"Create a container registry import policy. Needs approval: With `delete_images`, deletes imported images that no longer match the policy, again on every scheduled run. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
 	},
 	'containerImportPolicies.delete': {
 		riskLevel: 'destructive',
@@ -1413,9 +1413,9 @@ export const snykEndpointMeta = {
 			'Get a dry run job. Retrieves the status and results of a dry run job.',
 	},
 	'containerImportPolicies.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Update a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
+			"Update a container registry import policy. Needs approval: Can turn on `delete_images`, which deletes imported images that no longer match the policy on every scheduled run. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
 	},
 	'customBaseImages.create': {
 		riskLevel: 'write',
@@ -1591,8 +1591,9 @@ export const snykEndpointMeta = {
 		description: 'Get the Infrastructure as Code Settings for a group.',
 	},
 	'groups.iacSettings.update': {
-		riskLevel: 'write',
-		description: 'Update the Infrastructure as Code Settings for a group.',
+		riskLevel: 'destructive',
+		description:
+			'Update the Infrastructure as Code Settings for a group. Needs approval: Can turn off custom IaC rules or point them at another OCI registry for every organization in the group.',
 	},
 	'groups.inventoryAssets.createSearch': {
 		riskLevel: 'read',
@@ -1730,9 +1731,9 @@ export const snykEndpointMeta = {
 			'Update the group-level policy. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.) Needs approval: Changes which findings the group policy hides in every organization of the group.',
 	},
 	'groups.pullRequestTemplate.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Configures a group level pull request template that will be used on any org or project within that group.',
+			'Configures a group level pull request template that will be used on any org or project within that group. Needs approval: Replaces the title, description and commit message of every future Snyk pull request in every organization of the group.',
 	},
 	'groups.pullRequestTemplate.delete': {
 		riskLevel: 'destructive',
@@ -1766,9 +1767,9 @@ export const snykEndpointMeta = {
 			'List the roles defined in the group, with their names, descriptions and ids.',
 	},
 	'groups.ruleExtensionAssignments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create bulk assignments for Rule Extensions. Assign published Rule Extensions with Group or Organization scope.',
+			'Create bulk assignments for Rule Extensions. Assign published Rule Extensions with Group or Organization scope. Needs approval: Applies published rule extensions (suppressions, sanitizers) to the whole group or an organization, which hides their findings in every scan there.',
 	},
 	'groups.ruleExtensionAssignments.deleteMany': {
 		riskLevel: 'destructive',
@@ -1781,9 +1782,9 @@ export const snykEndpointMeta = {
 			'Returns a paginated list of all Rule Extension assignments for the requested group. Pagination: The `starting_after` and `ending_before` query parameters are mutually exclusive. Providing both will result in a 400 Bad Request response. Filtering: The `org_id` and `group_id` query parameters are mutually exclusive. Providing both will result in a 400 Bad Request response.',
 	},
 	'groups.sastRuleExtensions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'SAST Rule Extensions adapt Snyk Code analysis, making Snyk Code Rules more suitable for your code. You must associate SAST Rule Extensions with particular Snyk Code Rule Keys. Only published SAST Rule Extensions with assignment would be applied to Snyk Code scans.',
+			'SAST Rule Extensions adapt Snyk Code analysis, making Snyk Code Rules more suitable for your code. You must associate SAST Rule Extensions with particular Snyk Code Rule Keys. Only published SAST Rule Extensions with assignment would be applied to Snyk Code scans. Needs approval: A sanitizer extension tells Snyk Code that data passing through the named function is safe, which hides findings in every scan it is assigned to.',
 	},
 	'groups.sastRuleExtensions.delete': {
 		riskLevel: 'destructive',
@@ -1817,14 +1818,14 @@ export const snykEndpointMeta = {
 			'Create a test on a Snyk Code project to understand the impact of the input SAST Rule Extension.',
 	},
 	'groups.sastRuleExtensions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a SAST Rule Extension by SAST Rule Extension ID. Update the SAST Rule Extension for the requested SAST Rule Extension ID.',
+			'Update a SAST Rule Extension by SAST Rule Extension ID. Update the SAST Rule Extension for the requested SAST Rule Extension ID. Needs approval: Changes a sanitizer extension, which hides Snyk Code findings in every scan it is assigned to.',
 	},
 	'groups.secretsRuleExtensions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Secrets Rule Extensions adapt Snyk Secrets analysis, making Snyk Secrets Rules more suitable for your code. Only published Secrets Rule Extensions with assignment would be applied to Snyk Secrets scans.',
+			'Secrets Rule Extensions adapt Snyk Secrets analysis, making Snyk Secrets Rules more suitable for your code. Only published Secrets Rule Extensions with assignment would be applied to Snyk Secrets scans. Needs approval: A `suppression` extension hides matching secrets findings in every scan it is assigned to.',
 	},
 	'groups.secretsRuleExtensions.delete': {
 		riskLevel: 'destructive',
@@ -1843,9 +1844,9 @@ export const snykEndpointMeta = {
 			'Get a list of all Secrets Rule Extensions for the requested Group ID and its child Org(s).',
 	},
 	'groups.secretsRuleExtensions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Secrets Rule Extension by Rule Extension ID. Update the Secrets Rule Extension for the requested Rule Extension ID.',
+			'Update a Secrets Rule Extension by Rule Extension ID. Update the Secrets Rule Extension for the requested Rule Extension ID. Needs approval: Can make the extension a `suppression`, which hides matching secrets findings in every scan it is assigned to.',
 	},
 	'groups.serviceAccounts.create': {
 		riskLevel: 'destructive',
@@ -2611,8 +2612,9 @@ export const snykEndpointMeta = {
 		description: 'Get the Infrastructure as Code Settings for an org.',
 	},
 	'settings.iac.update': {
-		riskLevel: 'write',
-		description: 'Update the Infrastructure as Code Settings for an org.',
+		riskLevel: 'destructive',
+		description:
+			'Update the Infrastructure as Code Settings for an org. Needs approval: Can turn off custom IaC rules or point them at another OCI registry for every project in the organization.',
 	},
 	'settings.openSource.get': {
 		riskLevel: 'read',
@@ -2625,9 +2627,9 @@ export const snykEndpointMeta = {
 			'Get language settings for an organization (Early Access). Retrieves the language settings for a specific organization. (Beta: Snyk may change it without a new version.)',
 	},
 	'settings.openSourceLanguages.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update language settings for an organization (Early Access). Updates one or more language settings for a specific organization. (Beta: Snyk may change it without a new version.)',
+			'Update language settings for an organization (Early Access). Updates one or more language settings for a specific organization. (Beta: Snyk may change it without a new version.) Needs approval: Can change the npm, Yarn and pnpm registries and whether dev dependencies are tested for every project in the organization.',
 	},
 	'settings.privateRegistries.get': {
 		riskLevel: 'read',
