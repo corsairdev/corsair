@@ -1,0 +1,253 @@
+---
+title: "Lark webhooks: Departments"
+sidebarTitle: "Departments"
+description: "Lark webhooks for Departments: 3 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`departments.created`
+
+Department Created (`contact.department.created_v3`). This event is sent to the subscribing app when a department is created in contacts. Needs one of these scopes: `contact:contact:readonly_as_app`, `contact:contact:access_as_app`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  object?: {
+    parent_department_id?: string | null,
+    department_id?: string | null,
+    open_department_id?: string | null,
+    leader_user_id?: string | null,
+    chat_id?: string | null,
+    order?: number | null,
+    status?: {
+      is_deleted?: boolean | null
+    } | null,
+    leaders?: {
+      leaderType?: number | null,
+      leaderID?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        departments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deleted
+
+`departments.deleted`
+
+Department Deleted (`contact.department.deleted_v3`). You can obtain the information of the deleted department by subscribing to this event. Needs one of these scopes: `contact:contact:readonly_as_app`, `contact:contact:access_as_app`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  object?: {
+    parent_department_id?: string | null,
+    department_id?: string | null,
+    open_department_id?: string | null,
+    leader_user_id?: string | null,
+    chat_id?: string | null,
+    order?: number | null,
+    status?: {
+      is_deleted?: boolean | null
+    } | null,
+    leaders?: {
+      leaderType?: number | null,
+      leaderID?: string | null
+    }[] | null
+  } | null,
+  old_object?: {
+    status?: {
+      is_deleted?: boolean | null
+    } | null,
+    open_department_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        departments: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Updated
+
+`departments.updated`
+
+Department Updated (`contact.department.updated_v3`). This event is triggered in case of department updates. The old_object only displays the original values of updated fields. The scope to access contacts as an app only applies to older versions and is not recommended. Needs one of these scopes: `contact:contact:readonly_as_app`, `contact:contact:access_as_app`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  object?: {
+    parent_department_id?: string | null,
+    department_id?: string | null,
+    open_department_id?: string | null,
+    leader_user_id?: string | null,
+    chat_id?: string | null,
+    order?: number | null,
+    status?: {
+      is_deleted?: boolean | null
+    } | null,
+    leaders?: {
+      leaderType?: number | null,
+      leaderID?: string | null
+    }[] | null
+  } | null,
+  old_object?: {
+    parent_department_id?: string | null,
+    department_id?: string | null,
+    open_department_id?: string | null,
+    leader_user_id?: string | null,
+    chat_id?: string | null,
+    order?: number | null,
+    status?: {
+      is_deleted?: boolean | null
+    } | null,
+    leaders?: {
+      leaderType?: number | null,
+      leaderID?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        departments: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

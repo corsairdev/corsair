@@ -1,0 +1,427 @@
+---
+title: "Lark API: Values"
+sidebarTitle: "Values"
+description: "Lark API reference for Values: 7 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## append
+
+`values.append`
+
+Append Data. This API appends data to empty rows by overwriting existing data or adding new rows. Data is appended using the spreadsheetToken and range parameters. Up to 5,000 rows and 100 columns can be inserted at once. No more than 50,000 characters per cell. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.values.append({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	valueRange: {
+		range: 'Q7PlXT!A1:B2',
+		values: [['Region', 'Revenue'], ['EMEA', 1200]],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `insertDataOption` | `string` | No | When a blank row is encountered, the default action is OVERWRITE. If there are not enough blank rows to fit the rows of data to append, overwrite data append is performed. Select INSERT_ROWS to insert a sufficient number of rows and then append. |
+| `valueRange` | `object` | Yes | Value and range |
+
+<AccordionGroup>
+<Accordion title="valueRange full type">
+
+```text
+{
+  range: string,
+  values: any[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | Spreadsheet token |
+| `tableRange` | `string \| null` | No | Range to write |
+| `revision` | `number \| null` | No | Version number of sheet |
+| `updates` | `object \| null` | No | Range and number of rows and columns for data insertion |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  spreadsheetToken?: string | null,
+  updatedRange?: string | null,
+  updatedRows?: number | null,
+  updatedColumns?: number | null,
+  updatedCells?: number | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`values.get`
+
+Reading a Single Range. This API is used to read the values in a single range of a spreadsheet based on the spreadsheetToken and range parameters. Returned data is limited to 10M. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.values.get({ spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ', range: 'Q7PlXT!A1:B2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For details, see Overview. |
+| `range` | `string` | Yes | Query range, includes the sheetId range and cell range. For details, see Sheets Developer's Guide . |
+| `valueRenderOption` | `string` | No | valueRenderOption=ToString can return plain text values; valueRenderOption=FormattedValue calculates and formats cells; valueRenderOption=Formula returns the formula body when cells contain formulas; valueRenderOption=UnformattedValue calculates but doesn't format cells. |
+| `dateTimeRenderOption` | `string` | No | dateTimeRenderOption=FormattedString calculates and formats the date and time according to the specified format, but doesn't format the number. It returns the formatted string. For details, see Sheets FAQs . |
+| `user_id_type` | `open_id \| union_id` | No | Returned user ID type, values: open_id or union_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Version number of sheet |
+| `spreadsheetToken` | `string \| null` | No | Spreadsheet token. For details, see Overview. |
+| `valueRange` | `object \| null` | No | Value and range |
+
+<AccordionGroup>
+<Accordion title="valueRange full type">
+
+```text
+{
+  majorDimension?: string | null,
+  range?: string | null,
+  revision?: number | null,
+  values?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`values.getMany`
+
+Reading Multiple Ranges. This API is used to read the values in multiple ranges of a spreadsheet based on the spreadsheetToken and range parameters. Returned data is limited to 10M. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.values.getMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	ranges: ['Q7PlXT!A1:B2', 'Q7PlXT!C1:D2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `ranges` | `string[]` | Yes | Multiple query ranges, such as: url?ranges=range1,range2 . ⁣Here, range includes the sheetId range and cell range. Four indexing methods are supported. For details, see Sheets Developer's Guide . |
+| `valueRenderOption` | `string` | No | valueRenderOption=ToString can return plain text values; valueRenderOption=FormattedValue calculates and formats cells; valueRenderOption=Formula returns the formula body when cells contain formulas; valueRenderOption=UnformattedValue calculates but doesn't format cells. |
+| `dateTimeRenderOption` | `string` | No | dateTimeRenderOption=FormattedString calculates and formats the date and time according to the specified format, but doesn't format the number. It returns the formatted string. For details, see Sheets FAQs . |
+| `user_id_type` | `open_id \| union_id` | No | Returned user ID type, values: open_id or union_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `number \| null` | No | Version number of sheet |
+| `spreadsheetToken` | `string \| null` | No | Spreadsheet token. For details, see Sheets Developer's Guide. |
+| `totalCells` | `number \| null` | No | Total cells read |
+| `valueRanges` | `object[] \| null` | No | Value and range |
+
+<AccordionGroup>
+<Accordion title="valueRanges full type">
+
+```text
+{
+  majorDimension?: string | null,
+  range?: string | null,
+  revision?: number | null,
+  values?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## prepend
+
+`values.prepend`
+
+Prepend Data. This API is used to insert rows and their corresponding data before a particular range based on the spreadsheetToken and range parameters. It’s similar to inserting an array. Up to 5,000 rows and 100 columns can be inserted at once.No more than 50,000 characters per cell. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.values.prepend({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	valueRange: {
+		range: 'Q7PlXT!C6:F9',
+		values: [['a', 1, 'http://www.xx.com', 12], ['b', 2, 8, 'me@HelloWorld.com'], ['c', 3, 2, 6], ['d', 4, 6, '@Jack']],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Sheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `valueRange` | `object` | Yes | Value and range |
+
+<AccordionGroup>
+<Accordion title="valueRange full type">
+
+```text
+{
+  range: string,
+  values: any[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | Spreadsheet token |
+| `tableRange` | `string \| null` | No | Range to write |
+| `revision` | `number \| null` | No | Version number of sheet |
+| `updates` | `object \| null` | No | Range and number of rows and columns for data insertion |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  spreadsheetToken?: string | null,
+  updatedRange?: string | null,
+  updatedRows?: number | null,
+  updatedColumns?: number | null,
+  updatedCells?: number | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## write
+
+`values.write`
+
+Write Data to a Single Range. This API is used to write data to a single range based on the spreadsheetToken and range parameters. Any existing data will be overwritten. Up to 5,000 rows and 100 columns can be inserted at once.No more than 50,000 characters per cell. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.values.write({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	valueRange: {
+		range: 'Q7PlXT!A1:B2',
+		values: [['Hello', 1], ['World', 1]],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `valueRange` | `object` | Yes | Value and range |
+
+<AccordionGroup>
+<Accordion title="valueRange full type">
+
+```text
+{
+  range: string,
+  values: any[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | spreadsheet token |
+| `updatedRange` | `string \| null` | No | Range to write |
+| `updatedRows` | `number \| null` | No | Number of rows to write |
+| `updatedColumns` | `number \| null` | No | Number of columns to write |
+| `updatedCells` | `number \| null` | No | Total cells to write |
+| `revision` | `number \| null` | No | Version number of sheet |
+
+
+
+---
+
+## writeImage
+
+`values.writeImage`
+
+Write Images. This API writes images to individual grids based on spreadsheetToken and range. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.values.writeImage({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	range: 'Q7PlXT!H7:H7',
+	image: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', filename: 'chart.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `range` | `string` | Yes | Query range range= ! : For example: xxxx!A1:D5.For details, see Sheets Developer's Guide. This parameter is limited to one cell here, such as: : xxxx!A1:A1. |
+| `image` | `string \| object \| custom` | Yes | The image to write (PNG, JPEG, GIF, BMP, TIFF, WEBP, HEIC and the like). Lark takes its bytes as a JSON array; the plugin converts the file. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string \| null` | No | spreadsheet token |
+
+
+
+---
+
+## writeMany
+
+`values.writeMany`
+
+Write Data to Multiple Ranges. This API is used to write data to multiple ranges based on the spreadsheetToken and range parameters. Any existing data will be overwritten. Up to 5,000 rows and 100 columns can be inserted at once. No more than 50,000 characters per cell. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.values.writeMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	valueRanges: [{
+		range: 'range1',
+		values: [['string1', 1, 'http://www.xx.com']],
+	}, {
+		range: 'range2',
+		values: [['string2', 2, 'http://www.xx.com']],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `valueRanges` | `object[]` | Yes | Multiple ranges to update |
+
+<AccordionGroup>
+<Accordion title="valueRanges full type">
+
+```text
+{
+  range: string,
+  values: any[][]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | Response |
+| `revision` | `number \| null` | No | Version number of sheet |
+| `spreadsheetToken` | `string \| null` | No | spreadsheet token |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  spreadsheetToken?: string | null,
+  updatedRange?: string | null,
+  updatedRows?: number | null,
+  updatedColumns?: number | null,
+  updatedCells?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

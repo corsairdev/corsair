@@ -1,0 +1,204 @@
+---
+title: "Lark API: Approval Comments"
+sidebarTitle: "Approval Comments"
+description: "Lark API reference for Approval Comments: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`approvalComments.create`
+
+Create comments. The comment is shown to everyone on the request; people it mentions are notified. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.approvalComments.create({
+	instance_id: '6A123516-FB88-470D-A428-9AF58B71B3C0',
+	user_id: 'e5286g26',
+	content: '{"text":"agree","files":[{"url":"xxx","fileSize":155149,"title":"9a9fedc5cfb01a4a20c715098.png","type":"image","extra":""}]}',
+	at_info_list: [{ user_id: '579fd9c4', name: 'zhangsan', offset: '1' }],
+	parent_comment_id: '7081516627711524883',
+	comment_id: '7081516627711524883',
+	disable_bot: false,
+	extra: '{"a":"a"}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | Approval instance code (or tenant custom approval instance ID) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | User ID |
+| `content` | `string` | No | Comment content in json format |
+| `at_info_list` | `object[]` | No | List of members who have been mentioned in the comments (list may be empty) |
+| `parent_comment_id` | `string` | No | Filling in parent_comment_id means to reply to this comment. (You can either fill in comment_id or parent_comment_id.) |
+| `comment_id` | `string` | No | Filling in comment_id means to modify this comment (You can either fill in comment_id or parent_comment_id). |
+| `disable_bot` | `boolean` | No | Only publish comments without sending bot (For custom approvals in Lark's Approval, fill in "False"; otherwise, fill in "True".) |
+| `extra` | `string` | No | Additional information |
+
+<AccordionGroup>
+<Accordion title="at_info_list full type">
+
+```text
+{
+  user_id: string,
+  offset: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string \| null` | No | Comment ID adding |
+
+
+
+---
+
+## delete
+
+`approvalComments.delete`
+
+Delete comments. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.approvalComments.delete({ instance_id: '6A123516-FB88-470D-A428-9AF58B71B3C0', comment_id: '7081516627711606803', user_id: 'ou_806a18fb5bdf525e38ba219733bdbd73' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | Approval instance code (or tenant custom approval instance ID) |
+| `comment_id` | `string` | Yes | Comment ID |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | Fill in user ID according to user_id_type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string \| null` | No | Comment ID |
+
+
+
+---
+
+## list
+
+`approvalComments.list`
+
+Receive comments. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `approval:approval:readonly`, `contact:user.employee_id:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.approvalComments.list({ instance_id: '6A123516-FB88-470D-A428-9AF58B71B3C0', user_id: 'e5286g26' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | Approval instance code (or tenant custom approval instance ID) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | User ID |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Comment list (list may be empty) |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | null,
+  content?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  is_delete?: number | null,
+  replies?: {
+    id?: string | null,
+    content?: string | null,
+    create_time?: string | null,
+    update_time?: string | null,
+    is_delete?: number | null,
+    at_info_list?: {
+      user_id?: string | null,
+      offset?: string | null
+    }[] | null,
+    commentator?: string | null,
+    extra?: string | null
+  }[] | null,
+  at_info_list?: {
+    user_id?: string | null,
+    offset?: string | null
+  }[] | null,
+  commentator?: string | null,
+  extra?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAll
+
+`approvalComments.removeAll`
+
+Clear comments. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `approval:approval`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.approvalComments.removeAll({ instance_id: '6A123516-FB88-470D-A428-9AF58B71B3C0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string` | Yes | Approval instance code (or tenant custom approval instance ID) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | No | Fill in user ID according to user_id_type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `string \| null` | No | Approval instance code |
+| `external_id` | `string \| null` | No | Tenant Custom Approval Instance ID |
+
+
+
+---
+

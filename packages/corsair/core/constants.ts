@@ -558,6 +558,7 @@ export const BaseProviders = [
 	'labs64netlicensing',
 	'langfuse',
 	'laposta',
+	'lark',
 	'launchdarkly',
 	'leadmagic',
 	'leexi',
@@ -1655,6 +1656,7 @@ export const ProviderDisplayNames = {
 	labs64netlicensing: 'Labs64 NetLicensing',
 	langfuse: 'Langfuse',
 	laposta: 'Laposta',
+	lark: 'Lark',
 	launchdarkly: 'LaunchDarkly',
 	leadmagic: 'LeadMagic',
 	leexi: 'Leexi',
@@ -2759,6 +2761,7 @@ export type AllProviders =
 	| 'labs64netlicensing'
 	| 'langfuse'
 	| 'laposta'
+	| 'lark'
 	| 'launchdarkly'
 	| 'leadmagic'
 	| 'leexi'

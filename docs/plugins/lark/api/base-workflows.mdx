@@ -1,0 +1,125 @@
+---
+title: "Lark API: Base Workflows"
+sidebarTitle: "Base Workflows"
+description: "Lark API reference for Base Workflows: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`baseWorkflows.list`
+
+List automations. Scopes (any one): `bitable:app`, `bitable:app:readonly`. Rate limit: 20 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseWorkflows.list({ app_token: 'appbcbWCzen6D8dezhoCH2RpMAh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | paging size |
+| `app_token` | `string` | Yes | Base app token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflows` | `object[] \| null` | No | Automation information |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  workflow_id?: string | null,
+  status?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockWorkflows
+
+`baseWorkflows.listBlockWorkflows`
+
+List Workflows. Scopes (any one): `bitable:app`. Rate limit: 20 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.baseWorkflows.listBlockWorkflows({ app_token: 'U9sGw5wyoiOIqdk1C4mcbYmMnbt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | The unique identifier of the Base App. Different forms of Base have different ways of obtaining app_token: - If a Base URL begins with feishu.cn/base , the Base app_token is highlighted in the image below: ! [app_token] (//sf16-sg.larksuitecdn.com/obj/open-platform-opendoc-sg/6916f8cfac4045ba6585b90e3afdfb0a_GxbfkJHZBa.png?height=766&lazyload=true&width=3004) - If Base URL starts with feishu.cn/wiki , you need to call the Knowledge Base related [Get Wiki Workspace Node Information] (/ssl: ttdoc/ukTMukTMukTM/uUDN04SN0QjL1QDN/wiki-v2/space/get_node) interface to get Base app_token. When the value of obj_type is Base, the value of the obj_token field is the app_token of Base. For more information, refer to [Base app_token Acquisition Method] (/ssl: ttdoc/ukTMukTMukTM/uUDN04SN0QjL1QDN/bit-overview #-752212c). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | workflow list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  workflow_id?: string | null,
+  title?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`baseWorkflows.update`
+
+Update Workflow status. Turning a workflow on lets it run automatically on the base's records. Scopes (any one): `bitable:app`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.baseWorkflows.update({ app_token: 'appbcbWCzen6D8dezh', workflow_id: '730887xxxx552638996', status: 'Enable' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_token` | `string` | Yes | Bitable app token |
+| `workflow_id` | `string` | Yes | workflow_id |
+| `status` | `string` | Yes | automated state |
+
+
+
+**Output:** _empty object_
+
+
+---
+

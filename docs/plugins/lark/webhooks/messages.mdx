@@ -1,0 +1,374 @@
+---
+title: "Lark webhooks: Messages"
+sidebarTitle: "Messages"
+description: "Lark webhooks for Messages: 5 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Reaction Added
+
+`messages.reactionAdded`
+
+Add a reaction for a message (`im.message.reaction.created_v1`). This event is triggered when a reaction for a message is added. Needs one of these scopes: `im:message.reactions:read`, `im:message:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  message_id?: string | null,
+  reaction_type?: {
+    emoji_type?: string | null
+  } | null,
+  operator_type?: string | null,
+  user_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  app_id?: string | null,
+  action_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        messages: {
+            reactionAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reaction Removed
+
+`messages.reactionRemoved`
+
+Delete a reaction for a message (`im.message.reaction.deleted_v1`). This event is triggered when a reaction for a message is deleted. Needs one of these scopes: `im:message.reactions:read`, `im:message:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  message_id?: string | null,
+  reaction_type?: {
+    emoji_type?: string | null
+  } | null,
+  operator_type?: string | null,
+  user_id?: {
+    union_id?: string | null,
+    user_id?: string | null,
+    open_id?: string | null
+  } | null,
+  app_id?: string | null,
+  action_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        messages: {
+            reactionRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Read
+
+`messages.read`
+
+Message read (`im.message.message_read_v1`). This event is triggered when a user reads a private chat message sent by the bot. Needs one of these scopes: `im:message`, `im:message:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  reader?: {
+    reader_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null,
+    read_time?: string | null,
+    tenant_key?: string | null
+  } | null,
+  message_id_list?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        messages: {
+            read: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recalled
+
+`messages.recalled`
+
+Recall message (`im.message.recalled_v1`). Message is recalled trigger this event. Needs one of these scopes: `im:message`, `im:message:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  message_id?: string | null,
+  chat_id?: string | null,
+  recall_time?: string | null,
+  recall_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        messages: {
+            recalled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Received
+
+`messages.received`
+
+Receive message (`im.message.receive_v1`). This event is triggered when the bot receives a message sent by a user. Needs one of these scopes: `im:message.group_at_msg`, `im:message.group_at_msg:readonly`, `im:message.group_msg`, `im:message.p2p_msg:readonly`, `im:message.p2p_msg`, `im:message.group_msg:readonly`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  sender?: {
+    sender_id?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null
+    } | null,
+    sender_type?: string | null,
+    tenant_key?: string | null
+  } | null,
+  message?: {
+    message_id?: string | null,
+    root_id?: string | null,
+    parent_id?: string | null,
+    create_time?: string | null,
+    update_time?: string | null,
+    chat_id?: string | null,
+    thread_id?: string | null,
+    chat_type?: string | null,
+    message_type?: string | null,
+    content?: string | null,
+    mentions?: {
+      key?: string | null,
+      id?: {
+        union_id?: string | null,
+        user_id?: string | null,
+        open_id?: string | null
+      } | null,
+      tenant_key?: string | null
+    }[] | null,
+    user_agent?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        messages: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,71 @@
+---
+title: "Lark webhooks: Tasks"
+sidebarTitle: "Tasks"
+description: "Lark webhooks for Tasks: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## User Access Updated
+
+`tasks.userAccessUpdated`
+
+Task Update Event (`task.task.update_user_access_v2`). Task events, including: task creation, task deletion, task title change, task owner change, task status change, task description change, task follower change, task reminder event change, and task start and end time change. Needs one of these scopes: `task:task:read`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  event_types?: string[] | null,
+  task_guid?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        tasks: {
+            userAccessUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

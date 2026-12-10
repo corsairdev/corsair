@@ -1,0 +1,287 @@
+---
+title: "Lark API: Protected Ranges"
+sidebarTitle: "Protected Ranges"
+description: "Lark API reference for Protected Ranges: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`protectedRanges.create`
+
+Add Locked Cells. This API is used to lock cells in multiple ranges based on the spreadsheetToken and the dimension information. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.protectedRanges.create({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	addProtectedDimension: [{
+		dimension: {
+			sheetId: 'Q7PlXT',
+			majorDimension: 'COLUMNS',
+			startIndex: 10,
+			endIndex: 13,
+		},
+		users: ['ou_326f4b0552770f2de069deb256de5b30'],
+		lockInfo: 'You can edit',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID type in the request, currently supports open_id and union_id |
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `addProtectedDimension` | `object[]` | No | Dimension information for the protected range(s) to be added |
+
+<AccordionGroup>
+<Accordion title="addProtectedDimension full type">
+
+```text
+{
+  dimension?: {
+    sheetId: string,
+    majorDimension?: ROWS | COLUMNS,
+    startIndex: number,
+    endIndex: number
+  },
+  editors?: any[],
+  users?: string[],
+  lockInfo?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addProtectedDimension` | `object[] \| null` | No | Dimension information for the protected range(s) to be added, multiple ranges are allowed |
+
+<AccordionGroup>
+<Accordion title="addProtectedDimension full type">
+
+```text
+{
+  dimension?: {
+    sheetId?: string | null,
+    majorDimension?: string | null,
+    startIndex?: number | null,
+    endIndex?: number | null
+  } | null,
+  editors?: any[] | null,
+  users?: string[] | null,
+  lockInfo?: string | null,
+  protectId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`protectedRanges.deleteMany`
+
+Delete Protection Scopes. This API deletes protection scopes based on protection scope IDs. Up to 10 IDs can be deleted at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.protectedRanges.deleteMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	protectIds: ['******'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Token of the sheet, to obtain the token, see Sheets Developer's Guide. |
+| `protectIds` | `string[]` | Yes | ID of the protected range to delete, obtained through the Obtain sheet metadata API. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delProtectIds` | `string[] \| null` | No | ID of successfully deleted protected range |
+
+
+
+---
+
+## getMany
+
+`protectedRanges.getMany`
+
+Retrieve Protection Scopes. This API queries the details of protected rows and columns based on protection scope IDs. Up to five IDs can be queried at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.protectedRanges.getMany({ spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ', protectIds: '7000301477385797654' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `protectIds` | `string` | Yes | Protected range ID, can be obtained through the Obtain sheet metadata API, separate multiple IDs with comas, for example: xxxID1,xxxID2. |
+| `memberType` | `userId \| openId \| unionId` | No | Returned user type, values: userId (default), openId, or unionId |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protectedRange` | `object[] \| null` | No | Protected rage |
+
+<AccordionGroup>
+<Accordion title="protectedRange full type">
+
+```text
+{
+  protectId?: string | null,
+  dimension?: {
+    sheetId?: string | null,
+    startIndex?: number | null,
+    endIndex?: number | null,
+    majorDimension?: string | null
+  } | null,
+  sheetId?: string | null,
+  lockInfo?: string | null,
+  editors?: {
+    users?: {
+      memberType?: string | null,
+      memberId?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`protectedRanges.updateMany`
+
+Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.protectedRanges.updateMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	requests: [{
+		protectId: '***',
+		dimension: {
+			majorDimension: '***',
+			sheetId: '***',
+			startIndex: 0,
+			endIndex: 0,
+		},
+		editors: {
+			addEditors: [{ memberType: 'userId', memberId: '****' }],
+			delEditors: [{ memberType: 'userId', memberId: '****' }],
+		},
+		lockInfo: '****',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | token of the sheet , to obtain the token, see Sheets Developer's Guide |
+| `requests` | `object[]` | Yes | Request |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  protectId: string,
+  dimension?: {
+    sheetId: string,
+    startIndex: number,
+    endIndex: number,
+    majorDimension: string
+  },
+  editors?: {
+    addEditors?: {
+      memberType: string,
+      memberId: string
+    }[],
+    delEditors?: {
+      memberType: string,
+      memberId: string
+    }[]
+  },
+  lockInfo?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replies` | `object[] \| null` | No | Response |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  sheetId?: string | null,
+  dimension?: {
+    sheetId?: string | null,
+    startIndex?: number | null,
+    endIndex?: number | null,
+    majorDimension?: string | null
+  } | null,
+  editors?: {
+    addEditors?: {
+      memberType?: string | null,
+      memberId?: string | null
+    }[] | null,
+    delEditors?: {
+      memberType?: string | null,
+      memberId?: string | null
+    }[] | null
+  } | null,
+  lockInfo?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

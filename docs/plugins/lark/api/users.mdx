@@ -1,0 +1,1159 @@
+---
+title: "Lark API: Users"
+sidebarTitle: "Users"
+description: "Lark API reference for Users: 11 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user. This API is used to create a user in Contacts when a new employee is employed. After a user is created, only data within the data scope will be returned. For the relationship between data scopes and fields, refer to App scopes. It creates a Lark account in the organization (a paid seat); Lark can send the invitation. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.users.create({
+	name: 'John',
+	mobile: '13011111111(Other examples, Mobile numbers in mainland China：13011111111 or +8613011111111；\nOverseas mobile numbers: +41446681800)',
+	department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+	employee_type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call. For the information of different IDs and how to obtain them, refer to Department IDs. Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `client_token` | `string` | No | Used to determine whether it is the same request. |
+| `user_id` | `string` | No | Unique identifier of the user in the tenant, namely the user's user_id. For information of different IDs, refer to User-related IDs. |
+| `name` | `string` | Yes | User name |
+| `en_name` | `string` | No | English name |
+| `nickname` | `string` | No | Alias |
+| `email` | `string` | No | Email Address. Note that 1. non +86 mobile number members must also add an email address 2. Email cannot be repeated |
+| `mobile` | `string` | Yes | 1. The mobile number cannot be repeated within the organization. 2. Uncertified enterprises only support adding mobile numbers in mainland China. Enterprises certified by Lark are allowed to add overseas mobile numbers. 3. The area code must contain the plus sign +. 4. This mobile field is not required in the overseas version of Lark |
+| `mobile_visible` | `boolean` | No | Visibility of mobile number. true: visible (default), false: invisible. If it is set to false, the employee's mobile number will be invisible to other company members. |
+| `gender` | `0 \| 1 \| 2` | No | Gender Values: `0`: Unknown; `1`: Male; `2`: Female |
+| `avatar_key` | `string` | No | File key of the profile photo. You can upload an image by calling the "Upload Image" API in "Messenger &gt; Message &gt; Images" to obtain the file key. The document refer to upload images |
+| `department_ids` | `string[]` | Yes | List of IDs of the user's departments. A user can belong to multiple departments. The ID value matches the department_id_type in the query parameter. For information about different IDs, see Department IDs. |
+| `leader_user_id` | `string` | No | User ID of the user's direct manager. The ID value matches the user_id_type in the query parameter. For information about different IDs, see User-related IDs. |
+| `city` | `string` | No | work city |
+| `country` | `string` | No | Country or region code. Refer to the list of country/region codes for details. |
+| `work_station` | `string` | No | Seat ID |
+| `join_time` | `number` | No | Entry time, in timestamp format, in seconds since January 1, 1970 |
+| `employee_no` | `string` | No | Employee ID |
+| `employee_type` | `number` | Yes | Employee type. Optional values are: - `1`: Regular - `2`: Intern - `3`: Outsourcing - `4`: Contractor - `5`: Consultant The int value of the custom employee type can also be read, and the name of the custom employee type for the tenant can be obtained through the API: Obtain workforce type |
+| `orders` | `object[]` | No | User sorting information . Indicating the order of personnel in the organizational structure. Personnel may exist in multiple departments and have different orders. |
+| `custom_attrs` | `object[]` | No | Custom field. Make sure your company administrator has enabled "Allow to invoke by Open Platform's Contacts API" in Admin &gt; Organization &gt; Member Profile &gt; Custom Fields &gt; Global Settings; otherwise, this field will not take effect or be returned. more detail see FQAs |
+| `enterprise_email` | `string` | No | Business email. Make sure that Lark Business Mail has been enabled in Admin. When create user, the detail of enterprise email see FQAs |
+| `job_title` | `string` | No | Job title |
+| `geo` | `string` | No | geo |
+| `job_level_id` | `string` | No | Job level |
+| `job_family_id` | `string` | No | Job family |
+| `subscription_ids` | `string[]` | No | The list of seat IDs assigned to users needs to be enabled with the "Assign User Seats" permission. The available seat ID of the tenant can be obtained through the interface below, see [Get Enterprise Seat Information] (/ssl: ttdoc/uAjLw4CM/ukTMukTMukTM/tenant-v2/tenant-product_assign_info/query). This field is required in mixed license mode. |
+| `dotted_line_leader_user_ids` | `string[]` | No | dotted_line_leader_user_ids |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  department_id?: string,
+  user_order?: number,
+  department_order?: number,
+  is_primary_dept?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  type?: TEXT | HREF | ENUMERATION | PICTURE_ENUM | GENERIC_USER,
+  id?: string,
+  value?: {
+    text?: string,
+    url?: string,
+    pc_url?: string,
+    option_id?: string,
+    generic_user?: {
+      id: string,
+      type: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User information |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  name?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar_key?: string | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null,
+    is_primary_dept?: boolean | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_id?: string | null,
+      option_value?: string | null,
+      name?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  is_frozen?: boolean | null,
+  geo?: string | null,
+  job_level_id?: string | null,
+  job_family_id?: string | null,
+  dotted_line_leader_user_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User. This API is used to delete a user from Contacts when an employee is terminated. FAQs. The user leaves the organization; their documents, groups and calendars go to the receivers you name. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.users.delete({
+	user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	department_chat_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	external_chat_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	docs_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	calendar_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	application_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	minutes_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	survey_acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	email_acceptor: { processing_type: '1', acceptor_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID, which must match the user_id_type in the query parameter. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_chat_acceptor_user_id` | `string` | No | Department group recipient. If the deleted user is the owner of a department group, the specified recipient will be assigned as the new owner. If no recipient is specified, the first member joining the group will be assigned as the new owner by default. |
+| `external_chat_acceptor_user_id` | `string` | No | External group recipient. If the deleted user is the owner of an external group, the specified recipient will be assigned as the new owner. If no recipient is specified, the first member joining the group who is in the same organization as the deleted user will be assigned as the new owner by default. If the deleted user is the only one in the organization that is in the external group, the group will be deleted. |
+| `docs_acceptor_user_id` | `string` | No | Document recipient. If no recipient is specified, it will be transferred to the immediate superior of the deleted user by default. If the deleted user has no immediate superior, the document resources will remain under the user name. |
+| `calendar_acceptor_user_id` | `string` | No | Event recipient. When a user is deleted, their events will be transferred to the specified recipient. If no recipient is specified, the events will be transferred by default to the user's direct leader. In case of no direct leader, the events will be deleted directly. |
+| `application_acceptor_user_id` | `string` | No | App recipient. When a user is deleted, the apps they created will be transferred to the specified recipient. If no recipient is specified, the apps will be transferred to the user's direct leader by default. In case of no direct leader, the apps will not be transferred and will be unavailable |
+| `minutes_acceptor_user_id` | `string` | No | Minute recipient's user ID. When a user is deleted, the Minute resources they own are transferred to the recipient. Notice: - The ID type needs to be consistent with the user_id_type type in the query parameter. For how to obtain user ID, please refer to How to obtain different user IDs. - If no recipient is specified, it will be transferred to the immediate superior of the deleted user by default. If the deleted user has no immediate superior, Minute will remain under the user name. - After the Minute is transferred, only the Minute owner is changed, and the shared Minute link is not affected. |
+| `survey_acceptor_user_id` | `string` | No | The user ID of the survey recipient. When a user is deleted, the Survey resources they own are transferred to the recipient. Notice: - The ID type needs to be consistent with the user_id_type type in the query parameter. For how to obtain user ID, please refer to How to obtain different user IDs. - If no recipient is specified, it will be transferred to the immediate superior of the deleted user by default. If the deleted user has no immediate superior, the Survey resource will be deleted directly. |
+| `email_acceptor` | `object` | No | User email resource processing method. This parameter is optional. If no value is passed, the email resources will be transferred to the deleted user's immediate superior by default. If the deleted user has no immediate superior, the email resources will be retained under the user's name. |
+
+<AccordionGroup>
+<Accordion title="email_acceptor full type">
+
+```text
+{
+  processing_type: 1 | 2 | 3,
+  acceptor_user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## findIds
+
+`users.findIds`
+
+Obtain user ID via email or mobile number. This API is used to obtain user ID information via mobile number or email. The supported ID types are open_id, user_id, and union_id, which can be specified by using the query parameters. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:user.id:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.users.findIds({
+	emails: ['zhangsan@z.com', 'lisi@a.com'],
+	mobiles: ['13812345678', '13812345679'],
+	include_resigned: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `emails` | `string[]` | No | Emails of the users to be queried( Enterprise email is not supported ). A maximum of 50 emails are supported. Note that emails and mobiles are independent of each other, and each user mailbox returns the corresponding user ID. The number of user IDs returned by this interface is the sum of the number of emails and the number of mobiles. |
+| `mobiles` | `string[]` | No | The mobile phone number of the user to be queried, up to 50 entries. Notice 1. Emails and mobiles are independent of each other, and each user's mobile phone number returns the corresponding user ID. 2. Mobile phone numbers outside of mainland China need to add a country/region code beginning with "+". |
+| `include_resigned` | `boolean` | No | Check whether the query results include resigned employees. If the value is true, the ID of the resigned user can be queried. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_list` | `object[] \| null` | No | User ID for the mobile number or email. |
+
+<AccordionGroup>
+<Accordion title="user_list full type">
+
+```text
+{
+  user_id?: string | null,
+  mobile?: string | null,
+  email?: string | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Obtain single user's information. This API is used to obtain the information of a single user in Contacts. Scopes (any one): `contact:contact.base:readonly`, `contact:contact:access_as_app`, `contact:contact:readonly`, `contact:contact:readonly_as_app`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.users.get({ user_id: '7be5fg9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: a unique ID used to identify a department within a tenant; `open_department_id`: used to identify a department in a specific application. The open_department_id of the same department across different applications is the same. |
+| `user_id` | `string` | Yes | User ID, which must match the user_id_type in the query parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User information |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  name?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null,
+    is_primary_dept?: boolean | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_value?: string | null,
+      name?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  geo?: string | null,
+  job_level_id?: string | null,
+  job_family_id?: string | null,
+  assign_info?: {
+    subscription_id?: string | null,
+    license_plan_key?: string | null,
+    product_name?: string | null,
+    i18n_name?: {
+      zh_cn?: string | null,
+      ja_jp?: string | null,
+      en_us?: string | null
+    } | null,
+    start_time?: string | null,
+    end_time?: string | null
+  }[] | null,
+  department_path?: {
+    department_id?: string | null,
+    department_name?: {
+      name?: string | null,
+      i18n_name?: {
+        zh_cn?: string | null,
+        ja_jp?: string | null,
+        en_us?: string | null
+      } | null
+    } | null,
+    department_path?: {
+      department_ids?: string[] | null,
+      department_path_name?: {
+        name?: string | null,
+        i18n_name?: {
+          zh_cn?: string | null,
+          ja_jp?: string | null,
+          en_us?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  dotted_line_leader_user_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`users.getMany`
+
+Obtain multiple users' information. Scopes (any one): `contact:contact.base:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.users.getMany({
+	user_ids: ['7be5fg'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_ids` | `string[]` | Yes | User Identification, the type needs to be consistent with the user_id_type in the query parameters. For example user_id_type = open_id, user_id must be of type open_id For a description of the different IDs, see User-related ID concepts To query for multiple User Identifications at once, you can pass the same parameter name multiple times with different parameter values each time. For example: `https://{url}?user_ids={user_id1}&user_ids={user_id2}` Of which: - `user_ids` is a parameter name that can be passed multiple times - `user_id1` and `user_id2` are parameter values |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `open_department_id \| department_id` | No | Specify the department ID type associated with the user in the query results Values: `open_department_id`: used to identify a department in a specific application. The open_department_id of the same department across different applications is the same.; `department_id`: a unique ID used to identify a department within a tenant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | User information |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  name?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar_key?: string | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null,
+    is_primary_dept?: boolean | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_id?: string | null,
+      option_value?: string | null,
+      name?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  is_frozen?: boolean | null,
+  geo?: string | null,
+  job_level_id?: string | null,
+  job_family_id?: string | null,
+  subscription_ids?: string[] | null,
+  assign_info?: {
+    subscription_id?: string | null,
+    license_plan_key?: string | null,
+    product_name?: string | null,
+    i18n_name?: {
+      zh_cn?: string | null,
+      ja_jp?: string | null,
+      en_us?: string | null
+    } | null,
+    start_time?: string | null,
+    end_time?: string | null
+  }[] | null,
+  department_path?: {
+    department_id?: string | null,
+    department_name?: {
+      name?: string | null,
+      i18n_name?: {
+        zh_cn?: string | null,
+        ja_jp?: string | null,
+        en_us?: string | null
+      } | null
+    } | null,
+    department_path?: {
+      department_ids?: string[] | null,
+      department_path_name?: {
+        name?: string | null,
+        i18n_name?: {
+          zh_cn?: string | null,
+          ja_jp?: string | null,
+          en_us?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  dotted_line_leader_user_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`users.getMe`
+
+Get User Information. Get the information of the logged-in user via `user_access_token`. Needs a user token: the `oauth_2` sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.users.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | User name |
+| `en_name` | `string \| null` | No | User's English name |
+| `avatar_url` | `string \| null` | No | User's profile photo |
+| `avatar_thumb` | `string \| null` | No | User's profile photo in 72x72 pixels |
+| `avatar_middle` | `string \| null` | No | User's profile photo in 240x240 pixels |
+| `avatar_big` | `string \| null` | No | User's profile photo in 640x640 pixels |
+| `open_id` | `string \| null` | No | User's UID in the app |
+| `union_id` | `string \| null` | No | User's UID to ISVs. For an ISV, all the apps that belong to the user have the same union_id. |
+| `email` | `string \| null` | No | User's email |
+| `enterprise_email` | `string \| null` | No | Business email. Make sure that Lark Business Mail has been enabled in Admin. |
+| `user_id` | `string \| null` | No | User's user_id |
+| `mobile` | `string \| null` | No | User's mobile number |
+| `tenant_key` | `string \| null` | No | The current company ID |
+| `employee_no` | `string \| null` | No | User's employee_no |
+
+
+
+---
+
+## listByDepartment
+
+`users.listByDepartment`
+
+Obtain the list of users directly under a department. This API is used to obtain the list of users directly under a department based on the department ID. Scopes (any one): `contact:contact.base:readonly`, `contact:department.organize:readonly`, `contact:contact:access_as_app`, `contact:contact:readonly` (or 1 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.users.listByDepartment({ department_id: 'od-xxxxxxxxxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Difference between department type refer to The Description of department_id Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with the custom department_id |
+| `department_id` | `string` | Yes | The department under which users are to be obtained. This field is required. The department ID of root department is 0. |
+| `page_size` | `number` | No | paging size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | User information list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  name?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar_key?: string | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null,
+    is_primary_dept?: boolean | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_id?: string | null,
+      option_value?: string | null,
+      name?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  is_frozen?: boolean | null,
+  geo?: string | null,
+  job_level_id?: string | null,
+  job_family_id?: string | null,
+  department_path?: {
+    department_id?: string | null,
+    department_name?: {
+      name?: string | null,
+      i18n_name?: {
+        zh_cn?: string | null,
+        ja_jp?: string | null,
+        en_us?: string | null
+      } | null
+    } | null,
+    department_path?: {
+      department_ids?: string[] | null,
+      department_path_name?: {
+        name?: string | null,
+        i18n_name?: {
+          zh_cn?: string | null,
+          ja_jp?: string | null,
+          en_us?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  dotted_line_leader_user_ids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`users.replace`
+
+Fully Update User Information. This API is used to update a user's fields in Contacts. FAQs. It replaces the user's profile, department, leader and sign-in mobile or email. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`, `contact:contact:readonly_as_app`, `contact:user.base:readonly`, `contact:user.department:readonly` (or 5 more).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.users.replace({
+	user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	en_name: 'San Zhang',
+	nickname: 'Alex Zhang',
+	email: 'zhangsan@gmail.com',
+	mobile: '+41446681800',
+	mobile_visible: false,
+	gender: 1,
+	avatar_key: '2500c7a9-5fff-4d9a-a2de-3d59614ae28g',
+	department_ids: ['od-4e6ac4d14bcd5071a37a39de902c7141'],
+	leader_user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	city: 'Hangzhou',
+	country: 'CN',
+	work_station: 'North building-H34',
+	join_time: 2147483647,
+	employee_no: '1',
+	employee_type: 1,
+	orders: [{ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141', user_order: 100, department_order: 100 }],
+	custom_attrs: [{
+		type: 'TEXT',
+		id: 'DemoId',
+		value: {
+			text: 'DemoText',
+			url: 'http://www.larksuite.com',
+			pc_url: 'http://www.larksuite.com',
+			option_id: 'edcvfrtg',
+			generic_user: { id: '9b2fabg5', type: 1 },
+		},
+	}],
+	enterprise_email: 'demo@mail.com',
+	job_title: 'xxxxx',
+	is_frozen: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | User ID, which must match the user_id_type in the query parameter. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `en_name` | `string` | No | English name |
+| `nickname` | `string` | No | Alias |
+| `email` | `string` | No | Email |
+| `mobile` | `string` | Yes | The mobile number cannot be repeated within the organization. Note that the area code must contain the plus sign +. |
+| `mobile_visible` | `boolean` | No | Visibility of mobile number. true: visible (default), false: invisible. If it is set to false, the employee's mobile number will be invisible to other company members. |
+| `gender` | `0 \| 1 \| 2` | No | Gender Values: `0`: Unknown; `1`: Male; `2`: Female |
+| `avatar_key` | `string` | No | File key of the profile photo. You can upload an image by calling the "Upload Image" API in "Messenger &gt; Message &gt; Images" to obtain the file key. |
+| `department_ids` | `string[]` | Yes | List of IDs of the user's departments. A user can belong to multiple departments. The ID value matches the department_id_type in the query parameter. For information about different IDs, see Department IDs. |
+| `leader_user_id` | `string` | No | User ID of the user's direct manager. The ID value matches the user_id_type in the query parameter. For information about different IDs, see User-related IDs. |
+| `city` | `string` | No | City |
+| `country` | `string` | No | Country or region code. Refer to the list of country/region codes for details. |
+| `work_station` | `string` | No | Seat ID |
+| `join_time` | `number` | No | Date of employment |
+| `employee_no` | `string` | No | Employee ID |
+| `employee_type` | `number` | Yes | Employee type. Optional values are: - `1`: Regular - `2`: Intern - `3`: Outsourcing - `4`: Contractor - `5`: Consultant The int value of the custom employee type can also be read, and the name of the custom employee type for the tenant can be obtained through the API: Obtain workforce type |
+| `orders` | `object[]` | No | User sorting information |
+| `custom_attrs` | `object[]` | No | Custom field. Make sure your company administrator has enabled "Allow to invoke by Open Platform's Contacts API" in Admin &gt; Organization &gt; Member Profile &gt; Custom Fields &gt; Global Settings; otherwise, this field will not take effect or be returned. |
+| `enterprise_email` | `string` | No | Business email. Make sure that Lark Business Mail has been enabled in Admin. |
+| `job_title` | `string` | No | Job title |
+| `is_frozen` | `boolean` | No | Whether to freeze the user |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  department_id?: string,
+  user_order?: number,
+  department_order?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  type?: TEXT | HREF | ENUMERATION | PICTURE_ENUM | GENERIC_USER,
+  id?: string,
+  value?: {
+    text?: string,
+    url?: string,
+    pc_url?: string,
+    option_id?: string,
+    generic_user?: {
+      id: string,
+      type: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User information |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar_key?: string | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_id?: string | null,
+      option_value?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  is_frozen?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resurrect
+
+`users.resurrect`
+
+Restore deleted users. This API is used to restore deleted users (members who have left the organization). This API is applicable to custom apps only. Store apps are not authorized to send API requests. The departed user's account comes back with sign-in access. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.users.resurrect({
+	user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62',
+	departments: [{ department_id: 'od-4e6ac4d14bcd5071a37a39de902c7141', user_order: 0, department_order: 0 }],
+	subscription_ids: ['23213213213123123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | The type of department ID used in this call. For a detailed introduction to department ID, please refer to Department ID Description. Values: `department_id`: Supports user-defined configured department IDs. The deleted department_id can be reused when customizing the configuration, so department_id is unique within t...; `open_department_id`: Department ID automatically generated by the system. The ID prefix is fixed to od- and is globally unique within the tenant. |
+| `user_id` | `string` | Yes | User ID. The ID type needs to be consistent with the user_id_type type in the query parameter. For how to obtain user ID, please refer to How to obtain different user IDs. |
+| `departments` | `object[]` | No | User sorting information. Users may exist in multiple departments and have different sortings. This parameter is used to set the sorting of user departments. Note: If the departments parameter is not provided in the request, the user will be moved back to the root department. |
+| `subscription_ids` | `string[]` | No | If the user is assigned a seat in the normal state, you can use this parameter to specify the seat ID assigned after recovery. Notice: - This field is required when in Mixed license mode. - This field requires the Assign seat for user permission. |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  department_id: string,
+  user_order?: number,
+  department_order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`users.update`
+
+Modify user information in part. This API is used to update a user's fields in Contacts. Parameters that are not specified will not be updated. It changes the user's profile, department, leader and sign-in mobile or email. Scopes (any one): `contact:user.base`, `contact:contact`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.users.update({ user_id: 'ou_7dab8a3d3cdcc9da365777c7ad535d62' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `department_id_type` | `department_id \| open_department_id` | No | Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id |
+| `user_id` | `string` | Yes | User ID, which must match the user_id_type in the query parameter. |
+| `name` | `string` | No | User name |
+| `en_name` | `string` | No | English name |
+| `nickname` | `string` | No | Alias |
+| `email` | `string` | No | Email Address. Note that 1. non +86 mobile number members must also add an email address 2. Email cannot be repeated |
+| `mobile` | `string` | No | 1. The mobile number cannot be repeated within the organization. 2. Uncertified enterprises only support adding mobile numbers in mainland China. Enterprises certified by Lark are allowed to add overseas mobile numbers. 3. The area code must contain the plus sign +. 4. This mobile field is not required in the overseas version of Lark |
+| `mobile_visible` | `boolean` | No | Visibility of mobile number. true: visible (default), false: invisible. If it is set to false, the employee's mobile number will be invisible to other company members. |
+| `gender` | `0 \| 1 \| 2 \| 3` | No | Gender Values: `0`: Unknown; `1`: Male; `2`: Female; `3`: Other |
+| `avatar_key` | `string` | No | File key of the profile photo. You can upload an image by calling the "Upload Image" API in "Messenger &gt; Message &gt; Images" to obtain the file key. The document refer to upload images |
+| `department_ids` | `string[]` | No | List of IDs of the user's departments. A user can belong to multiple departments. The ID value matches the department_id_type in the query parameter. For information about different IDs, see Department IDs. |
+| `leader_user_id` | `string` | No | User ID of the user's direct manager. The ID value matches the user_id_type in the query parameter. For information about different IDs, see User-related IDs. |
+| `city` | `string` | No | work city |
+| `country` | `string` | No | Country or region code. Refer to the list of country/region codes for details. |
+| `work_station` | `string` | No | Seat ID |
+| `join_time` | `number` | No | Entry time, in timestamp format, in seconds since January 1, 1970 |
+| `employee_no` | `string` | No | Employee ID |
+| `employee_type` | `number` | No | Employee type. Optional values are: - `1`: Regular - `2`: Intern - `3`: Outsourcing - `4`: Contractor - `5`: Consultant The int value of the custom employee type can also be read, and the name of the custom employee type for the tenant can be obtained through the API: Obtain workforce type |
+| `orders` | `object[]` | No | User sorting information . Indicating the order of personnel in the organizational structure. Personnel may exist in multiple departments and have different orders. |
+| `custom_attrs` | `object[]` | No | Custom field. Make sure your company administrator has enabled "Allow to invoke by Open Platform's Contacts API" in Admin &gt; Organization &gt; Member Profile &gt; Custom Fields &gt; Global Settings; otherwise, this field will not take effect or be returned. more detail see FQAs |
+| `enterprise_email` | `string` | No | Business email. Make sure that Lark Business Mail has been enabled in Admin. When create user, the detail of enterprise email see FQAs |
+| `job_title` | `string` | No | Job title |
+| `is_frozen` | `boolean` | No | Whether to freeze the user |
+| `job_level_id` | `string` | No | Job level ID |
+| `job_family_id` | `string` | No | Job family ID |
+| `subscription_ids` | `string[]` | No | The list of seat IDs assigned to users needs to be enabled with the "Assign User Seat" permission. The available seat ID of the tenant can be obtained through the interface below, see [Get Enterprise Seat Information] (/ssl: ttdoc/uAjLw4CM/ukTMukTMukTM/tenant-v2/tenant-product_assign_info/query) |
+| `dotted_line_leader_user_ids` | `string[]` | No | dotted_line_leader_user_ids |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  department_id?: string,
+  user_order?: number,
+  department_order?: number,
+  is_primary_dept?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  type?: TEXT | HREF | ENUMERATION | PICTURE_ENUM | GENERIC_USER,
+  id?: string,
+  value?: {
+    text?: string,
+    url?: string,
+    pc_url?: string,
+    option_id?: string,
+    generic_user?: {
+      id: string,
+      type: number
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User information |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  union_id?: string | null,
+  user_id?: string | null,
+  open_id?: string | null,
+  name?: string | null,
+  en_name?: string | null,
+  nickname?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  mobile_visible?: boolean | null,
+  gender?: number | null,
+  avatar_key?: string | null,
+  avatar?: {
+    avatar_72?: string | null,
+    avatar_240?: string | null,
+    avatar_640?: string | null,
+    avatar_origin?: string | null
+  } | null,
+  status?: {
+    is_frozen?: boolean | null,
+    is_resigned?: boolean | null,
+    is_activated?: boolean | null,
+    is_exited?: boolean | null,
+    is_unjoin?: boolean | null
+  } | null,
+  department_ids?: string[] | null,
+  leader_user_id?: string | null,
+  city?: string | null,
+  country?: string | null,
+  work_station?: string | null,
+  join_time?: number | null,
+  is_tenant_manager?: boolean | null,
+  employee_no?: string | null,
+  employee_type?: number | null,
+  orders?: {
+    department_id?: string | null,
+    user_order?: number | null,
+    department_order?: number | null,
+    is_primary_dept?: boolean | null
+  }[] | null,
+  custom_attrs?: {
+    type?: string | null,
+    id?: string | null,
+    value?: {
+      text?: string | null,
+      url?: string | null,
+      pc_url?: string | null,
+      option_id?: string | null,
+      option_value?: string | null,
+      name?: string | null,
+      picture_url?: string | null,
+      generic_user?: {
+        id?: string | null,
+        type?: number | null
+      } | null
+    } | null
+  }[] | null,
+  enterprise_email?: string | null,
+  job_title?: string | null,
+  is_frozen?: boolean | null,
+  job_level_id?: string | null,
+  job_family_id?: string | null,
+  dotted_line_leader_user_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateId
+
+`users.updateId`
+
+Update UserID. Other systems that keep the old user_id stop finding the user. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `contact:contact:update_user_id`. Rate limit: 20 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.users.updateId({ user_id: 'ou-938e3e4fdc5e1993bee01250076f0cc2', new_user_id: '3e3cf96b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | The user ID and ID type are consistent with the value of the query parameter user_id_type. |
+| `new_user_id` | `string` | Yes | Customize new user user_id. Length cannot exceed 64 characters. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

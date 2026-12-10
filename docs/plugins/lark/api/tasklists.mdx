@@ -1,0 +1,623 @@
+---
+title: "Lark API: Tasklists"
+sidebarTitle: "Tasklists"
+description: "Lark API reference for Tasklists: 9 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`tasklists.addMembers`
+
+Add Tasklist Members. The people get access to the tasklist and its tasks. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasklists.addMembers({
+	tasklist_guid: 'D300a75f-c56a-4be9-80d1-e47653028ceb',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'editor' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `tasklist_guid` | `string` | Yes | GUID of tasklist to which new members is added |
+| `members` | `object[]` | Yes | Members to add. For the format of member, please refer to the " How to represent members of tasks and tasklists?" section in Feature Overview . |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  type?: user | chat | app,
+  role?: editor | viewer
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | The updated tasklist |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasklists.create`
+
+Create Tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasklists.create({
+	name: 'Annual meeting work tasklist',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'editor' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `name` | `string` | Yes | Tasklist name, required. Empty is not allowed. Up to 100 characters. |
+| `members` | `object[]` | No | Tasklist member list. For the format of member, please refer to the " How to represent members of tasks and tasklists?" section in Feature Overview . |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  type?: user | chat | app,
+  role?: editor | viewer
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Created tasklist |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasklists.delete`
+
+Delete Tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.tasklists.delete({ tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist_guid` | `string` | Yes | GUID of tasklist to delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`tasklists.get`
+
+Get Tasklist Details. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklists.get({ tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `tasklist_guid` | `string` | Yes | Tasklist GUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Tasklist details |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasklists.list`
+
+List Tasklists. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of tasklist returned in one page |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `string` | No | User ID categories |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of inventory data |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`tasklists.listTasks`
+
+Get Tasks of Tasklist. Scopes (any one): `task:tasklist:read`, `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklists.listTasks({ tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The number of tasks in one page |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `completed` | `boolean` | No | Only return tasks with a specific completion status. Filling in "true" means returning completed tasks; "false" means returning only uncompleted tasks; not filling in means not filtering by completion status. |
+| `created_from` | `string` | No | Task creation start timestamp (ms), inclusive. Default is the timestamp of the first created task int the tasklist. |
+| `created_to` | `string` | No | Task end start timestamp (ms), inclusive. Default is the timestamp of the last created task int the tasklist. |
+| `user_id_type` | `string` | No | User ID categories |
+| `tasklist_guid` | `string` | Yes | GUID of the tasklist |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Task Summary Data |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  guid?: string | null,
+  summary?: string | null,
+  completed_at?: string | null,
+  start?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  due?: {
+    timestamp?: string | null,
+    is_all_day?: boolean | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  subtask_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMembers
+
+`tasklists.removeMembers`
+
+Remove Tasklist Members. The people lose access to the tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.tasklists.removeMembers({
+	tasklist_guid: 'd300a75f-c56a-4be9-80d1-e47653028ceb',
+	members: [{ id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'editor' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `tasklist_guid` | `string` | Yes | GUID of tasklist from which members are removed. |
+| `members` | `object[]` | Yes | Members to remove. For the format of member, please refer to the " How to represent members of tasks and tasklists?" section in Feature Overview . |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  type?: user | chat | app,
+  role?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Updated tasklist |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`tasklists.search`
+
+Search Tasklists. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `task:tasklist:read`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.tasklists.search({
+	query: 'Test TaskList',
+	filter: {
+		create_time: { start_time: '2026-03-21T16:15:30+08:00', end_time: '2026-03-21T16:15:30+08:00' },
+		user_id: ['ou_7890123456abcdef'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `query` | `string` | No | query |
+| `filter` | `object` | No | filter |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  create_time?: {
+    start_time?: string,
+    end_time?: string
+  },
+  user_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | items |
+| `total` | `number \| null` | No | total |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `notice` | `string \| null` | No | notice info |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  display_info?: string | null,
+  meta_data?: {
+    app_link?: string | null,
+    avatar?: string | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasklists.update`
+
+Patch Tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.tasklists.update({
+	tasklist_guid: 'D300a75f-c56a-4be9-80d1-e47653028ceb',
+	tasklist: {
+		name: 'Annual meeting work task list',
+		owner: { id: 'ou_2cefb2f014f8d0c6c2d2eb7bafb0e54f', type: 'user', role: 'Owner' },
+	},
+	update_fields: ['owner'],
+	origin_owner_to_role: 'editor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `string` | No | User ID categories |
+| `tasklist_guid` | `string` | Yes | Globally unique GUID of the manifest to update |
+| `tasklist` | `object` | Yes | Data to update the manifest |
+| `update_fields` | `string[]` | Yes | Field name to update, support - name: Tasklist name - owner: Tasklist owner |
+| `origin_owner_to_role` | `editor \| viewer \| none` | No | This field indicates that if a new owner is updated, the original owner is set to the specified collaborator role. Effective only when the manifest owner is updated. Available options are "editor", "viewer" or "none", Default option is "none". If not set of setting to "none", the original tasklist owner will not have any roles. If not auhorized through other channels (such as through chat members), the original tasklist owner will lose all permissions to the tasklist. Values: `editor`: Original owner becomes tasklist editor; `viewer`: Original owner becomes tasklist viewer; `none`: The original owner loses role of the tasklist |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  name?: string,
+  owner?: {
+    id?: string,
+    type?: user | app,
+    role?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasklist` | `object \| null` | No | Revised task list |
+
+<AccordionGroup>
+<Accordion title="tasklist full type">
+
+```text
+{
+  guid?: string | null,
+  name?: string | null,
+  creator?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  owner?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  } | null,
+  members?: {
+    id?: string | null,
+    type?: string | null,
+    role?: string | null
+  }[] | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

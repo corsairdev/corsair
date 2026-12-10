@@ -1,0 +1,200 @@
+---
+title: "Lark API: Calendar Acls"
+sidebarTitle: "Calendar Acls"
+description: "Lark API reference for Calendar Acls: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendarAcls.create`
+
+Create ACL. This API is used to add access control (i.e., calendar members) to a calendar as the current identity (user or app). The identity is determined by the token type of Authorization in the header. The person gets access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:create`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.calendarAcls.create({
+	calendar_id: 'larksuite.com_xxxxxxxxxx@group.calendar.larksuite.com',
+	role: 'writer',
+	scope: { type: 'user', user_id: 'ou_xxxxxx' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `calendar_id` | `string` | Yes | The calendar ID for which access control needs to be added. The calendar ID is returned when a shared calendar is created. You can also call the following interfaces to obtain the ID of a calendar. - Query primary calendar information - Query calendar list - Search calendars |
+| `role` | `unknown \| free_busy_reader \| reader \| writer \| owner` | Yes | Access to the calendar. Values: `unknown`: Unknown permission. unknown is one of the enumerated values of the role parameter, but when role is used as a request parameter, it does not support the input o...; `free_busy_reader`: Guest. A guest can only view availability information.; `reader`: Subscriber. A subscriber can view all event details.; `writer`: Editor. An editor can create and modify events.; `owner`: Administrator. An administrator can manage calendars and share settings. |
+| `scope` | `object` | Yes | The scope of the permission's effectiveness. |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type: user,
+  user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl_id` | `string \| null` | No | ACL resource ID. For details, see Calendar-related IDs. |
+| `role` | `string \| null` | No | Access to the calendar Values: `unknown`: Unknown access; `free_busy_reader`: Guest. A guest can only view availability information.; `reader`: Subscriber. A subscriber can view all event details.; `writer`: Editor. An editor can create and modify events.; `owner`: Administrator. An administrator can manage calendars and share settings. |
+| `scope` | `object \| null` | No | Scope |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  type?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calendarAcls.delete`
+
+Delete ACL. This API is used to delete access control (i.e., calendar members) from a calendar as the current identity (user or app). The identity is determined by the token type of Authorization in the header. The person loses access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:delete`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.calendarAcls.delete({ calendar_id: 'larksuite.com_xxxxxxxxxx@group.calendar.larksuite.com', acl_id: 'user_xxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | The ID of the calendar for which access control needs to be deleted is required. The calendar ID is returned when a shared calendar is created. You can also call the following interfaces to obtain the ID of a calendar. - Query primary calendar information - Query calendar list - Search calendars |
+| `acl_id` | `string` | Yes | Access control ID. The access control ID is returned when access control is created for the calendar. You can also call the get access control list interface to get the access control information within the specified calendar. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`calendarAcls.list`
+
+Obtain the ACL. This API is used to obtain the ACL of a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.calendarAcls.list({ calendar_id: 'larksuite.com_xxxxxxxxxx@group.calendar.larksuite.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | Page size, that is, the maximum number of items returned by one request. Note: The minimum value is 10, that is, when the value is less than 10, it is uniformly processed as 10. |
+| `calendar_id` | `string` | Yes | Calendar ID. The calendar ID is returned when creating a shared calendar. You can also call the following interfaces to obtain the ID of a calendar. - Query Primary Calendar Information - Query Calendar List - Search Calendar |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acls` | `object[] \| null` | No | The access control list corresponding to the calendar. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="acls full type">
+
+```text
+{
+  acl_id?: string | null,
+  role?: string | null,
+  scope?: {
+    type?: string | null,
+    user_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unwatch
+
+`calendarAcls.unwatch`
+
+Unsubscribe ACL Event. This API is used to unsubscribe to calendar member changes in a calendar as a user. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.calendarAcls.unwatch({ calendar_id: 'larksuite.com_xxxxxxxxxx@group.calendar.larksuite.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Calendar ID. The calendar ID is returned when a shared calendar is created. You can also call the following interfaces to obtain the ID of a calendar. - Query primary calendar information - Query calendar list - Search calendars |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## watch
+
+`calendarAcls.watch`
+
+Subscribe ACL Event. This API is used to subscribe to calendar member changes in a calendar as a user. Lark sends calendar access changes to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.calendarAcls.watch({ calendar_id: 'larksuite.com_xxxxxxxxxx@group.calendar.larksuite.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string` | Yes | Calendar ID. The calendar ID is returned when a shared calendar is created. You can also call the following interfaces to obtain the ID of a calendar. - Query primary calendar information - Query calendar list - Search calendars |
+
+
+
+**Output:** _empty object_
+
+
+---
+

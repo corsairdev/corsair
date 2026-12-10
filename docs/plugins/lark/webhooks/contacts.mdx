@@ -1,0 +1,296 @@
+---
+title: "Lark webhooks: Contacts"
+sidebarTitle: "Contacts"
+description: "Lark webhooks for Contacts: 2 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Custom Attributes Updated
+
+`contacts.customAttributesUpdated`
+
+Member field change event (`contact.custom_attr_event.updated_v3`). Subscribe to member field changes through this event. Old_object Displays the original value of the updated field. Needs one of these scopes: `contact:contact:readonly_as_app`, `contact:contact:access_as_app`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  object?: {
+    contact_field_key?: string[] | null,
+    allow_open_query?: boolean | null
+  } | null,
+  old_object?: {
+    contact_field_key?: string[] | null,
+    allow_open_query?: boolean | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        contacts: {
+            customAttributesUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Scope Updated
+
+`contacts.scopeUpdated`
+
+Contact Scope Updated (`contact.scope.updated_v3`). This event is triggered when the range of contacts data that an app can access is changed. Apps subscribing to this event will receive the event. Needs one of these scopes: `contact:contact:readonly_as_app`, `contact:contact:access_as_app`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `2.0` | Yes | — |
+| `header` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  event_id: string,
+  event_type: string,
+  create_time?: string | null,
+  app_id?: string | null,
+  tenant_key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  added?: {
+    departments?: {
+      i18n_name?: {
+        zh_cn?: string | null,
+        ja_jp?: string | null,
+        en_us?: string | null
+      } | null,
+      parent_department_id?: string | null,
+      department_id?: string | null,
+      open_department_id?: string | null,
+      leader_user_id?: string | null,
+      chat_id?: string | null,
+      order?: string | null,
+      unit_ids?: string[] | null,
+      member_count?: number | null,
+      status?: {
+        is_deleted?: boolean | null
+      } | null,
+      leaders?: {
+        leaderType?: number | null,
+        leaderID?: string | null
+      }[] | null
+    }[] | null,
+    users?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null,
+      en_name?: string | null,
+      nickname?: string | null,
+      email?: string | null,
+      mobile?: string | null,
+      gender?: number | null,
+      avatar?: {
+        avatar_72?: string | null,
+        avatar_240?: string | null,
+        avatar_640?: string | null,
+        avatar_origin?: string | null
+      } | null,
+      status?: {
+        is_frozen?: boolean | null,
+        is_resigned?: boolean | null,
+        is_activated?: boolean | null,
+        is_exited?: boolean | null,
+        is_unjoin?: boolean | null
+      } | null,
+      leader_user_id?: string | null,
+      city?: string | null,
+      country?: string | null,
+      work_station?: string | null,
+      join_time?: number | null,
+      employee_no?: string | null,
+      employee_type?: number | null,
+      custom_attrs?: {
+        type?: string | null,
+        id?: string | null,
+        value?: {
+          text?: string | null,
+          url?: string | null,
+          pc_url?: string | null,
+          option_id?: string | null,
+          option_value?: string | null,
+          picture_url?: string | null,
+          generic_user?: {
+            id?: string | null,
+            type?: number | null
+          } | null
+        } | null
+      }[] | null,
+      enterprise_email?: string | null,
+      job_title?: string | null,
+      is_frozen?: boolean | null,
+      geo?: string | null
+    }[] | null,
+    user_groups?: {
+      user_group_id?: string | null,
+      type?: number | null,
+      member_count?: number | null,
+      status?: number | null
+    }[] | null
+  } | null,
+  removed?: {
+    departments?: {
+      i18n_name?: {
+        zh_cn?: string | null,
+        ja_jp?: string | null,
+        en_us?: string | null
+      } | null,
+      parent_department_id?: string | null,
+      department_id?: string | null,
+      open_department_id?: string | null,
+      leader_user_id?: string | null,
+      chat_id?: string | null,
+      order?: string | null,
+      unit_ids?: string[] | null,
+      member_count?: number | null,
+      status?: {
+        is_deleted?: boolean | null
+      } | null,
+      leaders?: {
+        leaderType?: number | null,
+        leaderID?: string | null
+      }[] | null
+    }[] | null,
+    users?: {
+      union_id?: string | null,
+      user_id?: string | null,
+      open_id?: string | null,
+      en_name?: string | null,
+      nickname?: string | null,
+      email?: string | null,
+      mobile?: string | null,
+      gender?: number | null,
+      avatar?: {
+        avatar_72?: string | null,
+        avatar_240?: string | null,
+        avatar_640?: string | null,
+        avatar_origin?: string | null
+      } | null,
+      status?: {
+        is_frozen?: boolean | null,
+        is_resigned?: boolean | null,
+        is_activated?: boolean | null,
+        is_exited?: boolean | null,
+        is_unjoin?: boolean | null
+      } | null,
+      leader_user_id?: string | null,
+      city?: string | null,
+      country?: string | null,
+      work_station?: string | null,
+      join_time?: number | null,
+      employee_no?: string | null,
+      employee_type?: number | null,
+      custom_attrs?: {
+        type?: string | null,
+        id?: string | null,
+        value?: {
+          text?: string | null,
+          url?: string | null,
+          pc_url?: string | null,
+          option_id?: string | null,
+          option_value?: string | null,
+          picture_url?: string | null,
+          generic_user?: {
+            id?: string | null,
+            type?: number | null
+          } | null
+        } | null
+      }[] | null,
+      enterprise_email?: string | null,
+      job_title?: string | null,
+      is_frozen?: boolean | null,
+      geo?: string | null
+    }[] | null,
+    user_groups?: {
+      user_group_id?: string | null,
+      type?: number | null,
+      member_count?: number | null,
+      status?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        contacts: {
+            scopeUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,684 @@
+---
+title: "Lark API: Files"
+sidebarTitle: "Files"
+description: "Lark API reference for Files: 16 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`files.copy`
+
+Copy File. Copy a file to a different folder in the user's Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". Scopes (any one): `drive:drive`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.copy({
+	file_token: 'doccngpahSdXrFPIBD4XdIabcef',
+	name: 'name',
+	type: 'file',
+	folder_token: 'fldbcO1UuPz8VwnpPx5a92abcef',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | File token that needs to be copied. |
+| `name` | `string` | Yes | The new name of the copied file. |
+| `type` | `file \| doc \| sheet \| bitable \| docx \| mindnote` | No | File type that need to be copied. If the value is empty or does not match the actual file type, the interface will return failure. Values: `file`: Common file type; `doc`: Cloud document type of docs; `sheet`: Cloud document type of sheet; `bitable`: Cloud document type of bitable; `docx`: Cloud document type of upgraded docs; `mindnote`: Cloud document type of mindnote |
+| `folder_token` | `string` | Yes | The target folder token to which the file is copied. |
+| `extra` | `object[]` | No | Additional parameters for special replication semantics |
+
+<AccordionGroup>
+<Accordion title="extra full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object \| null` | No | The copied file resource. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  token?: string | null,
+  name?: string | null,
+  type?: string | null,
+  parent_token?: string | null,
+  url?: string | null,
+  shortcut_info?: {
+    target_type?: string | null,
+    target_token?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFolder
+
+`files.createFolder`
+
+Create Folder. Creates a new empty folder within the specified parent folder in the user's Space. Scopes (any one): `drive:drive`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.createFolder({ name: 'New Folder', folder_token: 'fldbcO1UuPz8VwnpPx5a92abcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the folder you wish to create. |
+| `folder_token` | `string` | Yes | Parent folder token. If you need to create folder at My Space as top level folder, pass the My Space token.How to get My Space token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The token of the created folder. |
+| `url` | `string \| null` | No | The url of the created folder. |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Scopes (any one): `drive:drive`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.files.delete({ type: 'file', file_token: 'boxcnrHpsg1QDqXAAAyachabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `file \| docx \| bitable \| folder \| doc \| sheet \| mindnote \| shortcut` | Yes | File type that need to be deleted. Values: `file`: Common file type; `docx`: Cloud document type of upgraded docs; `bitable`: Cloud document type of bitable; `folder`: Folder type; `doc`: Cloud document type of docs; `sheet`: Cloud document type of sheet; `mindnote`: Cloud document type of mindnote; `shortcut`: Shortcut type |
+| `file_token` | `string` | Yes | File token that need to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Async task id, returned when the folder is deleted |
+
+
+
+---
+
+## download
+
+`files.download`
+
+Download Files. This API is used to download files from a directory in My Space, excluding online documents in Lark Docs, Sheets, and MindNotes. You can download a file based on a specified range. Scopes (any one): `drive:file`, `drive:file:readonly`, `drive:drive:readonly`, `drive:drive`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.download({ file_token: 'boxcnabCdefg12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | Token of the file. For more information about how to obtain the token, see Overview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getMetas
+
+`files.getMetas`
+
+Obtain Metadata. This API is used to obtain the metadata of various files based on a token. Scopes (any one): `drive:drive`, `drive:drive.metadata:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.getMetas({
+	request_docs: [{ doc_token: 'doccnfYZzTlvXqZIGTdAHKabcef', doc_type: 'doc' }],
+	with_url: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `request_docs` | `object[]` | Yes | Request documents. Up to 200 documents are supported at a time. |
+| `with_url` | `boolean` | No | Whether to get File link |
+
+<AccordionGroup>
+<Accordion title="request_docs full type">
+
+```text
+{
+  doc_token: string,
+  doc_type: doc | sheet | bitable | mindnote | file | wiki | docx | folder
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metas` | `object[] \| null` | No | Metadatas of the file |
+| `failed_list` | `object[] \| null` | No | Failed list for get metadata |
+
+<AccordionGroup>
+<Accordion title="metas full type">
+
+```text
+{
+  doc_token?: string | null,
+  doc_type?: string | null,
+  title?: string | null,
+  owner_id?: string | null,
+  create_time?: string | null,
+  latest_modify_user?: string | null,
+  latest_modify_time?: string | null,
+  url?: string | null,
+  sec_label_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed_list full type">
+
+```text
+{
+  token?: string | null,
+  code?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`files.getStatistics`
+
+Get File Statistics. This API is used to obtain statistics of a file, including the number of unique visitors (UVs), the number of page views (PVs), and the number of likes. Scopes (any one): `drive:drive.metadata:readonly`, `drive:drive:readonly`, `drive:drive`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.getStatistics({ file_token: 'doccnRs*******', file_type: 'doc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | Token of the file |
+| `file_type` | `string` | Yes | Type of the document - `doc`: Doc - `sheet`: Sheet - `mindnote`: MindNotes - `bitable`: Bitable - `wiki`: Wiki - `file`: File |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string \| null` | No | Token of the file |
+| `file_type` | `string \| null` | No | File type |
+| `statistics` | `object \| null` | No | Statistics of the file |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  uv?: number | null,
+  pv?: number | null,
+  like_count?: number | null,
+  timestamp?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`files.getSubscription`
+
+Get Docs events subscription status. This interface only supports document owners to query the subscription status of their own documents. The document types that can be subscribed are legacy documents , new documents , spreadsheet and Bitable . Before calling this interface, please make sure to correctly [configure event callback URL and subscribe to event type] (/ssl: ttdoc/ukTMukTMukTM/uUTNz4SN1MjL1UzM #2eb3504a), the event type refers to [event list] (/ssl: ttdoc/ukTMukTMukTM/uYDNxYjL2QTM24iN0EjN/event-list). Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.getSubscription({ file_type: 'docx', file_token: 'doccnfYZzTlvXqZIGTdAHKabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| docx \| sheet \| bitable \| file \| folder \| slides` | Yes | Document type Values: `doc`: Depracated version of document; `docx`: Upgraded Docs; `sheet`: Spreadsheet; `bitable`: Bitable; `file`: File; `folder`: Folder; `slides`: Slides |
+| `event_type` | `string` | No | Event type, required when subscribing to the folder type and required to be `file.created_in_folder_v1` |
+| `file_token` | `string` | Yes | Document token. For details, see FAQs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_subscribe` | `boolean \| null` | No | - |
+
+
+
+---
+
+## getTaskStatus
+
+`files.getTaskStatus`
+
+Query Task Status. Query the status information of asynchronous tasks such as delete folder. Scopes (any one): `drive:drive`, `drive:drive.metadata:readonly`, `drive:drive:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.getTaskStatus({ task_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | File-related asynchronous task id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The execution status of the asynchronous task. If the task is successfully executed, it returns success, if the task fails, it returns fail, and if the task is still executing, it returns process. |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List items in folder. Get the list of files under the specified folder in the user's cloud space. List item types include files, various online documents (doc, sheet, bitable, mindnote), folders, and shortcuts. This interface does support paging, but does not recursively get the list of subfolders. Scopes (any one): `drive:drive`, `drive:drive:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `folder_token` | `string` | No | Folder's token. (If this parameter is not provided or an empty string is provided, then return the list of the user's cloud space and pagination is not support) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | List of folders. |
+| `next_page_token` | `string \| null` | No | Paging tag, when has_more is true, the next_page_token of the next traversal will be returned at the same time, otherwise it will not be returned. |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  token?: string | null,
+  name?: string | null,
+  type?: string | null,
+  parent_token?: string | null,
+  url?: string | null,
+  shortcut_info?: {
+    target_type?: string | null,
+    target_token?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`files.move`
+
+Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Scopes (any one): `drive:drive`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.files.move({ file_token: 'boxcnrHpsg1QDqXAAAyachabcef', type: 'file', folder_token: 'fldbcO1UuPz8VwnpPx5a92abcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string` | Yes | File token that needs to be moved. |
+| `type` | `file \| docx \| bitable \| doc \| sheet \| mindnote \| folder` | No | File type that need to be moved. If the value is empty or does not match the actual file type, the interface will return failure. Values: `file`: Common file type; `docx`: Cloud document type of upgraded docs; `bitable`: Cloud document type of bitable; `doc`: Cloud document type of docs; `sheet`: Cloud document type of sheet; `mindnote`: Cloud document type of mindnote; `folder`: Folder type |
+| `folder_token` | `string` | No | Target folder token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Async task id, returned when moving a folder. |
+
+
+
+---
+
+## subscribe
+
+`files.subscribe`
+
+Subscribe Docs events / Subscribe to Events. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Before calling the API, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Lark sends the file's events to the app's callback address. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.files.subscribe({ file_type: 'docx', file_token: 'doccnfYZzTlvXqZIGTdAHKabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| docx \| sheet \| bitable \| file \| folder \| slides` | Yes | Document type Values: `doc`: Depracated version of document.; `docx`: Upgraded Docs; `sheet`: Spreadsheet; `bitable`: Bitable; `file`: File; `folder`: Folder; `slides`: Slides |
+| `event_type` | `string` | No | Event type. - If `file_type` is `folder`, this field must be filled in and set to `file.created_in_folder_v1`, indicating the subscription to the file created in folder event. - If `file_type` is not `folder`, do not fill in this field. For cloud document types such as Docs, Sheets, and Base, only subscribing to all related cloud document events is currently supported. Subscribing to specific events under a particular cloud document type is not yet supported. |
+| `file_token` | `string` | Yes | Document token. For details, see FAQs. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unsubscribe
+
+`files.unsubscribe`
+
+Unsubscribe Docs events. This interface only supports document owner unsubscribe the document events for their own documents. The document types that can be subscribed are Doc, Docx, Sheet and Bitable. The specific event type of cancellation cannot be specified for the time being. The event type is subject to the developer background. Before calling this interface, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.files.unsubscribe({ file_type: 'docx', file_token: 'doccnfYZzTlvXqZIGTdAHKabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| docx \| sheet \| bitable \| file \| folder \| slides` | Yes | Document type Values: `doc`: Depracated version of document; `docx`: Upgraded Docs; `sheet`: Spreadsheet; `bitable`: Bitable; `file`: File; `folder`: Folder; `slides`: Slides |
+| `event_type` | `string` | No | Event type, required when subscribing to the folder type and required to be `file.created_in_folder_v1` |
+| `file_token` | `string` | Yes | Document token. For details, see FAQs. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload Files. Uploads a small file to user's Space. Scopes (any one): `drive:drive`, `drive:file`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.upload({
+	file_name: 'quarterly-report.pdf',
+	parent_type: 'explorer',
+	parent_node: 'fldbcO1UuPz8VwnpPx5a92abcef',
+	size: 15,
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name. |
+| `parent_type` | `explorer` | Yes | Type of the upload point. Values: `explorer`: My Space. |
+| `parent_node` | `string` | Yes | Token of the folder. For more information about how to obtain the token, see Overview. |
+| `size` | `number` | Yes | The file size in bytes. |
+| `checksum` | `string` | No | Adler-32 checksum of the file. This field is optional. |
+| `file` | `string \| object \| custom` | Yes | Binary content of the file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string \| null` | No | Token of the new file. |
+
+
+
+---
+
+## uploadFinish
+
+`files.uploadFinish`
+
+Multipart Upload Files (Finish). Completes an upload task. Scopes (any one): `drive:drive`, `drive:file`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.uploadFinish({ upload_id: '7111211691345512356', block_num: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | ID of the block upload transaction |
+| `block_num` | `number` | Yes | Number of blocks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_token` | `string \| null` | No | Token of the new file |
+
+
+
+---
+
+## uploadPart
+
+`files.uploadPart`
+
+Multipart Upload Files (Upload). Uploads blocks of a specified file. Scopes (any one): `drive:drive`, `drive:file`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.uploadPart({
+	upload_id: '7111211691345512356',
+	seq: 0,
+	size: 15,
+	file: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'quarterly-report.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | ID of the block upload transaction. |
+| `seq` | `number` | Yes | Sequence number of the block, which starts from 0. |
+| `size` | `number` | Yes | Block size in bytes. |
+| `checksum` | `string` | No | Adler-32 checksum of the file block. This field is optional. |
+| `file` | `string \| object \| custom` | Yes | Binary content of the file block. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## uploadPrepare
+
+`files.uploadPrepare`
+
+Multipart Upload Files (Prepare). Sends an initialization request to obtain an upload transaction ID and a split policy. The current policy is to split a file into 4 MB fixed-length blocks. Scopes (any one): `drive:drive`, `drive:file`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.files.uploadPrepare({
+	file_name: 'test.txt',
+	parent_type: 'explorer',
+	parent_node: 'fldbcO1UuPz8VwnpPx5a92abcef',
+	size: 1024,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name |
+| `parent_type` | `explorer` | Yes | Type of the upload point Values: `explorer`: My Space. |
+| `parent_node` | `string` | Yes | Token of the folder |
+| `size` | `number` | Yes | File size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string \| null` | No | ID of the block upload transaction |
+| `block_size` | `number \| null` | No | Size of blocks into which you need to split the file |
+| `block_num` | `number \| null` | No | Number of blocks |
+
+
+
+---
+

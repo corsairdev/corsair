@@ -1,0 +1,419 @@
+---
+title: "Lark API: Sheets"
+sidebarTitle: "Sheets"
+description: "Lark API reference for Sheets: 6 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchUpdate
+
+`sheets.batchUpdate`
+
+Operate Sheets / Update Sheet Properties. This API is used to update sheet properties based on the spreadsheetToken. This API is used to update sheet properties based on the spreadsheetToken. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.sheets.batchUpdate({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	requests: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `user_id_type` | `open_id \| union_id` | No | Request user ID type, values: open_id or union_id |
+| `requests` | `object[]` | Yes | Request operation, which can add, delete, or copy sheet. Only one operation can be selected at a time. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  addSheet?: {
+    properties: {
+      title: string,
+      index?: number
+    }
+  },
+  copySheet?: {
+    source: {
+      sheetId: string
+    },
+    destination: {
+      title?: string
+    }
+  },
+  deleteSheet?: {
+    sheetId: string
+  },
+  updateSheet?: {
+    properties: {
+      sheetId: string,
+      title?: string,
+      index?: number,
+      hidden?: {
+        frozenRowCount?: number,
+        frozenColCount?: number
+      },
+      protect?: {
+        lock: string,
+        lockInfo?: string,
+        userIds?: any[],
+        userIDs?: string[]
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replies` | `object[] \| null` | No | Return result for this sheet operation |
+
+<AccordionGroup>
+<Accordion title="replies full type">
+
+```text
+{
+  addSheet?: {
+  } | null,
+  copySheet?: {
+    properties?: {
+      sheetId?: string | null,
+      title?: string | null,
+      index?: number | null
+    } | null
+  } | null,
+  deleteSheet?: {
+    result?: boolean | null,
+    sheetId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`sheets.find`
+
+Find cells. Search cell locations that match specified conditions in a certain range of the sheet. The range and find fields are required in the request body. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.sheets.find({
+	spreadsheet_token: 'shtcnmBA*****yGehy8',
+	sheet_id: '0b**12',
+	find_condition: {
+		range: '0b**12!A1:H10',
+		match_case: true,
+		match_entire_cell: false,
+		search_by_regex: false,
+		include_formulas: false,
+	},
+	find: 'hello',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Sheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `find_condition` | `object` | Yes | Search conditions |
+| `find` | `string` | Yes | Found string |
+
+<AccordionGroup>
+<Accordion title="find_condition full type">
+
+```text
+{
+  range: string,
+  match_case?: boolean,
+  match_entire_cell?: boolean,
+  search_by_regex?: boolean,
+  include_formulas?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `find_result` | `object \| null` | No | Search return information that matches conditions |
+
+<AccordionGroup>
+<Accordion title="find_result full type">
+
+```text
+{
+  matched_cells?: string[] | null,
+  matched_formula_cells?: string[] | null,
+  rows_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sheets.get`
+
+Query sheet. This interface is used to query worksheet attribute information by worksheet ID. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.sheets.get({ spreadsheet_token: 'xxxxxxxxxxxxxxxxxx', sheet_id: 'giDk9k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token, how to get related cloud document resources |
+| `sheet_id` | `string` | Yes | The id of the worksheet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheet` | `object \| null` | No | sheet |
+
+<AccordionGroup>
+<Accordion title="sheet full type">
+
+```text
+{
+  sheet_id?: string | null,
+  title?: string | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  grid_properties?: {
+    frozen_row_count?: number | null,
+    frozen_column_count?: number | null,
+    row_count?: number | null,
+    column_count?: number | null
+  } | null,
+  resource_type?: string | null,
+  merges?: {
+    start_row_index?: number | null,
+    end_row_index?: number | null,
+    start_column_index?: number | null,
+    end_column_index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveDimension
+
+`sheets.moveDimension`
+
+Move Dimension. This API is used to move rows and columns. After rows and columns are moved to a target location, the rows and columns already at the target location are shifted right or down. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.sheets.moveDimension({
+	spreadsheet_token: 'shtcnmBA\\*****yGehy8',
+	sheet_id: '0b\\**12',
+	source: { major_dimension: 'ROWS', start_index: 0, end_index: 1 },
+	destination_index: 4,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Sheet token |
+| `sheet_id` | `string` | Yes | Sheet ID |
+| `source` | `object` | No | Source location parameter |
+| `destination_index` | `number` | No | Row or column number of the target location |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  major_dimension?: ROWS | COLUMNS,
+  start_index?: number,
+  end_index?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## query
+
+`sheets.query`
+
+Get sheet. This interface is used to get all sheets and their properties under the spreadsheet. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.sheets.query({ spreadsheet_token: 'xxxxxxxxxxxxxxxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheets` | `object[] \| null` | No | List of sheets |
+
+<AccordionGroup>
+<Accordion title="sheets full type">
+
+```text
+{
+  sheet_id?: string | null,
+  title?: string | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  grid_properties?: {
+    frozen_row_count?: number | null,
+    frozen_column_count?: number | null,
+    row_count?: number | null,
+    column_count?: number | null
+  } | null,
+  resource_type?: string | null,
+  merges?: {
+    start_row_index?: number | null,
+    end_row_index?: number | null,
+    start_column_index?: number | null,
+    end_column_index?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`sheets.replace`
+
+Replace cells. Find data that matches specified conditions in a certain range of the sheet, replace the values, and return the location of the successfully replaced cell. You can replace up to 5,000 cells at a time. If the number of matching cells exceeds the limit, narrow the range before the action. The range, find, and replacement fields are required in the request body. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.sheets.replace({
+	spreadsheet_token: 'shtcnmBA*****yGehy8',
+	sheet_id: '0b**12',
+	find_condition: {
+		range: '0b**12!A1:H10',
+		match_case: true,
+		match_entire_cell: false,
+		search_by_regex: false,
+		include_formulas: false,
+	},
+	find: 'hello',
+	replacement: 'world',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheet_token` | `string` | Yes | Spreadsheet token |
+| `sheet_id` | `string` | Yes | Sheet id |
+| `find_condition` | `object` | Yes | Search conditions |
+| `find` | `string` | Yes | Found string |
+| `replacement` | `string` | Yes | Replaced string |
+
+<AccordionGroup>
+<Accordion title="find_condition full type">
+
+```text
+{
+  range: string,
+  match_case?: boolean,
+  match_entire_cell?: boolean,
+  search_by_regex?: boolean,
+  include_formulas?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replace_result` | `object \| null` | No | Find and replace matching cell information |
+
+<AccordionGroup>
+<Accordion title="replace_result full type">
+
+```text
+{
+  matched_cells?: string[] | null,
+  matched_formula_cells?: string[] | null,
+  rows_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

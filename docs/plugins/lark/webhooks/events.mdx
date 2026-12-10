@@ -1,0 +1,134 @@
+---
+title: "Lark webhooks: Events"
+sidebarTitle: "Events"
+description: "Lark webhooks for Events: 3 events with payload and response types."
+---
+
+<Info>
+Part of the [Lark webhooks reference](/plugins/lark/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Challenge
+
+`events.challenge`
+
+Lark checks the Request URL (Developer Console, Events & Callbacks) with a challenge: the plugin answers `{ challenge }`, as Lark requires within 1 second.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answered` | `boolean` | Yes | True when the challenge was echoed back to Lark. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        events: {
+            challenge: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Encrypted
+
+`events.encrypted`
+
+Any delivery from an app with an Encrypt Key: the body is only `{ encrypt }`. The plugin checks `X-Lark-Signature` against the stored Encrypt Key, decrypts the event and returns it with its type and the plugin's typed webhook name; the Request URL check is answered here too.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `event \| challenge` | Yes | `challenge`: Lark checked the Request URL and the challenge was echoed back. `event`: an event. |
+| `eventType` | `string \| null` | Yes | The event type (`im.message.receive_v1`). |
+| `webhook` | `string \| null` | Yes | The plugin's typed webhook for this event type (`messages.received`), or null for an event this plugin has no schema for. |
+| `delivery` | `Record<string, any> \| null` | Yes | The decrypted delivery without its Verification Token: `{ schema, header, event }`, with `event` checked against the type's schema when the plugin has one. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        events: {
+            encrypted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Other
+
+`events.other`
+
+Any other plain event: a type without its own webhook here (schema 2.0) or a 1.0 `event_callback`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+
+**Payload:** `object`
+
+<AccordionGroup>
+<Accordion title="Payload full type">
+
+```text
+{
+  schema: 2.0,
+  header: {
+    event_id: string,
+    event_type: string,
+    create_time?: string | null,
+    app_id?: string | null,
+    tenant_key?: string | null
+  },
+  event: Record<string, any>
+} | {
+  type: event_callback,
+  uuid?: string | null,
+  ts?: string | null,
+  event: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**`webhookHooks` example**
+
+```ts
+lark({
+    webhookHooks: {
+        events: {
+            other: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
