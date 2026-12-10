@@ -119,6 +119,24 @@ export const REDDIT_ADS_OPERATION_IDS = [
 ] as const;
 
 /**
+ * An empty 2xx answer (Y105: a day with no data), or the documented 204 with its reason.
+ */
+export type RedditAdsNoData = {
+	noData: true;
+	status?: number;
+	reason?: string;
+};
+
+/** A documented answer, or no data; the answer's fields read as undefined on the no-data side. */
+export type RedditAdsOrNoData<T> = T extends readonly unknown[]
+	? T | RedditAdsNoData
+	:
+			| T
+			| (RedditAdsNoData & {
+					[K in Exclude<keyof T, keyof RedditAdsNoData>]?: undefined;
+			  });
+
+/**
  * A write Reddit Ads accepted (2xx) whose answer isn't the documented shape: no
  * body, a body on a route documented without one, or a body the output schema
  * refused (`schemaMismatch` says how). The write still happened (Y90).
@@ -8843,83 +8861,93 @@ export type RedditAdsOperationInputs = {
 };
 
 export type RedditAdsOperationOutputs = {
-	'adAccounts.get': {
+	'adAccounts.get': RedditAdsOrNoData<{
 		data?: RedditAdsAdAccountWithSpendCaps | null;
-	};
+	}>;
 	'adAccounts.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAdAccountWithSpendCaps | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'adGroups.list': {
-		data?: Array<RedditAdsAdGroup> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'adGroups.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsAdGroup> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'adGroups.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAdGroup | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'ads.list': {
-		data?: Array<RedditAdsAd> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'ads.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsAd> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'ads.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAd | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'apps.list': {
-		data?: Array<RedditAdsApp> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'forecasts.plan': {
+	'apps.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsApp> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'forecasts.plan': RedditAdsOrNoData<{
 		data?: {
 			audience?: RedditAdsAudienceAnalysis | null;
 			/** An array of efficiency data objects representing how metrics change per budget. */
 			curves?: Array<RedditAdsPlanningMetricsDataPoint> | null;
 			current_plan_projections?: RedditAdsPlanningMetricsProjections | null;
 		} | null;
-	};
-	'campaigns.list': {
-		data?: Array<RedditAdsCampaign> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	}>;
+	'campaigns.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCampaign> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'campaigns.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsCampaign | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'customAudiences.list': {
-		data?: Array<RedditAdsCustomAudienceBase> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'customAudiences.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCustomAudienceBase> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'customAudiences.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsCustomAudience | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'dataDeletionJobs.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsDataDeletionJobStatus | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'forecasts.estimateAudience': {
+	'forecasts.estimateAudience': RedditAdsOrNoData<{
 		data?: {
 			/** Estimated size of the overall reachable audience. */
 			total_audience_size?: number | null;
@@ -8942,188 +8970,214 @@ export type RedditAdsOperationOutputs = {
 				post_installs?: RedditAdsDeliveryEstimate | null;
 			} | null;
 		} | null;
-	};
-	'fundingInstruments.list': {
-		data?: Array<RedditAdsFundingInstrument> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'adAccounts.listHistory': {
-		data?: Array<RedditAdsAdAccountHistory> | null;
-		pagination?: RedditAdsPaginationWithDetails | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'pixels.listByAdAccount': {
-		data?: Array<RedditAdsPixel> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'profiles.listByAdAccount': {
-		data?: Array<RedditAdsProfile> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'reports.run': {
-		data?: RedditAdsReport | null;
-		pagination?: RedditAdsPaginationWithDetails | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'savedAudiences.list': {
-		data?: Array<RedditAdsSavedAudience> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	}>;
+	'fundingInstruments.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsFundingInstrument> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'adAccounts.listHistory': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsAdAccountHistory> | null;
+			pagination?: RedditAdsPaginationWithDetails | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'pixels.listByAdAccount': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsPixel> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'profiles.listByAdAccount': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsProfile> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'reports.run': RedditAdsOrNoData<
+		{
+			data?: RedditAdsReport | null;
+			pagination?: RedditAdsPaginationWithDetails | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'savedAudiences.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsSavedAudience> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'savedAudiences.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsSavedAudience | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'adGroups.get': {
+	'adGroups.get': RedditAdsOrNoData<{
 		data?: RedditAdsAdGroup | null;
-	};
+	}>;
 	'adGroups.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAdGroup | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'ads.get': {
+	'ads.get': RedditAdsOrNoData<{
 		data?: RedditAdsAd | null;
-	};
+	}>;
 	'ads.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAd | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'apps.getLastFiredAt': {
+	'apps.getLastFiredAt': RedditAdsOrNoData<{
 		data?: RedditAdsAppLastFiredAtReport | null;
-	};
-	'apps.getSkanAvailability': {
+	}>;
+	'apps.getSkanAvailability': RedditAdsOrNoData<{
 		data?: {
 			campaign_quota?: RedditAdsSkadnetworkIdQuota | null;
 			ad_group_quota?: RedditAdsSkadnetworkIdQuota | null;
 			ad_quota?: RedditAdsSkadnetworkIdQuota | null;
 		} | null;
-	};
-	'businesses.get': {
+	}>;
+	'businesses.get': RedditAdsOrNoData<{
 		data?: RedditAdsBusiness | null;
-	};
+	}>;
 	'businesses.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsBusiness | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'adAccounts.listByBusiness': {
-		data?: Array<RedditAdsAdAccount> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'adAccounts.query': {
-		data?: Array<RedditAdsAdAccount> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'fundingInstruments.queryByBusiness': {
-		data?: Array<RedditAdsFundingInstrument> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'pixels.listByBusiness': {
-		data?: Array<RedditAdsPixel> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'productCatalogs.list': {
+	'adAccounts.listByBusiness': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsAdAccount> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'adAccounts.query': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsAdAccount> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'fundingInstruments.queryByBusiness': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsFundingInstrument> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'pixels.listByBusiness': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsPixel> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'productCatalogs.list': RedditAdsOrNoData<{
 		data?: Array<RedditAdsProductCatalog> | null;
-	};
+	}>;
 	'productCatalogs.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductCatalog | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'profiles.listByBusiness': {
-		data?: Array<RedditAdsProfile> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'campaigns.get': {
+	'profiles.listByBusiness': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsProfile> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'campaigns.get': RedditAdsOrNoData<{
 		data?: RedditAdsCampaign | null;
-	};
+	}>;
 	'campaigns.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsCampaign | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'catalogImports.listIssues': {
-		data?: Array<RedditAdsCatalogImportIssue> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'catalogImports.getReport':
-		| ({
-				data?: {
-					/** When the report URL expires. */
-					expires_at?: string | null;
-				} | null;
-		  } & {
-				/** The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. */
-				report?: {
-					contentBase64?: string | null;
-					text?: string | null;
-					contentType?: string | null;
-					byteLength?: number | null;
-					filename?: string | null;
-					contentOmitted?: string | null;
-					fileId?: string | null;
-				} | null;
-		  })
-		| { noData: true; reason?: string };
-	'forecasts.getChannelReach': {
-		/** An array of objects, each representing estimated reach at a different impression level. */
-		data?: Array<{
-			/** The impression volume. */
-			impressions?: number | null;
-			/** The estimated human reach. */
-			reach?: number | null;
-		}> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'creativeAssetUploads.get': {
+	'catalogImports.listIssues': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCatalogImportIssue> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'catalogImports.getReport': RedditAdsOrNoData<
+		{
+			data?: {
+				/** When the report URL expires. */
+				expires_at?: string | null;
+			} | null;
+		} & {
+			/** The import report Reddit links to, fetched by the plugin (the link itself is not returned). Text reports come back in `text`, others base64 in `contentBase64`; a report too large to return inline has `contentOmitted` set. */
+			report?: {
+				contentBase64?: string | null;
+				text?: string | null;
+				contentType?: string | null;
+				byteLength?: number | null;
+				filename?: string | null;
+				contentOmitted?: string | null;
+				fileId?: string | null;
+			} | null;
+		}
+	>;
+	'forecasts.getChannelReach': RedditAdsOrNoData<
+		{
+			/** An array of objects, each representing estimated reach at a different impression level. */
+			data?: Array<{
+				/** The impression volume. */
+				impressions?: number | null;
+				/** The estimated human reach. */
+				reach?: number | null;
+			}> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'creativeAssetUploads.get': RedditAdsOrNoData<{
 		data?: RedditAdsCreativeAssetUpload | null;
-	};
-	'creativeAssets.get': {
+	}>;
+	'creativeAssets.get': RedditAdsOrNoData<{
 		data?: RedditAdsAssetLibraryAssetResult | null;
-	};
+	}>;
 	'creativeAssets.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsAssetLibraryAssetResult | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'creativeAssets.delete':
 		| {
@@ -9131,9 +9185,9 @@ export type RedditAdsOperationOutputs = {
 				success: true;
 		  }
 		| RedditAdsLandedWrite;
-	'customAudiences.get': {
+	'customAudiences.get': RedditAdsOrNoData<{
 		data?: RedditAdsCustomAudienceBase | null;
-	};
+	}>;
 	'customAudiences.delete':
 		| {
 				/** Reddit Ads accepted the call; it answered with no body. */
@@ -9146,72 +9200,78 @@ export type RedditAdsOperationOutputs = {
 				success: true;
 		  }
 		| RedditAdsLandedWrite;
-	'dataDeletionJobs.get': {
+	'dataDeletionJobs.get': RedditAdsOrNoData<{
 		data?: RedditAdsDataDeletionJobStatus | null;
-	};
-	'forecasts.suggestBid': {
+	}>;
+	'forecasts.suggestBid': RedditAdsOrNoData<{
 		data?: RedditAdsBidSuggestion | null;
-	};
-	'fundingInstruments.listAllocations': {
-		data?: Array<RedditAdsFundingInstrument> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	}>;
+	'fundingInstruments.listAllocations': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsFundingInstrument> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'posterJobs.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: {
 					/** The generated posters job ID. Use this value to poll for status and results. */
 					id?: string | null;
 					/** Initial job status after create. */
 					status?: string | null;
 				} | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'posterJobs.get': {
+	'posterJobs.get': RedditAdsOrNoData<{
 		data?: RedditAdsGeneratedPostersJob | null;
-	};
-	'industries.list': {
+	}>;
+	'industries.list': RedditAdsOrNoData<{
 		data?: Array<RedditAdsComponentsSchemaIndustry> | null;
-	};
-	'me.get': {
+	}>;
+	'me.get': RedditAdsOrNoData<{
 		data?: RedditAdsGetMeResponseBody | null;
-	};
-	'businesses.listMine': {
-		data?: Array<RedditAdsBusiness> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	}>;
+	'businesses.listMine': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsBusiness> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'pixels.sendConversionEvents':
-		| {
+		| RedditAdsOrNoData<{
 				data?: {
 					/** A message summarizing the results of the processed conversion events. */
 					message?: string | null;
 				} | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'dataDeletionJobs.createForPixel':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsDataDeletionJobStatus | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'pixels.getLastFiredAt': {
+	'pixels.getLastFiredAt': RedditAdsOrNoData<{
 		data?: RedditAdsLastFiredAtReport | null;
-	};
-	'posts.listCreativeAssets': RedditAdsListStructuredPostCreativeAssetsResponse & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'productCatalogs.get': {
+	}>;
+	'posts.listCreativeAssets': RedditAdsOrNoData<
+		RedditAdsListStructuredPostCreativeAssetsResponse & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'productCatalogs.get': RedditAdsOrNoData<{
 		data?: RedditAdsProductCatalog | null;
-	};
+	}>;
 	'productCatalogs.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductCatalog | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'productCatalogs.delete':
 		| {
@@ -9219,47 +9279,53 @@ export type RedditAdsOperationOutputs = {
 				success: true;
 		  }
 		| RedditAdsLandedWrite;
-	'catalogImports.list': {
-		data?: Array<RedditAdsCatalogImport> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'productFeeds.list': {
+	'catalogImports.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCatalogImport> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'productFeeds.list': RedditAdsOrNoData<{
 		data?: Array<RedditAdsProductFeed> | null;
-	};
+	}>;
 	'productFeeds.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductFeed | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'productSets.list': {
-		data?: Array<RedditAdsProductSet> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'productSets.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsProductSet> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'productSets.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductSet | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'products.list': {
-		data?: Array<RedditAdsProduct> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'products.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsProduct> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'products.deleteMany':
-		| {
+		| RedditAdsOrNoData<{
 				data?: Record<string, string> | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'products.upsertMany':
-		| {
+		| RedditAdsOrNoData<{
 				data?: Array<
 					| {
 							/** The product creation status. */
@@ -9282,15 +9348,15 @@ export type RedditAdsOperationOutputs = {
 							}> | null;
 					  }
 				> | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'productFeeds.get': {
+	'productFeeds.get': RedditAdsOrNoData<{
 		data?: RedditAdsProductFeed | null;
-	};
+	}>;
 	'productFeeds.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductFeed | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'productFeeds.delete':
 		| {
@@ -9298,13 +9364,13 @@ export type RedditAdsOperationOutputs = {
 				success: true;
 		  }
 		| RedditAdsLandedWrite;
-	'productSets.get': {
+	'productSets.get': RedditAdsOrNoData<{
 		data?: RedditAdsProductSet | null;
-	};
+	}>;
 	'productSets.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsProductSet | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
 	'productSets.delete':
 		| {
@@ -9312,53 +9378,59 @@ export type RedditAdsOperationOutputs = {
 				success: true;
 		  }
 		| RedditAdsLandedWrite;
-	'products.listBySet': {
-		data?: Array<RedditAdsProduct> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'profiles.get': {
+	'products.listBySet': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsProduct> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'profiles.get': RedditAdsOrNoData<{
 		data?: RedditAdsProfile | null;
-	};
-	'creativeAssets.list': {
-		/** The list of assets fetched. */
-		data?: Array<RedditAdsAssetLibraryAssetResponse> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'creativeAssetUploads.list': {
+	}>;
+	'creativeAssets.list': RedditAdsOrNoData<
+		{
+			/** The list of assets fetched. */
+			data?: Array<RedditAdsAssetLibraryAssetResponse> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'creativeAssetUploads.list': RedditAdsOrNoData<{
 		data?: Array<RedditAdsCreativeAssetUpload> | null;
-	};
+	}>;
 	'creativeAssetUploads.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: Array<RedditAdsCreativeAssetUploadCreateResponse> | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'structuredPosts.list': {
-		data?: Array<RedditAdsStructuredPost> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	'structuredPosts.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsStructuredPost> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 	'structuredPostJobs.create':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsStructuredPostCreationJob | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'savedAudiences.get': {
+	'savedAudiences.get': RedditAdsOrNoData<{
 		data?: RedditAdsSavedAudience | null;
-	};
+	}>;
 	'savedAudiences.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsSavedAudience | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'structuredPostJobs.get': {
+	'structuredPostJobs.get': RedditAdsOrNoData<{
 		data?:
 			| (RedditAdsStructuredPostCreationJob & {
 					/** The post ID. */
@@ -9367,97 +9439,113 @@ export type RedditAdsOperationOutputs = {
 					error_message?: string | null;
 			  })
 			| null;
-	};
-	'structuredPosts.get': {
+	}>;
+	'structuredPosts.get': RedditAdsOrNoData<{
 		data?: RedditAdsStructuredPost | null;
-	};
+	}>;
 	'structuredPosts.update':
-		| {
+		| RedditAdsOrNoData<{
 				data?: RedditAdsStructuredPost | null;
-		  }
+		  }>
 		| RedditAdsLandedWrite;
-	'targeting.listCarriers': {
-		data?: Array<RedditAdsCarrier> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.listCommunities': {
-		data?: Array<RedditAdsCommunity> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.searchCommunities': {
-		data?: Array<RedditAdsCommunity> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.listCommunitySuggestions': {
-		data?: Array<RedditAdsCommunity> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.listDevices': {
-		data?: Array<RedditAdsDevice> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.listGeolocations': {
+	'targeting.listCarriers': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCarrier> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.listCommunities': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCommunity> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.searchCommunities': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCommunity> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.listCommunitySuggestions': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsCommunity> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.listDevices': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsDevice> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.listGeolocations': RedditAdsOrNoData<{
 		data?: Array<RedditAdsGeolocation> | null;
-	};
-	'targeting.validateGeolocations': {
+	}>;
+	'targeting.validateGeolocations': RedditAdsOrNoData<{
 		data?: Array<RedditAdsValidatedGeolocations> | null;
-	};
-	'targeting.listInterests': {
+	}>;
+	'targeting.listInterests': RedditAdsOrNoData<{
 		data?: Array<RedditAdsInterest> | null;
-	};
-	'targeting.suggestKeywords': {
+	}>;
+	'targeting.suggestKeywords': RedditAdsOrNoData<{
 		data?: {
 			/** Keyword suggestions and their monthly view counts. */
 			keyword_suggestions?: Array<RedditAdsSuggestedKeyword> | null;
 		} | null;
-	};
-	'targeting.validateKeywords': {
+	}>;
+	'targeting.validateKeywords': RedditAdsOrNoData<{
 		data?: Array<RedditAdsValidatedKeyword> | null;
 		/** The request ID. */
 		request_id?: string | null;
-	};
-	'targeting.listLanguages': {
-		data?: Array<RedditAdsLanguage> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'targeting.listThirdPartyAudiences': {
-		data?: Array<RedditAdsThirdPartyAudience> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
-	'thirdPartyTrackers.list': {
+	}>;
+	'targeting.listLanguages': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsLanguage> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'targeting.listThirdPartyAudiences': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsThirdPartyAudience> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
+	'thirdPartyTrackers.list': RedditAdsOrNoData<{
 		data?: {
 			/** Domains recognized for click tracking. */
 			click_tracker_domains?: Array<string> | null;
 			/** Domains recognized for impression tracking. */
 			impression_tracker_domains?: Array<string> | null;
 		} | null;
-	};
-	'timeZones.list': {
-		data?: Array<RedditAdsTimeZone> | null;
-		pagination?: RedditAdsPagination | null;
-	} & {
-		/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
-		next_page_token?: string | null;
-	};
+	}>;
+	'timeZones.list': RedditAdsOrNoData<
+		{
+			data?: Array<RedditAdsTimeZone> | null;
+			pagination?: RedditAdsPagination | null;
+		} & {
+			/** The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. */
+			next_page_token?: string | null;
+		}
+	>;
 };

@@ -346,7 +346,7 @@ describe('errors', () => {
 		});
 		await expect(
 			createRedditAdsOperation('profiles.listByBusiness')(context(), {
-				business_id: '1234567890',
+				business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2',
 			}),
 		).rejects.toThrow(
 			'Reddit Ads 403: Access not granted for listing profiles. (403)',
@@ -1014,6 +1014,34 @@ describe('review 5 CodeRabbit follow-ups', () => {
 		).catch((caught) => caught)) as ApiError;
 		expect(error.message).toBe(
 			'Reddit Ads 400: Could not sign in to the feed with password [REDACTED]. (400)',
+		);
+	});
+});
+
+describe('review 6 kit rules (Y103, Y105)', () => {
+	it('answers an empty 2xx read as no data, and an empty 2xx write as done', async () => {
+		reply({ status: 200 }, { status: 200 });
+		await expect(
+			createRedditAdsOperation('me.get')(context(), {}),
+		).resolves.toEqual({
+			noData: true,
+			status: 200,
+		});
+		await expect(
+			createRedditAdsOperation('campaigns.update')(context(), {
+				campaign_id: '2179967543',
+				data: { configured_status: 'PAUSED' },
+			}),
+		).resolves.toEqual({ success: true, status: 200 });
+	});
+
+	it("keeps the spec's uuid format on a business id", async () => {
+		await expect(
+			createRedditAdsOperation('businesses.get')(context(), {
+				business_id: 'acme',
+			}),
+		).rejects.toThrow(
+			'business_id: Invalid UUID: expected 8-4-4-4-12 hex digits',
 		);
 	});
 });
