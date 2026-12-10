@@ -804,6 +804,7 @@ export const BaseProviders = [
 	'posthog',
 	'postman',
 	'prisma',
+	'procore',
 	'productboard',
 	'productlane',
 	'promptlayer',
@@ -1946,6 +1947,7 @@ export const ProviderDisplayNames = {
 	posthog: 'PostHog',
 	postman: 'Postman',
 	prisma: 'Prisma',
+	procore: 'Procore',
 	productboard: 'Productboard',
 	productlane: 'Productlane',
 	promptlayer: 'PromptLayer',
@@ -3095,6 +3097,7 @@ export type AllProviders =
 	| 'posthog'
 	| 'postman'
 	| 'prisma'
+	| 'procore'
 	| 'productboard'
 	| 'productlane'
 	| 'promptlayer'

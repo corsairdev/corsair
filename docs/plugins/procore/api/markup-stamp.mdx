@@ -1,0 +1,360 @@
+---
+title: "Procore API: Markup Stamp"
+sidebarTitle: "Markup Stamp"
+description: "Procore API reference for Markup Stamp: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`markupStamp.delete`
+
+Delete Stamp. Deletes a stamp for a specific company, project, and document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.markupStamp.delete({ company_id: '8', project_id: '6778', stamp_id: '477855' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `stamp_id` | `string` | Yes | Unique identifier of the stamp to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## getMarkupStamp
+
+`markupStamp.getMarkupStamp`
+
+Get Markup Stamp image. Takes `company_id`, `project_id`, `viewer_doc_id`, `markup_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.markupStamp.getMarkupStamp({
+	company_id: '8',
+	project_id: '6778',
+	viewer_doc_id: '52255',
+	markup_id: '448016',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `viewer_doc_id` | `string` | Yes | Unique identifier of the viewer document |
+| `markup_id` | `string` | Yes | Unique identifier of the markup |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## listStamps
+
+`markupStamp.listStamps`
+
+Get Stamps. Returns stamps for the user, company and project with pagination and search.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.markupStamp.listStamps({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of stamps to return per page (max 100) |
+| `search_text` | `string` | No | Text to search for in stamp content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    background_image?: string | number | null,
+    background_color?: string | number | null,
+    title?: string | number | null,
+    text?: string | number | null,
+    custom_properties?: {
+      user_name?: boolean | null,
+      company?: boolean | null,
+      date?: boolean | null,
+      time?: boolean | null
+    } | null,
+    font_style?: {
+      bold?: boolean | null,
+      italic?: boolean | null,
+      underline?: boolean | null,
+      strike_through?: boolean | null,
+      font_family?: string | number | null,
+      size?: number | string | null,
+      text_color?: string | number | null
+    } | null,
+    is_legacy_stamp?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`markupStamp.save`
+
+Save Stamp. Saves a new stamp for a specific company, project, and document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.markupStamp.save({ company_id: '8', project_id: '6778', title: 'Markup stamp A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `background_image` | `string` | No | — |
+| `background_color` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `font_family` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `custom_properties` | `object` | No | — |
+| `font_style` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_properties full type">
+
+```text
+{
+  user_name?: boolean,
+  company?: boolean,
+  date?: boolean,
+  time?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="font_style full type">
+
+```text
+{
+  bold?: boolean,
+  italic?: boolean,
+  underline?: boolean,
+  strike_through?: boolean,
+  font_family: string,
+  size?: number,
+  text_color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  background_image?: string | number | null,
+  background_color?: string | number | null,
+  title?: string | number | null,
+  text?: string | number | null,
+  custom_properties?: {
+    user_name?: boolean | null,
+    company?: boolean | null,
+    date?: boolean | null,
+    time?: boolean | null
+  } | null,
+  font_style?: {
+    bold?: boolean | null,
+    italic?: boolean | null,
+    underline?: boolean | null,
+    strike_through?: boolean | null,
+    font_family?: string | number | null,
+    size?: number | string | null,
+    text_color?: string | number | null
+  } | null,
+  is_legacy_stamp?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`markupStamp.update`
+
+Update Stamp. Updates an existing stamp for a specific company, project, and document.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.markupStamp.update({
+	stamp_id: '477855',
+	company_id: '8',
+	project_id: '6778',
+	title: 'Markup stamp A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stamp_id` | `string` | Yes | Unique identifier of the stamp to update |
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `background_image` | `string` | No | — |
+| `background_color` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `font_family` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `custom_properties` | `object` | No | — |
+| `font_style` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_properties full type">
+
+```text
+{
+  user_name?: boolean,
+  company?: boolean,
+  date?: boolean,
+  time?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="font_style full type">
+
+```text
+{
+  bold?: boolean,
+  italic?: boolean,
+  underline?: boolean,
+  strike_through?: boolean,
+  font_family: string,
+  size?: number,
+  text_color?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  background_image?: string | number | null,
+  background_color?: string | number | null,
+  title?: string | number | null,
+  text?: string | number | null,
+  custom_properties?: {
+    user_name?: boolean | null,
+    company?: boolean | null,
+    date?: boolean | null,
+    time?: boolean | null
+  } | null,
+  font_style?: {
+    bold?: boolean | null,
+    italic?: boolean | null,
+    underline?: boolean | null,
+    strike_through?: boolean | null,
+    font_family?: string | number | null,
+    size?: number | string | null,
+    text_color?: string | number | null
+  } | null,
+  is_legacy_stamp?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

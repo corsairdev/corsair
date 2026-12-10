@@ -1,0 +1,162 @@
+---
+title: "Procore API: Change Event Statuses"
+sidebarTitle: "Change Event Statuses"
+description: "Procore API reference for Change Event Statuses: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteStatus
+
+`changeEventStatuses.deleteStatus`
+
+Delete a Change Event Status. Deletes a specific Change Event Status for a company. Returns 200 with an empty body on success. Procore marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.changeEventStatuses.deleteStatus({ company_id: '8', id: '641764' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Change Event Status ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`changeEventStatuses.list`
+
+List Change Event Statuses. List All Possible Change Event Statuses for a Specified Company. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.changeEventStatuses.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    default?: boolean | null,
+    default_status?: boolean | null,
+    deletable?: boolean | null,
+    name?: string | number | null,
+    show_in_select?: boolean | null,
+    mapped_to_status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`changeEventStatuses.updateStatus`
+
+Update a Change Event Status. Update a Specific Change Event Status for a Company. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.changeEventStatuses.updateStatus({
+	company_id: '8',
+	id: '641764',
+	change_event_status: { name: 'Pending' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Change Event Status ID |
+| `change_event_status` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_event_status full type">
+
+```text
+{
+  name?: string,
+  mapped_to_status?: open | closed | void | pending,
+  show_in_select?: boolean,
+  default_status?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  show_in_select?: boolean | null,
+  default_status?: boolean | null,
+  default?: boolean | null,
+  deletable?: boolean | null,
+  mapped_to_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
