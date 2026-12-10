@@ -587,3 +587,153 @@ describe('error scrub (Y79, Y81, Y91, Y97, Y98)', () => {
 		);
 	});
 });
+
+// Review 6 rules: a sent value with no letter or digit (Y106), dbt's exact
+// addresses (Y117) and the spec's string formats on inputs (Y103).
+describe('review 6 (Y103, Y106, Y117)', () => {
+	it('keeps the reason whole when a person name is a dash and a space (Y106)', async () => {
+		// Before Y106 the quoted ` - ` was scrubbed: "first_name: '[REDACTED]' ...".
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(
+				400,
+				failed(400, 'The request was invalid.', {
+					first_name: ["' - ' is not a name: it needs a letter."],
+				}),
+			),
+		);
+		const error = await createDbtcloudOperation('users.updateProfile')(ctx(), {
+			id: 98231,
+			first_name: ' - ',
+			last_name: ' ',
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			"dbt Cloud 400: The request was invalid.: first_name: ' - ' is not a name: it needs a letter.",
+		);
+	});
+
+	it('keeps the reason whole with a space under a secret-named field and a dash under an identifier (Y106)', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				answer(
+					400,
+					failed(
+						400,
+						"The request was invalid: the account ' - ' does not exist.",
+						{ config: ['This value may not be blank.'] },
+					),
+				),
+			);
+		const error = await createDbtcloudOperation('analyticsCredentials.create')(
+			ctx(),
+			{
+				account_id: ACCOUNT,
+				connection_id: 213409,
+				config: {
+					user: 'DBT_TRANSFORMER',
+					password: ' ',
+					account_identifier: ' - ',
+				},
+			},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			"dbt Cloud 400: The request was invalid: the account ' - ' does not exist.: config: This value may not be blank.",
+		);
+	});
+
+	it("keeps only dbt's exact address and hosts (Y117)", async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				answer(
+					400,
+					failed(
+						400,
+						'Webhook for bob@notgetdbt.com failed; name Private Client support@getdbt.com exists; https://getdbt.com.evil.net/hook is not https://cloud.getdbt.com; write to support@getdbt.com',
+					),
+				),
+			);
+		const error = await createDbtcloudOperation('webhooks.update')(ctx(), {
+			account_id: ACCOUNT,
+			subscription_id: 'wsl_3cGyd9',
+			name: 'Private Client support@getdbt.com',
+			description: 'bob',
+			client_url: 'https://getdbt.com.evil.net/hook',
+			event_types: ['job.run.completed'],
+			active: true,
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'dbt Cloud 400: Webhook for [email] failed; name [REDACTED]support@getdbt.com exists; [REDACTED] is not https://cloud.getdbt.com; write to support@getdbt.com',
+		);
+	});
+
+	it.each([
+		[{ expires_at: 'next week' }, 'expires_at: Invalid date-time'],
+		[{ expires_at: '2026-02-30T10:00:00Z' }, 'expires_at: Invalid date-time'],
+	])(
+		'refuses a service token whose %j its format rules out, before any call (Y103)',
+		async (extra, reason) => {
+			const fetch = jest.spyOn(globalThis, 'fetch');
+			await expect(
+				createDbtcloudOperation('serviceTokens.create')(ctx(), {
+					account_id: ACCOUNT,
+					name: 'ci',
+					...extra,
+				} as never),
+			).rejects.toThrow(reason);
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+});
+
+// Y90 + Y110: a write that got a 2xx returns what dbt sent, through the same
+// masks as any answer, never as an error.
+describe('a write that landed (Y90, Y110)', () => {
+	it('masks a credential in an answer of an unexpected shape', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(200, [
+				{
+					id: 51,
+					user: 'DBT_TRANSFORMER',
+					password: 'pw-leak-7f3e',
+					private_key: 'pk-leak-91',
+				},
+			]),
+		);
+		const result = await createDbtcloudOperation('analyticsCredentials.create')(
+			ctx(),
+			{
+				account_id: ACCOUNT,
+				connection_id: 213409,
+				config: { user: 'DBT_TRANSFORMER', password: 'hunter2-long' },
+			},
+		);
+		expect(result).toMatchObject({
+			landed: true,
+			status: '2xx',
+			answer: [{ id: 51, user: 'DBT_TRANSFORMER' }],
+		});
+		expect(JSON.stringify(result)).not.toContain('leak');
+	});
+
+	it('returns an HTML answer to a webhook update as landed, with a note', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('<html><body>Saved</body></html>', {
+				status: 200,
+				headers: { 'content-type': 'text/html' },
+			}),
+		);
+		const result = await createDbtcloudOperation('webhooks.update')(ctx(), {
+			account_id: ACCOUNT,
+			subscription_id: 'wsl_3cGyd9',
+			name: 'Run alerts',
+			client_url: 'https://hooks.example.org/dbt',
+			event_types: ['job.run.completed'],
+			active: true,
+		});
+		expect(result).toMatchObject({ landed: true, status: '2xx' });
+		expect(String((result as { note?: unknown }).note)).toMatch(
+			/an HTML page, not JSON/,
+		);
+	});
+});

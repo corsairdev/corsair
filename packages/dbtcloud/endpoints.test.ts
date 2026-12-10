@@ -257,7 +257,10 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = dbtcloudOperations.find(
-			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+			(o) =>
+				o.method === 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -421,6 +424,95 @@ describe('errors', () => {
 		).toBe('dbt Cloud 422: name: field required');
 		expect(dbtcloudErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'dbt Cloud 502: Bad Gateway',
+		);
+	});
+});
+
+// `unknown` because the landed answer is checked field by field.
+function noteOf(result: unknown): string {
+	return String((result as { note?: unknown } | undefined)?.note);
+}
+
+describe('a landed write (Y90) and an empty answer (Y105)', () => {
+	// A write answered with a 2xx went through: an answer of another shape comes
+	// back as it came, never as an error that invites sending it again.
+	const write = dbtcloudOperations.find(
+		(o) =>
+			o.method !== 'GET' &&
+			o.response === 'json' &&
+			!o.id.startsWith('webhook') &&
+			resolveSchema(o.output).type === 'object',
+	);
+	const read = dbtcloudOperations.find(
+		(o) =>
+			o.method === 'GET' &&
+			o.response === 'json' &&
+			resolveSchema(o.output).type === 'object',
+	);
+	// `unknown` because each case answers its own body.
+	const answers: [string, unknown, string, RegExp][] = [
+		[
+			'an HTML page',
+			'<!doctype html><p>Saved</p>',
+			'text/html',
+			/an HTML page/,
+		],
+		['text', 'queued', 'text/plain', /not JSON/],
+		[
+			'a list where an object is documented',
+			[1, 2],
+			'application/json',
+			/not the documented shape/,
+		],
+	];
+
+	it.each(answers)(
+		'returns %s on a write with the status and a note',
+		async (_, body, contentType, why) => {
+			assert.ok(write);
+			reply(200, body, contentType);
+			const result = await endpointFor(write.id)(
+				ctx(),
+				docs.apiExamples[write.id]?.args ?? {},
+			);
+			expect(calls).toHaveLength(1);
+			expect(result).toMatchObject({
+				landed: true,
+				status: '2xx',
+				answer: body,
+			});
+			expect(noteOf(result)).toMatch(why);
+			expect(noteOf(result)).toMatch(/Don't send it again/);
+		},
+	);
+
+	it.each([
+		['a write', () => write],
+		['a read', () => read],
+	] as const)('takes an empty 2xx on %s as a success', async (_, pick) => {
+		const operation = pick();
+		assert.ok(operation);
+		for (const status of [200, 204]) {
+			reply(status, undefined);
+			await expect(
+				endpointFor(operation.id)(
+					ctx(),
+					docs.apiExamples[operation.id]?.args ?? {},
+				),
+			).resolves.toEqual({ success: true });
+		}
+	});
+
+	it('still refuses an HTML page or a list on a read', async () => {
+		assert.ok(read);
+		const args = docs.apiExamples[read.id]?.args ?? {};
+		reply(200, '<!doctype html><p>Sign in</p>', 'text/html');
+		await expect(endpointFor(read.id)(ctx(), args)).rejects.toThrow(
+			/HTML page/,
+		);
+		reply(200, [1, 2]);
+		await expect(endpointFor(read.id)(ctx(), args)).rejects.toThrow(
+			/did not match its documented schema/,
 		);
 	});
 });

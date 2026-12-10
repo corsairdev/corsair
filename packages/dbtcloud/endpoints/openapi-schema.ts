@@ -41,6 +41,62 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 	return z.union([first, second, ...rest]);
 }
 
+const UUID_TEXT =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_TIME_TEXT =
+	/^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2})?$/;
+const EMAIL_TEXT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A calendar date that exists (no 2026-02-30). */
+function isRealDate(text: string): boolean {
+	const date = new Date(`${text}T00:00:00Z`);
+	return (
+		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text
+	);
+}
+
+/** An absolute URL with a scheme. */
+function isAbsoluteUrl(text: string): boolean {
+	try {
+		return /^[a-z][a-z0-9+.-]*:$/i.test(new URL(text).protocol);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * The spec's string formats, checked on inputs (Y103): a date of "yesterday"
+ * or an id that isn't a UUID is refused before anything is sent. Answers are
+ * not checked against them: the vendor's own values pass as they come.
+ */
+const STRING_FORMATS: Record<
+	string,
+	{ test: (text: string) => boolean; message: string }
+> = {
+	uuid: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	uuid4: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
+	date: {
+		test: (text) => DATE_TEXT.test(text) && isRealDate(text),
+		message: 'Invalid date: expected YYYY-MM-DD',
+	},
+	'date-time': {
+		test: (text) =>
+			DATE_TIME_TEXT.test(text) &&
+			isRealDate(text.slice(0, 10)) &&
+			!Number.isNaN(Date.parse(text.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'))),
+		message: 'Invalid date-time: expected ISO 8601, like 2026-12-10T09:30:00Z',
+	},
+	email: {
+		test: (text) => EMAIL_TEXT.test(text),
+		message: 'Invalid email address',
+	},
+	uri: {
+		test: isAbsoluteUrl,
+		message: 'Invalid URL: expected an absolute URL',
+	},
+};
+
 /**
  * The spec's `pattern` as a RegExp (a Databricks host, a SQL warehouse path).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
@@ -382,6 +438,13 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		// The spec's format, checked before the call is sent (Y103).
+		const format = strict ? STRING_FORMATS[String(value.format)] : undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(format.test, {
+				message: format.message,
+			});
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
