@@ -242,7 +242,7 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a_-ava2f-_.._-ava2f-_b%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(AVALARA_API_BASE);
 		expect(
 			baseUrlOf({
