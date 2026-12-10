@@ -1,0 +1,1569 @@
+---
+title: "Microsoft Fabric API: Connections"
+sidebarTitle: "Connections"
+description: "Microsoft Fabric API reference for Connections: 12 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoleAssignment
+
+`connections.addRoleAssignment`
+
+Adds a connection role assignment. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.addRoleAssignment({
+	connectionId: 'f3a2e6af-d048-4f85-94d9-b3d16140df05',
+	principal: { id: '6a002b3d-e4ec-43df-8c08-e8eb7547d9dd', type: 'User' },
+	role: 'Owner',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+| `principal` | `object` | Yes | Represents an identity or a Microsoft Entra group. |
+| `role` | `User \| UserWithReshare \| Owner` | Yes | A connection role that can be assigned to a principal. Additional connection roles may be added over time. User: Enables user access for the connection; UserWithReshare: Enables user with resharing access for the connection; Owner: Enables ownership access for the connection. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+  groupDetails?: {
+    groupType?: Unknown | SecurityGroup | DistributionList
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+      groupDetails?: {
+        groupType?: Unknown | SecurityGroup | DistributionList
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive)
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+    }
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`connections.create`
+
+Creates a connection. To encrypt credentials, see Configure credentials programmatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.create({
+	connectivityType: 'OnPremisesGateway',
+	gatewayId: '93491300-cfbd-402f-bf17-9ace59a92354',
+	displayName: 'ContosoOnPremisesConnection',
+	connectionDetails: {
+		type: 'SQL',
+		creationMethod: 'SQL',
+		parameters: [{ dataType: 'Text', name: 'server', value: 'contoso.database.windows.net' }, { dataType: 'Text', name: 'database', value: 'sales' }],
+	},
+	privacyLevel: 'Organizational',
+	credentialDetails: {
+		singleSignOnType: 'None',
+		connectionEncryption: 'NotEncrypted',
+		skipTestConnection: false,
+		credentials: {
+			credentialType: 'Windows',
+			values: [{ gatewayId: '93491300-cfbd-402f-bf17-9ace59a92354', encryptedCredentials: '************************************' }, { gatewayId: '55226bab-5024-4b72-9716-6dc8ef3a97fe', encryptedCredentials: '************************************' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectivityType` | `OnPremisesGateway \| ShareableCloud \| StreamingVirtualNetworkGateway \| VirtualNetworkGateway` | Yes | Which kind: OnPremisesGateway, ShareableCloud, StreamingVirtualNetworkGateway, VirtualNetworkGateway. |
+| `displayName` | `string` | Yes | The display name of the connection. Maximum length is 200 characters. |
+| `connectionDetails` | `object` | Yes | The connection details input for create operations. |
+| `privacyLevel` | `None \| Private \| Organizational \| Public` | No | The privacy level setting of the connection. Additional privacy levels may be added over time. None: No privacy level setting is configured; Private: Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections; Organizational: Connections set to organizational can fold in to private and other organizational connections. They can't fold in to public connections. Visibility is set to a trusted group; Public: Files, internet connections, and workbook data can be set to public. Data can fold in to other connections. Visibility is available to everyone. |
+| `gatewayId` | `string` | No | The object ID of the primary gateway of the on-premises gateway that the connection is created under. |
+| `credentialDetails` | `any` | Yes | — |
+| `allowConnectionUsageInGateway` | `boolean` | No | Allow this connection to be utilized with either on-premises data gateways or VNet data gateways. |
+| `allowUsageInUserControlledCode` | `boolean` | No | Allow this connection to be used with items that allow user-controlled code such as Notebook |
+
+<AccordionGroup>
+<Accordion title="connectionDetails full type">
+
+```text
+{
+  type: string,
+  creationMethod: string,
+  parameters: (
+    {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Text,
+      name: string,
+      value: string
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Number,
+      name: string,
+      value: number
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Boolean,
+      name: string,
+      value: boolean
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Duration,
+      name: string,
+      value: string
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Date,
+      name: string,
+      value: string
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& DateTime,
+      name: string,
+      value: string
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& DateTimeZone,
+      name: string,
+      value: string
+    } | {
+      dataType: (Text | Number | Boolean | Duration | Date | DateTime | DateTimeZone | Time)& Time,
+      name: string,
+      value: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null,
+  allowUsageInUserControlledCode?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete connection by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.delete({ connectionId: '536f7c95-076c-40b5-8fe0-2179536e4161' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRoleAssignment
+
+`connections.deleteRoleAssignment`
+
+Delete the specified role assignment for the connection. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.deleteRoleAssignment({ connectionId: 'a06fbff3-09e1-4958-a92b-2a7550459762', connectionRoleAssignmentId: 'b7439ed7-7331-4c59-b2bb-f4f917e61979' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection |
+| `connectionRoleAssignmentId` | `string` | Yes | The ID of the role assignment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`connections.get`
+
+Get connection by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.get({ connectionId: 'f6a39b76-9816-4e4b-b93a-f42e405017b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null,
+  allowUsageInUserControlledCode?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoleAssignment
+
+`connections.getRoleAssignment`
+
+Returns the principal's role assignment for the connection. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.getRoleAssignment({ connectionId: '4bbb41c0-1dcc-4a8c-aff5-c681a3d10208', connectionRoleAssignmentId: '43970761-afc9-4428-ae6e-3b08bef098ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection |
+| `connectionRoleAssignmentId` | `string` | Yes | The ID of the connection role assignment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`connections.list`
+
+Returns a list of on-premises, virtual network and cloud connections the user has permission for.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: (
+    {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null,
+      allowConnectionUsageInGateway?: boolean | null,
+      allowUsageInUserControlledCode?: boolean | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null,
+      allowConnectionUsageInGateway?: boolean | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleAssignments
+
+`connections.listRoleAssignments`
+
+Returns a list of connection role assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.listRoleAssignments({ connectionId: '9558d649-84f1-4b7e-850a-59b5d0ae95eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    role?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSupportedTypes
+
+`connections.listSupportedTypes`
+
+Lists supported connection types.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.listSupportedTypes({ gatewayId: '6d824cb9-6bfb-4bdb-a702-238e172a8743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gatewayId` | `string` | No | The gateway to list supported connection types. If omitted, the API lists supported connection types in the cloud. |
+| `showAllCreationMethods` | `boolean` | No | Setting that controls whether to show all creation methods. True - Show all creation methods, False - Show only recommended creation methods. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    type?: string | null,
+    creationMethods?: {
+      name?: string | null,
+      parameters?: {
+        name?: string | null,
+        dataType?: string | null,
+        required?: boolean | null,
+        allowedValues?: string[] | null
+      }[] | null
+    }[] | null,
+    supportedCredentialTypes?: string[] | null,
+    supportedConnectionEncryptionTypes?: string[] | null,
+    supportsSkipTestConnection?: boolean | null,
+    supportedCredentialTypesForUsageInUserControlledCode?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`connections.test`
+
+Tests the connection. Provides the status of the specified connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.test({ connectionId: 'a0a0a0a0-bbbb-cccc-dddd-e1e1e1e1e1e1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  status?: string | null,
+  errors?: {
+    errorCode?: string | null,
+    message?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`connections.update`
+
+Updates connection by ID. To encrypt credentials, see Configure credentials programmatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.update({
+	connectionId: '70b17680-48f1-4729-9df6-02576647dc3a',
+	connectivityType: 'OnPremisesGateway',
+	displayName: 'ContosoSalesOnPremisesConnection',
+	credentialDetails: {
+		skipTestConnection: false,
+		credentials: {
+			credentialType: 'Windows',
+			values: [{ gatewayId: '4f8b5d6e-8e99-4817-8b9e-6b6a613be707', encryptedCredentials: '************************************' }, { gatewayId: 'c6961028-1309-4183-9799-a0b0fa28a235', encryptedCredentials: '************************************' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+| `connectivityType` | `OnPremisesGateway \| OnPremisesGatewayPersonal \| PersonalCloud \| ShareableCloud \| StreamingVirtualNetworkGateway \| VirtualNetworkGateway` | Yes | Which kind: OnPremisesGateway, OnPremisesGatewayPersonal, PersonalCloud, ShareableCloud, StreamingVirtualNetworkGateway, VirtualNetworkGateway. |
+| `privacyLevel` | `None \| Private \| Organizational \| Public` | No | The privacy level setting of the connection. Additional privacy levels may be added over time. None: No privacy level setting is configured; Private: Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections; Organizational: Connections set to organizational can fold in to private and other organizational connections. They can't fold in to public connections. Visibility is set to a trusted group; Public: Files, internet connections, and workbook data can be set to public. Data can fold in to other connections. Visibility is available to everyone. |
+| `displayName` | `string` | No | The display name of the connection. Maximum length is 200 characters. |
+| `credentialDetails` | `any` | No | — |
+| `allowConnectionUsageInGateway` | `boolean` | No | Allow this connection to be utilized with either on-premises data gateways or VNet data gateways. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null,
+  allowUsageInUserControlledCode?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null,
+  allowConnectionUsageInGateway?: boolean | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  id?: string | null,
+  displayName?: string | null,
+  gatewayId?: string | null,
+  connectivityType?: string & string | null,
+  connectionDetails?: {
+    type?: string | null,
+    path?: string | null
+  } | null,
+  privacyLevel?: string | null,
+  credentialDetails?: {
+    singleSignOnType?: string | null,
+    connectionEncryption?: string | null,
+    skipTestConnection?: boolean | null,
+    credentialType?: string | null
+  } | null,
+  connectionRecency?: {
+    createdDateTime?: string | null,
+    lastBoundDateTime?: string | null,
+    lastCredentialUsedDateTime?: string | null,
+    myLastBoundDateTime?: string | null,
+    myLastCredentialUsedDateTime?: string | null
+  } | null,
+  myRole?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoleAssignment
+
+`connections.updateRoleAssignment`
+
+Updates the principal's role assignment for the connection. To get the principal user ID required for request body, see Find the user ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.connections.updateRoleAssignment({ connectionId: 'fe8e181d-dbb8-471a-99f0-fdbf0a2ad4fd', connectionRoleAssignmentId: '43970761-afc9-4428-ae6e-3b08bef098ff', role: 'UserWithReshare' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection |
+| `connectionRoleAssignmentId` | `string` | Yes | The ID of the role assignment |
+| `role` | `User \| UserWithReshare \| Owner` | Yes | A connection role that can be assigned to a principal. Additional connection roles may be added over time. User: Enables user access for the connection; UserWithReshare: Enables user with resharing access for the connection; Owner: Enables ownership access for the connection. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

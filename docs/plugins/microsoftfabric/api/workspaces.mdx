@@ -1,0 +1,2113 @@
+---
+title: "Microsoft Fabric API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Microsoft Fabric API reference for Workspaces: 35 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoleAssignment
+
+`workspaces.addRoleAssignment`
+
+Adds a workspace role assignment. To get the principal user object ID required for request body, see Find the user object ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.addRoleAssignment({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff512',
+	principal: { id: '8eedb1b0-3af8-4b17-8e7e-663e61e12211', type: 'User' },
+	role: 'Member',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `principal` | `object` | Yes | Represents an identity or a Microsoft Entra group. |
+| `role` | `Admin \| Member \| Contributor \| Viewer` | Yes | A Workspace role. Additional workspace roles may be added over time. Admin: Enables administrative access to the workspace; Member: Enables membership access to the workspace; Contributor: Enables contribution to the workspace; Viewer: Enables viewing of the workspace. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+  groupDetails?: {
+    groupType?: Unknown | SecurityGroup | DistributionList
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+      groupDetails?: {
+        groupType?: Unknown | SecurityGroup | DistributionList
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive)
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+    }
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## applyTags
+
+`workspaces.applyTags`
+
+Apply tags to a workspace (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.applyTags({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	tags: ['97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f', '41d5b790-76d9-4ebe-9f06-b34cc280a612', '7b8e5ada-2dee-4b97-915e-0b9d3b416b1e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `tags` | `string[]` | Yes | An array of tag IDs to apply. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignCapacity
+
+`workspaces.assignCapacity`
+
+Assigns the specified workspace to the specified capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.assignCapacity({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff512', capacityId: '0f084df7-c13d-451b-af5f-ed0c466403b2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `capacityId` | `string` | Yes | The ID of the capacity the workspace should be assigned to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignDomain
+
+`workspaces.assignDomain`
+
+Assigns the specified workspace to the specified domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.assignDomain({ workspaceId: 'f97451ca-d6a0-482f-a46a-cc4b2c48ba56', domainId: '9d04ca81-bb30-4009-bd1a-a9213a4c8d75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `domainId` | `string` | Yes | The ID of the domain the workspace should be assigned to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignEncryption
+
+`workspaces.assignEncryption`
+
+Assigns a Customer-Managed Key (CMK) to a workspace. Enables CMK encryption for the workspace or rotates the encryption key for the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.assignEncryption({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a', keyIdentifier: 'https://westus07112025-cmktest1.vault.azure.net/keys/test2k/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `keyIdentifier` | `string` | Yes | The Azure Key Vault key identifier. This must be a versionless key URI. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`workspaces.create`
+
+Creates a new workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.create({ displayName: 'New workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | The workspace display name. The display name cannot contain more than 256 characters. Only unused workspace names are allowed. "Admin monitoring" is a reserved workspace name. |
+| `description` | `string` | No | The workspace description. The description cannot contain more than 4000 characters. |
+| `capacityId` | `string` | No | The ID of the capacity to assign the workspace to. |
+| `domainId` | `string` | No | The ID of the domain to assign the workspace to. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  capacityId?: string | null,
+  apiEndpoint?: string | null,
+  domainId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  capacityRegion?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Deletes the specified workspace and the items under it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteRoleAssignment
+
+`workspaces.deleteRoleAssignment`
+
+Deletes the specified workspace role assignment. The role assignment of the last admin can't be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.deleteRoleAssignment({ workspaceId: 'ba33a98a-2b66-49f1-bb71-80c38e4b3756', workspaceRoleAssignmentId: '6e335e92-a2a2-4b5a-970a-bd6a89fbb765' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `workspaceRoleAssignmentId` | `string` | Yes | The workspace role assignment ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deprovisionIdentity
+
+`workspaces.deprovisionIdentity`
+
+Deprovision a workspace identity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.deprovisionIdentity({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Returns specified workspace information.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `preferWorkspaceSpecificEndpoints` | `boolean` | No | A setting that controls whether to include workspace-specific or general public endpoints for API and OneLake access. True - Include workspace-specific endpoints for API and OneLake access, False - Include general public endpoints for OneLake access. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  capacityId?: string | null,
+  apiEndpoint?: string | null,
+  domainId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  capacityRegion?: string | null,
+  capacityAssignmentProgress?: string | null,
+  workspaceIdentity?: {
+    applicationId?: string | null,
+    servicePrincipalId?: string | null,
+    identityReference?: {
+      referenceType?: string & string | null,
+      itemId?: string | null,
+      workspaceId?: string | null
+    } | {
+      referenceType?: string & string | null,
+      variableReference?: string | null
+    } | null
+  } | null,
+  oneLakeEndpoints?: {
+    blobEndpoint?: string | null,
+    dfsEndpoint?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEncryption
+
+`workspaces.getEncryption`
+
+Gets the workspace Customer-Managed Key (CMK) encryption settings. Returns the CMK encryption settings and status for the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getEncryption({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  encryptionDetail?: {
+    keyIdentifier?: string | null,
+    encryptionStatus?: string | null
+  } | null,
+  previousEncryptionDetail?: {
+    keyIdentifier?: string | null,
+    encryptionStatus?: string | null
+  } | null,
+  workspaceEncryptionItemsDetails?: {
+    items?: {
+      displayName?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    encryptionStatus?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFirewallRules
+
+`workspaces.getFirewallRules`
+
+Returns the IP firewall rules for the workspace. This API is designed to help workspace administrators view the effective IP firewall rules (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getFirewallRules({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace whose firewall rules are being queried. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rules?: {
+    displayName?: string | null,
+    value?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGitOutboundPolicy
+
+`workspaces.getGitOutboundPolicy`
+
+Returns Git Outbound policy for the specified workspace. In cases the workspace restricts outbound policy, a workspace admin needs to allow the use of Git integration on the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getGitOutboundPolicy({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultAction?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInboundAzureResourceRules
+
+`workspaces.getInboundAzureResourceRules`
+
+Returns the inbound Azure resource instance rules for a workspace. This API is designed to help workspace administrators view the effective inbound Azure resource instance rules in their workspace settings (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getInboundAzureResourceRules({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rules?: {
+    displayName?: string | null,
+    resourceId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInboundExternalDataSharesPolicy
+
+`workspaces.getInboundExternalDataSharesPolicy`
+
+Returns the inbound External Data Shares bypass policy for a workspace. This API is designed to help workspace administrators view whether External Data Shares traffic is allowed to bypass inbound networking restrictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getInboundExternalDataSharesPolicy({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultAction?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getNetworkCommunicationPolicy
+
+`workspaces.getNetworkCommunicationPolicy`
+
+Returns the networking communication policy for the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getNetworkCommunicationPolicy({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  inbound?: {
+    publicAccessRules?: {
+      defaultAction?: string | null
+    } | null
+  } | null,
+  outbound?: {
+    publicAccessRules?: {
+      defaultAction?: string | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOutboundCloudConnectionRules
+
+`workspaces.getOutboundCloudConnectionRules`
+
+Returns the cloud connection rules for the workspace enabled with Outbound Access Protection (OAP). This API helps workspace administrators view the effective outbound network communication policies enforced for cloud connections. Cloud connection rules are returned and applied only if the workspace’s network communication policy has `outbound.publicAccessRules.defaultAction` set to `Deny`. If OAP is not enabled for the workspace, the API fails because outbound connections are not being restricted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getOutboundCloudConnectionRules({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace whose outbound rules are being queried. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultAction?: string | null,
+  rules?: {
+    connectionType?: string | null,
+    defaultAction?: string | null,
+    allowedEndpoints?: {
+      hostnamePattern?: string | null
+    }[] | null,
+    allowedWorkspaces?: {
+      workspaceId?: string | null
+    }[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOutboundGatewayRules
+
+`workspaces.getOutboundGatewayRules`
+
+Returns the gateway rules for the workspace enabled with Outbound Access Protection (OAP). This API helps workspace administrators view the effective outbound network communication policies enforced for on-premises and VNet data gateways. Gateway rules are returned and applied only if the workspace’s network communication policy has `outbound.publicAccessRules.defaultAction` set to `Deny`. If OAP is not enabled for the workspace, the API fails because outbound connections are not being restricted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getOutboundGatewayRules({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace whose outbound rules are being queried. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultAction?: string | null,
+  allowedGateways?: {
+    id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoleAssignment
+
+`workspaces.getRoleAssignment`
+
+Returns information of a workspace role assignment.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.getRoleAssignment({ workspaceId: '0ac682f5-aee3-4968-9d21-692eb3fd4056', workspaceRoleAssignmentId: '259b6674-74cf-4197-ac05-1bf391800ec2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `workspaceRoleAssignmentId` | `string` | Yes | The workspace role assignment ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`workspaces.list`
+
+Returns a list of workspaces the principal can access. Use the roles query parameter to filter results by the principal workspace role.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.list({ roles: 'Admin,Member,Contributor,Viewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `string` | No | A list of roles. Separate values using a comma. If not provided, all workspaces are returned. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `preferWorkspaceSpecificEndpoints` | `boolean` | No | A setting that controls whether to include the workspace-specific API endpoint per workspace. True - Include the workspace-specific API endpoint, False - Do not include the workspace-specific API endpoint. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    capacityId?: string | null,
+    apiEndpoint?: string | null,
+    domainId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    capacityRegion?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleAssignments
+
+`workspaces.listRoleAssignments`
+
+Returns a list of workspace role assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.listRoleAssignments({ workspaceId: 'e4ae4765-02a0-4cd8-bbef-65be17dd5a22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    role?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## provisionIdentity
+
+`workspaces.provisionIdentity`
+
+Provision a workspace identity for a workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.provisionIdentity({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The ID of the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  applicationId?: string | null,
+  servicePrincipalId?: string | null,
+  identityReference?: {
+    referenceType?: string & string | null,
+    itemId?: string | null,
+    workspaceId?: string | null
+  } | {
+    referenceType?: string & string | null,
+    variableReference?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetEncryption
+
+`workspaces.resetEncryption`
+
+Resets the workspace encryption by removing the Customer-Managed Key (CMK) encryption configuration. After reset, the workspace data remains encrypted using Fabric's default Microsoft-managed keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.resetEncryption({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setFirewallRules
+
+`workspaces.setFirewallRules`
+
+Sets the IP firewall rules for the workspace. This API enables workspace administrators to set IP firewall rules that control which IP addresses are to be allowed to connect to the workspace (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setFirewallRules({
+	workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a',
+	rules: [{ displayName: 'SingleIPAddressRule', value: '12.34.56.78' }, { displayName: 'IPAddressRangeRule', value: '12.34.56.78-12.34.56.89' }, { displayName: 'CidrIPAddressRule', value: '12.34.56.0/24' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace to update. |
+| `rules` | `object[]` | No | A list of rules that define IP addresses permitted for inbound access. Each rule may include a name and a single IP address, an IP address range, or a CIDR IP address. A maximum of 256 rules can be specified per workspace. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  displayName: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setGitOutboundPolicy
+
+`workspaces.setGitOutboundPolicy`
+
+Sets Git Outbound policy for the specified workspace, when Outbound policy is set to 'Deny'. This API uses the PUT method and overwrites all settings. When the workspace restricts outbound policy, a workspace admin needs to allow the use of Git integration on the specified workspace. When there's no outbound restriction on the workspace, changing this property will fail and will not impact the Git integration setting. Always call the Get Git Outbound Policy operation first and provide the full policy in the request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setGitOutboundPolicy({ workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a', defaultAction: 'Allow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `defaultAction` | `Allow \| Deny` | No | The default option for a network communications policy. Additional network connection defaults may be added over time. Allow: Allow all connections; Deny: Deny all connections. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setInboundAzureResourceRules
+
+`workspaces.setInboundAzureResourceRules`
+
+Sets the inbound Azure resource instance rules for a workspace. This API enables workspace administrators to set inbound Azure resource instance rules that control which Azure resource instances are in the allowed list for a workspace (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setInboundAzureResourceRules({
+	workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a',
+	rules: [{ displayName: 'SQL Server - testsql1', resourceId: '/subscriptions/2374e516-d28b-4898-a39c-6070e078ae31/resourceGroups/testrg/providers/Microsoft.Sql/servers/testsql1' }, { displayName: 'Storage Account - teststorageacct', resourceId: '/subscriptions/2374e516-d28b-4898-a39c-6070e078ae31/resourceGroups/testrg/providers/Microsoft.Storage/storageAccounts/teststorageacct' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `rules` | `object[]` | No | An array of inbound Azure resource instance rules associated with the workspace. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  displayName: string,
+  resourceId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setInboundExternalDataSharesPolicy
+
+`workspaces.setInboundExternalDataSharesPolicy`
+
+Sets the inbound External Data Shares bypass policy for a workspace. This API enables workspace administrators to allow or deny External Data Shares traffic to bypass inbound networking restrictions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setInboundExternalDataSharesPolicy({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', 'If-Match': '"a1b2c3d4"', defaultAction: 'Allow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `defaultAction` | `Allow \| Deny` | No | The default option for a network communications policy. Additional network connection defaults may be added over time. Allow: Allow all connections; Deny: Deny all connections. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setNetworkCommunicationPolicy
+
+`workspaces.setNetworkCommunicationPolicy`
+
+Sets the networking communication policy for the specified workspace. This API uses the PUT method and overwrites all settings. If only a partial policy is provided in the request body, remaining settings are set to the default values. Always call the Get Network Communication Policy operation first and provide the full policy in the request body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setNetworkCommunicationPolicy({
+	workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a',
+	inbound: {
+		publicAccessRules: { defaultAction: 'Allow' },
+	},
+	outbound: {
+		publicAccessRules: { defaultAction: 'Deny' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `If-Match` | `string` | No | An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. |
+| `inbound` | `object` | No | The policy for all inbound communications to a workspace. |
+| `outbound` | `object` | No | The policy for all outbound communications from a workspace. |
+
+<AccordionGroup>
+<Accordion title="inbound full type">
+
+```text
+{
+  publicAccessRules?: {
+    defaultAction?: Allow | Deny
+  }
+}
+```
+</Accordion>
+
+<Accordion title="outbound full type">
+
+```text
+{
+  publicAccessRules?: {
+    defaultAction?: Allow | Deny
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setOutboundCloudConnectionRules
+
+`workspaces.setOutboundCloudConnectionRules`
+
+Sets the outbound access protection cloud connection rules for the workspace. This API enables workspace administrators to set a collection of outbound network communication rules that control which cloud connection types and, where applicable, their external endpoints/workspaces are allowed from the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setOutboundCloudConnectionRules({
+	workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a',
+	defaultAction: 'Deny',
+	rules: [{
+		connectionType: 'SQL',
+		defaultAction: 'Deny',
+		allowedEndpoints: [{ hostnamePattern: '*.microsoft.com' }],
+	}, {
+		connectionType: 'LakeHouse',
+		defaultAction: 'Deny',
+		allowedWorkspaces: [{ workspaceId: '91c5ae74-e82d-4dd3-bfeb-6b1814030123' }],
+	}, { connectionType: 'Web', defaultAction: 'Allow' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace to update. |
+| `defaultAction` | `Allow \| Deny` | No | Defines the access control behavior for outbound connections. This enum is used for the field defaultAction to specify whether outbound communication should be allowed or denied by default. <br />This type enables both global and connection-specific control over outbound access, helping enforce secure and predictable network communication policies. Additional connection access action types may be added over time. Allow: Permits outbound connections. When used as a default action, all cloud connections are allowed; Deny: Blocks outbound connections. When used as a default action, all cloud connections are denied unless explicitly allowed. |
+| `rules` | `object[]` | No | A list of rules that define outbound access behavior for specific cloud connection types. Each rule may include endpoint-based or workspace-based restrictions depending on supported connection types. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  connectionType: string,
+  defaultAction?: Allow | Deny,
+  allowedEndpoints?: {
+    hostnamePattern: string
+  }[],
+  allowedWorkspaces?: {
+    workspaceId: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setOutboundGatewayRules
+
+`workspaces.setOutboundGatewayRules`
+
+Sets the gateway rules for the workspace enabled with Outbound Access Protection (OAP). This API enables workspace administrators to define, replace, or override the set of outbound network communication policies that control which on-prem /Vnet Data Gateways are to be allowed from the current workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.setOutboundGatewayRules({
+	workspaceId: '47482db6-4583-4672-86dd-999d0f8f4d7a',
+	defaultAction: 'Deny',
+	allowedGateways: [{ id: '91c5ae74-e82d-4dd3-bfeb-6b1814030123' }, { id: '25bac802-080d-4f73-8a42-1b406eb1fceb' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | Unique identifier of the workspace to update. |
+| `defaultAction` | `Allow \| Deny` | No | Defines the access control behavior for outbound gateways. This enum is used for the field defaultAction to specify whether outbound communication should be allowed or denied by default. <br />This type enables both global and gateway-specific control over outbound access, helping enforce secure and predictable network communication policies. Additional gateway access action types may be added over time. Allow: Permits outbound gateways. When used as a default action, all gateways are allowed; Deny: Blocks outbound gateways. When used as a default action, all gateways are denied unless explicitly allowed. |
+| `allowedGateways` | `object[]` | No | A list of rules that define outbound access behavior for gateways. |
+
+<AccordionGroup>
+<Accordion title="allowedGateways full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unapplyTags
+
+`workspaces.unapplyTags`
+
+Unapply tags from a workspace (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.unapplyTags({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	tags: ['97dd1d38-a4c6-41ed-bc4f-1e383f8ddd0f', '41d5b790-76d9-4ebe-9f06-b34cc280a612', '7b8e5ada-2dee-4b97-915e-0b9d3b416b1e'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `tags` | `string[]` | Yes | An array of tag IDs to unapply. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignCapacity
+
+`workspaces.unassignCapacity`
+
+Unassigns the specified workspace from capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.unassignCapacity({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff512' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignDomain
+
+`workspaces.unassignDomain`
+
+Unassigns the specified workspace from domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.unassignDomain({ workspaceId: '49058730-1621-4033-95b5-4f54da51cb48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Updates the specified workspace properties.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.update({ workspaceId: '33bae707-5fe7-4352-89bd-061a1318b60a', displayName: 'Workspace New displayName', description: 'Workspace New description' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `displayName` | `string` | No | The workspace display name. The display name cannot contain more than 256 characters. Workspace names must be unique within the tenant. "Admin monitoring" is a reserved workspace name. |
+| `description` | `string` | No | The workspace description. The description cannot contain more than 4000 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  capacityId?: string | null,
+  apiEndpoint?: string | null,
+  domainId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  capacityRegion?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateRoleAssignment
+
+`workspaces.updateRoleAssignment`
+
+Updates a workspace role assignment. The role assignment of the last admin can't be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.workspaces.updateRoleAssignment({ workspaceId: '0ac682f5-aee3-4968-9d21-692eb3fd4056', workspaceRoleAssignmentId: '0218b8c4-f5a2-4a1e-bbbd-a986dd8aeb81', role: 'Contributor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `workspaceRoleAssignmentId` | `string` | Yes | The workspace role assignment ID. |
+| `role` | `Admin \| Member \| Contributor \| Viewer` | Yes | A Workspace role. Additional workspace roles may be added over time. Admin: Enables administrative access to the workspace; Member: Enables membership access to the workspace; Contributor: Enables contribution to the workspace; Viewer: Enables viewing of the workspace. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

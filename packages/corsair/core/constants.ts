@@ -642,6 +642,7 @@ export const BaseProviders = [
 	'microsoftdataverse',
 	'microsoftdefender',
 	'microsoftentraid',
+	'microsoftfabric',
 	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
@@ -1771,6 +1772,7 @@ export const ProviderDisplayNames = {
 	microsoftdataverse: 'Microsoft Dataverse',
 	microsoftdefender: 'Microsoft Defender',
 	microsoftentraid: 'Microsoft Entra ID',
+	microsoftfabric: 'Microsoft Fabric',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
@@ -2907,6 +2909,7 @@ export type AllProviders =
 	| 'microsoftdataverse'
 	| 'microsoftdefender'
 	| 'microsoftentraid'
+	| 'microsoftfabric'
 	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
