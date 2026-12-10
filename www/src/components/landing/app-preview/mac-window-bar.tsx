@@ -16,14 +16,14 @@ export function MacWindowBar({
 }) {
 	return (
 		<div
-			className="grid w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center border-b border-black/5 bg-[#f7f7f7] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
+			className="grid w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center border-b border-border bg-muted/50 px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
 			style={{
 				cursor: draggable ? (isDragging ? 'grabbing' : 'grab') : 'default',
 			}}
 			onPointerDown={draggable ? onDragStart : undefined}
 		>
 			<TrafficLights />
-			<span className="justify-self-center text-center font-[family-name:var(--landing-font-sans)] text-xs font-medium tracking-[0.1px] text-[rgba(40,36,30,0.62)]">
+			<span className="justify-self-center text-center font-[family-name:var(--font-body)] text-xs font-medium tracking-[0.1px] text-muted-foreground">
 				{title}
 			</span>
 			<div className="w-[52px]" aria-hidden />
