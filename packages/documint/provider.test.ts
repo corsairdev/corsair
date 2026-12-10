@@ -116,9 +116,7 @@ it('keeps the provider’s unauthenticated error reason', async () => {
 it.each([Infinity, -Infinity, NaN])(
 	'rejects a non-finite number in nested merge data',
 	async (total) => {
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockRejectedValue(new Error('Unexpected Documint request'));
+		const fetch = jest.spyOn(globalThis, 'fetch');
 		await expect(
 			accountApi().documents.create({
 				id: templateId,
@@ -129,27 +127,36 @@ it.each([Infinity, -Infinity, NaN])(
 	},
 );
 
-it('preserves the HTTP status when a validation path contains a malformed segment', async () => {
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		Response.json(
-			{
-				detail: [
-					{
-						loc: ['body', { toString: null }, 'data', 1],
-						msg: 'Invalid field',
-						type: 'value_error',
-					},
-				],
-			},
-			{ status: 422 },
-		),
-	);
+it('keeps the sort field and the authentication error codes from the provider', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'INVALID_SORT_FIELD',
+					message: 'Invalid sort field name',
+					status: 'error',
+				},
+				{ status: 400 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					code: 'API_KEY_INVALID',
+					message: 'Failed to authenticate API key',
+					status: 'error',
+				},
+				{ status: 401 },
+			),
+		);
 	await expect(
-		accountApi().templates.update({ id: templateId, name: 'Updated Template' }),
-	).rejects.toMatchObject({
-		status: 422,
-		message: expect.stringContaining('data.1: Invalid field'),
-	});
+		accountApi().templates.list({ sort: 'name', select: 'name' }),
+	).rejects.toThrow('Invalid sort field name (INVALID_SORT_FIELD)');
+	await expect(accountApi().templates.list({})).rejects.toThrow(
+		'Failed to authenticate API key (API_KEY_INVALID)',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
 });
 
 it('omits undefined properties in nested objects when serializing merge data', async () => {
@@ -163,4 +170,27 @@ it('omits undefined properties in nested objects when serializing merge data', a
 	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
 		customer: { name: 'Sample' },
 	});
+});
+
+it('gets a selected template and deletes it using the collection’s literal routes', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ result: { name: 'Sales Contract' } }),
+		)
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	const client = accountApi().templates;
+	await expect(
+		client.get({ id: templateId, select: 'name' }),
+	).resolves.toHaveProperty('result.name', 'Sales Contract');
+	await expect(client.delete({ id: templateId })).resolves.toEqual({
+		success: true,
+	});
+	expect(fetch.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+		[
+			'https://api.documint.me/1/templates/5f861bf738f0eb0017f70ba1?select=name',
+			'GET',
+		],
+		['https://api.documint.me/1/templates/5f861bf738f0eb0017f70ba1', 'DELETE'],
+	]);
 });

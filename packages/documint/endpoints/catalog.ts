@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Documint's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Documint's Postman collection:
 // one entry per operation in documint-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -32,7 +32,7 @@ export const documintEndpointMeta = {
 	'documents.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy.',
+			'Generate one PDF from a template and supplied merge data. An active document consumes one merge from the account quota. The returned URL is subject to the provider retention policy. Set preview to true for a free, watermarked preview. Active merges use one plan merge.',
 	},
 	'templates.delete': {
 		riskLevel: 'destructive',

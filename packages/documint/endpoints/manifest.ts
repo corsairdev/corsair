@@ -2,9 +2,9 @@ import { z } from 'zod';
 import documintManifestJson from '../documint-manifest.json';
 
 /**
- * documint-manifest.json is Documint's published OpenAPI spec (https://documenter.getpostman.com/view/11741160/TVK5cLxQ)
+ * documint-manifest.json is Documint's published Postman collection (https://documenter.getpostman.com/view/11741160/TVK5cLxQ)
  * cut down to what this plugin uses: one entry per operation with a flat
- * input schema (path, query, header and body fields in one object, each
+ * input schema (path, query and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
  * `definitions`. Each operation's `id` is its Corsair name.
