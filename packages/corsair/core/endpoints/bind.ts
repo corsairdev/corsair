@@ -24,6 +24,7 @@ import { throwAuthMissingEndpointError } from '../auth/auth-missing-message';
 import { AuthMissingError } from '../auth/errors/auth-missing';
 import { CorsairKekMissingError } from '../auth/errors/kek-missing';
 import { ReconnectRequiredError } from '../auth/errors/reconnect-required';
+import { withCallAccounts } from '../call-accounts';
 import type { EndpointManualConfig } from '../config/manual-connect';
 import { recordConnectRequestBestEffort } from '../connect-request/store';
 import type { CorsairErrorHandler } from '../errors';
@@ -177,7 +178,7 @@ export function bindEndpointsRecursively({
 
 			const operationPath = [...currentPath, key].join('.');
 
-			const boundFn = async (args: unknown = {}) => {
+			const runCall = async (args: unknown = {}) => {
 				const endpointMetaEntry = endpointMeta?.[operationPath];
 
 				// Who the call is for, looked up only when some mode is set per account.
@@ -756,6 +757,12 @@ export function bindEndpointsRecursively({
 				}
 				return res;
 			};
+			// One call, one account: its key and its stored data resolve together.
+			// Only a call that changes something may go to a default account.
+			const useDefault =
+				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
+			const boundFn = (args: unknown = {}) =>
+				withCallAccounts(() => runCall(args), { useDefault });
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {
