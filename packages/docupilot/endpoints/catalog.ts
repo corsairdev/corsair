@@ -632,7 +632,7 @@ export const docupilotEndpointMeta = {
 	'files.append': {
 		riskLevel: 'destructive',
 		description:
-			'Append supported files into a single PDF and return the configured output. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
+			'Append supported files into a single PDF and return the configured output. Processing costs one merge credit.',
 	},
 	'files.convert': {
 		riskLevel: 'destructive',

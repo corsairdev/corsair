@@ -419,3 +419,59 @@ it('sends the spec’s compose, rotate and page-number example unchanged', async
 	);
 	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(transform);
 });
+
+it('scrubs private merge data nested under a schema-shaped property', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json(
+			{ detail: 'Rejected synthetic-customer-value' },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().documents.generate({
+			id: 'mock-template',
+			data: {
+				schema: { type: 'object', customer: 'synthetic-customer-value' },
+			},
+		}),
+	).rejects.toThrow('Rejected [REDACTED]');
+});
+
+it('drops callback data from a delivery with a null type', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({
+			id: 7,
+			type: null,
+			name: 'Example',
+			url: 'https://example.test/mock-token',
+			payload: { reference: 'mock-token' },
+		}),
+	);
+	const result = await api().deliveries.get({ template_id: 1, id: '7' });
+	expect(result).toEqual({ id: 7, type: null, name: 'Example' });
+});
+
+it('preserves the original CSV header names in the batch upload response', async () => {
+	const payload = {
+		id: 7,
+		created_by: 1,
+		updated_by: 1,
+		row_count: 1,
+		delimiter: ',',
+		data: { headers: ['priority'] },
+		suggested_mapping: {
+			header_mapping: { headers: 'priority' },
+			merge_field_mapping: {},
+		},
+	};
+	mockFetch().mockResolvedValueOnce(Response.json(payload));
+	await expect(
+		api().batches.upload({
+			template_id: 1,
+			file: { filename: 'orders.csv', base64: 'aGVhZGVycwpwcmlvcml0eQo=' },
+		}),
+	).resolves.toMatchObject({
+		data: payload.data,
+		suggested_mapping: { header_mapping: { headers: 'priority' } },
+	});
+});

@@ -80,7 +80,7 @@ pnpm add @corsair-dev/docupilot
 | `envelopes.update` | `docupilot.api.envelopes.update` | `destructive` | Update envelope config. |
 | `extensions.get` | `docupilot.api.extensions.get` | `read` | Get extension config by unique id. |
 | `extensions.run` | `docupilot.api.extensions.run` | `destructive` | Execute extension by unique id. Each generated or delivered document uses one document from the monthly quota. |
-| `files.append` | `docupilot.api.files.append` | `destructive` | Append supported files into a single PDF and return the configured output. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
+| `files.append` | `docupilot.api.files.append` | `destructive` | Append supported files into a single PDF and return the configured output. Processing costs one merge credit. |
 | `files.convert` | `docupilot.api.files.convert` | `destructive` | Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
 | `files.transformPdf` | `docupilot.api.files.transformPdf` | `destructive` | Create an output PDF using the supplied page transformations. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
 | `folders.create` | `docupilot.api.folders.create` | `write` | Create a folder to organize templates and documents. |

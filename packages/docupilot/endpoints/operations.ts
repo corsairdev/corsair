@@ -273,7 +273,8 @@ function withoutCredentials(
 	if (Array.isArray(value))
 		return value.map((item) => withoutCredentials(item, false, deliveryRoute));
 	if (!value || typeof value !== 'object') return value;
-	const delivery = 'type' in value ? value.type === 'webhook' : deliveryRoute;
+	const delivery =
+		deliveryRoute || ('type' in value && value.type === 'webhook');
 	return Object.fromEntries(
 		Object.entries(value)
 			.filter(
@@ -518,7 +519,7 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 		}
 
 		return (
-			operation.response === 'json'
+			operation.response === 'json' && id !== 'batches.upload'
 				? withoutCredentials(
 						parsedOutput.data,
 						id === 'documents.getTestData',

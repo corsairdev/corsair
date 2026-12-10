@@ -274,7 +274,7 @@ function schemaFromOpenApi(
 					)
 					.and(
 						z.looseObject({
-							id: z.number().nullish(),
+							id: z.number().int().nullish(),
 							name: z.string().nullish(),
 						}),
 					);
