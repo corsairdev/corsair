@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { documintEndpointMeta } from './endpoints/catalog';
-import { documintOperations } from './endpoints/manifest';
 
 // The public Postman reference does not specify a numeric rate limit.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,8 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	documintOperations
-		.filter(
-			(operation) =>
-				documintEndpointMeta[operation.id as keyof typeof documintEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+function canRetryServerFailure(error: Error): boolean {
+	return error instanceof ApiError && error.request.method === 'GET';
 }
 
 export const errorHandlers = {
@@ -90,7 +74,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// Documint documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

@@ -259,3 +259,21 @@ it('scrubs echoed template filter data without erasing the filter field', async 
 	);
 	expect(JSON.stringify(error)).not.toContain('private-contract');
 });
+
+it('rejects a comma in equality and identifies the extra field on an existence filter', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		accountApi().templates.list({
+			filters: [{ field: 'name', operator: 'eq', value: 'Smith, Jones NDA' }],
+		}),
+	).rejects.toThrow('filters.0.value');
+	const invalidFilter = {
+		field: 'description',
+		operator: 'exists' as const,
+		value: 'extra',
+	};
+	await expect(
+		accountApi().templates.list({ filters: [invalidFilter] }),
+	).rejects.toThrow('unknown field (value)');
+	expect(fetch).not.toHaveBeenCalled();
+});

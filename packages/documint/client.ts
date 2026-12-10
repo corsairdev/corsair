@@ -505,25 +505,33 @@ function isSensitiveEchoField(field: string): boolean {
 		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
 		.replace(/[- ]/g, '_')
 		.toLowerCase();
-	return /(?:^|_)(?:password|passphrase|passcode|secret|token|key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
+	return /(?:^|_)(?:password|passphrase|passcode|secret|token|api_key|access_key|secret_key|private_key|idempotency_key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|uuid|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
 		name,
 	);
 }
 
 function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 	return (
-		[
-			'model',
-			'models',
-			'model_id',
-			'modelId',
-			'field',
-			'field_name',
-			'operator',
-			'output_format',
-			'voice_language',
-		].includes(field) &&
-		schema.some((node) => Object.hasOwn(recordOf(node.properties) ?? {}, field))
+		['field', 'operator'].includes(field) &&
+		schema.some((node) => node.type === 'string')
+	);
+}
+
+function declaredWireValue(value: unknown, schema: WireSchema[]): boolean {
+	const scalar =
+		typeof value === 'string' ||
+		typeof value === 'boolean' ||
+		typeof value === 'number';
+	if (!scalar) return false;
+	return schema.some((node) =>
+		[node.const, ...(Array.isArray(node.enum) ? node.enum : [])].some(
+			(choice) =>
+				choice != null &&
+				(typeof choice === 'string' ||
+					typeof choice === 'number' ||
+					typeof choice === 'boolean') &&
+				String(choice) === String(value),
+		),
 	);
 }
 
@@ -559,16 +567,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		(item) => item.method === request.method && item.path === request.url,
 	);
 	const inputFields = recordOf(operation?.input.properties) ?? {};
-	const wireFields = Object.fromEntries(
-		Object.entries(inputFields).map(([key, value]) => [
-			recordOf(value)?.['x-corsair-header'] ??
-				recordOf(value)?.['x-corsair-name'] ??
-				key,
-			value,
-		]),
-	);
+	const wireFields = inputFields;
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (text.length >= (secret ? 1 : 3) && !found.has(text)) {
+		if (
+			text.length > 0 &&
+			text.length >= (secret ? 1 : 3) &&
+			!found.has(text)
+		) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
 		}
 	};
@@ -578,7 +583,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		nodes: WireSchema[],
 		depth: number,
 		secret: boolean,
-		callerMap = false,
 	) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (
@@ -599,43 +603,29 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (Array.isArray(value)) {
 			const items = nodes.flatMap((node) => schemaVariants(node.items));
-			for (const item of value)
-				visit(item, items, depth + 1, secret, callerMap);
-			return;
-		}
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Multipart text and uploaded filenames can be echoed. Do not read file bytes.
-			value.forEach((entry, key) => {
-				const child = nodes.flatMap((node) =>
-					schemaVariants(recordOf(node.properties)?.[key]),
-				);
-				visit(
-					typeof entry === 'string' ? entry : entry.name,
-					child,
-					depth + 1,
-					secret || isSensitiveEchoField(key),
-				);
-			});
+			for (const item of value) visit(item, items, depth + 1, secret);
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		const fields = recordOf(value);
 		if (!fields) return;
 		for (const [key, inner] of Object.entries(fields)) {
-			if (!secret && isDiagnosticControl(key, nodes)) continue;
-			if (callerMap) add(key, false, true);
+			if (
+				!secret &&
+				isDiagnosticControl(
+					key,
+					nodes.flatMap((node) =>
+						schemaVariants(recordOf(node.properties)?.[key]),
+					),
+				)
+			)
+				continue;
 			const child = nodes.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(
-				inner,
-				child,
-				depth + 1,
-				secret || isSensitiveEchoField(key),
-				false,
-			);
+			visit(inner, child, depth + 1, secret || isSensitiveEchoField(key));
 		}
 	};
 
@@ -650,12 +640,30 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	} else {
 		visit(request.body, root, 0, false);
 	}
-	visit(request.formData, root, 0, false);
-	visit(request.headers, root, 0, true);
+	for (const [header, value] of Object.entries(request.headers ?? {})) {
+		const field = Object.keys(wireFields).find(
+			(key) => key.toLowerCase() === header.toLowerCase(),
+		);
+		const schema = schemaVariants(
+			field === undefined ? undefined : wireFields[field],
+		);
+		if (
+			!isDiagnosticControl(field ?? header, schema) &&
+			!declaredWireValue(value, schema)
+		) {
+			visit(value, schema, 0, isSensitiveEchoField(header));
+		}
+	}
 	const { sort: _sort, select: _select, ...query } = request.query ?? {};
 	visit(query, root, 0, false);
 	for (const [key, value] of Object.entries(request.path ?? {})) {
-		if (!isDiagnosticControl(key, root)) visit(value, [], 0, true);
+		const schema = schemaVariants(wireFields[key]);
+		if (
+			!isDiagnosticControl(key, schema) &&
+			!declaredWireValue(value, schema)
+		) {
+			visit(value, schema, 0, isSensitiveEchoField(key));
+		}
 	}
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
@@ -672,6 +680,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
+			if (!item.text) continue;
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
@@ -693,9 +702,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				field,
 				field === 'loc' || field === 'type'
 					? child
-					: field === 'loc' && Array.isArray(child)
-						? child
-						: scrubSent(child, sent, depth + 1),
+					: scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
