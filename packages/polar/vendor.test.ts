@@ -824,7 +824,7 @@ describe('credentials', () => {
 	});
 });
 
-describe('review 6 rules (Y105, Y110)', () => {
+describe('review 6 rules (Y103, Y105, Y110, Y112)', () => {
 	const ENDPOINT = '0c7e2a9d-4b1f-4e6c-8a3d-5f9b1e7c2a40';
 	const ORDER = '6f1c3b0e-4a8d-4c3e-9b1a-2f0e7d5c8a14';
 	// `unknown` because each case answers its own JSON body.
