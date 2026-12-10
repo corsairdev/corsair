@@ -1,0 +1,769 @@
+---
+title: "Rippling API: Object Schemas"
+sidebarTitle: "Object Schemas"
+description: "Rippling API reference for Object Schemas: 4 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## describe
+
+`objectSchemas.describe`
+
+Describe a model and its permitted fields in one request. Example: `model_rql_name: 'Department'` with `expand: 'fields,fields.choices,back_references'`. V2 requires the parent `fields` expansion alongside `fields.choices`. `relations.fields` contains queryable column descriptions with supported lookups and may include synthetic system columns. These descriptions are distinct from canonical `Field__on` catalog rows. Optional `relations.back_references` contains canonical field rows plus `virtual_edge` traversal metadata; catalog `Model__on` expansions return those rows without `virtual_edge`. Rippling scope: schemas.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.objectSchemas.describe({ model_rql_name: 'Department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_rql_name` | `string` | Yes | RQL model name from `GET /schemas/catalog/Model__on/records/`. Describes schema, including custom models. |
+| `expand` | `(fields \| fields.choices \| back_references)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | RQL model name, for example `Department`. |
+| `display_name` | `string \| null` | No | Human-readable model name. |
+| `namespace` | `string \| null` | No | Model namespace, for example `static`. |
+| `description` | `string \| null` | No | Model documentation, possibly empty. |
+| `arql_enabled` | `boolean \| null` | No | Whether analytical RQL supports this model. |
+| `trql_enabled` | `boolean \| null` | No | Whether transactional RQL supports this model. |
+| `example_queries` | `Record<string, string> \| null` | No | Navigable catalog queries for model and field discovery. |
+| `relations` | `object \| null` | No | Permission-filtered query descriptions in `fields`, with supported lookups and synthetic columns; these are distinct from canonical `Field__on` rows. Optional `back_references` contains canonical field rows plus `virtual_edge` traversal metadata, which catalog expansions omit. Nested pages provide continuation links; field descriptions may include expanded choices. |
+
+<AccordionGroup>
+<Accordion title="relations full type">
+
+```text
+{
+  fields?: {
+    results?: {
+      id?: string | null,
+      namespace?: string | null | null,
+      display_name?: string | null,
+      description?: string | null,
+      rql_name?: string | null,
+      arql_enabled?: boolean | null,
+      trql_enabled?: boolean | null,
+      model_reference?: string | null | null,
+      edge_reference?: string | null | null,
+      source_row_id?: string | null | null,
+      report_hidden?: boolean | null | null,
+      is_one_to_one_reference?: boolean | null | null,
+      semantic_type?: string | null | null,
+      enum_type?: string | null | null,
+      base_type?: string | null | null,
+      is_list?: boolean | null | null,
+      is_encrypted?: boolean | null | null,
+      relations?: {
+        choices?: {
+          results?: {
+            id?: string | null,
+            value?: string | null,
+            label?: string | null,
+            namespace?: string | null | null,
+            field?: string | null | null
+          }[] | null,
+          next_link?: string | null | null,
+          limit?: number | null,
+          has_more?: boolean | null
+        } | null
+      } | null,
+      supported_lookups?: string[] | null,
+      source?: string | null
+    }[] | null,
+    next_link?: string | null | null,
+    limit?: number | null,
+    has_more?: boolean | null
+  } | null,
+  back_references?: {
+    results?: {
+      id?: string | null,
+      namespace?: string | null | null,
+      display_name?: string | null,
+      description?: string | null,
+      rql_name?: string | null,
+      arql_enabled?: boolean | null,
+      trql_enabled?: boolean | null,
+      model_reference?: string | null | null,
+      edge_reference?: string | null | null,
+      source_row_id?: string | null | null,
+      report_hidden?: boolean | null | null,
+      is_one_to_one_reference?: boolean | null | null,
+      semantic_type?: string | null | null,
+      enum_type?: string | null | null,
+      base_type?: string | null | null,
+      is_list?: boolean | null | null,
+      is_encrypted?: boolean | null | null,
+      relations?: {
+        choices?: {
+          results?: {
+            id?: string | null,
+            value?: string | null,
+            label?: string | null,
+            namespace?: string | null | null,
+            field?: string | null | null
+          }[] | null,
+          next_link?: string | null | null,
+          limit?: number | null,
+          has_more?: boolean | null
+        } | null
+      } | null
+    }[] | null,
+    next_link?: string | null | null,
+    limit?: number | null,
+    has_more?: boolean | null,
+    virtual_edge?: {
+      name?: string | null,
+      source_model?: string | null,
+      example?: string | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecord
+
+`objectSchemas.getRecord`
+
+Retrieve one catalog metadata row, optionally with inline relations. Example: `catalog: 'Model__on'`, `record_id: 'Department'`, `expand: 'fields'`. Only the five registered metadata catalogs support row reads. On `Model__on`, expanded `fields` and `back_references` contain canonical `Field__on` rows. They omit the field-description additions and back-reference `virtual_edge` metadata from model describe. For a model's full permitted field schema instead of its catalog row, use objectSchemas.describe. Rippling scope: schemas.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.objectSchemas.getRecord({ catalog: 'Model__on', record_id: 'Department' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog` | `Model__on \| Field__on \| Choice__on \| Category__on \| Module__on` | Yes | Canonical RQL catalog model name; use `/schemas/` for columns and sortable fields. |
+| `record_id` | `string` | Yes | Use the returned row `id` unchanged, URL-encoded, for all five catalogs. Models use RQL names (`Department`); fields and choices use composite IDs; categories use namespaced IDs (`static:company`); modules use their returned IDs. Catalog storage primary keys are not alternative URL identifiers. |
+| `expand` | `(back_references \| choices \| fields \| models)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  namespace?: string | null | null,
+  display_name?: string | null,
+  description?: string | null,
+  rql_name?: string | null,
+  category_reference?: string | null | null,
+  arql_enabled?: boolean | null,
+  trql_enabled?: boolean | null,
+  relations?: {
+    fields?: {
+      results?: {
+        id?: string | null,
+        namespace?: string | null | null,
+        display_name?: string | null,
+        description?: string | null,
+        rql_name?: string | null,
+        arql_enabled?: boolean | null,
+        trql_enabled?: boolean | null,
+        model_reference?: string | null | null,
+        edge_reference?: string | null | null,
+        source_row_id?: string | null | null,
+        report_hidden?: boolean | null | null,
+        is_one_to_one_reference?: boolean | null | null,
+        semantic_type?: string | null | null,
+        enum_type?: string | null | null,
+        base_type?: string | null | null,
+        is_list?: boolean | null | null,
+        is_encrypted?: boolean | null | null,
+        relations?: {
+          choices?: {
+            results?: {
+              id?: string | null,
+              value?: string | null,
+              label?: string | null,
+              namespace?: string | null | null,
+              field?: string | null | null
+            }[] | null,
+            next_link?: string | null | null,
+            limit?: number | null,
+            has_more?: boolean | null
+          } | null
+        } | null
+      }[] | null,
+      next_link?: string | null | null,
+      limit?: number | null,
+      has_more?: boolean | null
+    } | null,
+    back_references?: {
+      results?: {
+        id?: string | null,
+        namespace?: string | null | null,
+        display_name?: string | null,
+        description?: string | null,
+        rql_name?: string | null,
+        arql_enabled?: boolean | null,
+        trql_enabled?: boolean | null,
+        model_reference?: string | null | null,
+        edge_reference?: string | null | null,
+        source_row_id?: string | null | null,
+        report_hidden?: boolean | null | null,
+        is_one_to_one_reference?: boolean | null | null,
+        semantic_type?: string | null | null,
+        enum_type?: string | null | null,
+        base_type?: string | null | null,
+        is_list?: boolean | null | null,
+        is_encrypted?: boolean | null | null,
+        relations?: {
+          choices?: {
+            results?: {
+              id?: string | null,
+              value?: string | null,
+              label?: string | null,
+              namespace?: string | null | null,
+              field?: string | null | null
+            }[] | null,
+            next_link?: string | null | null,
+            limit?: number | null,
+            has_more?: boolean | null
+          } | null
+        } | null
+      }[] | null,
+      next_link?: string | null | null,
+      limit?: number | null,
+      has_more?: boolean | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  namespace?: string | null | null,
+  display_name?: string | null,
+  description?: string | null,
+  rql_name?: string | null,
+  arql_enabled?: boolean | null,
+  trql_enabled?: boolean | null,
+  model_reference?: string | null | null,
+  edge_reference?: string | null | null,
+  source_row_id?: string | null | null,
+  report_hidden?: boolean | null | null,
+  is_one_to_one_reference?: boolean | null | null,
+  semantic_type?: string | null | null,
+  enum_type?: string | null | null,
+  base_type?: string | null | null,
+  is_list?: boolean | null | null,
+  is_encrypted?: boolean | null | null,
+  relations?: {
+    choices?: {
+      results?: {
+        id?: string | null,
+        value?: string | null,
+        label?: string | null,
+        namespace?: string | null | null,
+        field?: string | null | null
+      }[] | null,
+      next_link?: string | null | null,
+      limit?: number | null,
+      has_more?: boolean | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  value?: string | null,
+  label?: string | null,
+  namespace?: string | null | null,
+  field?: string | null | null
+} | {
+  id?: string | null,
+  slug?: string | null,
+  namespace?: string | null | null,
+  display_name?: string | null,
+  description?: string | null | null,
+  active?: boolean | null,
+  icon?: string | null | null,
+  is_cud_enabled?: boolean | null,
+  api_name?: string | null | null,
+  relations?: {
+    models?: {
+      results?: {
+        id?: string | null,
+        namespace?: string | null | null,
+        display_name?: string | null,
+        description?: string | null,
+        rql_name?: string | null,
+        category_reference?: string | null | null,
+        arql_enabled?: boolean | null,
+        trql_enabled?: boolean | null,
+        relations?: {
+          fields?: {
+            results?: {
+              id?: string | null,
+              namespace?: string | null | null,
+              display_name?: string | null,
+              description?: string | null,
+              rql_name?: string | null,
+              arql_enabled?: boolean | null,
+              trql_enabled?: boolean | null,
+              model_reference?: string | null | null,
+              edge_reference?: string | null | null,
+              source_row_id?: string | null | null,
+              report_hidden?: boolean | null | null,
+              is_one_to_one_reference?: boolean | null | null,
+              semantic_type?: string | null | null,
+              enum_type?: string | null | null,
+              base_type?: string | null | null,
+              is_list?: boolean | null | null,
+              is_encrypted?: boolean | null | null,
+              relations?: {
+                choices?: {
+                  results?: {
+                    id?: string | null,
+                    value?: string | null,
+                    label?: string | null,
+                    namespace?: string | null | null,
+                    field?: string | null | null
+                  }[] | null,
+                  next_link?: string | null | null,
+                  limit?: number | null,
+                  has_more?: boolean | null
+                } | null
+              } | null
+            }[] | null,
+            next_link?: string | null | null,
+            limit?: number | null,
+            has_more?: boolean | null
+          } | null,
+          back_references?: {
+            results?: {
+              id?: string | null,
+              namespace?: string | null | null,
+              display_name?: string | null,
+              description?: string | null,
+              rql_name?: string | null,
+              arql_enabled?: boolean | null,
+              trql_enabled?: boolean | null,
+              model_reference?: string | null | null,
+              edge_reference?: string | null | null,
+              source_row_id?: string | null | null,
+              report_hidden?: boolean | null | null,
+              is_one_to_one_reference?: boolean | null | null,
+              semantic_type?: string | null | null,
+              enum_type?: string | null | null,
+              base_type?: string | null | null,
+              is_list?: boolean | null | null,
+              is_encrypted?: boolean | null | null,
+              relations?: {
+                choices?: {
+                  results?: {
+                    id?: string | null,
+                    value?: string | null,
+                    label?: string | null,
+                    namespace?: string | null | null,
+                    field?: string | null | null
+                  }[] | null,
+                  next_link?: string | null | null,
+                  limit?: number | null,
+                  has_more?: boolean | null
+                } | null
+              } | null
+            }[] | null,
+            next_link?: string | null | null,
+            limit?: number | null,
+            has_more?: boolean | null
+          } | null
+        } | null
+      }[] | null,
+      next_link?: string | null | null,
+      limit?: number | null,
+      has_more?: boolean | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  category_id?: string | null | null,
+  display_name?: string | null,
+  description?: string | null | null,
+  icon_type?: string | null | null,
+  cud_enabled?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`objectSchemas.list`
+
+Discover schema capabilities and example requests. Schema metadata only; business records are not available through this API. Rippling scope: schemas.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.objectSchemas.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | Selected Platform API version. |
+| `description` | `string \| null` | No | Purpose of the schema discovery API. |
+| `capabilities` | `object \| null` | No | Filter, expansion and pagination capabilities. |
+| `getting_started` | `Record<string, string> \| null` | No | Ready-to-use discovery requests. |
+| `discovery` | `Record<string, string> \| null` | No | How catalog metadata represents schema. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  filters?: {
+    syntax?: string | null
+  } | null,
+  sorting?: {
+    syntax?: string | null,
+    columns?: Record<string, string[]> | null
+  } | null,
+  pagination?: {
+    type?: string | null,
+    max_limit?: number | null,
+    default_limit?: number | null
+  } | null,
+  expansion?: {
+    describe?: {
+      path?: string | null,
+      syntax?: string | null,
+      max_depth?: number | null
+    } | null,
+    catalog_records?: {
+      syntax?: string | null,
+      max_depth?: number | null,
+      relations?: Record<string, string[]> | null
+    } | null
+  } | null,
+  catalogs?: Record<string, {
+    model?: string | null,
+    columns?: string[] | null,
+    filterable_columns?: string[] | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecords
+
+`objectSchemas.listRecords`
+
+List catalog metadata rows, with a maximum of 100 per page. Example: `catalog: 'Field__on'`, `filter: "model_reference eq 'Department'"`, `limit: 3`. Rows have catalog-specific columns; use OData `filter`, `order_by` and opaque cursors. On `Model__on`, expanded `fields` and `back_references` contain canonical `Field__on` rows. Model describe provides separate field descriptions with supported lookups and synthetic columns, and adds `virtual_edge` metadata to its back-reference page; catalog expansions omit that metadata. Rippling scope: schemas.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.objectSchemas.listRecords({ catalog: 'Model__on' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog` | `Model__on \| Field__on \| Choice__on \| Category__on \| Module__on` | Yes | Canonical RQL catalog model name; use `/schemas/` for columns and sortable fields. |
+| `expand` | `(back_references \| choices \| fields \| models)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `limit` | `number` | No | Maximum rows per page. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+| `order_by` | `string` | No | One non-null text column, optionally followed by `asc` or `desc`; default `id asc`. `Model__on`: `id, display_name, description, rql_name`; `Field__on`: `id, display_name, description, rql_name`; `Choice__on`: `id, value, label`; `Category__on`: `id, slug, display_name`; `Module__on`: `id, display_name` |
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Permission-filtered metadata rows. Columns vary by catalog (`Model__on`, `Field__on`, `Choice__on`, `Category__on` or `Module__on`); `/schemas/` lists their columns. Relations contain nested pages. No sparse projection. |
+| `next_link` | `string \| null \| null` | No | Continuation URL with the original query, or `null` on the last page. |
+| `limit` | `number \| null` | No | Requested page size, from 1 to 100; default 50. |
+| `has_more` | `boolean \| null` | No | Whether another page is available. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    id?: string | null,
+    namespace?: string | null | null,
+    display_name?: string | null,
+    description?: string | null,
+    rql_name?: string | null,
+    category_reference?: string | null | null,
+    arql_enabled?: boolean | null,
+    trql_enabled?: boolean | null,
+    relations?: {
+      fields?: {
+        results?: {
+          id?: string | null,
+          namespace?: string | null | null,
+          display_name?: string | null,
+          description?: string | null,
+          rql_name?: string | null,
+          arql_enabled?: boolean | null,
+          trql_enabled?: boolean | null,
+          model_reference?: string | null | null,
+          edge_reference?: string | null | null,
+          source_row_id?: string | null | null,
+          report_hidden?: boolean | null | null,
+          is_one_to_one_reference?: boolean | null | null,
+          semantic_type?: string | null | null,
+          enum_type?: string | null | null,
+          base_type?: string | null | null,
+          is_list?: boolean | null | null,
+          is_encrypted?: boolean | null | null,
+          relations?: {
+            choices?: {
+              results?: {
+                id?: string | null,
+                value?: string | null,
+                label?: string | null,
+                namespace?: string | null | null,
+                field?: string | null | null
+              }[] | null,
+              next_link?: string | null | null,
+              limit?: number | null,
+              has_more?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        next_link?: string | null | null,
+        limit?: number | null,
+        has_more?: boolean | null
+      } | null,
+      back_references?: {
+        results?: {
+          id?: string | null,
+          namespace?: string | null | null,
+          display_name?: string | null,
+          description?: string | null,
+          rql_name?: string | null,
+          arql_enabled?: boolean | null,
+          trql_enabled?: boolean | null,
+          model_reference?: string | null | null,
+          edge_reference?: string | null | null,
+          source_row_id?: string | null | null,
+          report_hidden?: boolean | null | null,
+          is_one_to_one_reference?: boolean | null | null,
+          semantic_type?: string | null | null,
+          enum_type?: string | null | null,
+          base_type?: string | null | null,
+          is_list?: boolean | null | null,
+          is_encrypted?: boolean | null | null,
+          relations?: {
+            choices?: {
+              results?: {
+                id?: string | null,
+                value?: string | null,
+                label?: string | null,
+                namespace?: string | null | null,
+                field?: string | null | null
+              }[] | null,
+              next_link?: string | null | null,
+              limit?: number | null,
+              has_more?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        next_link?: string | null | null,
+        limit?: number | null,
+        has_more?: boolean | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    namespace?: string | null | null,
+    display_name?: string | null,
+    description?: string | null,
+    rql_name?: string | null,
+    arql_enabled?: boolean | null,
+    trql_enabled?: boolean | null,
+    model_reference?: string | null | null,
+    edge_reference?: string | null | null,
+    source_row_id?: string | null | null,
+    report_hidden?: boolean | null | null,
+    is_one_to_one_reference?: boolean | null | null,
+    semantic_type?: string | null | null,
+    enum_type?: string | null | null,
+    base_type?: string | null | null,
+    is_list?: boolean | null | null,
+    is_encrypted?: boolean | null | null,
+    relations?: {
+      choices?: {
+        results?: {
+          id?: string | null,
+          value?: string | null,
+          label?: string | null,
+          namespace?: string | null | null,
+          field?: string | null | null
+        }[] | null,
+        next_link?: string | null | null,
+        limit?: number | null,
+        has_more?: boolean | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    value?: string | null,
+    label?: string | null,
+    namespace?: string | null | null,
+    field?: string | null | null
+  } | {
+    id?: string | null,
+    slug?: string | null,
+    namespace?: string | null | null,
+    display_name?: string | null,
+    description?: string | null | null,
+    active?: boolean | null,
+    icon?: string | null | null,
+    is_cud_enabled?: boolean | null,
+    api_name?: string | null | null,
+    relations?: {
+      models?: {
+        results?: {
+          id?: string | null,
+          namespace?: string | null | null,
+          display_name?: string | null,
+          description?: string | null,
+          rql_name?: string | null,
+          category_reference?: string | null | null,
+          arql_enabled?: boolean | null,
+          trql_enabled?: boolean | null,
+          relations?: {
+            fields?: {
+              results?: {
+                id?: string | null,
+                namespace?: string | null | null,
+                display_name?: string | null,
+                description?: string | null,
+                rql_name?: string | null,
+                arql_enabled?: boolean | null,
+                trql_enabled?: boolean | null,
+                model_reference?: string | null | null,
+                edge_reference?: string | null | null,
+                source_row_id?: string | null | null,
+                report_hidden?: boolean | null | null,
+                is_one_to_one_reference?: boolean | null | null,
+                semantic_type?: string | null | null,
+                enum_type?: string | null | null,
+                base_type?: string | null | null,
+                is_list?: boolean | null | null,
+                is_encrypted?: boolean | null | null,
+                relations?: {
+                  choices?: {
+                    results?: {
+                      id?: string | null,
+                      value?: string | null,
+                      label?: string | null,
+                      namespace?: string | null | null,
+                      field?: string | null | null
+                    }[] | null,
+                    next_link?: string | null | null,
+                    limit?: number | null,
+                    has_more?: boolean | null
+                  } | null
+                } | null
+              }[] | null,
+              next_link?: string | null | null,
+              limit?: number | null,
+              has_more?: boolean | null
+            } | null,
+            back_references?: {
+              results?: {
+                id?: string | null,
+                namespace?: string | null | null,
+                display_name?: string | null,
+                description?: string | null,
+                rql_name?: string | null,
+                arql_enabled?: boolean | null,
+                trql_enabled?: boolean | null,
+                model_reference?: string | null | null,
+                edge_reference?: string | null | null,
+                source_row_id?: string | null | null,
+                report_hidden?: boolean | null | null,
+                is_one_to_one_reference?: boolean | null | null,
+                semantic_type?: string | null | null,
+                enum_type?: string | null | null,
+                base_type?: string | null | null,
+                is_list?: boolean | null | null,
+                is_encrypted?: boolean | null | null,
+                relations?: {
+                  choices?: {
+                    results?: {
+                      id?: string | null,
+                      value?: string | null,
+                      label?: string | null,
+                      namespace?: string | null | null,
+                      field?: string | null | null
+                    }[] | null,
+                    next_link?: string | null | null,
+                    limit?: number | null,
+                    has_more?: boolean | null
+                  } | null
+                } | null
+              }[] | null,
+              next_link?: string | null | null,
+              limit?: number | null,
+              has_more?: boolean | null
+            } | null
+          } | null
+        }[] | null,
+        next_link?: string | null | null,
+        limit?: number | null,
+        has_more?: boolean | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    category_id?: string | null | null,
+    display_name?: string | null,
+    description?: string | null | null,
+    icon_type?: string | null | null,
+    cud_enabled?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

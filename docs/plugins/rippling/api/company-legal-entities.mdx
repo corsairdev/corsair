@@ -1,0 +1,188 @@
+---
+title: "Rippling API: Company Legal Entities"
+sidebarTitle: "Company Legal Entities"
+description: "Rippling API reference for Company Legal Entities: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companyLegalEntities.get`
+
+Retrieve a specific company legal entity. Rippling scope: company-legal-entities.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.companyLegalEntities.get({ id: '79de77b7a34171dc65c365fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `country_code` | `string \| null \| null` | No | The ISO country code for the entity. |
+| `legal_name` | `string \| null \| null` | No | The legal name of the entity. |
+| `entity_level` | `string \| null \| null` | No | The entity's level in a hierarchy. * `PARENT`: The legal entity is considered the ultimate holding entity. * `SUBSIDIARY`: The legal entity is considered a subsidiary, fully or partially held by another. * `BRANCH`: The legal entity is considered a branch, associated with a parent legal entity. |
+| `registration_date` | `string \| null \| null` | No | The registration date of the entity. |
+| `mailing_address` | `object \| null` | No | The mailing address of the entity. |
+| `physical_address` | `object \| null` | No | The physical address of the entity, if it differs from the mailing address. |
+| `is_eor` | `boolean \| null` | No | True if this entity is managed as an Employer of Record. |
+| `is_cor` | `boolean \| null \| null` | No | True if this entity is managed as a Contractor of Record. |
+| `is_peo` | `boolean \| null \| null` | No | True if this entity is managed as a Professional Employment Organization. |
+| `is_archived` | `boolean \| null \| null` | No | True if this entity relationship has been archived. |
+| `management_type` | `string \| null \| null` | No | The entity management type. * `EOR`: The entity is managed as an Employer of Record. * `COR`: The entity is managed as a Contractor of Record. * `PEO`: The entity is managed as a Professional Employment Organization. * `null`: The entity is a direct hire with no managed employment type. |
+| `company_id` | `string \| null \| null` | No | The company associated with this entity relationship. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailing_address full type">
+
+```text
+{
+  type?: string | null | null,
+  formatted?: string | null | null,
+  street_address?: string | null | null,
+  locality?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="physical_address full type">
+
+```text
+{
+  type?: string | null | null,
+  formatted?: string | null | null,
+  street_address?: string | null | null,
+  locality?: string | null | null,
+  region?: string | null | null,
+  postal_code?: string | null | null,
+  country?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyLegalEntities.list`
+
+A list of company legal entities. Rippling scope: company-legal-entities.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.companyLegalEntities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). Fields: country_code. |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  country_code?: string | null | null,
+  legal_name?: string | null | null,
+  entity_level?: string | null | null,
+  registration_date?: string | null | null,
+  mailing_address?: {
+    type?: string | null | null,
+    formatted?: string | null | null,
+    street_address?: string | null | null,
+    locality?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  physical_address?: {
+    type?: string | null | null,
+    formatted?: string | null | null,
+    street_address?: string | null | null,
+    locality?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  is_eor?: boolean | null,
+  is_cor?: boolean | null | null,
+  is_peo?: boolean | null | null,
+  is_archived?: boolean | null | null,
+  management_type?: string | null | null,
+  company_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
