@@ -1,0 +1,2274 @@
+---
+title: "LiveChat API: Agent"
+sidebarTitle: "Agent"
+description: "LiveChat API reference for Agent: 35 `livechat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiveChat API reference](/plugins/livechat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUserToChat
+
+`agent.addUserToChat`
+
+Adds a user to the chat. The following restrictions apply: The chat must be active. The requester must be present on the list of chat users. You can override it by setting the `ignore_requester_presence` parameter. You can't have more than one `customer` in the chat. Additional agents must also have access to the chat. `customer` must be added with `visibility: all`.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.addUserToChat({
+	chat_id: 'PW94SJTGW6',
+	user_id: 'smith@example.com',
+	user_type: 'agent',
+	visibility: 'all',
+	ignore_requester_presence: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `user_id` | `string` | Yes | The user ID. |
+| `user_type` | `agent \| customer` | Yes | The user type. |
+| `visibility` | `all \| agents` | Yes | Visibility of the user in the chat. `customer` must be added with `all`. |
+| `ignore_requester_presence` | `boolean` | No | If `true`: the requester doesn't need to be present on the list of chat users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## banCustomer
+
+`agent.banCustomer`
+
+Bans the customer for a specific period of time. It immediately disconnects all active sessions of this customer and does not accept new ones during the ban lifespan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.banCustomer({
+	id: 'b7eff798-f8df-4364-8059-649c35c9ed0c',
+	ban: { days: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `ban` | `object` | Yes | The ban details. |
+
+<AccordionGroup>
+<Accordion title="ban full type">
+
+```text
+{
+  days: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deactivateChat
+
+`agent.deactivateChat`
+
+Deactivates a chat by closing the currently open thread. Sending messages to this thread will no longer be possible. The requester must be present on the list of chat users (can be overridden with `ignore_requester_presence`).
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.deactivateChat({ id: 'PJ0MRSHTDG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Chat ID. |
+| `ignore_requester_presence` | `boolean` | No | If `true`: the requester doesn't need to be present on the chat users list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteChatProperties
+
+`agent.deleteChatProperties`
+
+Deletes the properties of a chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.deleteChatProperties({
+	id: 'Q1VZR7AJCE',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': ['string_property'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the chat to delete properties from. |
+| `properties` | `object` | Yes | Properties to delete. Use the format `{"": [""]}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteEventProperties
+
+`agent.deleteEventProperties`
+
+Deletes the properties of an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.deleteEventProperties({
+	chat_id: 'Q16ZSBGX3J',
+	thread_id: 'Q16ZSBGX4J',
+	event_id: 'Q16ZSBGX4J_1',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': ['string_property'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The thread ID. |
+| `event_id` | `string` | Yes | The ID of the event to delete properties from. |
+| `properties` | `object` | Yes | Properties to delete. Use the format `{"": [""]}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteThreadProperties
+
+`agent.deleteThreadProperties`
+
+Deletes the properties of a thread.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.deleteThreadProperties({
+	chat_id: 'Q1WZ073OA7',
+	thread_id: 'Q1WZ073OB7',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': ['string_property'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The ID of the thread to delete properties from. |
+| `properties` | `object` | Yes | Properties to delete. Use the format `{"": [""]}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## followChat
+
+`agent.followChat`
+
+Marks a chat as followed. All changes to the chat will be sent to the requester until the chat is reactivated or unfollowed. Chat members don't need to follow their chats; they receive all chat pushes regardless of follower status.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.followChat({ id: 'PW94SJTGW6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Chat ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## getChat
+
+`agent.getChat`
+
+Returns a thread that the current agent has access to in a given chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.getChat({ chat_id: 'PWJ8Y4THAV', thread_id: 'K600PKZON8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | No | The thread ID. Default: the latest thread (if exists). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Chat ID. |
+| `users` | `object[] \| null` | No | Array of [user objects](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#users) (agents and customers). |
+| `thread` | `object \| null` | No | Thread object. For full field details, see the [Agent Chat API data structures reference](https://www.text.com/docs/api/agent-chat/v3.6/data-structures). |
+| `properties` | `object \| null` | No | Custom properties organized by namespace, then property name. |
+| `access` | `object \| null` | No | [Access object](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#access) defining which groups can access the chat or thread. |
+| `is_followed` | `boolean \| null` | No | Whether the chat is followed by the requester. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  email?: string | null,
+  present?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  id?: string | null,
+  chat_id?: string | null,
+  active?: boolean | null,
+  user_ids?: string[] | null,
+  events?: {
+    id?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    author_id?: string | null,
+    visibility?: string | null,
+    properties?: Record<string, {
+    }> | null
+  }[] | null,
+  summary?: {
+    status?: string | null,
+    version?: number | null,
+    content?: {
+      title?: string | null,
+      summary_bullets?: string[] | null
+    } | null,
+    text?: string | null,
+    updated_at?: string | null
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  access?: {
+    group_ids?: number[] | null
+  } | null,
+  created_at?: string | null,
+  previous_thread_id?: string | null,
+  next_thread_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="access full type">
+
+```text
+{
+  group_ids?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomer
+
+`agent.getCustomer`
+
+Returns the info about the customer with a given `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.getCustomer({ id: 'b7eff798-f8df-4364-8059-649c35c9ed0c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The customer ID. |
+| `type` | `string \| null` | No | The customer type. Always `customer`. |
+| `name` | `string \| null` | No | The customer's name. Returned only if set. |
+| `email` | `string \| null` | No | The customer's email. Returned only if set. |
+| `suggested_email` | `string \| null \| null` | No | The email address suggested for the customer based on tracked activity, such as a form submission. The customer has not confirmed this address. This field is independent of `email` and is not used for identity merging or segment membership, including built-in lead segments. Returned only if set. |
+| `suggested_phone_number` | `string \| null \| null` | No | The phone number suggested for the customer based on tracked activity, such as a form submission. The customer has not confirmed this number. This field is independent of `phone_number` and is not used for identity merging or segment membership, including built-in lead segments. Returned only if set. |
+| `avatar` | `string \| null` | No | The customer's avatar. Returned only if set. |
+| `phone_number` | `string \| null` | No | The customer's phone number. Returned only if set. |
+| `created_at` | `string \| null` | No | The date and time when the customer's identity was created. |
+| `session_fields` | `object[] \| null` | No | An array of custom object-enclosed key-value pairs. Returned only if set. Available for the session duration. |
+| `statistics` | `object \| null` | No | Counters for started threads, opened pages, etc. |
+| `visit` | `object \| null` | No | Geolocation and opened pages from the customer's most recent online visit. Returned only if the customer logged in at least once. |
+| `chat_ids` | `string[] \| null` | No | The IDs of the customer's chats. Returned only if the customer had at least one chat. |
+| `omnichannel` | `object \| null` | No | The customer's identities on supported messaging channels. |
+| `address` | `object \| null` | No | The customer's address data. Returned only if set. |
+| `customer_properties` | `object \| null` | No | An object where the keys are the IDs of the customer's properties and the values are their data. |
+| `agent_last_event_created_at` | `string \| null` | No | The date and time of the last event created by an agent in this customer's chats. |
+| `customer_last_event_created_at` | `string \| null` | No | The date and time of the last event created by the customer. |
+| `relationship_level` | `string \| null` | No | The customer's relationship level. Returned only if set. |
+| `cluster_id` | `string \| null` | No | The ID shared by the customer records that the Customer Data Platform [merges into a single customer](https://www.text.com/docs/api/customer-data-platform#customer-identities-and-merged-customers). For every customer record in the resulting group, the value is the master customer's `id`. A customer record that the Customer Data Platform has not merged with another record uses its own customer `id`. The value can change when customers are merged or unmerged, so do not use it as a permanent identifier for a person. Agent Chat API methods do not accept `cluster_id` as a customer ID. Returned when Customer Data Platform data is available for the customer. |
+| `segment_memberships` | `object[] \| null` | No | The customer's segment memberships. Returned only if set. |
+
+<AccordionGroup>
+<Accordion title="session_fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="visit full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="omnichannel full type">
+
+```text
+{
+  fbmessenger?: {
+    id?: string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_pic?: string | null,
+    gender?: string | null,
+    locale?: string | null,
+    is_verified_user?: boolean | null
+  }[] | null,
+  twilio?: {
+    phone_number?: string | null
+  }[] | null,
+  whatsapp?: {
+    id?: string | null,
+    name?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  instagram?: {
+    ig_user_id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    profile_pic?: string | null,
+    follower_count?: number | null,
+    is_verified_user?: boolean | null,
+    is_user_follow_business?: boolean | null,
+    is_business_follow_user?: boolean | null
+  }[] | null,
+  telegram?: {
+    telegram_user_id?: number | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    username?: string | null,
+    language_code?: string | null,
+    display_name?: string | null,
+    is_premium?: boolean | null | null
+  }[] | null,
+  sms?: {
+    phone_number?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customer_properties full type">
+
+```text
+Record<string, {
+  value?: any | null,
+  last_updated_at?: string | null,
+  last_updated_agent_account_id?: string | null,
+  last_updated_agent_client_id?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="segment_memberships full type">
+
+```text
+{
+  segment_id?: number | null,
+  is_member?: boolean | null,
+  membership_last_updated_at?: string | null,
+  membership_attribution?: string[] | null,
+  conditions_provenance?: Record<string, {
+    last_updated_at?: string | null,
+    agent_account_id?: string | null,
+    agent_client_id?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getThreadTranscript
+
+`agent.getThreadTranscript`
+
+Returns a plain-text transcript of a given thread. The transcript includes messages, rich messages, files, and pre-chat and post-chat forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.getThreadTranscript({ chat_id: 'PJ0MRSHTDG', thread_id: 'K600PKZON8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The thread ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | The chat ID. |
+| `thread_id` | `string \| null` | No | The thread ID. |
+| `transcript` | `string \| null` | No | The plain-text thread transcript. |
+
+
+
+---
+
+## listAgentsForTransfer
+
+`agent.listAgentsForTransfer`
+
+Returns the agents you can transfer a chat to. Agents are sorted ascendingly by the total number of active chats they have. Note that: The method only returns agents with statuses online and not accepting chats. Offline agents aren't returned. Only chats with customers are taken into account in `total_active_chats`.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.listAgentsForTransfer({ chat_id: 'PJ0MRSHTDG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat you want to transfer. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent_id?: string | null,
+  total_active_chats?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listArchives
+
+`agent.listArchives`
+
+Returns a list of the chats an agent has access to. Together with a chat, the events of one thread from this chat are returned. The list classification is based on threads — one chat per thread. The same chat object may appear on the list several times, but each time with a different thread. The returned chat is a complete object, not only a chat summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.listArchives({
+	filters: {
+		event_types: {
+			values: ['message', 'filled_form'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Archive filters. |
+| `highlights` | `object` | No | Highlight configuration for search query matches. |
+| `sort_order` | `asc \| desc` | No | `asc` for oldest chats first, `desc` for newest chats first. |
+| `limit` | `number` | No | Maximum number of records per page. |
+| `page_id` | `string` | No | Pagination token. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  query?: string,
+  from?: string,
+  to?: string,
+  chat_ids?: string[],
+  thread_ids?: string[],
+  group_ids?: number[],
+  properties?: {
+  },
+  agents?: {
+  },
+  tags?: {
+  },
+  sales?: {
+  },
+  goals?: {
+  },
+  forms?: {
+  }[],
+  event_types?: {
+  },
+  greetings?: {
+  },
+  agent_response?: {
+  },
+  agent_types?: {
+  },
+  ecommerce_sales?: {
+  },
+  customer_countries?: {
+  },
+  customer_id?: string,
+  customer_email?: string
+}
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```text
+{
+  pre_tag?: string,
+  post_tag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[] \| null` | No | Array of [chat objects](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#chats). |
+| `found_chats` | `number \| null` | No | Total number of found chats. |
+| `next_page_id` | `string \| null` | No | Pagination token for the next page. |
+| `previous_page_id` | `string \| null` | No | Pagination token for the previous page. |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  id?: string | null,
+  users?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    present?: boolean | null
+  }[] | null,
+  thread?: {
+    id?: string | null,
+    chat_id?: string | null,
+    active?: boolean | null,
+    user_ids?: string[] | null,
+    events?: {
+      id?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      author_id?: string | null,
+      visibility?: string | null,
+      properties?: Record<string, {
+      }> | null
+    }[] | null,
+    summary?: {
+      status?: string | null,
+      version?: number | null,
+      content?: {
+        title?: string | null,
+        summary_bullets?: string[] | null
+      } | null,
+      text?: string | null,
+      updated_at?: string | null
+    } | null,
+    properties?: Record<string, {
+    }> | null,
+    access?: {
+      group_ids?: number[] | null
+    } | null,
+    created_at?: string | null,
+    previous_thread_id?: string | null,
+    next_thread_id?: string | null
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  access?: {
+    group_ids?: number[] | null
+  } | null,
+  is_followed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChats
+
+`agent.listChats`
+
+Returns summaries of the chats an agent has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.listChats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | When paginating, filters provided in the first request are remembered for subsequent pages. Providing a new `filters` object will result in a `validation` error. To reset filters, start paginating with a new set. |
+| `sort_order` | `asc \| desc` | No | `asc` for oldest chats first, `desc` for newest chats first. |
+| `limit` | `number` | No | Maximum number of records per page. |
+| `page_id` | `string` | No | Pagination token. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  active?: boolean,
+  include_chats_without_threads?: boolean,
+  group_ids?: number[],
+  properties?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats_summary` | `object[] \| null` | No | Array of [chat summary objects](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#chat-summaries). |
+| `found_chats` | `number \| null` | No | Estimated number of found chats. |
+| `next_page_id` | `string \| null` | No | Pagination token for the next page. |
+| `previous_page_id` | `string \| null` | No | Pagination token for the previous page. |
+
+<AccordionGroup>
+<Accordion title="chats_summary full type">
+
+```text
+{
+  id?: string | null,
+  users?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    present?: boolean | null
+  }[] | null,
+  last_event_per_type?: {
+  } | null,
+  last_thread_summary?: {
+    id?: string | null,
+    chat_id?: string | null,
+    active?: boolean | null,
+    user_ids?: string[] | null,
+    events?: {
+      id?: string | null,
+      type?: string | null,
+      created_at?: string | null,
+      author_id?: string | null,
+      visibility?: string | null,
+      properties?: Record<string, {
+      }> | null
+    }[] | null,
+    summary?: {
+      status?: string | null,
+      version?: number | null,
+      content?: {
+        title?: string | null,
+        summary_bullets?: string[] | null
+      } | null,
+      text?: string | null,
+      updated_at?: string | null
+    } | null,
+    properties?: Record<string, {
+    }> | null,
+    access?: {
+      group_ids?: number[] | null
+    } | null,
+    created_at?: string | null,
+    previous_thread_id?: string | null,
+    next_thread_id?: string | null
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  access?: {
+    group_ids?: number[] | null
+  } | null,
+  is_followed?: boolean | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRoutingStatuses
+
+`agent.listRoutingStatuses`
+
+Returns the current routing status of each agent selected by the provided filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.listRoutingStatuses({
+	filters: {
+		group_ids: [0],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Filters for the routing statuses list. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  group_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agent_id?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listThreads
+
+`agent.listThreads`
+
+Returns threads that the current agent has access to in a given chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.agent.listThreads({ chat_id: 'PWJ8Y4THAV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `sort_order` | `asc \| desc` | No | `asc` for oldest threads first, `desc` for newest threads first. |
+| `limit` | `number` | No | Maximum number of records per page. Cannot be used together with `min_events_count`. |
+| `page_id` | `string` | No | Pagination token. Cannot be used together with `min_events_count`. |
+| `min_events_count` | `number` | No | Minimum number of events to return across threads. Returns as many latest threads as needed to meet this condition. Cannot be used together with `limit`, `page_id`, or `filters`. |
+| `filters` | `object` | No | Thread filters. Cannot be used together with `min_events_count`. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  from?: string,
+  to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads` | `object[] \| null` | No | Array of [thread objects](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#threads). |
+| `found_threads` | `number \| null` | No | Total number of found threads. |
+| `next_page_id` | `string \| null` | No | Pagination token for the next page. |
+| `previous_page_id` | `string \| null` | No | Pagination token for the previous page. |
+
+<AccordionGroup>
+<Accordion title="threads full type">
+
+```text
+{
+  id?: string | null,
+  chat_id?: string | null,
+  active?: boolean | null,
+  user_ids?: string[] | null,
+  events?: {
+    id?: string | null,
+    type?: string | null,
+    created_at?: string | null,
+    author_id?: string | null,
+    visibility?: string | null,
+    properties?: Record<string, {
+    }> | null
+  }[] | null,
+  summary?: {
+    status?: string | null,
+    version?: number | null,
+    content?: {
+      title?: string | null,
+      summary_bullets?: string[] | null
+    } | null,
+    text?: string | null,
+    updated_at?: string | null
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  access?: {
+    group_ids?: number[] | null
+  } | null,
+  created_at?: string | null,
+  previous_thread_id?: string | null,
+  next_thread_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markEventsAsSeen
+
+`agent.markEventsAsSeen`
+
+Marks an agent's events up to a specific time as read in a customer's chat window.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.markEventsAsSeen({ chat_id: 'PJ0MRSHTDG', seen_up_to: '2026-06-12T15:19:21.010200Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `seen_up_to` | `string` | Yes | The date and time up to which events are marked as seen, in RFC 3339 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## multicast
+
+`agent.multicast`
+
+Sends a chat-unrelated multicast. Messages sent using `multicast` are not being saved. For example, it could be used in an app that sends notifications to agents when a specific condition is met (for instance, when an important customer starts a chat).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.agent.multicast({
+	recipients: {
+		agents: {
+			all: true,
+			ids: ['smith@example.com', 'agent@example.com'],
+			groups: [1, 2],
+		},
+	},
+	content: {
+		example: { nested: 'json' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object` | Yes | The recipients of the multicast message. At least one of `recipients.agents.all`, `recipients.agents.ids`, or `recipients.agents.groups` is required. |
+| `content` | `any` | Yes | A JSON message to be sent. |
+| `type` | `string` | No | The multicast message type. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  agents?: {
+    all?: boolean,
+    ids?: string[],
+    groups?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## removeUserFromChat
+
+`agent.removeUserFromChat`
+
+Removes a user from the chat. The following restrictions apply: You can't remove the `customer`. The requester must be present on the list of chat users. You can override it by setting the `ignore_requester_presence` parameter.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.removeUserFromChat({ chat_id: 'PW94SJTGW6', user_id: 'smith@example.com', user_type: 'agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `user_id` | `string` | Yes | The user ID. |
+| `user_type` | `agent` | Yes | The user type. Only `agent` can be removed; customers cannot be removed from the chat. |
+| `ignore_requester_presence` | `boolean` | No | If `true`: the requester doesn't need to be present on the list of chat users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## requestThreadSummary
+
+`agent.requestThreadSummary`
+
+Requests an AI-generated summary of a specific thread. A deactivated thread can be summarized only once. For active threads, this method can be called multiple times, and the resulting summaries will be delivered as [system events](https://www.text.com/docs/api/events-and-properties/system-activities#summary) inside a thread for which the summary was requested.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.requestThreadSummary({ chat_id: 'PJ0MRSHTDG', thread_id: 'K600PKZON8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The thread ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## resumeChat
+
+`agent.resumeChat`
+
+Restarts an archived chat. Authors (except the requester) of all initial events must be listed in the `users` field. Default visibility of events and users is `all` and cannot be changed. The method updates the requester's `events_seen_up_to` as if they've seen all chat events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.resumeChat({
+	chat: { id: 'PWJ8Y4THAV' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat` | `object` | Yes | Chat to resume. |
+| `active` | `boolean` | No | If `false`: creates an inactive thread. |
+| `continuous` | `boolean` | No | If `true`: sets chat to continuous mode. If not set: leaves the current mode unchanged. |
+
+<AccordionGroup>
+<Accordion title="chat full type">
+
+```text
+{
+  id: string,
+  access?: {
+    group_ids?: number[]
+  },
+  properties?: Record<string, {
+  }>,
+  users?: {
+    id: string,
+    type: agent | customer
+  }[],
+  thread?: {
+    events?: (
+      {
+        custom_id?: string,
+        type: file,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        url: string,
+        alternative_text?: string
+      } | {
+        custom_id?: string,
+        type: form,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        form_id: string,
+        fields: {
+        }[]
+      } | {
+        custom_id?: string,
+        type: filled_form,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        form_id: string,
+        fields: {
+        }[]
+      } | {
+        custom_id?: string,
+        text: string,
+        type: message,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        postback?: {
+        }
+      } | {
+        custom_id?: string,
+        type: rich_message,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        template_id: string,
+        elements?: {
+          title: string,
+          subtitle: string,
+          image: {
+            url: string,
+            name?: string,
+            content_type?: string,
+            size?: number,
+            width?: number,
+            height?: number,
+            alternative_text?: string
+          },
+          buttons?: {
+            text: string,
+            type: webview | message | url | phone,
+            value: string,
+            postback_id: string,
+            button_id?: string,
+            role?: default | primary | danger
+          }[]
+        }[]
+      } | {
+        custom_id?: string,
+        type: custom,
+        content?: {
+        },
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>
+      } | {
+        custom_id?: string,
+        type: system_message,
+        text?: string,
+        system_message_type: string,
+        visibility?: all | agents,
+        text_vars?: {
+        }
+      }
+    )[],
+    properties?: Record<string, {
+    }>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string \| null` | No | The ID of the created thread. |
+| `event_ids` | `string[] \| null` | No | IDs of user-generated events. Returned only when the chat was resumed with initial events. Server-side generated events are excluded. |
+
+
+
+---
+
+## sendEvent
+
+`agent.sendEvent`
+
+Sends an [event object](https://www.text.com/docs/api/agent-chat/v3.6/data-structures#events). Use this method to send a message by specifying the `message` event type in the request. The user must be added to the chat before they can send an event. Events with `visibility: agents` are sent to agents only; events with `visibility: all` are sent to all users. Users with `visibility: agents` cannot send events with `visibility: all`. The method updates the requester's `events_seen_up_to` as if they've seen all chat events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.agent.sendEvent({
+	chat_id: 'PW94SJTGW6',
+	event: { type: 'message', text: 'hello world', visibility: 'all' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to send the event to. |
+| `event` | `object` | Yes | An event to send: one of the event types, named by `type`. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  custom_id?: string,
+  type: file,
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>,
+  url: string,
+  alternative_text?: string
+} | {
+  custom_id?: string,
+  type: form,
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>,
+  form_id: string,
+  fields: {
+  }[]
+} | {
+  custom_id?: string,
+  type: filled_form,
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>,
+  form_id: string,
+  fields: {
+  }[]
+} | {
+  custom_id?: string,
+  text: string,
+  type: message,
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>,
+  postback?: {
+  }
+} | {
+  custom_id?: string,
+  type: rich_message,
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>,
+  template_id: string,
+  elements?: {
+    title: string,
+    subtitle: string,
+    image: {
+      url: string,
+      name?: string,
+      content_type?: string,
+      size?: number,
+      width?: number,
+      height?: number,
+      alternative_text?: string
+    },
+    buttons?: {
+      text: string,
+      type: webview | message | url | phone,
+      value: string,
+      postback_id: string,
+      button_id?: string,
+      role?: default | primary | danger
+    }[]
+  }[]
+} | {
+  custom_id?: string,
+  type: custom,
+  content?: {
+  },
+  visibility?: all | agents,
+  properties?: Record<string, {
+  }>
+} | {
+  custom_id?: string,
+  type: system_message,
+  text?: string,
+  system_message_type: string,
+  visibility?: all | agents,
+  text_vars?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| null` | No | The ID of the sent event. |
+
+
+
+---
+
+## sendEventPreview
+
+`agent.sendEventPreview`
+
+Sends an event that isn't saved in the chat. Use this method when you're preparing a longer response and want to send a partial update before sending the final message with Send Event. Only the `message` type is supported. Visibility must be set to `all` or skipped. The user must be added to the chat before they can send an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.sendEventPreview({
+	chat_id: 'PW94SJTGW6',
+	event: {
+		type: 'message',
+		text: 'Preview of a longer response...',
+		visibility: 'all',
+		custom_id: '31-0C-1C-07-DB-16',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to send the preview to. |
+| `event` | `object` | Yes | An event object. Only the `message` type is supported. For field details, see the [Agent Chat API data structures reference](https://www.text.com/docs/api/agent-chat/v3.6/data-structures). |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  type?: message,
+  text?: string,
+  visibility?: all,
+  custom_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendRichMessagePostback
+
+`agent.sendRichMessagePostback`
+
+Sends a postback for a rich message event.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.sendRichMessagePostback({
+	chat_id: 'PJ0MRSHTDG',
+	thread_id: 'K600PKZON8',
+	event_id: 'a0c22fdd-fb71-40b5-bfc6-a8a0bc3117f7',
+	postback: {
+		id: 'Method URL_yes',
+		toggled: true,
+		button_type: 'url',
+		button_value: 'https://www.example.com',
+		ecommerce: { product_id: '12345', option_id: 'red-xl', quantity: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The thread ID. |
+| `event_id` | `string` | Yes | The ID of the rich message event. |
+| `postback` | `object` | Yes | The postback object. |
+
+<AccordionGroup>
+<Accordion title="postback full type">
+
+```text
+{
+  id: string,
+  toggled: boolean,
+  button_type?: string,
+  button_value?: string,
+  ecommerce?: {
+    product_id: string,
+    option_id?: string,
+    quantity?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendThinkingIndicator
+
+`agent.sendThinkingIndicator`
+
+Sends a thinking indicator to a chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.sendThinkingIndicator({
+	chat_id: 'PJ0MRSHTDG',
+	title: 'Thinking...',
+	description: 'Fetching data from the Billing API...',
+	visibility: 'all',
+	custom_id: '31-0C-1C-07-DB-16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to send the thinking indicator to. |
+| `title` | `string` | No | The title of the thinking indicator. |
+| `description` | `string` | No | The description of the thinking indicator. |
+| `visibility` | `all \| agents` | No | The visibility of the thinking indicator. |
+| `custom_id` | `string` | No | A custom ID for the thinking indicator. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## sendTypingIndicator
+
+`agent.sendTypingIndicator`
+
+Sends a typing indicator to a chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.sendTypingIndicator({ chat_id: 'PJ0MRSHTDG', is_typing: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat to send the typing indicator to. |
+| `visibility` | `all \| agents` | No | The visibility of the typing indicator. |
+| `is_typing` | `boolean` | Yes | If set to `true`: the typing indicator is shown. If set to `false`: the typing indicator is hidden. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## setRoutingStatus
+
+`agent.setRoutingStatus`
+
+Changes the status of an agent or a bot agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.setRoutingStatus({ status: 'accepting_chats', agent_id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | The routing status to set. For agents: `accepting_chats` or `not_accepting_chats`. For bot agents: `accepting_chats`, `not_accepting_chats`, or `offline`. |
+| `agent_id` | `string` | No | The agent ID. If not specified, the requester's status will be updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## startChat
+
+`agent.startChat`
+
+Starts a chat. Authors (except the requester) of all initial events must be listed in the `users` field. Default visibility of events and users is `all` and cannot be changed. The method updates the requester's `events_seen_up_to` as if they've seen all chat events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.agent.startChat({
+	chat: {
+		users: [{ id: 'b7eff798-f8df-4364-8059-649c35c9ed0c', type: 'customer' }],
+		thread: {
+			events: [{ type: 'message', text: 'Hi, how can I help with your order?', visibility: 'all' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat` | `object` | No | Initial chat configuration. |
+| `active` | `boolean` | No | If `false`: creates an inactive thread. |
+| `continuous` | `boolean` | No | If `true`: starts chat as continuous (online group not required). |
+
+<AccordionGroup>
+<Accordion title="chat full type">
+
+```text
+{
+  properties?: Record<string, {
+  }>,
+  access?: {
+    group_ids?: number[]
+  },
+  users?: {
+    id: string,
+    type: agent | customer
+  }[],
+  thread?: {
+    events?: (
+      {
+        custom_id?: string,
+        type: file,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        url: string,
+        alternative_text?: string
+      } | {
+        custom_id?: string,
+        type: form,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        form_id: string,
+        fields: {
+        }[]
+      } | {
+        custom_id?: string,
+        type: filled_form,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        form_id: string,
+        fields: {
+        }[]
+      } | {
+        custom_id?: string,
+        text: string,
+        type: message,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        postback?: {
+        }
+      } | {
+        custom_id?: string,
+        type: rich_message,
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>,
+        template_id: string,
+        elements?: {
+          title: string,
+          subtitle: string,
+          image: {
+            url: string,
+            name?: string,
+            content_type?: string,
+            size?: number,
+            width?: number,
+            height?: number,
+            alternative_text?: string
+          },
+          buttons?: {
+            text: string,
+            type: webview | message | url | phone,
+            value: string,
+            postback_id: string,
+            button_id?: string,
+            role?: default | primary | danger
+          }[]
+        }[]
+      } | {
+        custom_id?: string,
+        type: custom,
+        content?: {
+        },
+        visibility?: all | agents,
+        properties?: Record<string, {
+        }>
+      } | {
+        custom_id?: string,
+        type: system_message,
+        text?: string,
+        system_message_type: string,
+        visibility?: all | agents,
+        text_vars?: {
+        }
+      }
+    )[],
+    properties?: Record<string, {
+    }>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string \| null` | No | The ID of the created chat. |
+| `thread_id` | `string \| null` | No | The ID of the created thread. |
+| `event_ids` | `string[] \| null` | No | IDs of user-generated events. Returned only when the chat was started with initial events. Server-side generated events are excluded. |
+
+
+
+---
+
+## tagThread
+
+`agent.tagThread`
+
+Tags a given thread. Read how to `configuration.listTags` and `configuration.createTag`.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.tagThread({ chat_id: 'PW94SJTGW6', thread_id: 'PWS6GIKAKH', tag: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat containing the thread to tag. |
+| `thread_id` | `string` | Yes | The ID of the thread to tag. |
+| `tag` | `string` | Yes | The tag name. It's case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## transferChat
+
+`agent.transferChat`
+
+Transfers a chat to an agent or a group. The following restrictions apply: The transferred chat must be active. The requester must be present on the list of chat users. You can override it by setting the `ignore_requester_presence` parameter. When transferring directly to an agent, the agent must have access to the transferred chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.transferChat({
+	id: 'PJ0MRSHTDG',
+	target: {
+		type: 'group',
+		ids: ['19'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The chat ID. |
+| `target` | `object` | No | Transfer target. If not provided, the chat will be transferred within the current group. |
+| `ignore_agents_availability` | `boolean` | No | If `true`: allows the chat to be enqueued after the transfer. If `false`: fails when unable to immediately assign any agent from the requested groups. |
+| `ignore_requester_presence` | `boolean` | No | If `true`: the requester doesn't need to be present on the list of chat users. |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  type: group | agent,
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## unfollowChat
+
+`agent.unfollowChat`
+
+Removes the requester from the chat followers. After that, only key changes to the chat (like `transfer_chat` or `close_active_thread`) will be sent to the requester. Chat members cannot unfollow the chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.unfollowChat({ id: 'PJ0MRSHTDG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Chat ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## untagThread
+
+`agent.untagThread`
+
+Untags a given thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.untagThread({ chat_id: 'PW94SJTGW6', thread_id: 'PWS6GIKAKH', tag: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The ID of the chat containing the thread to untag. |
+| `thread_id` | `string` | Yes | The ID of the thread to untag. |
+| `tag` | `string` | Yes | The tag name. It's case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateChatProperties
+
+`agent.updateChatProperties`
+
+Updates the properties of a chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.updateChatProperties({
+	id: 'Q1VZR7AJCE',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': { string_property: 'Chat property value updated by Agent' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the chat to update properties for. |
+| `properties` | `object` | Yes | Properties to set. Use the format `{"": {"": }}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCustomer
+
+`agent.updateCustomer`
+
+Updates customer's properties. Apart from `id`, which is a required parameter, you also need to include at least one of the optional parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.updateCustomer({
+	id: 'b7eff798-f8df-4364-8059-649c35c9ed0c',
+	name: 'Thomas Anderson',
+	email: 't.anderson@example.com',
+	suggested_email: 't.anderson@example.com',
+	suggested_phone_number: '+18008529002',
+	avatar: 'https://example.com/avatars/1.png',
+	phone_number: '+18008529001',
+	session_fields: [{ custom_key: 'custom_value' }, { another_custom_key: 'another_custom_value' }],
+	omnichannel: {
+		fbmessenger: {
+			id: '1234567890',
+			name: 'Thomas Anderson',
+			first_name: 'Thomas',
+			last_name: 'Anderson',
+			profile_pic: 'https://example.com/avatars/1.png',
+			gender: 'male',
+			locale: 'en_US',
+			is_verified_user: true,
+		},
+		twilio: { phone_number: '+18008529001' },
+		whatsapp: { id: '15550000001', name: 'Thomas Anderson', phone_number: '+15550000001' },
+		instagram: {
+			ig_user_id: '17841405793187218',
+			username: 'thomas.anderson',
+			name: 'Thomas Anderson',
+			profile_pic: 'https://example.com/avatars/instagram.png',
+			follower_count: 120,
+			is_verified_user: true,
+			is_user_follow_business: true,
+			is_business_follow_user: false,
+		},
+		telegram: {
+			telegram_user_id: 123456789,
+			first_name: 'Thomas',
+			last_name: 'Anderson',
+			username: 'thomas_anderson',
+			language_code: 'en',
+			display_name: 'Thomas Anderson',
+			is_premium: true,
+		},
+		sms: { phone_number: '+15550000002' },
+	},
+	address: {
+		address: '1600 Pennsylvania Avenue NW',
+		city: 'Washington',
+		country: 'United States',
+		state: 'DC',
+		postal_code: '20500',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. The UUID v4 format is required. |
+| `name` | `string` | No | The customer's name. |
+| `email` | `string` | No | The customer's email. |
+| `suggested_email` | `string \| null` | No | The email address suggested for the customer based on tracked activity, such as a form submission. The customer has not confirmed this address. This field is independent of `email`. An empty value clears only the suggestion. |
+| `suggested_phone_number` | `string \| null` | No | The phone number suggested for the customer based on tracked activity, such as a form submission, in E.164 format. The customer has not confirmed this number. This field is independent of `phone_number`. An empty value clears only the suggestion. |
+| `avatar` | `string` | No | The URL of the customer's avatar. |
+| `phone_number` | `string` | No | The customer's phone number in E.164 format. |
+| `session_fields` | `object[]` | No | An array of custom object-enclosed key-value pairs. Respects the order of items. |
+| `omnichannel` | `object` | No | The customer's omnichannel data. |
+| `address` | `object` | No | The customer's address. |
+
+<AccordionGroup>
+<Accordion title="session_fields full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="omnichannel full type">
+
+```text
+{
+  fbmessenger?: {
+    id: string,
+    name?: string,
+    first_name?: string,
+    last_name?: string,
+    profile_pic?: string,
+    gender?: string,
+    locale?: string,
+    is_verified_user?: boolean
+  },
+  twilio?: {
+    phone_number: string
+  },
+  whatsapp?: {
+    id: string,
+    name?: string,
+    phone_number: string
+  },
+  instagram?: {
+    ig_user_id: string,
+    username?: string,
+    name?: string,
+    profile_pic?: string,
+    follower_count?: number,
+    is_verified_user?: boolean,
+    is_user_follow_business?: boolean,
+    is_business_follow_user?: boolean
+  },
+  telegram?: {
+    telegram_user_id: number,
+    first_name?: string,
+    last_name?: string,
+    username?: string,
+    language_code?: string,
+    display_name?: string,
+    is_premium?: boolean | null
+  },
+  sms?: {
+    phone_number: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address?: string,
+  city?: string,
+  country?: string,
+  state?: string,
+  postal_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateEventProperties
+
+`agent.updateEventProperties`
+
+Updates the properties of an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.updateEventProperties({
+	chat_id: 'Q1GZ3FNAT9',
+	thread_id: 'Q1GZ3FNAU9',
+	event_id: 'Q1GZ3FNAU9_1',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': { string_property: 'Event property value updated by Agent' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The thread ID. |
+| `event_id` | `string` | Yes | The ID of the event to update properties for. |
+| `properties` | `object` | Yes | Properties to set. Use the format `{"": {"": }}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateThreadProperties
+
+`agent.updateThreadProperties`
+
+Updates the properties of a thread.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.agent.updateThreadProperties({
+	chat_id: 'Q1WZ073OA7',
+	thread_id: 'Q1WZ073OB7',
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': { string_property: 'Chat thread property value updated by Agent' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | The chat ID. |
+| `thread_id` | `string` | Yes | The ID of the thread to update properties for. |
+| `properties` | `object` | Yes | Properties to set. Use the format `{"": {"": }}`. See the [storing custom data](https://www.text.com/docs/api/events-and-properties/properties-overview) guide for details on the properties format. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+

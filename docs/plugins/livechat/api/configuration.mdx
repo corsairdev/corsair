@@ -1,0 +1,3108 @@
+---
+title: "LiveChat API: Configuration"
+sidebarTitle: "Configuration"
+description: "LiveChat API reference for Configuration: 67 `livechat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiveChat API reference](/plugins/livechat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAutoAccess
+
+`configuration.addAutoAccess`
+
+Creates an auto access rule. An auto access rule is a set of conditions for the tracking URL and geolocation of a customer. Auto access rules are ordered using a linked list; each rule points to the next element via the `next_id` field.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.addAutoAccess({
+	description: 'Chats on text.com from United States',
+	access: {
+		groups: [1],
+	},
+	conditions: {
+		domain: {
+			values: [{ value: 'text.com', exact_match: true }],
+		},
+		geolocation: {
+			values: [{ country: 'United States', country_code: 'US' }],
+		},
+	},
+	next_id: '1faad6f5f1d6e8fdf27e8af9839783b7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access` | `object` | Yes | — |
+| `conditions` | `object` | Yes | — |
+| `description` | `string` | No | The description of the auto access. |
+| `next_id` | `string` | No | The ID of an existing auto access. Leave empty if the new auto access should be the last one in the list. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  groups: number[]
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  url?: {
+    values?: {
+      value: string,
+      exact_match?: boolean
+    }[],
+    exclude_values?: {
+      value: string,
+      exact_match?: boolean
+    }[]
+  },
+  domain?: {
+    values?: {
+      value: string,
+      exact_match?: boolean
+    }[],
+    exclude_values?: {
+      value: string,
+      exact_match?: boolean
+    }[]
+  },
+  geolocation?: {
+    values: {
+      country?: string,
+      country_code?: string,
+      region?: string,
+      city?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the created auto access. |
+
+
+
+---
+
+## approveAgent
+
+`configuration.approveAgent`
+
+Approves an agent, allowing the agent to use the application. This method is not yet available for public use. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.approveAgent({ id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## checkProductLimitsForPlan
+
+`configuration.checkProductLimitsForPlan`
+
+Compares your organization's current resources against a given plan and returns those that exceed its limits. Useful when considering downgrading the plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.checkProductLimitsForPlan({ plan: 'starter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `starter \| team \| enterprise \| enterpriseplus` | Yes | The plan to check limits against. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resource?: string | null,
+  limit_balance?: number | null,
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAgent
+
+`configuration.createAgent`
+
+Creates a new agent with specified parameters within a license. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.createAgent({
+	id: 'smith@example.com',
+	name: 'Agent Smith',
+	role: 'viceowner',
+	groups: [{ id: 5, priority: 'first' }, { id: 2, priority: 'last' }, { id: 1, priority: 'normal' }],
+	work_scheduler: {
+		schedule: [{
+			day: 'monday',
+			start: '08:00',
+			end: '12:30',
+			enabled: true,
+		}, {
+			day: 'monday',
+			start: '13:30',
+			end: '16:00',
+			enabled: true,
+		}, {
+			day: 'friday',
+			start: '08:00',
+			end: '16:00',
+			enabled: true,
+		}],
+		timezone: 'Europe/Warsaw',
+	},
+	notifications: ['new_visitor', 'new_goal', 'visitor_is_typing'],
+	email_subscriptions: ['weekly_summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+| `name` | `string` | Yes | The agent name. |
+| `role` | `viceowner \| administrator \| normal` | No | The agent role. |
+| `login_status` | `accepting chats \| not accepting chats` | No | The agent's default status right after login. |
+| `job_title` | `string` | No | The agent's job title. |
+| `mobile` | `string` | No | The agent's mobile number. |
+| `max_chats_count` | `number` | No | The agent's maximum number of concurrent chats. |
+| `awaiting_approval` | `boolean` | No | If set to `true`: the agent will be awaiting approval after creation. Only a requester with the `subscription.lc:rw` scope can set this value to `false`. |
+| `groups` | `object[]` | No | Groups the agent belongs to. |
+| `notifications` | `(new_visitor \| incoming_chat \| returning_visitor \| queued_visitor \| visitor_is_typing \| new_goal \| unassigned_chats \| unassigned_chat_messages \| ticket \| inactive_notifications \| mute_all_sounds \| repeat_sound_notifications \| ticket_notifications \| incoming_message_for_focused_chat)[]` | No | Agent notifications that are turned on. |
+| `email_subscriptions` | `(daily_summary \| weekly_summary)[]` | No | Subscriptions that will be sent to the agent via email. |
+| `work_scheduler` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  priority?: first | normal | last | supervisor
+}[]
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone: string,
+  schedule: {
+    day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+    enabled: boolean,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the created agent. |
+
+
+
+---
+
+## createBot
+
+`configuration.createBot`
+
+Creates a new bot. To make the bot available for receiving chats or webhooks, use the Set Routing Status method. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.createBot({ name: 'Bot Name', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The display name. |
+| `avatar` | `string` | No | The avatar URL. |
+| `max_chats_count` | `number` | No | The maximum number of incoming chats that can be routed to the bot. |
+| `default_group_priority` | `first \| normal \| last \| supervisor` | No | The default routing priority for a group without a defined priority. `first` — The highest chat routing priority. bots get chats before others from the same group. Corresponds to the bot priority option in the Text app. `normal` — The medium chat routing priority. bots get chats before `last`-priority agents when no `first`-priority agents with free slots are available. Corresponds to the Primary priority option in the Text app. `last` — The lowest chat routing priority. bots get chats when no agents with `first` or `normal` priority and free slots are available. Corresponds to the Secondary priority option in the Text app. `supervisor` — Bots with the `supervisor` priority will not get any chats assigned automatically. |
+| `job_title` | `string` | No | The bot's job title. |
+| `groups` | `object[]` | No | Groups the bot belongs to. |
+| `type` | `string` | No | A custom value to categorize or identify the bot. |
+| `work_scheduler` | `object` | No | — |
+| `owner_client_id` | `string` | No | The Client ID that will own the bot. Required only when authorizing via Personal Access Tokens. When provided with a Bearer Token, the `client_id` associated with the Bearer Token will be ignored. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  priority: first | normal | last | supervisor
+}[]
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone: string,
+  schedule: {
+    day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+    enabled: boolean,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the created bot or bot template. |
+| `secret` | `string \| null` | No | The secret used to issue bot tokens via the Issue Bot Token method. |
+
+
+
+---
+
+## createBotTemplate
+
+`configuration.createBotTemplate`
+
+Creates a bot template for the Client ID provided in the request. One Client ID can register up to five bot templates. A bot based on a template will be automatically created on the license when the application is installed. Such a bot will have the same ID as the bot template. If the application is already installed on the license, the bot will be created only if `affect_existing_installations` is set to `true`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.createBotTemplate({ name: 'Bot Name', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The display name. |
+| `avatar` | `string` | No | The avatar URL. |
+| `max_chats_count` | `number` | No | The maximum number of incoming chats that can be routed to the bot. |
+| `default_group_priority` | `first \| normal \| last \| supervisor` | No | The default routing priority for a group without a defined priority. `first` — The highest chat routing priority. bots get chats before others from the same group. Corresponds to the bot priority option in the Text app. `normal` — The medium chat routing priority. bots get chats before `last`-priority agents when no `first`-priority agents with free slots are available. Corresponds to the Primary priority option in the Text app. `last` — The lowest chat routing priority. bots get chats when no agents with `first` or `normal` priority and free slots are available. Corresponds to the Secondary priority option in the Text app. `supervisor` — Bots with the `supervisor` priority will not get any chats assigned automatically. |
+| `job_title` | `string` | No | The bot's job title. |
+| `owner_client_id` | `string` | Yes | The Client ID that will own the bot template. Must be owned by your organization. |
+| `affect_existing_installations` | `boolean` | No | If set to `true`: a bot based on this template will be created on all licenses that have the given application installed. If set to `false`: only new installations will trigger bot creation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the created bot or bot template. |
+| `secret` | `string \| null` | No | The secret used to issue bot tokens via the Issue Bot Token method. |
+
+
+
+---
+
+## createCannedResponse
+
+`configuration.createCannedResponse`
+
+Creates a canned response. The `text` field is sanitized on creation. If sanitization removes all content and the input becomes empty, the system rejects the request as invalid.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.createCannedResponse({
+	text: 'Thank you for contacting us! How can I help you today?',
+	tags: ['greeting', 'support'],
+	group_id: 1,
+	is_private: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The canned response text content. The API sanitizes the text on creation and rejects the request as invalid if sanitization removes all content. |
+| `tags` | `string[]` | Yes | An array of tags that agents type to insert the canned response in a chat. In the Text app, this field is labeled Shortcuts. |
+| `group_id` | `number` | Yes | The ID of the group the canned response belongs to. |
+| `is_private` | `boolean` | No | If set to `true`: makes the canned response private. If set to `false`: makes it public. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the created canned response. |
+
+
+
+---
+
+## createGreeting
+
+`configuration.createGreeting`
+
+Creates a new greeting.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.createGreeting({
+	type: 'normal',
+	active: true,
+	name: 'Welcome greeting',
+	group: 0,
+	rules: [{
+		condition: 'and',
+		type: 'visit_time_page',
+		operator: 'greater_or_equal',
+		value: '5',
+	}],
+	properties: { addon: 'message_input', is_exit_intent: 'false' },
+	rich_message: {
+		template_id: 'cards',
+		elements: [{
+			title: 'Welcome to our website!',
+			subtitle: 'How can we help you today?',
+			image: { url: 'https://example.com/images/welcome.png', alternative_text: 'Welcome' },
+			buttons: [{
+				postback_id: 'button_0',
+				role: 'primary',
+				text: 'Chat with us',
+				type: 'message',
+				value: 'Chat with us',
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `normal \| announcement` | Yes | The greeting type. `normal` — displayed on every visit. `announcement` — displayed once per visitor. |
+| `active` | `boolean` | Yes | The greeting status. If set to `true`: the greeting is active. |
+| `active_from` | `string` | No | The RFC 3339 date-time format indicating when the greeting becomes active. |
+| `active_until` | `string` | No | The RFC 3339 date-time format indicating when the greeting stops being active. |
+| `name` | `string` | Yes | The greeting name. |
+| `group` | `number \| null` | Yes | The group ID the greeting belongs to. |
+| `rules` | `object[]` | Yes | An array of action rules that define when the greeting should be triggered rules. |
+| `properties` | `Record<string, string>` | No | The additional properties for the greeting as key-value pairs. Possible keys: `addon` — the addon-related property. `is_exit_intent` — the exit intent detection flag. `greeting-message_text` — the plain text message content. `greeting-message_json_key` — the JSON key for message content. `greeting-message_phrase_key` — the phrase key for message content. |
+| `rich_message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  condition: and | or,
+  type: visit_time_site | visit_time_page | url_current | url_visited | url_funnel | pages_view_number | url_referrer | geolocation | visits_number | search_keyword | custom_variable | ads_traffic | url_match_page_view_number,
+  operator?: equals | doesnt_equal | lower_than | lower_or_equal | greater_than | greater_or_equal | contains | doesnt_contain,
+  value?: string,
+  urls?: {
+    url: string,
+    operator: equals | doesnt_equal | lower_than | lower_or_equal | greater_than | greater_or_equal | contains | doesnt_contain
+  }[],
+  session_field?: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="rich_message full type">
+
+```text
+{
+  template_id: cards | sticker | quick_replies,
+  elements?: {
+    title: string,
+    subtitle: string,
+    image: {
+      url: string,
+      name?: string,
+      content_type?: string,
+      size?: number,
+      width?: number,
+      height?: number,
+      alternative_text?: string
+    },
+    buttons?: {
+      text: string,
+      type: webview | message | url | phone,
+      value: string,
+      postback_id: string,
+      button_id?: string,
+      role?: default | primary | danger
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the newly created greeting. |
+
+
+
+---
+
+## createGroup
+
+`configuration.createGroup`
+
+Creates a new group.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.createGroup({
+	name: 'Sports shoes',
+	agent_priorities: { 'agent1@example.com': 'normal', 'agent2@example.com': 'normal', 'agent3@example.com': 'last' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The group name. |
+| `language_code` | `string` | No | The code of the group language. |
+| `agent_priorities` | `Record<string, first \| normal \| last \| supervisor>` | Yes | The agents' priorities in a group as a map in the `"": ""` format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the newly created group. |
+
+
+
+---
+
+## createTag
+
+`configuration.createTag`
+
+Creates a new tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.createTag({
+	name: 'docs_feedback',
+	group_ids: [0, 42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag name. Matching the name of an existing tag is case insensitive. |
+| `group_ids` | `number[]` | No | An array of group IDs to assign the tag to. Can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAgent
+
+`configuration.deleteAgent`
+
+Deletes an agent specified by `id`. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteAgent({ id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteAutoAccess
+
+`configuration.deleteAutoAccess`
+
+Deletes an existing auto access data structure specified by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.deleteAutoAccess({ id: 'pqi8oasdjahuakndw9nsad9na' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The auto access ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBot
+
+`configuration.deleteBot`
+
+Deletes a bot specified by `id`. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteBot({ id: '505591fc9fc2d6e92798bed7d9d8f079' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBotTemplate
+
+`configuration.deleteBotTemplate`
+
+Deletes a bot template. The bots associated with the template will be deleted only if `affect_existing_installations` is set to `true`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteBotTemplate({ id: '505591fc9fc2d6e92798bed7d9d8f079', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot template ID. |
+| `owner_client_id` | `string` | Yes | The Client ID that owns the bot template. Must be owned by your organization. |
+| `affect_existing_installations` | `boolean` | No | If set to `true`: a bot based on this template will be deleted from all licenses that have the given application installed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCannedResponse
+
+`configuration.deleteCannedResponse`
+
+Deletes a canned response.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteCannedResponse({ id: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the canned response to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteGreeting
+
+`configuration.deleteGreeting`
+
+Deletes a greeting.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteGreeting({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The greeting ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteGroup
+
+`configuration.deleteGroup`
+
+Deletes an existing group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteGroup({ id: 19 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteGroupProperties
+
+`configuration.deleteGroupProperties`
+
+Deletes the properties set within a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.deleteGroupProperties({
+	id: 1,
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': ['string_property'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the group you delete properties from. |
+| `properties` | `Record<string, string[]>` | Yes | An object with namespaces as keys and arrays of property names as values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLicenseProperties
+
+`configuration.deleteLicenseProperties`
+
+Deletes the properties set within a license.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.deleteLicenseProperties({
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': ['string_property'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, string[]>` | Yes | An object with namespaces as keys and arrays of property names as values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteTag
+
+`configuration.deleteTag`
+
+Deletes an existing tag.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.deleteTag({ name: 'docs_feedback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag name. Matching the name of an existing tag is case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## disableLicenseWebhooks
+
+`configuration.disableLicenseWebhooks`
+
+Disables the webhooks on the license. The webhooks will stay disabled even after the associated application is reinstalled. To enable the webhooks again (and to rely on automatic webhooks enablement), use Enable License Webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.disableLicenseWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## enableLicenseWebhooks
+
+`configuration.enableLicenseWebhooks`
+
+Enables webhooks that were disabled via Disable License Webhooks. Use this method only if you disabled the webhooks on the license via Disable License Webhooks. Otherwise, the webhooks will be automatically enabled when the associated application is installed on the license.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.enableLicenseWebhooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAgent
+
+`configuration.getAgent`
+
+Returns the info about an agent specified by `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getAgent({ id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+| `fields` | `(work_scheduler \| groups \| email_subscriptions \| notifications \| job_title \| mobile \| max_chats_count \| suspended \| awaiting_approval \| last_logout)[]` | No | Additional agent fields to include in the response. `work_scheduler` — The work scheduler object for the agent. `groups` — The groups the agent belongs to. `email_subscriptions` — The list of the agent's active email subscriptions. `notifications` — The list of the agent's enabled notifications. `job_title` — The agent's job title. `mobile` — The agent's mobile number. `max_chats_count` — The agent's maximum number of concurrent chats. `suspended` — If `true`: the agent is suspended. `awaiting_approval` — If `true`: the agent is awaiting approval. `last_logout` — The RFC 3339 date-time of the agent's last logout. Omitted when no logout occurred. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The agent ID. |
+| `account_id` | `string \| null` | No | Unique identifier of the agent's account. |
+| `name` | `string \| null` | No | The agent name. |
+| `avatar` | `string \| null` | No | The URL of the agent's avatar. |
+| `role` | `string \| null` | No | The agent role. |
+| `login_status` | `string \| null` | No | The agent's current login status. |
+| `job_title` | `string \| null` | No | The agent's job title. |
+| `mobile` | `string \| null` | No | The agent's mobile number. |
+| `max_chats_count` | `number \| null` | No | The agent's maximum number of concurrent chats. |
+| `suspended` | `boolean \| null` | No | If `true`: the agent is suspended. |
+| `awaiting_approval` | `boolean \| null` | No | If `true`: the agent is awaiting approval. |
+| `last_logout` | `string \| null` | No | The RFC 3339 date-time of the agent's last logout. Omitted when no logout occurred. |
+| `notifications` | `string[] \| null` | No | Agent notifications that are turned on. |
+| `email_subscriptions` | `string[] \| null` | No | Subscriptions sent to the agent via email. |
+| `groups` | `object[] \| null` | No | Groups the agent belongs to. |
+| `work_scheduler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  language_code?: string | null,
+  agent_priorities?: Record<string, string> | null,
+  routing_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone?: string | null,
+  schedule?: {
+    day?: string | null,
+    enabled?: boolean | null,
+    start?: string | null,
+    end?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBot
+
+`configuration.getBot`
+
+Returns the info about a bot with a given `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getBot({
+	id: '5c9871d5372c824cbf22d860a707a578',
+	fields: ['groups', 'max_chats_count'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot ID. |
+| `fields` | `(groups \| work_scheduler \| job_title \| max_chats_count \| timezone)[]` | No | Additional bot fields to include in the response. `groups` — The groups a bot belongs to. `work_scheduler` — The work scheduler object for a bot. `job_title` — The bot's job title. `max_chats_count` — The bot's maximum number of concurrent chats. `timezone` — The time zone in which the bot's work scheduler operates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The bot ID. |
+| `name` | `string \| null` | No | The display name. |
+| `avatar_path` | `string \| null` | No | The URL of the bot's avatar. |
+| `default_group_priority` | `string \| null` | No | The default routing priority for a group without a defined priority. |
+| `owner_client_id` | `string \| null` | No | The Client ID that owns the bot. |
+| `max_chats_count` | `number \| null` | No | The maximum number of incoming chats that can be routed to the bot. |
+| `job_title` | `string \| null` | No | The bot's job title. |
+| `type` | `string \| null` | No | A custom value used to categorize or identify the bot. |
+| `groups` | `object[] \| null` | No | Groups the bot belongs to. |
+| `work_scheduler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: number | null,
+  priority?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone?: string | null,
+  schedule?: {
+    day?: string | null,
+    enabled?: boolean | null,
+    start?: string | null,
+    end?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGreeting
+
+`configuration.getGreeting`
+
+Returns the details of a specific greeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getGreeting({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The greeting ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The greeting ID. |
+| `type` | `string \| null` | No | The greeting type. `normal` — displayed on every visit. `announcement` — displayed once per visitor. |
+| `active` | `boolean \| null` | No | True when the greeting is active. |
+| `active_from` | `string \| null` | No | The ISO 8601 date-time when the greeting becomes active (if set). |
+| `active_until` | `string \| null` | No | The ISO 8601 date-time when the greeting stops being active (if set). |
+| `name` | `string \| null` | No | The greeting name. |
+| `group` | `number \| null \| null` | No | The ID of the group the greeting is assigned to. |
+| `rules` | `object[] \| null` | No | An array of rule objects that define when the greeting should be triggered. |
+| `properties` | `Record<string, string> \| null` | No | The additional properties for the greeting as key-value pairs. |
+| `rich_message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  condition?: string | null,
+  type?: string | null,
+  operator?: string | null,
+  value?: string | null,
+  urls?: {
+    url?: string | null,
+    operator?: string | null
+  }[] | null,
+  session_field?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rich_message full type">
+
+```text
+{
+  template_id?: string | null,
+  elements?: {
+    title?: string | null,
+    subtitle?: string | null,
+    image?: {
+      url?: string | null,
+      name?: string | null,
+      content_type?: string | null,
+      size?: number | null,
+      width?: number | null,
+      height?: number | null,
+      alternative_text?: string | null
+    } | null,
+    buttons?: {
+      text?: string | null,
+      type?: string | null,
+      value?: string | null,
+      postback_id?: string | null,
+      button_id?: string | null,
+      role?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`configuration.getGroup`
+
+Returns details about a group specified by its `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getGroup({
+	id: 19,
+	fields: ['agent_priorities', 'routing_status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The group ID. |
+| `fields` | `(agent_priorities \| routing_status)[]` | No | The additional fields to include in the response. `agent_priorities` — an object containing agents belonging to a group, along with their priorities. `routing_status` — the routing status of a group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The group ID. |
+| `name` | `string \| null` | No | The group name. |
+| `language_code` | `string \| null` | No | The code of the group language. |
+| `agent_priorities` | `Record<string, string> \| null` | No | The agents' priorities in the group as a map in the `"": ""` format. Returned only when `agent_priorities` is passed in the `fields` parameter. |
+| `routing_status` | `string \| null` | No | The routing status of the group. Returned only when `routing_status` is passed in the `fields` parameter. |
+
+
+
+---
+
+## getLicenseWebhooksState
+
+`configuration.getLicenseWebhooksState`
+
+Returns the state of webhooks registered for a given Client ID on the license associated with the access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getLicenseWebhooksState({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_webhooks_enabled` | `boolean \| null` | No | If `true`: the license webhooks are enabled. |
+
+
+
+---
+
+## getProductSource
+
+`configuration.getProductSource`
+
+Retrieves the `source` parameters that were passed when activating the Text product.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.getProductSource({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string \| null` | No | The source ID parameter passed when activating the Text product. |
+| `source_type` | `string \| null` | No | The source type parameter passed when activating the Text product. |
+| `source_url` | `string \| null` | No | The source URL parameter passed when activating the Text product. |
+
+
+
+---
+
+## issueBotToken
+
+`configuration.issueBotToken`
+
+Issues a new token for the bot. The token is valid for 24 hours and cannot be revoked. The token has the following scopes that allow chatting: `chats--access:rw`, `agents-bot--my:rw`, `customers:rw`. The required `bot_secret` is returned in the Create Bot Template and Create Bot methods. If you lost the secret, you can reset it using the Reset Bot Template Secret or Reset Bot Secret methods.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.issueBotToken({
+	bot_id: '5c9871d5372c824cbf22d860a707a578',
+	client_id: '238ac5c3c3628210aca289c6d700d2c1',
+	bot_secret: '641e2ae6d997d2009a3ac92a05f37fc3',
+	organization_id: '1a8a9ec7-bd5d-4400-9204-3826740981e0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bot_id` | `string` | Yes | The bot ID. |
+| `client_id` | `string` | Yes | The client ID. |
+| `bot_secret` | `string` | Yes | The bot secret. |
+| `organization_id` | `string` | Yes | The organization ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | A JWT bot token valid for 24 hours. |
+
+
+
+---
+
+## listAgents
+
+`configuration.listAgents`
+
+Returns all agents within a license.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listAgents({
+	fields: ['email_subscriptions', 'max_chats_count', 'job_title', 'last_logout'],
+	filters: {
+		group_ids: [0, 1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | The filters to apply to the agent list. |
+| `fields` | `(work_scheduler \| groups \| email_subscriptions \| notifications \| job_title \| mobile \| max_chats_count \| suspended \| awaiting_approval \| last_logout)[]` | No | Additional agent fields to include in the response. `work_scheduler` — The work scheduler object for the agent. `groups` — The groups the agent belongs to. `email_subscriptions` — The list of the agent's active email subscriptions. `notifications` — The list of the agent's enabled notifications. `job_title` — The agent's job title. `mobile` — The agent's mobile number. `max_chats_count` — The agent's maximum number of concurrent chats. `suspended` — If `true`: the agent is suspended. `awaiting_approval` — If `true`: the agent is awaiting approval. `last_logout` — The RFC 3339 date-time of the agent's last logout. Omitted when no logout occurred. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  group_ids?: number[],
+  suspended?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  account_id?: string | null,
+  name?: string | null,
+  avatar_path?: string | null,
+  role?: string | null,
+  login_status?: string | null,
+  job_title?: string | null,
+  mobile?: string | null,
+  max_chats_count?: number | null,
+  summaries?: string[] | null,
+  suspended?: boolean | null,
+  awaiting_approval?: boolean | null,
+  last_logout?: string | null,
+  notifications?: string[] | null,
+  email_subscriptions?: string[] | null,
+  groups?: {
+    id?: number | null,
+    name?: string | null,
+    language_code?: string | null,
+    agent_priorities?: Record<string, string> | null,
+    routing_status?: string | null
+  }[] | null,
+  work_scheduler?: {
+    timezone?: string | null,
+    schedule?: {
+      day?: string | null,
+      enabled?: boolean | null,
+      start?: string | null,
+      end?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAutoAccesses
+
+`configuration.listAutoAccesses`
+
+Returns all existing auto access data structures.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listAutoAccesses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  access?: {
+    groups?: number[] | null
+  } | null,
+  conditions?: {
+    url?: {
+      values?: {
+        value?: string | null,
+        exact_match?: boolean | null
+      }[] | null,
+      exclude_values?: {
+        value?: string | null,
+        exact_match?: boolean | null
+      }[] | null
+    } | null,
+    domain?: {
+      values?: {
+        value?: string | null,
+        exact_match?: boolean | null
+      }[] | null,
+      exclude_values?: {
+        value?: string | null,
+        exact_match?: boolean | null
+      }[] | null
+    } | null,
+    geolocation?: {
+      values?: {
+        country?: string | null,
+        country_code?: string | null,
+        region?: string | null,
+        city?: string | null
+      }[] | null
+    } | null
+  } | null,
+  next_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBots
+
+`configuration.listBots`
+
+Returns the list of bots created within a license. The method behavior differs depending on who created the bot and what authorization method is used for the call.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listBots({ all: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all` | `boolean` | No | If set to `true`: returns all bots within the license. If set to `false`: returns only the requester's bots. |
+| `fields` | `(groups \| work_scheduler \| job_title \| max_chats_count \| timezone)[]` | No | Additional bot fields to include in the response. `groups` — The groups a bot belongs to. `work_scheduler` — The work scheduler object for a bot. `job_title` — The bot's job title. `max_chats_count` — The bot's maximum number of concurrent chats. `timezone` — The time zone in which the bot's work scheduler operates. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatar_path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBotTemplates
+
+`configuration.listBotTemplates`
+
+Returns the list of bot templates created for a Client ID (application).
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listBotTemplates({ owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_client_id` | `string` | Yes | The Client ID that owns the bot templates to list. Must be owned by your organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatar_path?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCannedResponses
+
+`configuration.listCannedResponses`
+
+Returns a paginated list of canned responses.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listCannedResponses({
+	group_ids: [1, 2],
+	include_private: true,
+	include_all_private: false,
+	limit: 10,
+	page_id: 'MTIzNDU=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `number[]` | No | The group IDs to filter by. If omitted, the API uses groups you have access to. |
+| `include_private` | `boolean` | No | If set to `true`: includes private canned responses. |
+| `include_all_private` | `boolean` | No | If set to `true`: includes all private canned responses. Requires the `canned_responses--all:ro` scope. |
+| `limit` | `number` | No | The number of results per page. |
+| `page_id` | `string` | No | The page ID for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canned_responses` | `object[] \| null` | No | An array of canned response objects. |
+| `found_canned_responses` | `number \| null` | No | The total number of canned responses found. |
+| `next_page_id` | `string \| null` | No | The page ID for the next page, if it exists. |
+
+<AccordionGroup>
+<Accordion title="canned_responses full type">
+
+```text
+{
+  id?: number | null,
+  text?: string | null,
+  tags?: string[] | null,
+  group_id?: number | null,
+  is_private?: boolean | null,
+  author_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannels
+
+`configuration.listChannels`
+
+Returns the summary of communication channels for your Text product.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listChannels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  channel_type?: string | null,
+  channel_subtype?: string | null,
+  first_activity_timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomerBans
+
+`configuration.listCustomerBans`
+
+Returns all active bans for a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listCustomerBans({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ip?: string | null,
+  customer_id?: string | null,
+  agent_id?: string | null,
+  thread_id?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGreetings
+
+`configuration.listGreetings`
+
+Returns a list of greetings.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listGreetings({
+	groups: [0, 1],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `number[]` | No | An array of group IDs to filter greetings. Defaults to all accessible groups. Cannot be used with `page_id`. |
+| `page_id` | `string` | No | The page ID for pagination. When provided, `groups` and `limit` parameters are ignored as they are encoded in the page ID. Cannot be used with `groups` or `limit`. |
+| `limit` | `number` | No | The number of greetings per page. Cannot be used with `page_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `greetings` | `object[] \| null` | No | An array of greeting objects. |
+| `found_greetings` | `number \| null` | No | The total number of greetings. |
+| `next_page_id` | `string \| null` | No | The page ID for the next page of results. Returned only if more results are available. |
+
+<AccordionGroup>
+<Accordion title="greetings full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  active?: boolean | null,
+  active_from?: string | null,
+  active_until?: string | null,
+  name?: string | null,
+  group?: number | null | null,
+  rules?: {
+    condition?: string | null,
+    type?: string | null,
+    operator?: string | null,
+    value?: string | null,
+    urls?: {
+      url?: string | null,
+      operator?: string | null
+    }[] | null,
+    session_field?: Record<string, string> | null
+  }[] | null,
+  properties?: Record<string, string> | null,
+  rich_message?: {
+    template_id?: string | null,
+    elements?: {
+      title?: string | null,
+      subtitle?: string | null,
+      image?: {
+        url?: string | null,
+        name?: string | null,
+        content_type?: string | null,
+        size?: number | null,
+        width?: number | null,
+        height?: number | null,
+        alternative_text?: string | null
+      } | null,
+      buttons?: {
+        text?: string | null,
+        type?: string | null,
+        value?: string | null,
+        postback_id?: string | null,
+        button_id?: string | null,
+        role?: string | null
+      }[] | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`configuration.listGroups`
+
+Lists all the existing groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(agent_priorities \| routing_status)[]` | No | The additional fields to include in the response. `agent_priorities` — an object containing agents belonging to a group, along with their priorities. `routing_status` — the routing status of a group. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  language_code?: string | null,
+  agent_priorities?: Record<string, string> | null,
+  routing_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroupsProperties
+
+`configuration.listGroupsProperties`
+
+Returns the properties set within specified groups. Returns properties of groups in the license, regardless of the groups the requester belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listGroupsProperties({
+	group_ids: [0, 1],
+	namespace: 'a',
+	name_prefix: 'b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_ids` | `number[]` | Yes | The IDs of the groups you retrieve properties from. Properties from all groups will be returned if an empty array is provided. |
+| `namespace` | `string` | No | The properties namespace. |
+| `name_prefix` | `string` | No | The properties name prefix. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  properties?: Record<string, Record<string, any>> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLicenseProperties
+
+`configuration.listLicenseProperties`
+
+Returns the properties set within a license. For properties without an explicit value assignment, the method will return the default values (if they exist).
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listLicenseProperties({ namespace: '0805e283233042b37f460ed8fbf22160', name_prefix: 'order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | The properties namespace. |
+| `name_prefix` | `string` | No | The properties name prefix. |
+
+
+
+**Output:** `Record<string, Record<string, any>>`
+
+
+---
+
+## listProperties
+
+`configuration.listProperties`
+
+Lists private and public properties owned by a given Client Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listProperties({ owner_client_id: '0805e283233042b37f460ed8fbf22160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_client_id` | `string` | Yes | The Client Id that owns the properties. Must be owned by your organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  description?: string | null,
+  access?: {
+    chat?: {
+      agent?: string[] | null,
+      customer?: string[] | null
+    } | null,
+    thread?: {
+      agent?: string[] | null,
+      customer?: string[] | null
+    } | null,
+    event?: {
+      agent?: string[] | null,
+      customer?: string[] | null
+    } | null,
+    license?: {
+      agent?: string[] | null,
+      customer?: string[] | null
+    } | null,
+    group?: {
+      agent?: string[] | null,
+      customer?: string[] | null
+    } | null
+  } | null,
+  public_access?: string[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`configuration.listTags`
+
+Lists the existing tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listTags({
+	filters: {
+		group_ids: [0, 42],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | The possible request filters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  group_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  group_ids?: number[] | null,
+  author_id?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWebhookNames
+
+`configuration.listWebhookNames`
+
+Lists all webhooks that are supported in a given API version. This method requires no authorization.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listWebhookNames({ version: '3.6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | No | The API version. Default: the current stable API version. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: string | null,
+  filters?: string[] | null,
+  additional_data?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWebhooks
+
+`configuration.listWebhooks`
+
+Lists all webhooks registered for the given Client ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.livechat.api.configuration.listWebhooks({ owner_client_id: '0805e283233042b37f460ed8fbf22160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_client_id` | `string` | Yes | The webhook owner (the Client ID for which the webhook is registered). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  action?: string | null,
+  secret_key?: string | null,
+  additional_data?: string[] | null,
+  filters?: {
+    author_type?: string | null,
+    only_my_chats?: boolean | null,
+    chat_presence?: {
+      user_ids?: {
+        values?: string[] | null,
+        exclude_values?: string[] | null
+      } | null,
+      my_bots?: boolean | null
+    } | null,
+    source_type?: string[] | null
+  } | null,
+  owner_client_id?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publishProperty
+
+`configuration.publishProperty`
+
+Publishes a private property. A published property cannot be unpublished or unregistered. Published properties can be accessed by tokens belonging to any Client Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.publishProperty({
+	name: 'string_property',
+	owner_client_id: '0805e283233042b37f460ed8fbf22160',
+	access_type: ['read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The property name. |
+| `owner_client_id` | `string` | Yes | The Client Id that owns the property. Must be owned by your organization. |
+| `access_type` | `(read \| write)[]` | Yes | The access level for Client Ids other than `owner_client_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## reactivateEmail
+
+`configuration.reactivateEmail`
+
+Reactivates email if it has been bounced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.reactivateEmail({ agent_id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## registerProperty
+
+`configuration.registerProperty`
+
+Registers a new private property for a given Client Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.registerProperty({
+	name: 'order_id',
+	owner_client_id: '0805e283233042b37f460ed8fbf22160',
+	type: 'string',
+	access: {
+		chat: {
+			agent: ['read', 'write'],
+		},
+	},
+	description: 'The order a chat is about',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The property name. |
+| `owner_client_id` | `string` | Yes | The Client Id that will own the property. Must be owned by your organization. |
+| `type` | `int \| string \| bool \| tokenized_string` | Yes | The property type. |
+| `access` | `object` | Yes | An object with location keys (`chat`, `thread`, `event`, `license`, `group`) and their access configuration. |
+| `description` | `string` | No | The property description. |
+| `domain` | `any[]` | No | An array of values that the property can be set to. Only one of `domain` and `range` can be set for a single property. |
+| `range` | `object` | No | A range of values that the property can be set to. Works only for numeric types. |
+| `default_value` | `any` | No | The default value of the property. Validated by `domain` or `range`, if one exists. Registering a property with `default_value` is possible only if `access.` is set to `license` or to `group`. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  chat?: {
+    agent?: (read | write)[],
+    customer?: (read | write)[]
+  },
+  thread?: {
+    agent?: (read | write)[],
+    customer?: (read | write)[]
+  },
+  event?: {
+    agent?: (read | write)[],
+    customer?: (read | write)[]
+  },
+  license?: {
+    agent?: (read | write)[],
+    customer?: (read | write)[]
+  },
+  group?: {
+    agent?: (read | write)[],
+    customer?: (read | write)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="range full type">
+
+```text
+{
+  from?: number,
+  to?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## registerWebhook
+
+`configuration.registerWebhook`
+
+Registers a webhook for the Client ID provided in the request. One Client ID can register up to three webhooks for every `action`. The `license` webhooks are enabled automatically when the webhook is regisered. For `bot` webhooks, you need to create a bot, register webhooks, and then call Set Routing Status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.registerWebhook({
+	url: 'http://myservice.com/webhooks',
+	description: 'Test webhook',
+	action: 'chat_deactivated',
+	secret_key: 'laudla991lamda0pnoaa0',
+	owner_client_id: 'asXdesldiAJSq9padj',
+	type: 'license',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string` | Yes | The action that triggers sending a webhook. Possible values include `incoming_chat`, `chat_deactivated`, `chat_access_updated`, `chat_transferred`, `user_added_to_chat`, `user_removed_from_chat`, `incoming_event`, `event_deleted`, `event_updated`, `incoming_rich_message_postback`, `chat_properties_updated`, `chat_properties_deleted`, `thread_properties_updated`, `thread_properties_deleted`, `event_properties_updated`, `event_properties_deleted`, `thread_tagged`, `thread_untagged`, `routing_status_set`, `customer_session_fields_updated`, `events_marked_as_seen`, `group_created`, `group_updated`, `group_deleted`, `agent_created`, `agent_updated`, `agent_deleted`, `agent_suspended`, `agent_unsuspended`, `agent_approved`, `bot_created`, `bot_updated`, `bot_deleted`, `auto_accesses_updated`, `tag_created`, `tag_deleted`, `tag_updated`, `thread_summary_set`. |
+| `secret_key` | `string` | Yes | The secret key sent in webhooks to verify the source of a webhook. |
+| `url` | `string` | Yes | The destination URL for the webhook. |
+| `additional_data` | `string[]` | No | Additional data arriving with the webhook. Possible values: `chat_properties`, `chat_presence_user_ids` (all actions except for `agent_status_changed`, `agent_deleted`). |
+| `description` | `string` | No | The webhook description. |
+| `filters` | `object` | No | The filters to check if a webhook should be triggered. |
+| `owner_client_id` | `string` | Yes | The Client ID that will own the webhook. Must be owned by your organization. |
+| `type` | `bot \| license` | Yes | The webhook type. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  author_type?: customer | agent,
+  only_my_chats?: boolean,
+  chat_presence?: {
+    user_ids?: {
+      values?: string[],
+      exclude_values?: string[]
+    },
+    my_bots?: boolean
+  },
+  source_type?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique ID of the registered webhook. |
+
+
+
+---
+
+## requestAgentUnsuspension
+
+`configuration.requestAgentUnsuspension`
+
+Sends emails to license owners and vice owners with an unsuspension request. Can be used by a suspended agent.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.requestAgentUnsuspension({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## resetBotSecret
+
+`configuration.resetBotSecret`
+
+Resets the secret for a given bot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.resetBotSecret({ id: '5c9871d5372c824cbf22d860a707a578', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot ID. |
+| `owner_client_id` | `string` | No | The Client ID that owns the bot. Required only when authorizing via Personal Access Tokens. When provided with a Bearer Token, the `client_id` associated with the Bearer Token will be ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new bot secret. |
+
+
+
+---
+
+## resetBotTemplateSecret
+
+`configuration.resetBotTemplateSecret`
+
+Resets the secret for a given bot template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.livechat.api.configuration.resetBotTemplateSecret({ id: '5c9871d5372c824cbf22d860a707a578', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot template ID. |
+| `owner_client_id` | `string` | Yes | The Client ID that owns the bot template. Must be owned by your organization. |
+| `affect_existing_installations` | `boolean` | No | If set to `true`: the new secret is set for all existing bots based on this template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new bot secret. |
+
+
+
+---
+
+## suspendAgent
+
+`configuration.suspendAgent`
+
+Suspends an agent specified by `id`. This method is not yet available for public use. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.suspendAgent({ id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## unbanCustomer
+
+`configuration.unbanCustomer`
+
+Lifts a ban from a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.unbanCustomer({ ip: '192.168.1.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | The IP address to unban. Exactly one of `ip` and `customer_id` is required. |
+| `customer_id` | `string` | No | Unique identifier of the customer to unban. Exactly one of `ip` and `customer_id` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## unregisterProperty
+
+`configuration.unregisterProperty`
+
+Unregisters a private property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.unregisterProperty({ name: 'string_property', owner_client_id: '0805e283233042b37f460ed8fbf22160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The property name. |
+| `owner_client_id` | `string` | Yes | The Client Id that owns the property. Must be owned by your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## unregisterWebhook
+
+`configuration.unregisterWebhook`
+
+Unregisters a webhook previously registered for a Client ID (application).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.livechat.api.configuration.unregisterWebhook({ id: 'pqi8oasdjahuakndw9nsad9na', owner_client_id: '0805e283233042b37f460ed8fbf22160' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook ID. |
+| `owner_client_id` | `string` | Yes | The webhook owner (the Client ID for which the webhook is registered). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## unsuspendAgent
+
+`configuration.unsuspendAgent`
+
+Unsuspends an agent specified by `id`. This method is not yet available for public use. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.unsuspendAgent({ id: 'smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAgent
+
+`configuration.updateAgent`
+
+Updates the properties of an agent specified by `id`. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateAgent({
+	id: 'smith@example.com',
+	role: 'viceowner',
+	groups: [{ id: 5, priority: 'first' }, { id: 2, priority: 'last' }, { id: 1, priority: 'normal' }],
+	notifications: ['new_visitor', 'new_goal', 'visitor_is_typing'],
+	email_subscriptions: ['weekly_summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The agent ID. |
+| `role` | `viceowner \| administrator \| normal` | No | The agent role. |
+| `login_status` | `accepting chats \| not accepting chats` | No | The agent's default status right after login. |
+| `job_title` | `string` | No | The agent's job title. |
+| `mobile` | `string` | No | The agent's mobile number. |
+| `max_chats_count` | `number` | No | The agent's maximum number of concurrent chats. |
+| `groups` | `object[]` | No | Groups the agent belongs to. |
+| `notifications` | `(new_visitor \| incoming_chat \| returning_visitor \| queued_visitor \| visitor_is_typing \| new_goal \| unassigned_chats \| unassigned_chat_messages \| ticket \| inactive_notifications \| mute_all_sounds \| repeat_sound_notifications \| ticket_notifications \| incoming_message_for_focused_chat)[]` | No | Agent notifications that are turned on. |
+| `email_subscriptions` | `(daily_summary \| weekly_summary)[]` | No | Subscriptions that will be sent to the agent via email. |
+| `work_scheduler` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  priority?: first | normal | last | supervisor
+}[]
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone: string,
+  schedule: {
+    day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+    enabled: boolean,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateAutoAccess
+
+`configuration.updateAutoAccess`
+
+Updates an existing auto access rule. Only specified fields are updated (overwritten), leaving unspecified fields unchanged. Modifying `next_id` moves the auto access specified by `id` before the auto access specified by `next_id`. If `next_id` is an empty string, the auto access is placed at the end of the list. Omit `next_id` entirely if no reordering is needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateAutoAccess({
+	id: 'pqi8oasdjahuakndw9nsad9na',
+	access: {
+		groups: [0, 42],
+	},
+	next_id: '1faad6f5f1d6e8fdf27e8af9839783b7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the auto access to modify. |
+| `access` | `object` | No | — |
+| `conditions` | `object` | No | — |
+| `description` | `string` | No | The description of the auto access. |
+| `next_id` | `string` | No | The ID of an existing auto access. Including this field moves the current auto access before the auto access specified by `next_id`. If set to an empty string, the auto access is placed at the end of the list. Omit this field entirely if no reordering is needed. |
+
+<AccordionGroup>
+<Accordion title="access full type">
+
+```text
+{
+  groups: number[]
+}
+```
+</Accordion>
+
+<Accordion title="conditions full type">
+
+```text
+{
+  url?: {
+    values?: {
+      value: string,
+      exact_match?: boolean
+    }[],
+    exclude_values?: {
+      value: string,
+      exact_match?: boolean
+    }[]
+  },
+  domain?: {
+    values?: {
+      value: string,
+      exact_match?: boolean
+    }[],
+    exclude_values?: {
+      value: string,
+      exact_match?: boolean
+    }[]
+  },
+  geolocation?: {
+    values: {
+      country?: string,
+      country_code?: string,
+      region?: string,
+      city?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateBot
+
+`configuration.updateBot`
+
+Updates an existing bot. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests).
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateBot({ id: 'ce54714e3d2b53adbfff09dbdbdd56e9', name: 'New Bot Name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot ID. |
+| `name` | `string` | No | The display name. |
+| `avatar` | `string` | No | The avatar URL. |
+| `max_chats_count` | `number` | No | The maximum incoming chats that can be routed to the bot. |
+| `groups` | `object[]` | No | Groups the bot belongs to. |
+| `default_group_priority` | `first \| normal \| last \| supervisor` | No | The default routing priority for a group without a defined priority. `first` — The highest chat routing priority. bots get chats before others from the same group. Corresponds to the bot priority option in the Text app. `normal` — The medium chat routing priority. bots get chats before `last`-priority agents when no `first`-priority agents with free slots are available. Corresponds to the Primary priority option in the Text app. `last` — The lowest chat routing priority. bots get chats when no agents with `first` or `normal` priority and free slots are available. Corresponds to the Secondary priority option in the Text app. `supervisor` — Bots with the `supervisor` priority will not get any chats assigned automatically. |
+| `job_title` | `string` | No | The bot's job title. |
+| `type` | `string` | No | A custom value to categorize or identify the bot. |
+| `work_scheduler` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: number,
+  priority: first | normal | last | supervisor
+}[]
+```
+</Accordion>
+
+<Accordion title="work_scheduler full type">
+
+```text
+{
+  timezone: string,
+  schedule: {
+    day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+    enabled: boolean,
+    start: string,
+    end: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateBotTemplate
+
+`configuration.updateBotTemplate`
+
+Updates an existing bot template.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateBotTemplate({ id: 'ce54714e3d2b53adbfff09dbdbdd56e9', name: 'New Bot Name', owner_client_id: '238ac5c3c3628210aca289c6d700d2c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The bot template ID. |
+| `name` | `string` | No | The display name. |
+| `avatar` | `string` | No | The avatar URL. |
+| `max_chats_count` | `number` | No | The maximum incoming chats that can be routed to the bot. |
+| `default_group_priority` | `first \| normal \| last \| supervisor` | No | The default routing priority for a group without a defined priority. `first` — The highest chat routing priority. bots get chats before others from the same group. Corresponds to the bot priority option in the Text app. `normal` — The medium chat routing priority. bots get chats before `last`-priority agents when no `first`-priority agents with free slots are available. Corresponds to the Primary priority option in the Text app. `last` — The lowest chat routing priority. bots get chats when no agents with `first` or `normal` priority and free slots are available. Corresponds to the Secondary priority option in the Text app. `supervisor` — Bots with the `supervisor` priority will not get any chats assigned automatically. |
+| `job_title` | `string` | No | The bot's job title. |
+| `owner_client_id` | `string` | Yes | The Client ID that owns the bot template. Must be owned by your organization. |
+| `affect_existing_installations` | `boolean` | No | If set to `true`: bots based on this template will be updated on all licenses that have the given application installed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCannedResponse
+
+`configuration.updateCannedResponse`
+
+Updates a canned response. The `text` field is sanitized on update. If sanitization removes all content and the input becomes empty, the system rejects the request as invalid.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateCannedResponse({
+	id: 12345,
+	text: 'Thank you for contacting us! How may I assist you today?',
+	tags: ['greeting', 'support', 'updated'],
+	group_id: 1,
+	is_private: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the canned response to update. |
+| `text` | `string` | No | The updated canned response text. The API sanitizes the text and rejects the request as invalid if sanitization removes all content. |
+| `tags` | `string[]` | No | An array of tags that agents type to insert the canned response in a chat. In the Text app, this field is labeled Shortcuts. |
+| `group_id` | `number` | No | The updated group ID for the canned response. |
+| `is_private` | `boolean` | No | If set to `true`: makes the canned response private. If set to `false`: makes it public. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateCompanyDetails
+
+`configuration.updateCompanyDetails`
+
+Updates company details of the license.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateCompanyDetails({ enrich: true, url: 'www.text.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrich` | `boolean` | No | If set to `true`: the system will attempt to automatically fill empty fields by searching for the company's domain. If set to `false`: no enrichment is performed. |
+| `audience` | `string` | No | The audience. |
+| `chat_purpose` | `string` | No | The chat purpose. |
+| `city` | `string` | No | The city. |
+| `company` | `string` | No | The company. |
+| `company_size` | `string` | No | The company size. |
+| `country` | `string` | No | The country. |
+| `invoice_email` | `string` | No | The invoice email. |
+| `invoice_name` | `string` | No | The invoice name. |
+| `nip` | `string` | No | The Employer Identification Number. |
+| `postal_code` | `string` | No | The postal code. |
+| `state` | `string` | No | The state. |
+| `street` | `string` | No | The street. |
+| `phone` | `string` | No | The phone. |
+| `province` | `string` | No | The province. |
+| `url` | `string` | No | The URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateGreeting
+
+`configuration.updateGreeting`
+
+Updates the properties of a greeting.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateGreeting({ id: 123, active: false, name: 'Updated welcome greeting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the greeting to update. |
+| `type` | `normal \| announcement` | No | The greeting type. `normal` — displayed on every visit. `announcement` — displayed once per visitor. |
+| `active` | `boolean` | No | The greeting status. If set to `true`: the greeting is active. |
+| `active_from` | `string` | No | The RFC 3339 date-time format indicating when the greeting becomes active. |
+| `active_until` | `string` | No | The RFC 3339 date-time format indicating when the greeting stops being active. |
+| `name` | `string` | No | The greeting name. |
+| `rules` | `object[]` | No | An array of action rules. See Create Greeting for detailed structure and validation. |
+| `properties` | `Record<string, string>` | No | The additional properties. See Create Greeting for allowed keys. |
+| `rich_message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  condition: and | or,
+  type: visit_time_site | visit_time_page | url_current | url_visited | url_funnel | pages_view_number | url_referrer | geolocation | visits_number | search_keyword | custom_variable | ads_traffic | url_match_page_view_number,
+  operator?: equals | doesnt_equal | lower_than | lower_or_equal | greater_than | greater_or_equal | contains | doesnt_contain,
+  value?: string,
+  urls?: {
+    url: string,
+    operator: equals | doesnt_equal | lower_than | lower_or_equal | greater_than | greater_or_equal | contains | doesnt_contain
+  }[],
+  session_field?: Record<string, string>
+}[]
+```
+</Accordion>
+
+<Accordion title="rich_message full type">
+
+```text
+{
+  template_id: cards | sticker | quick_replies,
+  elements?: {
+    title: string,
+    subtitle: string,
+    image: {
+      url: string,
+      name?: string,
+      content_type?: string,
+      size?: number,
+      width?: number,
+      height?: number,
+      alternative_text?: string
+    },
+    buttons?: {
+      text: string,
+      type: webview | message | url | phone,
+      value: string,
+      postback_id: string,
+      button_id?: string,
+      role?: default | primary | danger
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateGroup
+
+`configuration.updateGroup`
+
+Updates an existing group.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateGroup({
+	id: 19,
+	name: 'Sport shoes',
+	agent_priorities: { 'agent1@example.com': 'normal', 'agent2@example.com': 'normal', 'agent3@example.com': 'last' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The group ID. |
+| `name` | `string` | No | The group name. |
+| `language_code` | `string` | No | The code of the group language. |
+| `agent_priorities` | `Record<string, first \| normal \| last \| supervisor>` | No | The agents' priorities in a group as a map in the `"": ""` format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateGroupProperties
+
+`configuration.updateGroupProperties`
+
+Updates a property value within a group as the property location. Doesn't overwrite existing values.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateGroupProperties({
+	group_id: 1,
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': { string_property: 'group property value' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number` | Yes | The ID of the group you set the properties for. |
+| `properties` | `Record<string, Record<string, any>>` | Yes | An object with namespaces as keys and property objects as values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateLicenseProperties
+
+`configuration.updateLicenseProperties`
+
+Updates a property value within a license. Doesn't overwrite existing values.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateLicenseProperties({
+	properties: {
+		'0805e283233042b37f460ed8fbf22160': { string_property: 'string value' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, Record<string, any>>` | Yes | An object with namespaces as keys and property objects as values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateTag
+
+`configuration.updateTag`
+
+Updates an existing tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.livechat.api.configuration.updateTag({
+	name: 'docs_feedback',
+	group_ids: [0, 42],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The tag name. Matching the name of an existing tag is case sensitive. |
+| `group_ids` | `number[]` | No | An array of group IDs to assign the tag to. Can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | LiveChat accepted the call; it answered with no body. |
+
+
+
+---
+

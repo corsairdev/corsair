@@ -1,0 +1,261 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from the specs' own example values; docs-examples.test.ts parses each one.
+displayName: LiveChat
+domain: livechat.com
+category: support
+description: "Read and answer LiveChat chats, manage customers, agents, bots, groups, tags, canned responses, greetings and webhooks, and run chat and agent reports through the Text (LiveChat) Agent Chat, Configuration and Reports APIs v3.6 (119 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create a personal access token in Text (LiveChat) under Settings > API access > Personal access tokens, with the scopes the methods you use need (each method lists them). Store it as `api_key` and your Account ID as `account_id`; the plugin sends them as HTTP Basic, as the docs show. An account with no `account_id` sends its `api_key` as an OAuth Bearer token instead (`<region>:<token>`). The default tenant can pass `key` and `accountId` as options.
+
+  Every method is a POST to `https://api.livechatinc.com/v3.6/<api>/action/<method>`. Lists, gets and reports only read and are retried on a 5xx; everything else is never replayed. Sending a message or a multicast, starting or resuming a chat (which can send a first message), banning a customer, inviting, suspending or deleting an agent, minting or resetting bot secrets and tokens, registering webhooks and deletes need approval. Lists page with `limit` and `page_id` (the answer's `next_page_id`).
+
+  `configuration.listWebhooks` leaves out each webhook's `secret_key`. Left out: `upload_file`, which takes a multipart file; send a file event with a hosted URL instead. Receiving LiveChat webhooks is not built yet.
+examples:
+  read:
+    path: agent.listChats
+    title: List active chats
+    args: {"filters": {"active": true}, "limit": 10}
+  write:
+    path: configuration.createTag
+    title: Create a tag
+    args: {"name": "billing", "group_ids": [0]}
+apiExamples:
+  agent.addUserToChat:
+    args: {"chat_id": "PW94SJTGW6", "user_id": "smith@example.com", "user_type": "agent", "visibility": "all", "ignore_requester_presence": true}
+  agent.banCustomer:
+    args: {"id": "b7eff798-f8df-4364-8059-649c35c9ed0c", "ban": {"days": 3}}
+  agent.deactivateChat:
+    args: {"id": "PJ0MRSHTDG"}
+  agent.deleteChatProperties:
+    args: {"id": "Q1VZR7AJCE", "properties": {"0805e283233042b37f460ed8fbf22160": ["string_property"]}}
+  agent.deleteEventProperties:
+    args: {"chat_id": "Q16ZSBGX3J", "thread_id": "Q16ZSBGX4J", "event_id": "Q16ZSBGX4J_1", "properties": {"0805e283233042b37f460ed8fbf22160": ["string_property"]}}
+  agent.deleteThreadProperties:
+    args: {"chat_id": "Q1WZ073OA7", "thread_id": "Q1WZ073OB7", "properties": {"0805e283233042b37f460ed8fbf22160": ["string_property"]}}
+  agent.followChat:
+    args: {"id": "PW94SJTGW6"}
+  agent.getChat:
+    args: {"chat_id": "PWJ8Y4THAV", "thread_id": "K600PKZON8"}
+  agent.getCustomer:
+    args: {"id": "b7eff798-f8df-4364-8059-649c35c9ed0c"}
+  agent.getThreadTranscript:
+    args: {"chat_id": "PJ0MRSHTDG", "thread_id": "K600PKZON8"}
+  agent.listAgentsForTransfer:
+    args: {"chat_id": "PJ0MRSHTDG"}
+  agent.listArchives:
+    args: {"filters": {"event_types": {"values": ["message", "filled_form"]}}}
+  agent.listChats:
+    args: {}
+  agent.listRoutingStatuses:
+    args: {"filters": {"group_ids": [0]}}
+  agent.listThreads:
+    args: {"chat_id": "PWJ8Y4THAV"}
+  agent.markEventsAsSeen:
+    args: {"chat_id": "PJ0MRSHTDG", "seen_up_to": "2026-06-12T15:19:21.010200Z"}
+  agent.multicast:
+    args: {"recipients": {"agents": {"all": true, "ids": ["smith@example.com", "agent@example.com"], "groups": [1, 2]}}, "content": {"example": {"nested": "json"}}}
+  agent.removeUserFromChat:
+    args: {"chat_id": "PW94SJTGW6", "user_id": "smith@example.com", "user_type": "agent"}
+  agent.requestThreadSummary:
+    args: {"chat_id": "PJ0MRSHTDG", "thread_id": "K600PKZON8"}
+  agent.resumeChat:
+    args: {"chat": {"id": "PWJ8Y4THAV"}}
+  agent.sendEvent:
+    args: {"chat_id": "PW94SJTGW6", "event": {"type": "message", "text": "hello world", "visibility": "all"}}
+  agent.sendEventPreview:
+    args: {"chat_id": "PW94SJTGW6", "event": {"type": "message", "text": "Preview of a longer response...", "visibility": "all", "custom_id": "31-0C-1C-07-DB-16"}}
+  agent.sendRichMessagePostback:
+    args: {"chat_id": "PJ0MRSHTDG", "thread_id": "K600PKZON8", "event_id": "a0c22fdd-fb71-40b5-bfc6-a8a0bc3117f7", "postback": {"id": "Method URL_yes", "toggled": true, "button_type": "url", "button_value": "https://www.example.com", "ecommerce": {"product_id": "12345", "option_id": "red-xl", "quantity": 1}}}
+  agent.sendThinkingIndicator:
+    args: {"chat_id": "PJ0MRSHTDG", "title": "Thinking...", "description": "Fetching data from the Billing API...", "visibility": "all", "custom_id": "31-0C-1C-07-DB-16"}
+  agent.sendTypingIndicator:
+    args: {"chat_id": "PJ0MRSHTDG", "is_typing": true}
+  agent.setRoutingStatus:
+    args: {"status": "accepting_chats", "agent_id": "smith@example.com"}
+  agent.startChat:
+    args: {"chat": {"users": [{"id": "b7eff798-f8df-4364-8059-649c35c9ed0c", "type": "customer"}], "thread": {"events": [{"type": "message", "text": "Hi, how can I help with your order?", "visibility": "all"}]}}}
+  agent.tagThread:
+    args: {"chat_id": "PW94SJTGW6", "thread_id": "PWS6GIKAKH", "tag": "support"}
+  agent.transferChat:
+    args: {"id": "PJ0MRSHTDG", "target": {"type": "group", "ids": ["19"]}}
+  agent.unfollowChat:
+    args: {"id": "PJ0MRSHTDG"}
+  agent.untagThread:
+    args: {"chat_id": "PW94SJTGW6", "thread_id": "PWS6GIKAKH", "tag": "support"}
+  agent.updateChatProperties:
+    args: {"id": "Q1VZR7AJCE", "properties": {"0805e283233042b37f460ed8fbf22160": {"string_property": "Chat property value updated by Agent"}}}
+  agent.updateCustomer:
+    args: {"id": "b7eff798-f8df-4364-8059-649c35c9ed0c", "name": "Thomas Anderson", "email": "t.anderson@example.com", "suggested_email": "t.anderson@example.com", "suggested_phone_number": "+18008529002", "avatar": "https://example.com/avatars/1.png", "phone_number": "+18008529001", "session_fields": [{"custom_key": "custom_value"}, {"another_custom_key": "another_custom_value"}], "omnichannel": {"fbmessenger": {"id": "1234567890", "name": "Thomas Anderson", "first_name": "Thomas", "last_name": "Anderson", "profile_pic": "https://example.com/avatars/1.png", "gender": "male", "locale": "en_US", "is_verified_user": true}, "twilio": {"phone_number": "+18008529001"}, "whatsapp": {"id": "15550000001", "name": "Thomas Anderson", "phone_number": "+15550000001"}, "instagram": {"ig_user_id": "17841405793187218", "username": "thomas.anderson", "name": "Thomas Anderson", "profile_pic": "https://example.com/avatars/instagram.png", "follower_count": 120, "is_verified_user": true, "is_user_follow_business": true, "is_business_follow_user": false}, "telegram": {"telegram_user_id": 123456789, "first_name": "Thomas", "last_name": "Anderson", "username": "thomas_anderson", "language_code": "en", "display_name": "Thomas Anderson", "is_premium": true}, "sms": {"phone_number": "+15550000002"}}, "address": {"address": "1600 Pennsylvania Avenue NW", "city": "Washington", "country": "United States", "state": "DC", "postal_code": "20500"}}
+  agent.updateEventProperties:
+    args: {"chat_id": "Q1GZ3FNAT9", "thread_id": "Q1GZ3FNAU9", "event_id": "Q1GZ3FNAU9_1", "properties": {"0805e283233042b37f460ed8fbf22160": {"string_property": "Event property value updated by Agent"}}}
+  agent.updateThreadProperties:
+    args: {"chat_id": "Q1WZ073OA7", "thread_id": "Q1WZ073OB7", "properties": {"0805e283233042b37f460ed8fbf22160": {"string_property": "Chat thread property value updated by Agent"}}}
+  configuration.addAutoAccess:
+    args: {"description": "Chats on text.com from United States", "access": {"groups": [1]}, "conditions": {"domain": {"values": [{"value": "text.com", "exact_match": true}]}, "geolocation": {"values": [{"country": "United States", "country_code": "US"}]}}, "next_id": "1faad6f5f1d6e8fdf27e8af9839783b7"}
+  configuration.approveAgent:
+    args: {"id": "smith@example.com"}
+  configuration.checkProductLimitsForPlan:
+    args: {"plan": "starter"}
+  configuration.createAgent:
+    args: {"id": "smith@example.com", "name": "Agent Smith", "role": "viceowner", "groups": [{"id": 5, "priority": "first"}, {"id": 2, "priority": "last"}, {"id": 1, "priority": "normal"}], "work_scheduler": {"schedule": [{"day": "monday", "start": "08:00", "end": "12:30", "enabled": true}, {"day": "monday", "start": "13:30", "end": "16:00", "enabled": true}, {"day": "friday", "start": "08:00", "end": "16:00", "enabled": true}], "timezone": "Europe/Warsaw"}, "notifications": ["new_visitor", "new_goal", "visitor_is_typing"], "email_subscriptions": ["weekly_summary"]}
+  configuration.createBot:
+    args: {"name": "Bot Name", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.createBotTemplate:
+    args: {"name": "Bot Name", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.createCannedResponse:
+    args: {"text": "Thank you for contacting us! How can I help you today?", "tags": ["greeting", "support"], "group_id": 1, "is_private": false}
+  configuration.createGreeting:
+    args: {"type": "normal", "active": true, "name": "Welcome greeting", "group": 0, "rules": [{"condition": "and", "type": "visit_time_page", "operator": "greater_or_equal", "value": "5"}], "properties": {"addon": "message_input", "is_exit_intent": "false"}, "rich_message": {"template_id": "cards", "elements": [{"title": "Welcome to our website!", "subtitle": "How can we help you today?", "image": {"url": "https://example.com/images/welcome.png", "alternative_text": "Welcome"}, "buttons": [{"postback_id": "button_0", "role": "primary", "text": "Chat with us", "type": "message", "value": "Chat with us"}]}]}}
+  configuration.createGroup:
+    args: {"name": "Sports shoes", "agent_priorities": {"agent1@example.com": "normal", "agent2@example.com": "normal", "agent3@example.com": "last"}}
+  configuration.createTag:
+    args: {"name": "docs_feedback", "group_ids": [0, 42]}
+  configuration.deleteAgent:
+    args: {"id": "smith@example.com"}
+  configuration.deleteAutoAccess:
+    args: {"id": "pqi8oasdjahuakndw9nsad9na"}
+  configuration.deleteBot:
+    args: {"id": "505591fc9fc2d6e92798bed7d9d8f079"}
+  configuration.deleteBotTemplate:
+    args: {"id": "505591fc9fc2d6e92798bed7d9d8f079", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.deleteCannedResponse:
+    args: {"id": 12345}
+  configuration.deleteGreeting:
+    args: {"id": 123}
+  configuration.deleteGroup:
+    args: {"id": 19}
+  configuration.deleteGroupProperties:
+    args: {"id": 1, "properties": {"0805e283233042b37f460ed8fbf22160": ["string_property"]}}
+  configuration.deleteLicenseProperties:
+    args: {"properties": {"0805e283233042b37f460ed8fbf22160": ["string_property"]}}
+  configuration.deleteTag:
+    args: {"name": "docs_feedback"}
+  configuration.disableLicenseWebhooks:
+    args: {}
+  configuration.enableLicenseWebhooks:
+    args: {}
+  configuration.getAgent:
+    args: {"id": "smith@example.com"}
+  configuration.getBot:
+    args: {"id": "5c9871d5372c824cbf22d860a707a578", "fields": ["groups", "max_chats_count"]}
+  configuration.getGreeting:
+    args: {"id": 123}
+  configuration.getGroup:
+    args: {"id": 19, "fields": ["agent_priorities", "routing_status"]}
+  configuration.getLicenseWebhooksState:
+    args: {}
+  configuration.getProductSource:
+    args: {}
+  configuration.issueBotToken:
+    args: {"bot_id": "5c9871d5372c824cbf22d860a707a578", "client_id": "238ac5c3c3628210aca289c6d700d2c1", "bot_secret": "641e2ae6d997d2009a3ac92a05f37fc3", "organization_id": "1a8a9ec7-bd5d-4400-9204-3826740981e0"}
+  configuration.listAgents:
+    args: {"fields": ["email_subscriptions", "max_chats_count", "job_title", "last_logout"], "filters": {"group_ids": [0, 1]}}
+  configuration.listAutoAccesses:
+    args: {}
+  configuration.listBotTemplates:
+    args: {"owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.listBots:
+    args: {"all": false}
+  configuration.listCannedResponses:
+    args: {"group_ids": [1, 2], "include_private": true, "include_all_private": false, "limit": 10, "page_id": "MTIzNDU="}
+  configuration.listChannels:
+    args: {}
+  configuration.listCustomerBans:
+    args: {}
+  configuration.listGreetings:
+    args: {"groups": [0, 1], "limit": 25}
+  configuration.listGroups:
+    args: {}
+  configuration.listGroupsProperties:
+    args: {"group_ids": [0, 1], "namespace": "a", "name_prefix": "b"}
+  configuration.listLicenseProperties:
+    args: {"namespace": "0805e283233042b37f460ed8fbf22160", "name_prefix": "order"}
+  configuration.listProperties:
+    args: {"owner_client_id": "0805e283233042b37f460ed8fbf22160"}
+  configuration.listTags:
+    args: {"filters": {"group_ids": [0, 42]}}
+  configuration.listWebhookNames:
+    args: {"version": "3.6"}
+  configuration.listWebhooks:
+    args: {"owner_client_id": "0805e283233042b37f460ed8fbf22160"}
+  configuration.publishProperty:
+    args: {"name": "string_property", "owner_client_id": "0805e283233042b37f460ed8fbf22160", "access_type": ["read"]}
+  configuration.reactivateEmail:
+    args: {"agent_id": "smith@example.com"}
+  configuration.registerProperty:
+    args: {"name": "order_id", "owner_client_id": "0805e283233042b37f460ed8fbf22160", "type": "string", "access": {"chat": {"agent": ["read", "write"]}}, "description": "The order a chat is about"}
+  configuration.registerWebhook:
+    args: {"url": "http://myservice.com/webhooks", "description": "Test webhook", "action": "chat_deactivated", "secret_key": "laudla991lamda0pnoaa0", "owner_client_id": "asXdesldiAJSq9padj", "type": "license"}
+  configuration.requestAgentUnsuspension:
+    args: {}
+  configuration.resetBotSecret:
+    args: {"id": "5c9871d5372c824cbf22d860a707a578", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.resetBotTemplateSecret:
+    args: {"id": "5c9871d5372c824cbf22d860a707a578", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.suspendAgent:
+    args: {"id": "smith@example.com"}
+  configuration.unbanCustomer:
+    args: {"ip": "192.168.1.1"}
+  configuration.unregisterProperty:
+    args: {"name": "string_property", "owner_client_id": "0805e283233042b37f460ed8fbf22160"}
+  configuration.unregisterWebhook:
+    args: {"id": "pqi8oasdjahuakndw9nsad9na", "owner_client_id": "0805e283233042b37f460ed8fbf22160"}
+  configuration.unsuspendAgent:
+    args: {"id": "smith@example.com"}
+  configuration.updateAgent:
+    args: {"id": "smith@example.com", "role": "viceowner", "groups": [{"id": 5, "priority": "first"}, {"id": 2, "priority": "last"}, {"id": 1, "priority": "normal"}], "notifications": ["new_visitor", "new_goal", "visitor_is_typing"], "email_subscriptions": ["weekly_summary"]}
+  configuration.updateAutoAccess:
+    args: {"id": "pqi8oasdjahuakndw9nsad9na", "access": {"groups": [0, 42]}, "next_id": "1faad6f5f1d6e8fdf27e8af9839783b7"}
+  configuration.updateBot:
+    args: {"id": "ce54714e3d2b53adbfff09dbdbdd56e9", "name": "New Bot Name"}
+  configuration.updateBotTemplate:
+    args: {"id": "ce54714e3d2b53adbfff09dbdbdd56e9", "name": "New Bot Name", "owner_client_id": "238ac5c3c3628210aca289c6d700d2c1"}
+  configuration.updateCannedResponse:
+    args: {"id": 12345, "text": "Thank you for contacting us! How may I assist you today?", "tags": ["greeting", "support", "updated"], "group_id": 1, "is_private": true}
+  configuration.updateCompanyDetails:
+    args: {"enrich": true, "url": "www.text.com"}
+  configuration.updateGreeting:
+    args: {"id": 123, "active": false, "name": "Updated welcome greeting"}
+  configuration.updateGroup:
+    args: {"id": 19, "name": "Sport shoes", "agent_priorities": {"agent1@example.com": "normal", "agent2@example.com": "normal", "agent3@example.com": "last"}}
+  configuration.updateGroupProperties:
+    args: {"group_id": 1, "properties": {"0805e283233042b37f460ed8fbf22160": {"string_property": "group property value"}}}
+  configuration.updateLicenseProperties:
+    args: {"properties": {"0805e283233042b37f460ed8fbf22160": {"string_property": "string value"}}}
+  configuration.updateTag:
+    args: {"name": "docs_feedback", "group_ids": [0, 42]}
+  reports.agentsAvailability:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.agentsPerformance:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsDuration:
+    args: {"distribution": "day", "filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsEngagement:
+    args: {"distribution": "day", "filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsFirstResponseTime:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsForms:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsGreetingsConversion:
+    args: {"distribution": "day", "filters": {"greetings": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00", "groups": {"values": [1]}}}}
+  reports.chatsGroups:
+    args: {"distribution": "day", "filters": {"from": "2026-06-20T00:00:00-00:00", "to": "2026-06-22T23:59:59-00:00"}}
+  reports.chatsQueuedVisitors:
+    args: {"distribution": "day", "filters": {"from": "2026-06-01T00:00:00-00:00", "to": "2026-06-03T23:59:59-00:00"}}
+  reports.chatsQueuedVisitorsLeft:
+    args: {"distribution": "day", "filters": {"from": "2026-06-01T00:00:00-00:00", "to": "2026-06-03T23:59:59-00:00"}}
+  reports.chatsRanking:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsRatings:
+    args: {"distribution": "day", "filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsResponseTime:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsTags:
+    args: {"distribution": "day", "filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.chatsTotalChats:
+    args: {"distribution": "day", "filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.customersUniqueVisitors:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00"}}
+  reports.tagsChatUsage:
+    args: {"filters": {"from": "2026-06-08T00:00:00-00:00", "to": "2026-06-15T23:59:59-00:00", "groups": {"values": [0, 42]}}}
