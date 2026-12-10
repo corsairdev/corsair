@@ -134,6 +134,20 @@ export function isSecretKey(key: string): boolean {
 	return words.includes('connection') && words[last] === 'string';
 }
 
+/**
+ * The credential parts of a connection string (`SharedAccessKey=…`,
+ * `Password=…`, `AccountKey=…`). A connection string without one (a SQL
+ * endpoint's host and database) is an address, not a secret.
+ */
+const CONNECTION_SECRET =
+	/(?:^|[;\s"'])(?:SharedAccessKey|SharedAccessSignature|AccountKey|AccessKey|Password|Pwd|ApiKey|Secret|ClientSecret|Token)\s*=/i;
+
+/** A key naming a connection string (`connectionString`, `primaryConnectionString`). */
+function isConnectionStringKey(key: string): boolean {
+	const words = keyWords(key);
+	return words.includes('connection') && words[words.length - 1] === 'string';
+}
+
 /** Header names that carry a credential, besides any `isSecretKey` name (`X-Api-Key`). */
 const SECRET_HEADERS = new Set([
 	'authorization',
@@ -202,14 +216,20 @@ export function withoutSignedParams(text: string): string {
 	].join('#');
 }
 
-/** Every string in a secret value becomes `[REDACTED]`; its shape, numbers and flags stay. */
+/**
+ * Every string in a secret value becomes `[REDACTED]`; its shape, numbers and
+ * flags stay, and so do its labels (`credentialType`, `connectionId`).
+ */
 // `unknown` because a secret can be a string or a map of them.
 export function redactAll(value: unknown): unknown {
 	if (typeof value === 'string') return REDACTED;
 	if (Array.isArray(value)) return value.map(redactAll);
 	if (typeof value === 'object' && value !== null) {
 		return Object.fromEntries(
-			Object.entries(value).map(([key, inner]) => [key, redactAll(inner)]),
+			Object.entries(value).map(([key, inner]) => [
+				key,
+				isLabelKey(key) ? inner : redactAll(inner),
+			]),
 		);
 	}
 	return value;
@@ -384,10 +404,17 @@ export function redactCredentials(
 				declared?.[mark] === true || property?.[mark] === true;
 			// A field whose values the spec lists is a label, never a credential (Y101).
 			const listed = Array.isArray(property?.enum);
+			// A connection string is a secret only when it carries one (a key, a password).
+			const plainAddress =
+				isConnectionStringKey(key) &&
+				typeof inner === 'string' &&
+				!CONNECTION_SECRET.test(inner) &&
+				!marked('x-corsair-secret');
 			const secret =
-				marked('x-corsair-secret') ||
-				(!listed && isSecretKey(key)) ||
-				rules.secret?.(key, parent, path) === true;
+				!plainAddress &&
+				(marked('x-corsair-secret') ||
+					(!listed && isSecretKey(key)) ||
+					rules.secret?.(key, parent, path) === true);
 			if (secret && inner !== null && inner !== undefined) {
 				result[key] = redactAll(inner);
 				continue;
