@@ -7,7 +7,7 @@ const key =
 		: undefined;
 if (!key)
 	process.stderr.write(
-		'Skipping Enrich Layer live tests: ENRICHLAYER_API_KEY is not set\n',
+		'Skipping Enrich Layer live tests: set CORSAIR_PLUGIN_LIVE=1 and ENRICHLAYER_API_KEY\n',
 	);
 
 (key ? describe : describe.skip)('Enrich Layer live API', () => {

@@ -226,7 +226,7 @@ it('requests a synchronous work email from the v3 person endpoint', async () => 
 	};
 	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
 		get(
-			'https://api.enrichlayer.com/v3/person?profile=https%3A%2F%2Flinkedin.com%2Fin%2Fwilliamhgates%2F&workEmail=include',
+			'https://api.enrichlayer.com/v3/person?profile=https%3A%2F%2Flinkedin.com%2Fin%2Fwilliamhgates%2F&socialLink=exclude&phoneNumber=exclude&personalEmail=exclude&workEmail=include&careerInsight=exclude&developerProfile=exclude&activities=exclude&maxAgeSeconds=2592000',
 			data,
 			{
 				headers: { 'X-EnrichLayer-Credit-Cost': '2' },
@@ -328,7 +328,11 @@ it('retains the age on a documented v3 freshness conflict', async () => {
 			profile: 'https://linkedin.com/in/williamhgates/',
 			maxAgeSeconds: 3600,
 		}),
-	).rejects.toMatchObject({ status: 409, body: data });
+	).rejects.toMatchObject({
+		status: 409,
+		message: expect.stringContaining('cached profile age 5184000 s'),
+		body: data,
+	});
 });
 
 it('reports a body-less v2 credit exhaustion response as a credit error', async () => {
@@ -430,4 +434,28 @@ it('does not scrub accepted option labels from vendor guidance', async () => {
 			live_fetch: 'force',
 		} as never),
 	).rejects.toThrow(description);
+});
+
+it('rejects an empty required company URL before making a request', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	await expect(api.companies.get({ url: '' })).rejects.toThrow(
+		/url: Too short/,
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('preserves the country code and ordinary vendor words in a search reason', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				code: 400,
+				name: 'Bad Request',
+				description: 'Let us know if the country US cannot be selected.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.people.search({ country: 'US', page_size: '1' }),
+	).rejects.toThrow('Let us know if the country US cannot be selected.');
 });

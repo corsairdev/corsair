@@ -3,8 +3,6 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
-const MAX_RETRY_WAIT_MS = 60_000;
-
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
 ): Promise<string | undefined> {
@@ -95,6 +93,7 @@ export async function getEnrichLayer(
 	const base = v3 ? 'https://api.enrichlayer.com' : 'https://enrichlayer.com';
 	const url = new URL(path, base);
 	url.search = query.toString();
+	let retryWaitRemaining = 60_000;
 	for (let attempt = 0; ; attempt++) {
 		const signal = AbortSignal.timeout(v3 ? 300_000 : 90_000);
 		const response = await fetch(url, {
@@ -122,9 +121,10 @@ export async function getEnrichLayer(
 		if (
 			(response.status === 429 || response.status === 503) &&
 			attempt < 3 &&
-			wait <= MAX_RETRY_WAIT_MS
+			wait <= retryWaitRemaining
 		) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -140,7 +140,8 @@ export async function getEnrichLayer(
 		if (!v3 && response.status === 403 && !vendor.name && !vendor.description)
 			vendor.description = 'You have run out of credits';
 		const reason = [
-			vendor.name ?? vendor.error,
+			vendor.name ??
+				(vendor.error !== vendor.description ? vendor.error : undefined),
 			vendor.description,
 			...(vendor.errors ?? []).map(({ loc, msg }) =>
 				[loc?.join('.'), msg].filter(Boolean).join(': '),
@@ -157,7 +158,7 @@ export async function getEnrichLayer(
 				statusText: '',
 				body: { ...vendor, ...(freshness ? { cachedProfileAgeSeconds } : {}) },
 			},
-			`Enrich Layer HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
+			`Enrich Layer HTTP ${response.status}${reason ? `: ${reason}` : ''}${freshness ? ` (cached profile age ${cachedProfileAgeSeconds} s)` : ''}`,
 			{ retryAfter },
 		);
 	}

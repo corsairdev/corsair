@@ -591,7 +591,7 @@ export type EnrichLayerPersonEndpointResponse = {
 	experiences?: Array<EnrichLayerExperience> | null;
 	/** The user's list of education background. This data may be partial due to public access limitations on source platforms. */
 	education?: Array<EnrichLayerEducation> | null;
-	/** A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that we do not have the proficiency level as that data point is not available on a profile. */
+	/** A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that the proficiency level is unavailable as that data point is not available on a profile. */
 	languages?: Array<string> | null;
 	/** The user's list of languages along with their proficiency level. */
 	languages_and_proficiencies?: Array<EnrichLayerLanguage> | null;
@@ -686,7 +686,7 @@ export type EnrichLayerPersonLookupUrlEnrichResult = {
 };
 
 export type EnrichLayerPersonResult = {
-	/** The Profile URL of the person. We return URL-encoded version instead of raw UTF-8 version. For example, `https://www.linkedin.com/in/rodr%C3%ADguez/` instead of `https://www.linkedin.com/in/rodríguez/`. */
+	/** The Profile URL of the person. The result is URL-encoded. For example, `https://www.linkedin.com/in/rodr%C3%ADguez/` instead of `https://www.linkedin.com/in/rodríguez/`. */
 	linkedin_profile_url?: string | null;
 	/** If `enrich_profiles=enrich` is specified, the person's entire profile is returned. Otherwise this field will return `null`. */
 	profile?: EnrichLayerPublicPerson | null;
@@ -766,7 +766,7 @@ export type EnrichLayerPublicPerson = {
 	experiences?: Array<EnrichLayerExperience> | null;
 	/** The user's list of education background. This data may be partial due to public access limitations on source platforms. */
 	education?: Array<EnrichLayerEducation> | null;
-	/** A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that we do not have the proficiency level as that data point is not available on a profile. */
+	/** A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that the proficiency level is unavailable as that data point is not available on a profile. */
 	languages?: Array<string> | null;
 	/** The user's list of languages along with their proficiency level. */
 	languages_and_proficiencies?: Array<EnrichLayerLanguage> | null;
@@ -966,7 +966,7 @@ export type EnrichLayerOperationInputs = {
 		industry?: string;
 		/** Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of… */
 		primary_industry?: string;
-		/** Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. */
+		/** Filter companies that have a speciality that matches the provided search expression. The API spells this field `specialities` rather than `specialties` in this document. */
 		specialities?: string;
 		/** Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees -… */
 		employee_count_category?:
@@ -1115,7 +1115,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company from companies.get. */
+		/** The `search_id` of the company. Get this ID from companies.findByName. */
 		search_id?: string;
 	};
 	'jobs.get': {
@@ -1135,13 +1135,13 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company from companies.get. */
+		/** The `search_id` of the company. Get this ID from companies.findByName. */
 		search_id?: string;
 		/** The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. */
 		pagination?: string;
 	};
 	'people.get': {
-		/** The Profile URL from which you wish to extract. We support both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g.… */
+		/** The Profile URL from which you wish to extract. Enrich Layer supports both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g.… */
 		profile_url?: string;
 		/** The Twitter/X Profile URL from which you wish to extract person profile URL should be in the format of `https://x.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. */
 		twitter_profile_url?: string;
@@ -1203,7 +1203,7 @@ export type EnrichLayerOperationInputs = {
 		company_domain: string;
 		/** First name of the user */
 		first_name: string;
-		/** Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", Enrich Layer similarity checks will… */
+		/** Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest available result is "Tom Garcia", Enrich Layer similarity checks will… */
 		similarity_checks?: 'include' | 'skip';
 		/** Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require… */
 		enrich_profile?: 'skip' | 'enrich';
@@ -1305,7 +1305,7 @@ export type EnrichLayerOperationInputs = {
 		current_company_industry?: string;
 		/** Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the… */
 		current_company_primary_industry?: string;
-		/** Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. */
+		/** Filter people who are currently working at a company with a specialty matching the provided search expression. The API spells this field `specialities` rather than `specialties` in this document. */
 		current_company_specialities?: string;
 		/** Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses… */
 		current_company_employee_count_category?:
@@ -1832,7 +1832,7 @@ export type EnrichLayerOperationOutputs = {
 				updatedAt?: string | null;
 				/** When a change to this profile was last noticed, as an ISO 8601 date and time in UTC; null if no change has been observed. */
 				activityAt?: string | null;
-				/** The work history has been hidden at least since this date: the first date we recorded it as hidden, not necessarily the date it was hidden. Null when the work history is visible or its visibility is unknown. */
+				/** The work history has been hidden at least since this date: the first date Enrich Layer recorded it as hidden, not necessarily the date it was hidden. Null when the work history is visible or its visibility is unknown. */
 				experienceRestrictedOn?: string | null;
 			} | null;
 		} | null;
