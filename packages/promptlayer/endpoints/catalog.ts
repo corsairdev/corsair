@@ -423,17 +423,17 @@ export const promptlayerEndpointMeta = {
 	'prompts.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a prompt template using either the `prompt_name` or `prompt_id`. Optionally, specify `version` (version number) or `label` (release label like "prod") to retrieve a specific version. If not specified, the latest version is returned.',
+			'Retrieve a prompt template using either the `prompt_name` or `prompt_id`. Optionally, specify `version` (version number) or `label` (release label like "prod") to retrieve a specific version. If not specified, the latest version is returned. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'prompts.getRaw': {
 		riskLevel: 'read',
 		description:
-			'Retrieve raw prompt template data without applying input variables. This endpoint is useful for template inspection, local caching, and GitHub sync workflows.',
+			'Retrieve raw prompt template data without applying input variables. This endpoint is useful for template inspection, local caching, and GitHub sync workflows. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'prompts.list': {
 		riskLevel: 'read',
 		description:
-			'Get a paginated list of all prompt templates in your workspace. Results are ordered by creation date, newest first.',
+			'Get a paginated list of all prompt templates in your workspace. Results are ordered by creation date, newest first. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'prompts.listSnippetUsage': {
 		riskLevel: 'read',
@@ -443,17 +443,17 @@ export const promptlayerEndpointMeta = {
 	'prompts.publish': {
 		riskLevel: 'destructive',
 		description:
-			'Programmatically create a new version of a prompt template and make it available for use in the application.',
+			'Programmatically create a new version of a prompt template and make it available for use in the application. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'prompts.updateVersion': {
 		riskLevel: 'destructive',
 		description:
-			'Partially update a prompt template by creating a new version from an existing base version. Use this endpoint to change selected prompt fields, model parameters, release labels, or version metadata without resending the full template.',
+			'Partially update a prompt template by creating a new version from an existing base version. Use this endpoint to change selected prompt fields, model parameters, release labels, or version metadata without resending the full template. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'prompts.upsertByExternalId': {
 		riskLevel: 'destructive',
 		description:
-			'Publish a prompt template by a customer-defined external ID. If the mapping already exists, PromptLayer creates a new version on the mapped prompt template. If the mapping does not exist, PromptLayer creates or updates the prompt template from the request body and attaches the mapping.',
+			'Publish a prompt template by a customer-defined external ID. If the mapping already exists, PromptLayer creates a new version on the mapped prompt template. If the mapping does not exist, PromptLayer creates or updates the prompt template from the request body and attaches the mapping. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'requests.analyze': {
 		riskLevel: 'read',
@@ -463,7 +463,7 @@ export const promptlayerEndpointMeta = {
 	'requests.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the full payload of a logged request by ID. The response includes a prompt blueprint, token usage, timing data, pricing, and an associated `trace_id` when tracing data is available.',
+			'Retrieve the full payload of a logged request by ID. The response includes a prompt blueprint, token usage, timing data, pricing, and an associated `trace_id` when tracing data is available. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.',
 	},
 	'requests.listSuggestions': {
 		riskLevel: 'read',
@@ -473,7 +473,7 @@ export const promptlayerEndpointMeta = {
 	'requests.log': {
 		riskLevel: 'write',
 		description:
-			"Log a request made outside of PromptLayer's managed run APIs. Use this endpoint for custom providers, background jobs, or direct LLM client calls that you still want to inspect, search, score, and replay in PromptLayer.",
+			"Log a request made outside of PromptLayer's managed run APIs. Use this endpoint for custom providers, background jobs, or direct LLM client calls that you still want to inspect, search, score, and replay in PromptLayer. MCP config headers and authorization are masked as ***. The url and server_url keep only the origin. Sending these values back overwrites stored configuration.",
 	},
 	'requests.queryAnalytics': {
 		riskLevel: 'read',
@@ -563,7 +563,7 @@ export const promptlayerEndpointMeta = {
 	'sheetColumns.create': {
 		riskLevel: 'destructive',
 		description:
-			'Add a new column to a sheet. Non-text columns will generate cells for all existing rows.',
+			'Add a new column to a sheet. Non-text columns will generate cells for all existing rows. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'sheetColumns.delete': {
 		riskLevel: 'destructive',
@@ -573,12 +573,12 @@ export const promptlayerEndpointMeta = {
 	'sheetColumns.list': {
 		riskLevel: 'read',
 		description:
-			'List columns in a sheet, ordered by position rank. By default, system-managed metadata columns such as price and latency columns are excluded; pass `include_system_columns=true` to include them.',
+			'List columns in a sheet, ordered by position rank. By default, system-managed metadata columns such as price and latency columns are excluded; pass `include_system_columns=true` to include them. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'sheetColumns.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a column's title, config, or dependencies. Returns `requires_recalculation: true` when the change invalidates existing cell values.",
+			"Update a column's title, config, or dependencies. Returns `requires_recalculation: true` when the change invalidates existing cell values. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.",
 	},
 	'sheetImports.get': {
 		riskLevel: 'read',
@@ -620,7 +620,7 @@ export const promptlayerEndpointMeta = {
 	'sheetRows.list': {
 		riskLevel: 'read',
 		description:
-			'List rows in a sheet, each containing a map of column_id to cell. For prompt-template column cells, each cell can include a `request_metrics` object with price, latency, and token usage when available. Pass `include_columns=true` on the first page to receive column metadata alongside rows.',
+			'List rows in a sheet, each containing a map of column_id to cell. For prompt-template column cells, each cell can include a `request_metrics` object with price, latency, and token usage when available. Pass `include_columns=true` on the first page to receive column metadata alongside rows. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'sheetScores.configure': {
 		riskLevel: 'destructive',
@@ -840,17 +840,17 @@ export const promptlayerEndpointMeta = {
 	'workflows.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new Workflow or create a new version of an existing Workflow programmatically. Use this endpoint when you want to define the full workflow graph, including nodes, edges, input variables, folder placement, release labels, and external IDs.',
+			'Create a new Workflow or create a new version of an existing Workflow programmatically. Use this endpoint when you want to define the full workflow graph, including nodes, edges, input variables, folder placement, release labels, and external IDs. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'workflows.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a workflow by ID or name, including full node configuration, edges, and version details. By default, the latest version is returned.',
+			'Retrieve a workflow by ID or name, including full node configuration, edges, and version details. By default, the latest version is returned. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'workflows.list': {
 		riskLevel: 'read',
 		description:
-			'Get one page of workflows. When the response has a next_num, pass it as page to get the next page.',
+			'Get one page of workflows. When the response has a next_num, pass it as page to get the next page. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'workflows.listLabels': {
 		riskLevel: 'read',
@@ -865,7 +865,7 @@ export const promptlayerEndpointMeta = {
 	'workflows.update': {
 		riskLevel: 'destructive',
 		description:
-			'Partially update a Workflow by creating a new version from an existing base version. Use this endpoint when you want to change only selected nodes or version metadata without resending the complete workflow graph.',
+			'Partially update a Workflow by creating a new version from an existing base version. Use this endpoint when you want to change only selected nodes or version metadata without resending the complete workflow graph. ENDPOINT headers are masked as *** and URLs omit queries and fragments. Sending these values back overwrites stored configuration.',
 	},
 	'workspaceVariables.create': {
 		riskLevel: 'destructive',

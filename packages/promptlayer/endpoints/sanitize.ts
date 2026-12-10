@@ -15,6 +15,20 @@ function maskHeaders(value: unknown): unknown {
 			: '***';
 }
 
+function mcpOrigin(value: unknown): unknown {
+	if (value == null) return value;
+	if (typeof value === 'string') {
+		try {
+			const url = new URL(value);
+			if (url.protocol === 'https:' || url.protocol === 'http:')
+				return url.origin;
+		} catch {
+			// Malformed or relative URLs can still carry credential text.
+		}
+	}
+	return '***';
+}
+
 /** Mask just the credential fields in an ENDPOINT node or MCP tool. */
 function maskConfiguration(value: unknown): unknown {
 	const fields = fieldsOf(value);
@@ -29,6 +43,8 @@ function maskConfiguration(value: unknown): unknown {
 		masked[key] = Object.fromEntries(
 			Object.entries(config).map(([name, item]) => {
 				if (name.toLowerCase() === 'headers') return [name, maskHeaders(item)];
+				if (tag === 'MCP' && /^(url|server_url)$/i.test(name))
+					return [name, mcpOrigin(item)];
 				if (
 					tag === 'ENDPOINT' &&
 					name.toLowerCase() === 'url' &&

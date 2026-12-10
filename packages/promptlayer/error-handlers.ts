@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { promptlayerEndpointMeta } from './endpoints/catalog';
-import { promptlayerOperations } from './endpoints/manifest';
 
 // PromptLayer documents a limit of 10 requests per minute for request log search and suggestions, with HTTP 429 on excess requests.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,23 +12,20 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	promptlayerOperations
-		.filter(
-			(operation) =>
-				promptlayerEndpointMeta[
-					operation.id as keyof typeof promptlayerEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+// These POSTs query existing data and do not start metered work.
+const retryableQueries = new Set([
+	'/api/public/v2/requests/analytics',
+	'/api/public/v2/requests/analytics/custom-analytics',
+	'/api/public/v2/requests/search',
+	'/api/public/v2/traces/analytics/custom-analytics',
+]);
 
-function isRead(error: Error): boolean {
+function canRetryServerFailure(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return (
+		error.request.method === 'GET' ||
+		(error.request.method === 'POST' && retryableQueries.has(error.request.url))
+	);
 }
 
 export const errorHandlers = {
@@ -41,7 +36,7 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Preserve the original 429 so the caller can distinguish throttles from quota exhaustion.
+		// Preserve the original 429 with the vendor reason and Retry-After.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {
@@ -89,7 +84,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// PromptLayer documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

@@ -30,7 +30,25 @@ type Issue = {
 	message: string;
 	code?: string;
 	keys?: readonly string[];
+	errors?: readonly (readonly Issue[])[];
 };
+
+function validationIssues(issues: readonly Issue[]): Issue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+		const branches = issue.errors.filter((branch) => branch.length > 0);
+		const closest = branches.reduce<readonly Issue[] | undefined>(
+			(best, branch) => (!best || branch.length < best.length ? branch : best),
+			undefined,
+		);
+		return closest
+			? validationIssues(closest).map((child) => ({
+					...child,
+					path: [...issue.path, ...child.path],
+				}))
+			: [issue];
+	});
+}
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
@@ -43,7 +61,7 @@ export function describeIssues(
 	mode: 'input' | 'output',
 	limit: number,
 ): string {
-	return issues
+	return validationIssues(issues)
 		.slice(0, limit)
 		.map((issue) => {
 			const where =

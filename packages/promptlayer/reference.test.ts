@@ -477,7 +477,9 @@ it('masks stored MCP headers in the blueprint returned with a request log', asyn
 							type: 'mcp',
 							config: {
 								headers: { Authorization: 'Bearer token123' },
-								url: 'https://example.com/mcp',
+								url: 'https://example.com/mcp/mock-secret-path?token=mock-query-secret',
+								server_url:
+									'https://tools.example.com/private/mock-api-key?api_key=mock-key',
 							},
 						},
 					],
@@ -494,7 +496,8 @@ it('masks stored MCP headers in the blueprint returned with a request log', asyn
 						type: 'mcp',
 						config: {
 							headers: { Authorization: '***' },
-							url: 'https://example.com/mcp',
+							url: 'https://example.com',
+							server_url: 'https://tools.example.com',
 						},
 					},
 				],
