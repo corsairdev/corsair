@@ -63,9 +63,9 @@ await corsair.avalara.api.companies.changeFilingStatus({ id: 1, requestedStatus:
 
 `companies.create`
 
-Create one or more new company objects. You may attach nested data objects such as contacts, locations, and nexus with this CREATE call, and those objects will be created with the company. Company names and codes can't contain `;`, `\` or `|`.
+Create one or more new company objects. You may attach nested data objects such as contacts, locations, and nexus with this CREATE call, and those objects will be created with the company. Company names and codes can't contain `;`, `\` or `|`. Needs approval: the company can carry its own nexus declarations and `isReportingEntity`/`isDefault`, which decide where AvaTax charges tax and whether Avalara prepares its returns.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.companies.create({
@@ -1179,7 +1179,7 @@ Companies that use the Avalara Managed Returns or the SST Certified Service Prov
 await corsair.avalara.api.companies.createFundingRequest({
 	id: 1,
 	requestEmail: true,
-	fundingEmailRecipient: 'user@acme.org',
+	fundingEmailRecipient: 'user@example.org',
 	currency: 'USD',
 	agreementType: 'ACHDebit',
 });
@@ -1244,9 +1244,9 @@ await corsair.avalara.api.companies.createFundingRequest({
 
 `companies.createParameters`
 
-Add parameters to a company. Some companies can be taxed and reported differently depending on the properties of the company, such as IsPrimaryAddress. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a company will be used by default in tax calculation but will not show on the transaction line referencing the company. A company location parameter specified on a transaction line will override a company parameter if they share the same parameter name.
+Add parameters to a company. Some companies can be taxed and reported differently depending on the properties of the company, such as IsPrimaryAddress. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a company will be used by default in tax calculation but will not show on the transaction line referencing the company. A company location parameter specified on a transaction line will override a company parameter if they share the same parameter name. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.companies.createParameters({
@@ -2605,9 +2605,9 @@ await corsair.avalara.api.companies.getVatNumber({ companyId: 1, id: 1 });
 
 `companies.initialize`
 
-Shortcut to quickly setup a single-physical-location company with critical information and activate it. This API provides quick and simple company setup functionality and does the following things: * Create a company object with its own tax profile * Add a key contact person for the company * Set up one physical location for the main office * Declare nexus in all taxing jurisdictions for that main office address * Activate the company This API only provides a limited subset of functionality compared to the 'Create Company' API call. If you need additional features or options not present in this 'Quick Setup' API call, please use the full 'Create Company' call instead.
+Shortcut to quickly setup a single-physical-location company with critical information and activate it. This API provides quick and simple company setup functionality and does the following things: * Create a company object with its own tax profile * Add a key contact person for the company * Set up one physical location for the main office * Declare nexus in all taxing jurisdictions for that main office address * Activate the company This API only provides a limited subset of functionality compared to the 'Create Company' API call. If you need additional features or options not present in this 'Quick Setup' API call, please use the full 'Create Company' call instead. Needs approval: it creates and activates a company and declares nexus in every taxing jurisdiction for its main office address, so AvaTax charges tax there from then on.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.companies.initialize({
@@ -2620,10 +2620,10 @@ await corsair.avalara.api.companies.initialize({
 	region: 'CA',
 	postalCode: '92614',
 	country: 'US',
-	firstName: 'Dana',
-	lastName: 'Okafor',
+	firstName: 'Bob',
+	lastName: 'McExample',
 	title: 'Owner',
-	email: 'dana.okafor@harborcoffee.co',
+	email: 'bob@example.org',
 	phoneNumber: '714 555-2121',
 	mobileNumber: '714 555-1212',
 });
@@ -4817,7 +4817,7 @@ await corsair.avalara.api.companies.setConfiguration({
 
 `companies.update`
 
-Replace the existing company object at this URL with an updated object. A `CompanyModel` represents a single corporation or individual that is registered to handle transactional taxes. All data from the existing object will be replaced with data in the object you PUT. When calling `UpdateCompany`, you are permitted to update the company itself. Updates to the nested objects such as contacts, locations, or settings are not permitted. To update the nested objects To set a field's value to `null`, you may either set its value to `null` or omit that field from the object you PUT. Company names and codes can't contain `;`, `\` or `|`. Needs approval: `isActive: false` stops the company's transactions, and `isReportingEntity`, `isTest` and `inProgress` decide whether Avalara prepares its tax returns.
+Replace the existing company object at this URL with an updated object. A `CompanyModel` represents a single corporation or individual that is registered to handle transactional taxes. All data from the existing object will be replaced with data in the object you PUT. When calling `companies.update`, you are permitted to update the company itself. Updates to the nested objects such as contacts, locations, or settings are not permitted. To update the nested objects To set a field's value to `null`, you may either set its value to `null` or omit that field from the object you PUT. Company names and codes can't contain `;`, `\` or `|`. Needs approval: `isActive: false` stops the company's transactions, and `isReportingEntity`, `isTest` and `inProgress` decide whether Avalara prepares its tax returns. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.
 
 **Risk:** `destructive`
 
@@ -6050,9 +6050,9 @@ await corsair.avalara.api.companies.update({
 
 `companies.updateParameterDetail`
 
-Update a parameter of a company. Some companies can be taxed and reported differently depending on the properties of the company, such as IsPrimaryAddress. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a company will be used by default in tax calculation but will not show on the transaction line referencing the company. A company location parameter specified on a transaction line will override a company parameter if they share the same parameter name.
+Update a parameter of a company. Some companies can be taxed and reported differently depending on the properties of the company, such as IsPrimaryAddress. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a company will be used by default in tax calculation but will not show on the transaction line referencing the company. A company location parameter specified on a transaction line will override a company parameter if they share the same parameter name. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.companies.updateParameterDetail({
@@ -6097,9 +6097,9 @@ await corsair.avalara.api.companies.updateParameterDetail({
 
 `companies.updateVatNumber`
 
-Replace the existing VAT number record with the data in the object you PUT. Only `vatNumber`, `businessName`, and `country` fields can be updated. The validation-related fields (`vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`, `validationSource`) are managed by the system and are refreshed automatically: every successful PUT re-triggers a synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an invalid VAT number immediately updates its status.
+Replace the existing VAT number record with the data in the object you PUT. Only `vatNumber`, `businessName`, and `country` fields can be updated. The validation-related fields (`vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`, `validationSource`) are managed by the system and are refreshed automatically: every successful PUT re-triggers a synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an invalid VAT number immediately updates its status. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.companies.updateVatNumber({

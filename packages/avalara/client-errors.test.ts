@@ -5,6 +5,7 @@ import {
 	isSecretKey,
 	withoutRequestData,
 } from './client';
+import { plainSentValues } from './endpoints/openapi-schema';
 
 function failed(
 	request: ConstructorParameters<typeof ApiError>[0],
@@ -239,5 +240,62 @@ describe('path values (Y81)', () => {
 		expect(error.message).toContain(
 			'No tax region CA in US for record [REDACTED].',
 		);
+	});
+});
+
+describe("numbers and the vendor's own words (Y97, Y98)", () => {
+	it('keeps amounts and quantities, and drops a number sent as an id', () => {
+		const message =
+			'Quantity is expected to be between 0 and 1000; record 48213 not found.';
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v2/companies/{companyId}/contacts',
+					body: { quantity: 1000, amount: 40000, lat: 47.6, recordId: 48213 },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://rest.avatax.com',
+		);
+		expect(error.message).toContain('between 0 and 1000');
+		expect(error.message).toContain('record [REDACTED] not found');
+	});
+
+	it("keeps the vendor's support address when a sent value is part of it", () => {
+		const vendor = 'avalara';
+		const message = `Contact support@${vendor}.com; note ${vendor} was refused.`;
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v2/companies/{companyId}/contacts',
+					body: { note: vendor },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://rest.avatax.com',
+		);
+		expect(error.message).toContain(
+			`Contact support@${vendor}.com; note [REDACTED] was refused.`,
+		);
+	});
+
+	it('keeps an ISO currency or country code the caller sent', () => {
+		const sent = plainSentValues(
+			{
+				type: 'object',
+				properties: {
+					currencyCode: { type: 'string' },
+					country: { type: 'string' },
+					note: { type: 'string' },
+				},
+			},
+			{ currencyCode: 'USD', country: 'CAN', note: 'ABC' },
+		);
+		expect(sent).toEqual(expect.arrayContaining(['USD', 'CAN']));
+		expect(sent).not.toContain('ABC');
 	});
 });

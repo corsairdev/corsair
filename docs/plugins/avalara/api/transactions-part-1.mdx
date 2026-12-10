@@ -12,7 +12,7 @@ This part has `transactions.addLines` to `transactions.getByCodeAndType`. Part o
 
 `transactions.addLines`
 
-Add lines to an existing unlocked transaction. The `AddLines` API allows you to add additional transaction lines to existing transaction, so that customer will be able to append multiple calls together and form an extremely large transaction. If customer does not specify line number in the lines to be added, a new random Guid string will be generated for line number. If customer are not satisfied with the line number for the transaction lines, they can turn on the renumber switch to have REST v2 automatically renumber all transaction lines for them, in this case, the line number becomes: "1", "2", "3", ... Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
+Add lines to an existing unlocked transaction. The `transactions.addLines` API allows you to add additional transaction lines to existing transaction, so that customer will be able to append multiple calls together and form an extremely large transaction. If customer does not specify line number in the lines to be added, a new random Guid string will be generated for line number. If customer are not satisfied with the line number for the transaction lines, they can turn on the renumber switch to have REST v2 automatically renumber all transaction lines for them, in this case, the line number becomes: "1", "2", "3", ... Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
 
 **Risk:** `destructive`
 
@@ -1684,7 +1684,7 @@ await corsair.avalara.api.transactions.adjust({
 
 `transactions.audit`
 
-Retrieve audit information about a transaction stored in AvaTax. The `AuditTransaction` API retrieves audit information related to a specific transaction. This audit information includes the following: * The `CompanyId` of the company that created the transaction * The server timestamp representing the exact server time when the transaction was created * The server duration - how long it took to process this transaction * Whether exact API call details were logged * A reconstructed API call showing what the original CreateTransaction call looked like This API can be used to examine information about a previously created transaction. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+Retrieve audit information about a transaction stored in AvaTax. The `transactions.audit` API retrieves audit information related to a specific transaction. This audit information includes the following: * The `CompanyId` of the company that created the transaction * The server timestamp representing the exact server time when the transaction was created * The server duration - how long it took to process this transaction * Whether exact API call details were logged * A reconstructed API call showing what the original `transactions.create` call looked like This API can be used to examine information about a previously created transaction. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
 
 **Risk:** `read`
 
@@ -2805,7 +2805,7 @@ await corsair.avalara.api.transactions.audit({ companyCode: 'DEFAULT', transacti
 
 `transactions.auditWithType`
 
-Retrieve audit information about a transaction stored in AvaTax. The `AuditTransaction` API retrieves audit information related to a specific transaction. This audit information includes the following: * The `CompanyId` of the company that created the transaction * The server timestamp representing the exact server time when the transaction was created * The server duration - how long it took to process this transaction * Whether exact API call details were logged * A reconstructed API call showing what the original CreateTransaction call looked like This API can be used to examine information about a previously created transaction. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+Retrieve audit information about a transaction stored in AvaTax. The `transactions.audit` API retrieves audit information related to a specific transaction. This audit information includes the following: * The `CompanyId` of the company that created the transaction * The server timestamp representing the exact server time when the transaction was created * The server duration - how long it took to process this transaction * Whether exact API call details were logged * A reconstructed API call showing what the original `transactions.create` call looked like This API can be used to examine information about a previously created transaction. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
 
 **Risk:** `read`
 
@@ -3927,7 +3927,7 @@ await corsair.avalara.api.transactions.auditWithType({ companyCode: 'DEFAULT', t
 
 `transactions.changeCode`
 
-Renames a transaction uniquely identified by this URL by changing its `code` value. This API is available as long as the transaction is in `saved` or `posted` status. When a transaction is `committed`, it can be modified by using the AdjustTransaction method. After this API call succeeds, the transaction will have a new URL matching its new `code`. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+Renames a transaction uniquely identified by this URL by changing its `code` value. This API is available as long as the transaction is in `saved` or `posted` status. When a transaction is `committed`, it can be modified by using the `transactions.adjust` method. After this API call succeeds, the transaction will have a new URL matching its new `code`. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
 
 **Risk:** `write`
 
@@ -5097,7 +5097,7 @@ await corsair.avalara.api.transactions.commit({ companyCode: 'DEFAULT', transact
 
 `transactions.create`
 
-Records a new transaction in AvaTax. The `CreateTransaction` endpoint uses the tax profile of your company to identify the correct tax rules and rates to apply to all line items in this transaction. The end result will be the total tax calculated by AvaTax based on your company's configuration and the data provided in this API call. The `CreateTransaction` API will report an error if a committed transaction already exists with the same `code`. To avoid this error, use the `CreateOrAdjustTransaction` API - it will create the transaction if it does not exist, or update it if it does exist. To generate a refund for a transaction, use the `RefundTransaction` API. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included. Without `type` the answer is an unrecorded `SalesOrder` estimate; a `SalesInvoice` (or any invoice type) with `commit: true` is reported on the tax returns Avalara files, so the call needs approval.
+Records a new transaction in AvaTax. The `transactions.create` endpoint uses the tax profile of your company to identify the correct tax rules and rates to apply to all line items in this transaction. The end result will be the total tax calculated by AvaTax based on your company's configuration and the data provided in this API call. The `transactions.create` API will report an error if a committed transaction already exists with the same `code`. To avoid this error, use the `transactions.createOrAdjust` API - it will create the transaction if it does not exist, or update it if it does exist. To generate a refund for a transaction, use the `transactions.refund` API. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included. Without `type` the answer is an unrecorded `SalesOrder` estimate; a `SalesInvoice` (or any invoice type) with `commit: true` is reported on the tax returns Avalara files, so the call needs approval.
 
 **Risk:** `destructive`
 
@@ -6042,7 +6042,7 @@ await corsair.avalara.api.transactions.create({
 
 `transactions.createOrAdjust`
 
-Records a new transaction or adjust an existing transaction in AvaTax. The `CreateOrAdjustTransaction` endpoint is used to create a new transaction or update an existing one. This API can help you create an idempotent service that creates transactions If there exists a transaction identified by code, the original transaction will be adjusted by using the meta data in the input transaction. The `CreateOrAdjustTransaction` API cannot modify any transaction that has been reported to a tax authority using the Avalara Managed Returns Service or any other tax filing service. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included. Without `type` the answer is an unrecorded `SalesOrder` estimate; a `SalesInvoice` (or any invoice type) with `commit: true` is reported on the tax returns Avalara files, so the call needs approval.
+Records a new transaction or adjust an existing transaction in AvaTax. The `transactions.createOrAdjust` endpoint is used to create a new transaction or update an existing one. This API can help you create an idempotent service that creates transactions If there exists a transaction identified by code, the original transaction will be adjusted by using the meta data in the input transaction. The `transactions.createOrAdjust` API cannot modify any transaction that has been reported to a tax authority using the Avalara Managed Returns Service or any other tax filing service. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included. Without `type` the answer is an unrecorded `SalesOrder` estimate; a `SalesInvoice` (or any invoice type) with `commit: true` is reported on the tax returns Avalara files, so the call needs approval.
 
 **Risk:** `destructive`
 
@@ -8866,7 +8866,7 @@ await corsair.avalara.api.transactions.getByCode({ companyCode: 'DEFAULT', trans
 
 `transactions.getByCodeAndType`
 
-DEPRECATED: Please use the `GetTransactionByCode` API instead. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+DEPRECATED: Please use the `transactions.getByCode` API instead. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
 
 **Risk:** `read`
 

@@ -9,9 +9,13 @@ recommendedAuth: api_key
 overviewNote: |
   Connect an AvaTax account with its account ID (`account_id`) and license key (the API key), and `environment` set to `sandbox` or `production` (production when left out). A sandbox account has its own account ID and license key; generate a license key in the AvaTax web app under **Settings** > **License and API keys**. The plugin sends them as HTTP Basic credentials to `rest.avatax.com` or `sandbox-rest.avatax.com`, with an `X-Avalara-Client` header naming Corsair.
 
-  Lists take `top` (up to 1,000), `skip`, `filter` (AvaTax's filter syntax, such as `taxCode eq 'P0000000'`), `orderBy` and `include`, sent as AvaTax's `$top`, `$skip`, `$filter`, `$orderBy` and `$include`. Answers carry `@recordsetCount` (the total) and `@nextLink`. Company, transaction and item codes are encoded the way AvaTax asks (`/`, `+`, `?`, `%` and `#` become `_-ava2f-_` and the like).
+  Lists take `top` (up to 1,000), `skip`, `filter` (AvaTax's filter syntax, such as `taxCode eq 'P0000000'`), `orderBy` and `include`, sent as AvaTax's `$top`, `$skip`, `$filter`, `$orderBy` and `$include`. Answers carry `@recordsetCount` (the total) and `@nextLink`. Company, transaction and item codes are encoded the way AvaTax asks (`/`, `+`, `?`, `%` and `#` become `_-ava2f-_` and the like). AvaTax documents these escapes for company, transaction and item codes; the plugin sends customer and vendor codes the same way, which is not yet confirmed against AvaTax.
 
-  Without a `type`, `transactions.create` answers an unrecorded `SalesOrder` estimate. Recording or committing a sale, purchase or refund, voiding or adjusting one, filing requests, funding setup, CertExpress invitations and user or firm access changes need approval. Company, customer and vendor tax IDs come back masked to their last 4 characters.
+  Without a `type`, `transactions.create` answers an unrecorded `SalesOrder` estimate. Recording or committing a sale, purchase or refund, voiding or adjusting one, filing requests, funding setup, CertExpress invitations and user or firm access changes need approval. Tax ID numbers come back masked to their last 4 characters: taxpayer IDs, the customer tax number on exemption certificates and transaction lines (`exemptionNumber`, `exemptNo`, `exemptionNo`), and VAT and business registration numbers. A funding request's widget script comes back only from `fundingRequests.getWidget`, which needs approval.
+
+  Exemption certificate operations need the company's certificate storage set up first (`certificates.getSetup` checks it, `certificates.requestSetup` asks for it); without it AvaTax answers `CertCaptureNotConfiguredError`.
+
+  Writes that change how AvaTax calculates future transactions (nexus, tax rules, custom rules, jurisdiction overrides, parameters, rounding, distance thresholds, exchange rates, AP tax thresholds), PUTs that replace a whole record, and Item Classification requests (a billed service) need approval.
 examples:
   read:
     path: taxContent.getRatesByPostalCode
@@ -20,7 +24,7 @@ examples:
   write:
     path: customers.create
     title: Create a customer
-    args: {"companyId": 12345, "items": [{"companyId": 12345, "customerCode": "C-1042", "name": "Harbor Coffee Roasters", "line1": "645 Main St", "city": "Irvine", "postalCode": "92614", "country": "US", "region": "CA"}]}
+    args: {"companyId": 12345, "items": [{"companyId": 12345, "customerCode": "9b39a79f-a660-4d95-a0e8-15e31239cc8e", "name": "Dr. Bob Example", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "country": "US", "region": "CA"}]}
 apiExamples:
   accounts.audit:
     args: {"id": 1}
@@ -39,9 +43,9 @@ apiExamples:
   accounts.listManagedReturnsAccounts:
     args: {}
   accounts.setConfiguration:
-    args: {"id": 1, "items": [{"category": "TaxServiceConfig", "name": "MaxLines", "value": "1000"}]}
+    args: {"id": 123456789, "items": [{"category": "X-ERP", "name": "InvoiceSync", "value": "enabled"}]}
   addresses.resolve:
-    args: {}
+    args: {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "textCase": "Upper"}
   addresses.resolveMany:
     args: {"line1": "2000 Main Street", "textCase": "Upper", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}
   apConfigSettings.create:
@@ -77,13 +81,13 @@ apiExamples:
   batches.listAll:
     args: {}
   certExpressInvites.create:
-    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"recipient": "bob@acme.org", "coverLetterTitle": "STANDARD_REQUEST", "exposureZones": [89], "exemptReasons": [70], "deliveryMethod": "Download"}]}
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"recipient": "bob@example.org", "coverLetterTitle": "STANDARD_REQUEST", "exposureZones": [89], "exemptReasons": [70], "deliveryMethod": "Email"}]}
   certExpressInvites.get:
     args: {"companyId": 1, "customerCode": "C-1042", "id": 1}
   certExpressInvites.list:
     args: {"companyId": 1}
   certificates.create:
-    args: {"companyId": 1, "items": [{"id": 0, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}]}
+    args: {"companyId": 1, "items": [{"id": 0, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}]}
   certificates.delete:
     args: {"companyId": 1, "id": 1}
   certificates.deleteCustomFields:
@@ -121,7 +125,7 @@ apiExamples:
   certificates.unlinkCustomers:
     args: {"companyId": 1, "id": 1, "customers": ["123456789"]}
   certificates.update:
-    args: {"companyId": 1, "id": 1, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}
+    args: {"companyId": 1, "id": 1, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}
   certificates.updateCustomFields:
     args: {"companyId": 1, "id": 1, "customFields": [{"id": 0, "value": "test"}]}
   certificates.uploadImage:
@@ -139,7 +143,7 @@ apiExamples:
   companies.create:
     args: {"items": [{"id": 12345, "accountId": 123456789, "companyCode": "DEFAULT", "name": "Default Company", "isDefault": false, "isActive": true, "taxpayerIdNumber": "123456789", "isFein": false, "hasProfile": true, "isReportingEntity": false, "defaultCountry": "US", "baseCurrencyCode": "USD", "roundingLevelId": "Document", "isTest": true, "taxDependencyLevelId": "Document", "inProgress": false, "isDeleted": false, "isAdvSave": false}]}
   companies.createFundingRequest:
-    args: {"id": 1, "requestEmail": true, "fundingEmailRecipient": "user@acme.org", "currency": "USD", "agreementType": "ACHDebit"}
+    args: {"id": 1, "requestEmail": true, "fundingEmailRecipient": "user@example.org", "currency": "USD", "agreementType": "ACHDebit"}
   companies.createParameters:
     args: {"companyId": 1, "items": [{"companyId": 0, "name": "IsPrimaryAddress", "value": "true"}]}
   companies.createVatNumbers:
@@ -163,7 +167,7 @@ apiExamples:
   companies.getVatNumber:
     args: {"companyId": 1, "id": 1}
   companies.initialize:
-    args: {"name": "Bob's Artisan Pottery", "companyCode": "DEFAULT", "taxpayerIdNumber": "12-3456789", "isFein": false, "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "firstName": "Dana", "lastName": "Okafor", "title": "Owner", "email": "dana.okafor@harborcoffee.co", "phoneNumber": "714 555-2121", "mobileNumber": "714 555-1212"}
+    args: {"name": "Bob's Artisan Pottery", "companyCode": "DEFAULT", "taxpayerIdNumber": "12-3456789", "isFein": false, "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "email": "bob@example.org", "phoneNumber": "714 555-2121", "mobileNumber": "714 555-1212"}
   companies.list:
     args: {}
   companies.listAchEntryDetails:
@@ -201,7 +205,7 @@ apiExamples:
   compliance.listTaxTypeMappings:
     args: {}
   contacts.create:
-    args: {"companyId": 1, "items": [{"contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@acme.org", "phone": "714 555-1212"}]}
+    args: {"companyId": 1, "items": [{"contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@example.org", "phone": "714 555-1212"}]}
   contacts.delete:
     args: {"companyId": 1, "id": 1}
   contacts.get:
@@ -211,7 +215,7 @@ apiExamples:
   contacts.listAll:
     args: {}
   contacts.update:
-    args: {"companyId": 1, "id": 1, "contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@acme.org", "phone": "714 555-1212"}
+    args: {"companyId": 1, "id": 1, "contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@example.org", "phone": "714 555-1212"}
   costCenters.bulkUpload:
     args: {"companyid": 1, "costCenters": [{"entityUseCode": "A", "effectiveDate": "1900-01-01", "endDate": "9998-12-31", "defaultItem": {"identifier": 0, "displayName": "CHIP1041"}, "costCenterCode": "CC_1"}]}
   costCenters.create:
@@ -261,7 +265,7 @@ apiExamples:
   customers.addShipToStates:
     args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 56844, "name": "Ohio", "initials": "OH", "geoCode": 241897, "country": {"id": 48371, "name": "United States", "initials": "US"}}]}
   customers.create:
-    args: {"companyId": 1, "items": [{"companyId": 0, "customerCode": "9b39a79f-a660-4d95-a0e8-15e31239cc8e", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}]}
+    args: {"companyId": 1, "items": [{"companyId": 0, "customerCode": "9b39a79f-a660-4d95-a0e8-15e31239cc8e", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}]}
   customers.delete:
     args: {"companyId": 1, "customerCode": "C-1042"}
   customers.deleteCustomFields:
@@ -297,7 +301,7 @@ apiExamples:
   customers.unlinkCertificates:
     args: {"companyId": 1, "customerCode": "C-1042", "certificates": [1, 3]}
   customers.update:
-    args: {"companyId": 1, "customerCode": "C-1042", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}
+    args: {"companyId": 1, "customerCode": "C-1042", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@example.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}
   customers.updateCustomFields:
     args: {"companyId": 1, "customerCode": "C-1042", "customFields": [{"id": 0, "value": "test"}]}
   dataSources.create:
@@ -375,7 +379,7 @@ apiExamples:
   definitions.listJurisdictionsHierarchy:
     args: {}
   definitions.listLocationQuestionsByAddress:
-    args: {}
+    args: {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US"}
   definitions.listMarketplaceLocations:
     args: {"marketplaceId": "AMZ-US"}
   definitions.listNexus:
@@ -485,7 +489,7 @@ apiExamples:
   distanceThresholds.update:
     args: {"companyId": 1, "id": 1, "originCountry": "FR", "destinationCountry": "BR", "thresholdExceeded": false, "type": "Sale"}
   domainVerifications.create:
-    args: {"domainName": "harborcoffee.co"}
+    args: {"domainName": "example.org"}
   domainVerifications.get:
     args: {"domainControlVerificationId": "6a1f3c2e-9b7d-4e2a-8c5f-1d3e7a9b2c4f"}
   domainVerifications.list:
@@ -521,7 +525,7 @@ apiExamples:
   firmClientLinkages.revoke:
     args: {"id": 1}
   formTypeMappings.resolveTask:
-    args: {}
+    args: {"form_type": "W-9"}
   fundingRequests.get:
     args: {"id": 1}
   fundingRequests.getWidget:
@@ -759,7 +763,7 @@ apiExamples:
   multiDocument.verify:
     args: {"code": "ABC", "type": "SalesInvoice"}
   multiDocument.void:
-    args: {"code": "C-1042", "type": "SalesOrder"}
+    args: {"code": "C-1042", "type": "SalesInvoice", "reason": "DocVoided"}
   nexus.create:
     args: {"companyId": 1, "items": [{"companyId": 0, "country": "US", "region": "CA", "jurisdictionTypeId": "State", "jurisCode": "06", "jurisName": "CALIFORNIA", "nexusTypeId": "SalesOrSellersUseTax", "hasLocalNexus": true, "hasPermanentEstablishment": true, "taxTypeGroup": "SalesAndUse", "nexusTaxTypeGroup": "SalesAndUse", "isSellerImporterOfRecord": false}]}
   nexus.createParameters:
@@ -941,7 +945,7 @@ apiExamples:
   userDefinedFields.update:
     args: {"companyId": 1, "id": 1, "name": "UDF1", "friendlyName": "General Ledger Account Number", "dataType": "Number", "userDefinedFieldType": "Document"}
   users.create:
-    args: {"accountId": 1, "items": [{"id": 12345, "accountId": 123456789, "companyId": 123456, "userName": "dana.okafor", "firstName": "Dana", "lastName": "Okafor", "email": "dana.okafor@harborcoffee.co", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}]}
+    args: {"accountId": 1, "items": [{"id": 12345, "accountId": 123456789, "companyId": 123456, "userName": "bobExample", "firstName": "Bob", "lastName": "McExample", "email": "bob@example.org", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}]}
   users.delete:
     args: {"id": 1, "accountId": 1}
   users.get:
@@ -953,7 +957,7 @@ apiExamples:
   users.listAll:
     args: {}
   users.update:
-    args: {"id": 1, "accountId": 1, "companyId": 123456, "userName": "dana.okafor", "firstName": "Dana", "lastName": "Okafor", "email": "dana.okafor@harborcoffee.co", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}
+    args: {"id": 1, "accountId": 1, "companyId": 123456, "userName": "bobExample", "firstName": "Bob", "lastName": "McExample", "email": "bob@example.org", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}
   utilities.getMySubscription:
     args: {"serviceTypeId": "AvaTaxPro"}
   utilities.listMySubscriptions:

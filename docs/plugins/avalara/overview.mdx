@@ -8,9 +8,13 @@ Use **Avalara** through Corsair: one client, typed API calls.
 
 Connect an AvaTax account with its account ID (`account_id`) and license key (the API key), and `environment` set to `sandbox` or `production` (production when left out). A sandbox account has its own account ID and license key; generate a license key in the AvaTax web app under **Settings** &gt; **License and API keys**. The plugin sends them as HTTP Basic credentials to `rest.avatax.com` or `sandbox-rest.avatax.com`, with an `X-Avalara-Client` header naming Corsair.
 
-Lists take `top` (up to 1,000), `skip`, `filter` (AvaTax's filter syntax, such as `taxCode eq 'P0000000'`), `orderBy` and `include`, sent as AvaTax's `$top`, `$skip`, `$filter`, `$orderBy` and `$include`. Answers carry `@recordsetCount` (the total) and `@nextLink`. Company, transaction and item codes are encoded the way AvaTax asks (`/`, `+`, `?`, `%` and `#` become `_-ava2f-_` and the like).
+Lists take `top` (up to 1,000), `skip`, `filter` (AvaTax's filter syntax, such as `taxCode eq 'P0000000'`), `orderBy` and `include`, sent as AvaTax's `$top`, `$skip`, `$filter`, `$orderBy` and `$include`. Answers carry `@recordsetCount` (the total) and `@nextLink`. Company, transaction and item codes are encoded the way AvaTax asks (`/`, `+`, `?`, `%` and `#` become `_-ava2f-_` and the like). AvaTax documents these escapes for company, transaction and item codes; the plugin sends customer and vendor codes the same way, which is not yet confirmed against AvaTax.
 
-Without a `type`, `transactions.create` answers an unrecorded `SalesOrder` estimate. Recording or committing a sale, purchase or refund, voiding or adjusting one, filing requests, funding setup, CertExpress invitations and user or firm access changes need approval. Company, customer and vendor tax IDs come back masked to their last 4 characters.
+Without a `type`, `transactions.create` answers an unrecorded `SalesOrder` estimate. Recording or committing a sale, purchase or refund, voiding or adjusting one, filing requests, funding setup, CertExpress invitations and user or firm access changes need approval. Tax ID numbers come back masked to their last 4 characters: taxpayer IDs, the customer tax number on exemption certificates and transaction lines (`exemptionNumber`, `exemptNo`, `exemptionNo`), and VAT and business registration numbers. A funding request's widget script comes back only from `fundingRequests.getWidget`, which needs approval.
+
+Exemption certificate operations need the company's certificate storage set up first (`certificates.getSetup` checks it, `certificates.requestSetup` asks for it); without it AvaTax answers `CertCaptureNotConfiguredError`.
+
+Writes that change how AvaTax calculates future transactions (nexus, tax rules, custom rules, jurisdiction overrides, parameters, rounding, distance thresholds, exchange rates, AP tax thresholds), PUTs that replace a whole record, and Item Classification requests (a billed service) need approval.
 
 **What you get:**
 
@@ -116,9 +120,9 @@ await tenant.avalara.api.customers.create({
 	companyId: 12345,
 	items: [{
 		companyId: 12345,
-		customerCode: 'C-1042',
-		name: 'Harbor Coffee Roasters',
-		line1: '645 Main St',
+		customerCode: '9b39a79f-a660-4d95-a0e8-15e31239cc8e',
+		name: 'Dr. Bob Example',
+		line1: '645 Main Street',
 		city: 'Irvine',
 		postalCode: '92614',
 		country: 'US',

@@ -241,14 +241,10 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 }
 
 /**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
+ * Query values: lists repeat the key, maps go out as `name[key]=value`.
  */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -256,6 +252,27 @@ export function queryValue(value: unknown, join?: string): unknown {
 	}
 	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
 	return value;
+}
+
+/**
+ * Y90: a write Avalara answered with a 2xx has landed. When its answer is not
+ * the documented shape (no body, a body where none is documented, an HTML
+ * page, other fields), it comes back as it came, masked, with a note: never as
+ * an error, which would invite the agent to send the write again. Core hands
+ * back a success without its exact code, so the status is `2xx`.
+ */
+function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever Avalara sent.
+	answer: unknown,
+): unknown {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `Avalara answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
+	};
 }
 
 /**
@@ -288,6 +305,8 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 		const headers: Record<string, string> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
+		// `unknown` because path values keep their validated type.
+		const bodyCopies: Record<string, unknown> = {};
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
@@ -301,12 +320,14 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 			switch (field.in) {
 				case 'path':
 					pathParameters[field.wire] = String(value);
+					// Y99: the body schema repeats this path field; it goes there too.
+					if (field.bodyCopy) bodyCopies[field.bodyCopy] = value;
 					break;
 				case 'header':
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] = queryValue(value);
 					break;
 			}
 		}
@@ -328,7 +349,7 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 			timeoutMs: avalaraTimeoutMs(id),
 		};
 		// `unknown` because each body field keeps its validated type.
-		const body: Record<string, unknown> = {};
+		const body: Record<string, unknown> = { ...bodyCopies };
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
@@ -341,6 +362,9 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// Y90: a write answered with a 2xx has landed (landedWrite).
+		const write = operation.method !== 'GET';
+		let unexpected: string | undefined;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeAvalaraRequest(ctx, request);
@@ -357,27 +381,44 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeAvalaraRequest(ctx, request),
-			);
-			if (answer !== EMPTY) {
+			const raw = await makeAvalaraRequest(ctx, request);
+			// `unknown` because the body is untrusted until it is decoded.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!write) throw error;
+				unexpected = 'a body that is not JSON';
+				answer = isBinaryResponse(raw)
+					? new TextDecoder().decode(raw.bytes)
+					: raw;
+			}
+			if (answer === EMPTY) {
+				response = { success: true };
+			} else if (write) {
+				unexpected ??= 'a body, where the route is documented without one';
+				response = answer;
+			} else {
 				throw new Error(
 					`Avalara ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
 		} else {
 			const result = await makeAvalaraRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Avalara answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Avalara ${id} answered with an HTML page, not JSON`);
+				if (!write) {
+					throw new Error(`Avalara ${id} answered with an HTML page, not JSON`);
+				}
+				unexpected = 'an HTML page, not JSON';
+			} else if (result === undefined) {
+				if (!write) {
+					throw new Error(`Avalara ${id} answered without a valid JSON body`);
+				}
+				unexpected = 'no JSON body';
 			}
-			if (result === undefined) {
-				throw new Error(`Avalara ${id} answered without a valid JSON body`);
-			}
-			response = result;
+			response = result === undefined ? null : result;
 		}
 
 		// Taxpayer IDs are masked and CertExpress links dropped from reads (mask.ts).
@@ -390,6 +431,23 @@ export function createAvalaraOperation<Id extends AvalaraOperationId>(
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getAvalaraOutputSchema(id).safeParse(response);
+		if (write && (unexpected !== undefined || !parsedOutput.success)) {
+			await logEventFromContext(
+				ctx,
+				'avalara.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// The write landed: its answer comes back as it came (Y90).
+			return landedWrite(
+				id,
+				unexpected ??
+					(parsedOutput.success
+						? 'not the documented shape'
+						: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+				response,
+			) as AvalaraOperationOutputs[Id];
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Avalara ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

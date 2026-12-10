@@ -147,10 +147,12 @@ describe('every operation', () => {
 				Record<string, unknown>
 			>;
 			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
+				Object.entries(properties)
+					.filter(([, schema]) => schema['x-corsair-in'] === 'path')
+					.map(([name, schema]) => [
+						(schema['x-corsair-name'] as string | undefined) ?? name,
+						name,
+					]),
 			);
 			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
@@ -174,7 +176,16 @@ describe('every operation', () => {
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
 						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
+					} else if (properties[name]?.['x-corsair-body-copy']) {
+						// Y99: a path field the body schema repeats goes in both.
+						const copy = properties[name]?.['x-corsair-body-copy'] as string;
+						expect([copy, body[copy]]).toEqual([copy, value]);
+					} else if (
+						// A body field renamed off this name (multiDocument.void `reason`) owns it.
+						!Object.values(properties).some(
+							(schema) => schema['x-corsair-name'] === name,
+						)
+					) {
 						expect(body).not.toHaveProperty(name);
 					}
 				}
@@ -198,8 +209,7 @@ describe('every operation', () => {
 					continue;
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
+				const sent = queryValue(value);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,
 					(Array.isArray(sent) ? sent : [sent]).map(String),
@@ -280,8 +290,12 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
+		// A read: a write that landed returns its answer instead (Y90).
 		const operation = avalaraOperations.find(
-			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+			(o) =>
+				o.method === 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -404,38 +418,154 @@ describe('errors', () => {
 	});
 
 	it('finds the keys a caller chose inside map fields', () => {
+		// ItemModel: `properties` holds keys the caller chose.
 		const schema = {
 			type: 'object',
 			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
+				itemCode: { type: 'string' },
+				properties: {
+					type: 'object',
+					additionalProperties: { type: 'string' },
+				},
 			},
 		};
 		expect(
 			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
+				itemCode: 'CERMUG',
+				properties: { color: 'white' },
 			}),
-		).toEqual(['carol@northwindlabs.co']);
+		).toEqual(['color']);
 	});
 
 	it('reads the common error body shapes', () => {
-		expect(avalaraErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Avalara 404: gone',
-		);
-		expect(avalaraErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'Avalara 400: nope',
-		);
+		// AvaTax's answer to a call without a valid license key.
 		expect(
-			avalaraErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('Avalara 400: nested');
-		expect(
-			avalaraErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			avalaraErrorMessage(401, 'Unauthorized', {
+				error: {
+					code: 'AuthenticationException',
+					message: 'Authentication failed.',
+					target: 'HttpRequestHeaders',
+					details: [
+						{
+							code: 'AuthenticationException',
+							number: 34,
+							message: 'Authentication failed.',
+							description:
+								'Missing authentication or unable to authenticate the user or the account.',
+							faultCode: 'Client',
+							helpLink: '/avatax/errors/AuthenticationException',
+							severity: 'Error',
+						},
+					],
+				},
 			}),
-		).toBe('Avalara 422: name: field required');
+		).toBe(
+			'Avalara 401: AuthenticationException: Authentication failed. (target HttpRequestHeaders); Missing authentication or unable to authenticate the user or the account.',
+		);
 		expect(avalaraErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'Avalara 502: Bad Gateway',
 		);
+	});
+});
+
+function callLanded(id: string, args: Record<string, unknown>) {
+	return endpointFor(id)(ctx(), args);
+}
+
+// `unknown` because the landed answer is checked field by field.
+function noteOf(result: unknown): string {
+	return String((result as { note?: unknown } | undefined)?.note);
+}
+
+describe('a landed write (Y90)', () => {
+	// A write answered with a 2xx went through: an answer of another shape comes
+	// back as it came, never as an error that invites sending it again.
+	const write = avalaraOperations.find(
+		(o) =>
+			o.method !== 'GET' &&
+			o.response === 'json' &&
+			!o.id.startsWith('webhook') &&
+			resolveSchema(o.output).type === 'object',
+	);
+	const read = avalaraOperations.find(
+		(o) =>
+			o.method === 'GET' &&
+			o.response === 'json' &&
+			resolveSchema(o.output).type === 'object',
+	);
+	// `unknown` because each case answers its own body.
+	const answers: [string, number, unknown, string, RegExp][] = [
+		[
+			'an HTML page',
+			200,
+			'<!doctype html><p>Saved</p>',
+			'text/html',
+			/an HTML page/,
+		],
+		[
+			'a list where an object is documented',
+			200,
+			[1, 2],
+			'application/json',
+			/not the documented shape/,
+		],
+		['no body', 204, undefined, 'application/json', /no JSON body/],
+	];
+
+	it.each(answers)(
+		'returns %s with the status and a note',
+		async (_, status, body, contentType, why) => {
+			assert.ok(write);
+			reply(status, body, contentType);
+			const result = await callLanded(
+				write.id,
+				docs.apiExamples[write.id]?.args ?? {},
+			);
+			expect(calls).toHaveLength(1);
+			expect(result).toMatchObject({
+				landed: true,
+				status: '2xx',
+				answer: body ?? null,
+			});
+			expect(noteOf(result)).toMatch(why);
+			expect(noteOf(result)).toMatch(/Don't send it again/);
+		},
+	);
+
+	it('still refuses an HTML page or a list on a read', async () => {
+		assert.ok(read);
+		const args = docs.apiExamples[read.id]?.args ?? {};
+		reply(200, '<!doctype html><p>Sign in</p>', 'text/html');
+		await expect(callLanded(read.id, args)).rejects.toThrow(/HTML page/);
+		reply(200, [1, 2]);
+		await expect(callLanded(read.id, args)).rejects.toThrow(
+			/did not match its documented schema/,
+		);
+	});
+
+	it('returns a body sent on a write route documented without one', async () => {
+		const operation = avalaraOperations.find(
+			(o) =>
+				o.method !== 'GET' &&
+				o.response === 'empty' &&
+				!o.id.startsWith('webhook'),
+		);
+		assert.ok(operation);
+		const args = docs.apiExamples[operation.id]?.args ?? {};
+		reply(200, { id: 'rec-7f3a2c', state: 'queued' });
+		const json = await callLanded(operation.id, args);
+		expect(json).toMatchObject({
+			landed: true,
+			status: '2xx',
+			answer: { id: 'rec-7f3a2c', state: 'queued' },
+		});
+		expect(noteOf(json)).toMatch(/documented without one/);
+		reply(200, 'queued for processing', 'text/plain');
+		const text = await callLanded(operation.id, args);
+		expect(text).toMatchObject({
+			landed: true,
+			answer: 'queued for processing',
+		});
+		expect(noteOf(text)).toMatch(/not JSON/);
 	});
 });

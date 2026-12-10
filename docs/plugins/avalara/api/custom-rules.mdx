@@ -12,9 +12,9 @@ Part of the [Avalara API reference](/plugins/avalara/api), which lists every ope
 
 `customRules.create`
 
-Creates a new custom rule object attached to this company. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Rules can be used to change the taxability of an item, change the tax base of an item, alter the tax rate, modify transaction fields and addresses, allocate and split line items, update the location code, and more. Please use custom rules carefully and ensure they match the behavior agreed upon with your auditor, legal representative, and accounting team. --- Rules are built from modular _components_.
+Creates a new custom rule object attached to this company. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Rules can be used to change the taxability of an item, change the tax base of an item, alter the tax rate, modify transaction fields and addresses, allocate and split line items, update the location code, and more. Please use custom rules carefully and ensure they match the behavior agreed upon with your auditor, legal representative, and accounting team. --- Rules are built from modular _components_. Needs approval: custom rules modify the default AvaTax behavior in every future tax calculation they match.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.customRules.create({
@@ -145,7 +145,7 @@ await corsair.avalara.api.customRules.create({
 
 `customRules.delete`
 
-Delete a single custom rule object attached to this company. To maintain tax calculation consistency for recalculation of backdated transactions, it is recommended to expire a rule (set a definite end date) instead of deleting it when the rule requirements remain accurate for a past time period. This will keep the old version of the rule active for that time period so historical transactions re-calculate with the appropriate rule. If only minor changes are required (i.e. the overall purpose of the rule does not change), and historical transactions would not be significantly impacted by the update, prefer using the UpdateCustomRule operation instead of deleting and re-creating the rule.
+Delete a single custom rule object attached to this company. To maintain tax calculation consistency for recalculation of backdated transactions, it is recommended to expire a rule (set a definite end date) instead of deleting it when the rule requirements remain accurate for a past time period. This will keep the old version of the rule active for that time period so historical transactions re-calculate with the appropriate rule. If only minor changes are required (i.e. the overall purpose of the rule does not change), and historical transactions would not be significantly impacted by the update, prefer using the `customRules.update` operation instead of deleting and re-creating the rule.
 
 **Risk:** `destructive`
 
@@ -190,7 +190,7 @@ await corsair.avalara.api.customRules.delete({ companyId: 1, id: 1 });
 
 `customRules.export`
 
-Export all rule objects defined for this company as a portable JSON envelope. The export set can be filtered and paginated using the same query parameters as the `ListCustomRules` endpoint. This endpoint uses OData filter syntax in order to support querying nested properties; note the following differences from standard AvaTax filtering: - Instead of the infix form, use the contains() function, e.g. `contains(description, 'Amount')` - Query collection fields with the any()/all() lambda operators, e.g. `subtype/any(r: r eq 'UpdateLocationCode')`. The exported envelope can be re-imported into another company or account using the `CreateCustomRulesBatch` endpoint.
+Export all rule objects defined for this company as a portable JSON envelope. The export set can be filtered and paginated using the same query parameters as the `customRules.list` endpoint. This endpoint uses OData filter syntax in order to support querying nested properties; note the following differences from standard AvaTax filtering: - Instead of the infix form, use the contains() function, e.g. `contains(description, 'Amount')` - Query collection fields with the any()/all() lambda operators, e.g. `subtype/any(r: r eq 'UpdateLocationCode')`. The exported envelope can be re-imported into another company or account using the `batches.createCustomRules` endpoint.
 
 **Risk:** `read`
 
@@ -593,7 +593,7 @@ await corsair.avalara.api.customRules.getFields({ companyId: 1 });
 
 `customRules.getTemplate`
 
-Generate a starter graph with empty nodes based on parameters specified in the request body. Typically, this is used to initialize an editor interface after selecting basic parameters for rule creation such as the types of conditions and actions to include. Note that this endpoint does not return a complete rule entity, only its behavior definition. The rule definition returned is not guaranteed to pass validation, as most fields for component content are left empty. Fill in any empty fields, then call `ValidateCustomRule` to validate and `CreateCustomRule` to persist.
+Generate a starter graph with empty nodes based on parameters specified in the request body. Typically, this is used to initialize an editor interface after selecting basic parameters for rule creation such as the types of conditions and actions to include. Note that this endpoint does not return a complete rule entity, only its behavior definition. The rule definition returned is not guaranteed to pass validation, as most fields for component content are left empty. Fill in any empty fields, then call `customRules.validate` to validate and `customRules.create` to persist.
 
 **Risk:** `read`
 
@@ -785,9 +785,9 @@ await corsair.avalara.api.customRules.list({ companyId: 1 });
 
 `customRules.update`
 
-Updates an existing custom rule object attached to this company. The rule's ID must be supplied in the request body and must match the request URL path. Prefer updating an existing rule over deletion and re-creation when the overall purpose of the rule is not changing. If required to keep different versions of a rule active (e.g. so historical transactions recalculate consistently), use this endpoint to set an explicit expiry date (end date) for a rule to limit its effective range. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business.
+Updates an existing custom rule object attached to this company. The rule's ID must be supplied in the request body and must match the request URL path. Prefer updating an existing rule over deletion and re-creation when the overall purpose of the rule is not changing. If required to keep different versions of a rule active (e.g. so historical transactions recalculate consistently), use this endpoint to set an explicit expiry date (end date) for a rule to limit its effective range. Custom rules modify the default AvaTax behavior during tax calculation, customizing it to match requirements specific to your business. Needs approval: custom rules modify the default AvaTax behavior in every future tax calculation they match.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.customRules.update({

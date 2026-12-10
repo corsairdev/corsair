@@ -12,9 +12,9 @@ Part of the [Avalara API reference](/plugins/avalara/api), which lists every ope
 
 `exchangeRateProviderConfigs.create`
 
-Create an ExchangeRateProviderConfig object for this company. Name the feed with `providerCode` and `frequency`; both must match a pair from `ListExchangeRateProviderDefinitions`. The server derives `currencyCode`. Customer configuration is currently supported for Switzerland (`countryCode: CH`) using provider `SNB` to select between `Daily` and `Monthly` publishing frequencies. `effDate` must be today or a future date (UTC). If `endDate` is omitted, it defaults to `9999-12-31`. System defaults are read-only. Overlapping date ranges for the same currency and country return 400.
+Create an ExchangeRateProviderConfig object for this company. Name the feed with `providerCode` and `frequency`; both must match a pair from `definitions.listExchangeRateProviderDefinitions`. The server derives `currencyCode`. Customer configuration is currently supported for Switzerland (`countryCode: CH`) using provider `SNB` to select between `Daily` and `Monthly` publishing frequencies. `effDate` must be today or a future date (UTC). If `endDate` is omitted, it defaults to `9999-12-31`. System defaults are read-only. Overlapping date ranges for the same currency and country return 400. Needs approval: the exchange rates it sets are used in future tax calculations.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.exchangeRateProviderConfigs.create({
@@ -214,9 +214,9 @@ await corsair.avalara.api.exchangeRateProviderConfigs.list({ companyId: 1 });
 
 `exchangeRateProviderConfigs.update`
 
-Updates the ExchangeRateProviderConfig object at this URL. Only `endDate` may be changed on an existing row. `countryCode`, `effDate`, `providerCode` and `frequency` are immutable once created — end-date the row and create a new one to change any of them — and a PUT must restate them to match the stored row. `endDate` is required and must be today or a future date (UTC). An `endDate` change that creates an overlapping effective date range for the same currency and country returns 400. Currently, this operation applies only to customer configurations for Switzerland (`CH`) using provider `SNB`. System defaults are read-only.
+Updates the ExchangeRateProviderConfig object at this URL. Only `endDate` may be changed on an existing row. `countryCode`, `effDate`, `providerCode` and `frequency` are immutable once created — end-date the row and create a new one to change any of them — and a PUT must restate them to match the stored row. `endDate` is required and must be today or a future date (UTC). An `endDate` change that creates an overlapping effective date range for the same currency and country returns 400. Currently, this operation applies only to customer configurations for Switzerland (`CH`) using provider `SNB`. System defaults are read-only. Needs approval: the exchange rates it sets are used in future tax calculations.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.exchangeRateProviderConfigs.update({

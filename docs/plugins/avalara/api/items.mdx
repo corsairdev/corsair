@@ -191,7 +191,7 @@ await corsair.avalara.api.items.batchDeleteParameters({ companyId: 1, itemId: 1 
 
 `items.bulkUpload`
 
-Create/Update one or more item objects attached to this company. Recommended number of items to create/update in a single call is upto 100. Currently, the maximum number of items that can be created/updated in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
+Create/Update one or more item objects attached to this company. Recommended number of items to create/update in a single call is upto 100. Currently, the maximum number of items that can be created/updated in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
 
 **Risk:** `write`
 
@@ -340,7 +340,7 @@ await corsair.avalara.api.items.bulkUpload({
 
 `items.create`
 
-Creates one or more new item objects attached to this company. Recommended number of items to create in a single call is upto 50. Currently, the maximum number of items that can be created in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
+Creates one or more new item objects attached to this company. Recommended number of items to create in a single call is upto 50. Currently, the maximum number of items that can be created in a single call is 500 (This limit is subject to change). Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead.
 
 **Risk:** `write`
 
@@ -972,9 +972,9 @@ await corsair.avalara.api.items.createTags({
 
 `items.createTaxCodeBatch`
 
-Creates a new batch for asynchronous tax code recommendations processing. The batch is processed asynchronously; check its status with the GetBatchTaxCodeRecommendations endpoint. Recommendations (and data quality) are returned from that endpoint, not from this response. The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time. A batch created with `thinkingMode=high` can contain only one item. The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request. The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change). Batches are automatically deleted after 1 day.
+Creates a new batch for asynchronous tax code recommendations processing. The batch is processed asynchronously; check its status with the `items.getBatchTaxCodeRecommendations` endpoint. Recommendations (and data quality) are returned from that endpoint, not from this response. The `thinkingMode` query parameter applies to the whole batch and is fixed at batch-creation time. A batch created with `thinkingMode=high` can contain only one item. The `X-Avalara-Client` header is required for this API; a missing header returns 400 Bad Request. The maximum number of items that can be created in a single call is 2,000 (This limit is subject to change). Batches are automatically deleted after 1 day. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.items.createTaxCodeBatch({
@@ -1037,9 +1037,9 @@ await corsair.avalara.api.items.createTaxCodeBatch({
 
 `items.createTaxCodeClassificationRequest`
 
-Creates a new tax code classification request. Avalara AvaTax system tax codes represent various goods and services classified by industry or consumer categories and major physical similarities. Taxability rules are associated with tax codes. Customers can map their Items to tax codes allowing them to take advantage of thousands of tax rules in the AvaTax engine resulting in accurate taxability determinations.
+Creates a new tax code classification request. Avalara AvaTax system tax codes represent various goods and services classified by industry or consumer categories and major physical similarities. Taxability rules are associated with tax codes. Customers can map their Items to tax codes allowing them to take advantage of thousands of tax rules in the AvaTax engine resulting in accurate taxability determinations. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.items.createTaxCodeClassificationRequest({
@@ -1078,7 +1078,7 @@ await corsair.avalara.api.items.createTaxCodeClassificationRequest({
 
 `items.delete`
 
-Deletes the item object at this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Deletes the item object at this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `destructive`
 
@@ -1609,7 +1609,7 @@ await corsair.avalara.api.items.dismissHsCodeClassificationStatus({ companyId: 1
 
 `items.fetchHsDutyDetail`
 
-This endpoint does not save data. Use the CreateHSDutyDetail endpoint to save it.
+This endpoint does not save data. Use the `items.createHsDutyDetail` endpoint to save it.
 
 **Risk:** `read`
 
@@ -1683,7 +1683,7 @@ await corsair.avalara.api.items.fetchHsDutyDetail({
 
 `items.get`
 
-Get the `Item` object identified by this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Get the `Item` object identified by this URL. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `read`
 
@@ -1877,7 +1877,7 @@ await corsair.avalara.api.items.get({ companyId: 1, id: 1 });
 
 `items.getBatchTaxCodeRecommendations`
 
-Retrieves the status of a tax code recommendation batch created with CreateTaxcodeBatch. When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch. For any other status only the status information is returned. Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted. Batches are automatically deleted after 1 day.
+Retrieves the status of a tax code recommendation batch created with `items.createTaxCodeBatch`. When the batch status is `Completed`, the response also includes the tax code recommendations, and the data quality (`dqLabel` / `dqIssues`) of each item, for all items in the batch. For any other status only the status information is returned. Returns '404 Not Found' if the company or the batch does not exist, or the batch has been deleted. Batches are automatically deleted after 1 day.
 
 **Risk:** `read`
 
@@ -2398,9 +2398,9 @@ await corsair.avalara.api.items.getTaxCodeRecommendations({ companyId: 1, itemId
 
 `items.initiateHsCodeClassification`
 
-Create an HS code classification request.
+Create an HS code classification request. Needs approval: it starts Avalara Item Classification work, which Avalara bills as a separate service.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.items.initiateHsCodeClassification({
@@ -2480,7 +2480,7 @@ await corsair.avalara.api.items.initiateHsCodeClassification({
 
 `items.list`
 
-List all items defined for the current company. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+List all items defined for the current company. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `read`
 
@@ -2625,7 +2625,7 @@ await corsair.avalara.api.items.list({ companyId: 1 });
 
 `items.listAll`
 
-Get multiple item objects across all companies. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Get multiple item objects across all companies. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `read`
 
@@ -2763,7 +2763,7 @@ await corsair.avalara.api.items.listAll({});
 
 `items.listBySystemCode`
 
-Retrieve items based on System Code Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Retrieve items based on System Code Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `read`
 
@@ -2902,7 +2902,7 @@ await corsair.avalara.api.items.listBySystemCode({ companyId: 1, systemCode: 'HT
 
 `items.listByTag`
 
-Get multiple item objects associated with given tag. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Get multiple item objects associated with given tag. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `read`
 
@@ -3388,7 +3388,7 @@ await corsair.avalara.api.items.listRecommendedParameters({ companyId: 1, itemId
 
 `items.patch`
 
-Update the existing item object at this URL with the specified patch changes. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Update the existing item object at this URL with the specified patch changes. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
 
 **Risk:** `write`
 
@@ -3708,9 +3708,9 @@ await corsair.avalara.api.items.syncCatalogue({
 
 `items.update`
 
-Replace the existing `Item` object at this URL with an updated object. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `CreateTransaction()` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your CreateTransaction call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software.
+Replace the existing `Item` object at this URL with an updated object. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.items.update({
@@ -4377,7 +4377,7 @@ string | {
 
 `items.updateParameter`
 
-Update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to 'ListCountries' api to get valid country code for any country if needed.
+Update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to '`definitions.listCountries`' api to get valid country code for any country if needed.
 
 **Risk:** `write`
 
@@ -4605,7 +4605,7 @@ await corsair.avalara.api.items.upsertCustomParameter({
 
 `items.upsertParameter`
 
-Add/update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to 'ListCountries' api to get valid country code for any country if needed.
+Add/update an item parameter. Some items can be taxed differently depending on the properties of that item, such as the item grade or by a particular measurement of that item. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to an item will be used by default in tax calculation but will not show on the transaction line referencing the item . A parameter specified on a transaction line will override an item parameter if they share the same parameter name. Please provide all the countries parameter values as a valid two letter ISO-3166 country code. Refer to '`definitions.listCountries`' api to get valid country code for any country if needed.
 
 **Risk:** `write`
 

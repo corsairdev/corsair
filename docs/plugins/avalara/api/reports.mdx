@@ -12,7 +12,7 @@ Part of the [Avalara API reference](/plugins/avalara/api), which lists every ope
 
 `reports.download`
 
-This API downloads the file associated with a report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `GetReport` API. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value.
+This API downloads the file associated with a report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `reports.get` API. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `reports.get` and passing in the report's `id` value.
 
 **Risk:** `read`
 
@@ -48,7 +48,7 @@ await corsair.avalara.api.reports.download({ id: 1 });
 
 `reports.downloadAuditLog`
 
-This API downloads the file associated with an audit log report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `GetAuditLogReport` API. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive back a report's `id` value. * Check the status of a report by calling `GetAuditLogReport` and passing in the report's `id` value.
+This API downloads the file associated with an audit log report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `reports.getAuditLog` API. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's `reports.exportAuditLogs` API. * In the result of the `reports.exportAuditLogs` API, you receive back a report's `id` value. * Check the status of a report by calling `reports.getAuditLog` and passing in the report's `id` value.
 
 **Risk:** `read`
 
@@ -84,7 +84,7 @@ await corsair.avalara.api.reports.downloadAuditLog({ id: '7c2e9a41-3b6d-4f8e-a1c
 
 `reports.exportAuditLogs`
 
-Begins running an `ExportAuditLogs` report task and returns the identity of the report. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive a report's `id` value. * All reports with `InQueue` status are picked up by the report service and processed in the background. * Reports that are picked up by the report service will have an `InProgress` status. * Reports will be updated to `Completed` status when the report is ready for download.
+Begins running an `reports.exportAuditLogs` report task and returns the identity of the report. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's `reports.exportAuditLogs` API. * In the result of the `reports.exportAuditLogs` API, you receive a report's `id` value. * All reports with `InQueue` status are picked up by the report service and processed in the background. * Reports that are picked up by the report service will have an `InProgress` status. * Reports will be updated to `Completed` status when the report is ready for download.
 
 **Risk:** `write`
 
@@ -353,7 +353,7 @@ await corsair.avalara.api.reports.exportDocumentLines({
 
 `reports.get`
 
-Retrieve a single report by its unique ID number. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadReport` to retrieve the file. This API call returns information about any report type.
+Retrieve a single report by its unique ID number. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `reports.get` and passing in the report's `id` value. * When a report's status is `Completed`, call `reports.download` to retrieve the file. This API call returns information about any report type.
 
 **Risk:** `read`
 
@@ -452,7 +452,7 @@ await corsair.avalara.api.reports.get({ id: 1 });
 
 `reports.getAuditLog`
 
-Retrieve a single audit log report by its unique ID number. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive back a report's `id` value. * Check the status of a report by calling `GetAuditLogReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadAuditLogReport` to retrieve the file. This API call returns information about audit log report types.
+Retrieve a single audit log report by its unique ID number. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's `reports.exportAuditLogs` API. * In the result of the `reports.exportAuditLogs` API, you receive back a report's `id` value. * Check the status of a report by calling `reports.getAuditLog` and passing in the report's `id` value. * When a report's status is `Completed`, call `reports.downloadAuditLog` to retrieve the file. This API call returns information about audit log report types.
 
 **Risk:** `read`
 
@@ -514,7 +514,7 @@ await corsair.avalara.api.reports.getAuditLog({ id: '7c2e9a41-3b6d-4f8e-a1c5-2d9
 
 `reports.list`
 
-List all report tasks for your account. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadReport` to retrieve the file.
+List all report tasks for your account. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `reports.get` and passing in the report's `id` value. * When a report's status is `Completed`, call `reports.download` to retrieve the file.
 
 **Risk:** `read`
 

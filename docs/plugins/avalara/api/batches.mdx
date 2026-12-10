@@ -78,7 +78,7 @@ await corsair.avalara.api.batches.cancel({ companyId: 1, id: 1 });
 
 `batches.create`
 
-Create one or more new batch objects attached to this company. Each batch object may have one or more file objects (currently only one file is supported). When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the CreateTransaction API.
+Create one or more new batch objects attached to this company. Each batch object may have one or more file objects (currently only one file is supported). When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
 
 **Risk:** `destructive`
 
@@ -179,9 +179,9 @@ await corsair.avalara.api.batches.create({
 
 `batches.createAdvancedRules`
 
-Create a new Advanced Rules batch objects attached to this company. When an Advanced Rules batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit is exceeded, a 404 Not Found status will be returned (possibly with a CORS error if the API is called from a browser). In this situation, please split the request into smaller batches.
+Create a new Advanced Rules batch objects attached to this company. When an Advanced Rules batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit is exceeded, a 404 Not Found status will be returned (possibly with a CORS error if the API is called from a browser). In this situation, please split the request into smaller batches. Needs approval: the imported advanced rules change every future tax calculation they match.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.batches.createAdvancedRules({
@@ -301,9 +301,9 @@ await corsair.avalara.api.batches.createAdvancedRules({
 
 `batches.createCustomRules`
 
-Create a new custom rules import batch object attached to this company. The batch payload is the Custom Rules export envelope (tax rules, custom rules, and advanced rules). It is stored as JSON and processed downstream by BatchV2. When a custom rules import batch is created, it is added to the AvaTax Batch v2 Queue and will be processed in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit exceeds then a 404 Not Found status is returned (possibly with a CORS error if the API is called from a browser).
+Create a new custom rules import batch object attached to this company. The batch payload is the Custom Rules export envelope (tax rules, custom rules, and advanced rules). It is stored as JSON and processed downstream by BatchV2. When a custom rules import batch is created, it is added to the AvaTax Batch v2 Queue and will be processed in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. The maximum content length of the request body is limited to 28.6 MB. If this limit exceeds then a 404 Not Found status is returned (possibly with a CORS error if the API is called from a browser). Needs approval: the imported custom rules modify the default AvaTax behavior in every future tax calculation they match (same level as `customRules.create`).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.avalara.api.batches.createCustomRules({
@@ -717,7 +717,7 @@ await corsair.avalara.api.batches.createItemImport({
 
 `batches.createTransaction`
 
-Create a new transaction batch objects attached to this company. When a transaction batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the CreateTransaction API. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
+Create a new transaction batch objects attached to this company. When a transaction batch is created, it is added to the AvaTax Batch v2 Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
 
 **Risk:** `destructive`
 
@@ -1847,7 +1847,7 @@ await corsair.avalara.api.batches.download({ companyId: 1, batchId: 1, id: 1 });
 
 `batches.get`
 
-Get the batch object identified by this URL. A batch object is a large collection of API calls stored in a compact file. Use this endpoint to retrieve the results or check the status of a batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the CreateTransaction API.
+Get the batch object identified by this URL. A batch object is a large collection of API calls stored in a compact file. Use this endpoint to retrieve the results or check the status of a batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
 
 **Risk:** `read`
 
@@ -1913,7 +1913,7 @@ await corsair.avalara.api.batches.get({ companyId: 1, id: 1 });
 
 `batches.list`
 
-List all batch objects attached to the specified company. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. Use GetBatch to retrieve the results, or check the status, of an individual batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation.
+List all batch objects attached to the specified company. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. Use `batches.get` to retrieve the results, or check the status, of an individual batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation.
 
 **Risk:** `read`
 
@@ -1988,7 +1988,7 @@ await corsair.avalara.api.batches.list({ companyId: 1 });
 
 `batches.listAll`
 
-Get multiple batch objects across all companies. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the CreateTransaction API.
+Get multiple batch objects across all companies. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.
 
 **Risk:** `read`
 

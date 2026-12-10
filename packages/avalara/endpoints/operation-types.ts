@@ -1102,8 +1102,8 @@ export type AvalaraCreateCertExpressInvitationModelInput = {
 	exposureZones?: Array<number>;
 	/** You may optionally specify a list of exemption reasons to pre-populate in this CertExpress invitation. If you list exemption reasons, the customer will have part of their form already filled in when they visit the CertExpress website. For a list of available exemption reasons, please call… */
 	exemptReasons?: Array<number>;
-	/** Specify the type of invitation. CertExpress invitations can be delivered via email, web link, or facsimile. * If you specify `Email`, the invitation will be delivered via email. Please ask the customer to ensure that * If you specify `Fax`, the invitation will be sent via fax to the customer's… */
-	deliveryMethod?: 'Email' | 'Fax' | 'Download';
+	/** How the invitation reaches the customer: `Email` (to the recipient address) or `Fax` (to the customer's fax number on file). AvaTax's `Download` (a web link) isn't offered: the link only comes later, and the plugin leaves `requestLink` out of every answer. */
+	deliveryMethod?: 'Email' | 'Fax';
 };
 
 /** A MultiDocument transaction represents a sale or purchase that occurred between more than two companies. A traditional transaction requires exactly two parties: a seller and a buyer. MultiDocument transactions can involve a marketplace of vendors, each of which contributes some portion of the… */
@@ -14553,6 +14553,13 @@ export type AvalaraOperationInputs = {
 			| 'InventoryTransferOutboundInvoice'
 			| 'InventoryTransferOutboundOrder'
 			| 'Any';
+		/** Please specify the reason for voiding or cancelling this transaction. To void the transaction, please specify the reason 'DocVoided'. If you do not provide a reason, the void command will fail. */
+		reason:
+			| 'Unspecified'
+			| 'PostFailed'
+			| 'DocDeleted'
+			| 'DocVoided'
+			| 'AdjustmentCancelled';
 	};
 	'nexus.create': {
 		/** The ID of the company that owns this nexus. */

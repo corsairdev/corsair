@@ -639,8 +639,8 @@ export type AvalaraInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
+	/** Y99: a path field the body schema repeats: its value goes in the body under this name too. */
+	bodyCopy?: string;
 };
 
 const fieldCache = new Map<string, readonly AvalaraInputField[]>();
@@ -669,8 +669,8 @@ export function avalaraInputFields(id: string): readonly AvalaraInputField[] {
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
 				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
+			...(typeof record['x-corsair-body-copy'] === 'string'
+				? { bodyCopy: record['x-corsair-body-copy'] }
 				: {}),
 		};
 	});
@@ -757,6 +757,10 @@ export function avalaraFieldsAt(
 }
 
 /** Input fields whose values are field names or sort orders the vendor quotes back. */
+/** Y98: keys that hold an ISO currency or country code. */
+const ISO_CODE_KEY =
+	/(?:^|[a-z_])(?:currency|country)(?:Code|_code)?$|^(?:currency|country)/i;
+
 const FIELD_NAME_KEY =
 	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
 
@@ -796,6 +800,15 @@ export function plainSentValues(
 	if (typeof value !== 'object') return [];
 	const found: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
+		// Y98: an ISO currency or country code (`USD`, `CA`) is the vendor's word
+		// too ("Currency USD is not supported").
+		if (
+			ISO_CODE_KEY.test(key) &&
+			typeof inner === 'string' &&
+			/^[A-Z]{2,3}$/.test(inner)
+		) {
+			found.push(inner);
+		}
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);

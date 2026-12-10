@@ -3417,7 +3417,7 @@ await corsair.avalara.api.multiDocument.create({
 
 `multiDocument.get`
 
-Get the unique MultiDocument transaction identified by this URL. A traditional transaction requires exactly two parties: a seller and a buyer. MultiDocument transactions can involve a marketplace of vendors, each of which contributes some portion of the final transaction. Within a MultiDocument transaction, each individual buyer and seller pair are matched up and converted to a separate document. This separation of documents allows each seller to file their taxes separately. This endpoint retrieves the exact transaction identified by this ID number even if that transaction was later adjusted by using the `AdjustTransaction` endpoint. Needs one of these Avalara subscriptions: AvaTaxPro.
+Get the unique MultiDocument transaction identified by this URL. A traditional transaction requires exactly two parties: a seller and a buyer. MultiDocument transactions can involve a marketplace of vendors, each of which contributes some portion of the final transaction. Within a MultiDocument transaction, each individual buyer and seller pair are matched up and converted to a separate document. This separation of documents allows each seller to file their taxes separately. This endpoint retrieves the exact transaction identified by this ID number even if that transaction was later adjusted by using the `transactions.adjust` endpoint. Needs one of these Avalara subscriptions: AvaTaxPro.
 
 **Risk:** `read`
 
@@ -4992,7 +4992,7 @@ await corsair.avalara.api.multiDocument.list({});
 
 `multiDocument.refund`
 
-Create a refund for a MultiDocument transaction. A traditional transaction requires exactly two parties: a seller and a buyer. MultiDocument transactions can involve a marketplace of vendors, each of which contributes some portion of the final transaction. Within a MultiDocument transaction, each individual buyer and seller pair are matched up and converted to a separate document. This separation of documents allows each seller to file their taxes separately. The `RefundTransaction` API allows you to quickly and easily create a `ReturnInvoice` representing a refund for a previously created `SalesInvoice` transaction. Needs one of these Avalara subscriptions: AvaTaxPro. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
+Create a refund for a MultiDocument transaction. A traditional transaction requires exactly two parties: a seller and a buyer. MultiDocument transactions can involve a marketplace of vendors, each of which contributes some portion of the final transaction. Within a MultiDocument transaction, each individual buyer and seller pair are matched up and converted to a separate document. This separation of documents allows each seller to file their taxes separately. The `transactions.refund` API allows you to quickly and easily create a `ReturnInvoice` representing a refund for a previously created `SalesInvoice` transaction. Needs one of these Avalara subscriptions: AvaTaxPro. Each call calculates tax, and Avalara counts it against the plan's yearly transaction volume (one call, any number of lines, is one transaction), estimates included.
 
 **Risk:** `destructive`
 
@@ -5528,7 +5528,7 @@ await corsair.avalara.api.multiDocument.refund({
 
 `multiDocument.verify`
 
-Verifies that the MultiDocument transaction uniquely identified by this URL matches certain expected values. If the transaction does not match these expected values, this API will return an error code indicating which value did not match. Needs one of these Avalara subscriptions: AvaTaxPro.
+Verifies that the MultiDocument transaction uniquely identified by this URL matches certain expected values. If the transaction does not match these expected values, this API will return an error code indicating which value did not match. Needs one of these Avalara subscriptions: AvaTaxPro. It moves a `Saved` MultiDocument transaction to `Posted` when its amounts match; it is not only a check.
 
 **Risk:** `write`
 
@@ -6058,7 +6058,7 @@ Voids the current transaction uniquely identified by this URL. When you void a t
 **Risk:** `destructive`
 
 ```ts
-await corsair.avalara.api.multiDocument.void({ code: 'C-1042', type: 'SalesOrder' });
+await corsair.avalara.api.multiDocument.void({ code: 'C-1042', type: 'SalesInvoice', reason: 'DocVoided' });
 ```
 
 **Input**
@@ -6067,6 +6067,7 @@ await corsair.avalara.api.multiDocument.void({ code: 'C-1042', type: 'SalesOrder
 |------|------|----------|-------------|
 | `code` | `string` | Yes | The transaction code for this MultiDocument transaction |
 | `type` | `SalesOrder \| SalesInvoice \| PurchaseOrder \| PurchaseInvoice \| ReturnOrder \| ReturnInvoice \| InventoryTransferOrder \| InventoryTransferInvoice \| ReverseChargeOrder \| ReverseChargeInvoice \| CustomsInvoice \| CustomsOrder \| InventoryTransferOutboundInvoice \| InventoryTransferOutboundOrder \| Any` | Yes | The transaction type for this MultiDocument transaction |
+| `reason` | `Unspecified \| PostFailed \| DocDeleted \| DocVoided \| AdjustmentCancelled` | Yes | Please specify the reason for voiding or cancelling this transaction. To void the transaction, please specify the reason 'DocVoided'. If you do not provide a reason, the void command will fail. |
 
 
 
