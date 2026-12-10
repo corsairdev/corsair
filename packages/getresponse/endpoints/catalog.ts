@@ -703,7 +703,7 @@ export const getresponseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail.',
+			'Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail.',
 	},
 	'addresses.create': {
 		riskLevel: 'write',
@@ -787,7 +787,7 @@ export const getresponseEndpointMeta = {
 	'campaigns.create': {
 		riskLevel: 'destructive',
 		description:
-			'This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists). `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.',
+			'This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists). Each `optinTypes` channel (`email`, `api`, `import`, `webform`) set to `single` turns off confirmed (double) opt-in for signups through that channel, so they join without confirming their address.',
 	},
 	'campaigns.get': {
 		riskLevel: 'read',
@@ -843,13 +843,13 @@ export const getresponseEndpointMeta = {
 	'campaigns.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required. `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.',
+			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required. Each `optinTypes` channel (`email`, `api`, `import`, `webform`) set to `single` turns off confirmed (double) opt-in for signups through that channel, so they join without confirming their address.',
 	},
 	'campaigns.updateBlocklist': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail.',
+			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail.',
 	},
 	'carts.create': {
 		riskLevel: 'destructive',

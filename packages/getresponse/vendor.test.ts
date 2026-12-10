@@ -1151,4 +1151,41 @@ describe('GetResponse error scrub (Y49, review 4)', () => {
 			'GetResponse 400: Page 2 cannot sort [REDACTED] with otp_code [REDACTED] in PL',
 		);
 	});
+
+	it('scrubs a short postal code and last name, and keeps a country code (CodeRabbit, Y78)', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/accounts',
+					body: { zipCode: '02', lastName: 'Li', countryCode: 'PL' },
+				},
+				'Invalid ZIP 02 for Li in PL',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Invalid ZIP [REDACTED] for [REDACTED] in PL',
+		);
+	});
+
+	it('matches a string sent both as a link and as a token anywhere, as the token needs (CodeRabbit)', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/autoresponders/x',
+					body: {
+						dataSourceUrl: 'lexpad-7f3a9c',
+						dataSourceToken: 'lexpad-7f3a9c',
+					},
+				},
+				'Token lexpad-7f3a9cZ was rejected',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Token [REDACTED]Z was rejected',
+		);
+	});
 });
