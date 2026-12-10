@@ -857,6 +857,7 @@ export const BaseProviders = [
 	'runpod',
 	'salesflare',
 	'salesforce',
+	'salesloft',
 	'sanity',
 	'saperly',
 	'sapsuccessfactors',
@@ -1981,6 +1982,7 @@ export const ProviderDisplayNames = {
 	runpod: 'RunPod',
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
+	salesloft: 'Salesloft',
 	sanity: 'Sanity',
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
@@ -3112,6 +3114,7 @@ export type AllProviders =
 	| 'runpod'
 	| 'salesflare'
 	| 'salesforce'
+	| 'salesloft'
 	| 'sanity'
 	| 'saperly'
 	| 'sapsuccessfactors'
