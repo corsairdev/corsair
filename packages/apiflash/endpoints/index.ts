@@ -32,7 +32,9 @@ async function capture(
 		args.css,
 		args.cookies,
 		args.headers,
-		args.element,
+		args.element && !/^[A-Za-z][A-Za-z0-9-]*$/.test(args.element)
+			? args.element
+			: undefined,
 	].filter((value): value is string => typeof value === 'string');
 	if (args.response_type === 'json') {
 		const result = await apiFlashRequest<unknown>(

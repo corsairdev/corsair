@@ -211,22 +211,26 @@ it('retries a quota request once after a burst limit', async () => {
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-it('keeps short CSS selectors and matching articles in the complete vendor error', async () => {
-	const message =
-		'Unable to find element a on the page. Wait for a selector or use a different one.';
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ error: message, error_type: 'element_not_found' },
-				{ status: 400 },
-			),
-		);
-	await expect(
-		api().screenshots.capture({
-			url: 'https://example.com',
-			element: 'a',
-			response_type: 'json',
-		}),
-	).rejects.toHaveProperty('message', `${message} (element_not_found)`);
-});
+it.each(['a', 'div'])(
+	'keeps the tag selector %s and matching articles in the complete vendor error',
+	async (element) => {
+		const message = `Unable to find element ${element} on the page. Wait for a selector or use a different one.`;
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error: message, error_type: 'element_not_found' },
+					{ status: 400 },
+				),
+			);
+		await expect(
+			api().screenshots.capture({
+				url: 'https://example.com',
+				element,
+				cookies: '',
+				css: '',
+				response_type: 'json',
+			}),
+		).rejects.toHaveProperty('message', `${message} (element_not_found)`);
+	},
+);
