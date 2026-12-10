@@ -12,9 +12,9 @@ Part of the [Polar API reference](/plugins/polar/api), which lists every operati
 
 `licenseKeys.activate`
 
-Activates an instance of a license key (label, conditions, meta) and returns the activation; it fails when the key has no activations left. Body: key (required), organization_id (required), label (required), conditions, meta. Scope: license_keys:write.
+Activates an instance of a license key (label, conditions, meta) and returns the activation; it fails when the key has no activations left. Body: key (required), organization_id (required), label (required), conditions, meta. Scope: license_keys:write. Uses up one of the key's activations: the instance validates from then on.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.polar.api.licenseKeys.activate({ key: 'LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C', organization_id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', label: 'dana-macbook-pro' });
@@ -142,9 +142,9 @@ await corsair.polar.api.licenseKeys.deactivate({ key: 'LUMEN-5C1B8F2E-9A4D-4E7B-
 
 `licenseKeys.get`
 
-Get a license key. Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write. The answer holds the license key itself, which unlocks the software for whoever has it, so the call needs approval.
+Returns a license key with its activations, status, usage and limits, without the key string (display_key, the masked form, stays). Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.polar.api.licenseKeys.get({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55' });
@@ -345,7 +345,7 @@ await corsair.polar.api.licenseKeys.getActivation({ id: 'b6e2f1a9-4c3d-4e5f-8a7b
 
 `licenseKeys.list`
 
-Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string: display_key, the masked form, stays; licenseKeys.get returns the full key. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.
+Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string (display_key, the masked form, stays); only licenseKeys.rotate returns a key string. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.
 
 **Risk:** `read`
 
@@ -448,7 +448,7 @@ await corsair.polar.api.licenseKeys.list({});
 
 `licenseKeys.rotate`
 
-Rotate a license key. Generates a new key string for the same license key record. The previous key string immediately stops validating. Status, usage, limits, expiry, and activations are preserved. Scope: license_keys:write. The old key string stops validating at once; the customer needs the new one.
+Rotate a license key. Generates a new key string for the same license key record. The previous key string immediately stops validating. Status, usage, limits, expiry, and activations are preserved. Scope: license_keys:write. The old key string stops validating at once; the customer needs the new one. The answer holds the new key string (the only answer that does), which unlocks the software for whoever has it.
 
 **Risk:** `destructive` · **Irreversible**
 

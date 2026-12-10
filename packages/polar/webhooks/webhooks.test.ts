@@ -244,12 +244,13 @@ describe('Polar webhook events', () => {
 		).resolves.toMatchObject({ success: false, statusCode: 400 });
 	});
 
-	it("leaves a checkout's client secret out of the delivered data", async () => {
+	it("drops a checkout's client_secret from the delivered data; its url (which embeds it) stays", async () => {
 		const payload = {
 			...bodyOf('checkout.created'),
 			data: {
 				...bodyOf('checkout.created').data,
 				client_secret: 'polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
+				url: 'https://buy.polar.sh/polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
 			},
 		};
 		const rawBody = JSON.stringify(payload);
@@ -259,7 +260,11 @@ describe('Polar webhook events', () => {
 			rawBody,
 		});
 		expect(result).toMatchObject({ success: true });
-		expect(JSON.stringify(result)).not.toContain('polar_c_4kT9');
+		const data = JSON.stringify((result as { data?: unknown }).data);
+		expect(data).not.toContain('client_secret');
+		expect(data).toContain(
+			'https://buy.polar.sh/polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
+		);
 	});
 });
 

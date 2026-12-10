@@ -373,9 +373,9 @@ export const polarEndpointMeta = {
 			'Update a benefit. Body: metadata, description, visibility, type (required), properties. Scope: benefits:write. Applies to every customer already granted the benefit (Discord role, GitHub repository access, files, license key settings).',
 	},
 	'checkoutLinks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a reusable checkout link for one or more products: each visit to its url starts a new checkout session. Body: metadata, trial_interval, trial_interval_count, payment_processor (required), label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write.',
+			'Creates a reusable checkout link for one or more products: each visit to its url starts a new checkout session. Body: metadata, trial_interval, trial_interval_count, payment_processor (required), label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write. The url is a public, reusable payment link: whoever has it can buy at the prices, discount and trial it carries.',
 	},
 	'checkoutLinks.delete': {
 		riskLevel: 'destructive',
@@ -393,14 +393,14 @@ export const polarEndpointMeta = {
 			'List checkout links. Filters: organization_id, product_id, sorting. Scope: checkout_links:read or checkout_links:write.',
 	},
 	'checkoutLinks.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a checkout link. Body: trial_interval, trial_interval_count, metadata, products, label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write.',
+			'Update a checkout link. Body: trial_interval, trial_interval_count, metadata, products, label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write. Can change the products, discount or trial a public, reusable payment link sells at.',
 	},
 	'checkouts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Creates a checkout session for one or more products (or a price): the answer's url is the payment page to send the customer. Prefill customer details, set a discount, amount, success_url, return_url, metadata or embed origin. Body: trial_interval, trial_interval_count, metadata, custom_field_data, discount_id, allow_discount_codes, require_billing_address, amount, seats, min_seats, and more. Scope: checkouts:write.",
+			"Creates a checkout session for one or more products (or a price): the answer's url is the payment page to send the customer. Prefill customer details, set a discount, amount, success_url, return_url, metadata or embed origin. Body: trial_interval, trial_interval_count, metadata, custom_field_data, discount_id, allow_discount_codes, require_billing_address, amount, seats, min_seats, and more. Scope: checkouts:write. The url is a public payment page: whoever has it can pay at the amount, discount or trial set here.",
 	},
 	'checkouts.get': {
 		riskLevel: 'read',
@@ -413,9 +413,9 @@ export const polarEndpointMeta = {
 			'List checkout sessions. Filters: organization_id, product_id, customer_id, external_customer_id, status, query, sorting. Scope: checkouts:read or checkouts:write.',
 	},
 	'checkouts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a checkout session. Body: custom_field_data, product_id, amount, seats, units, is_business_customer, customer_name, customer_email, customer_billing_name, customer_billing_address, and more. Scope: checkouts:write.',
+			"Update a checkout session. Body: custom_field_data, product_id, amount, seats, units, is_business_customer, customer_name, customer_email, customer_billing_name, customer_billing_address, and more. Scope: checkouts:write. Can change the amount, discount or trial the checkout's public payment page charges.",
 	},
 	'customFields.create': {
 		riskLevel: 'write',
@@ -530,14 +530,14 @@ export const polarEndpointMeta = {
 			'Get saved payment methods of a customer by external ID. Pages with page and limit. Scope: customers:read or customers:write.',
 	},
 	'customers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a customer. Body: metadata, email, name, billing_address, tax_id, locale, external_id, type. Scope: customers:write.',
+			'Update a customer. Body: metadata, email, name, billing_address, tax_id, locale, external_id, type. Scope: customers:write. A new email is the address the customer signs in to the Customer Portal with and gets receipts at.',
 	},
 	'customers.updateByExternalId': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a customer by external ID. Body: metadata, email, name, billing_address, tax_id, locale. Scope: customers:write.',
+			'Update a customer by external ID. Body: metadata, email, name, billing_address, tax_id, locale. Scope: customers:write. A new email is the address the customer signs in to the Customer Portal with and gets receipts at.',
 	},
 	'discounts.create': {
 		riskLevel: 'destructive',
@@ -617,9 +617,9 @@ export const polarEndpointMeta = {
 			"Completes a file upload once its parts are uploaded: send the parts' ETags and checksums from the upload. Body: path (required), parts (required). Scope: files:write.",
 	},
 	'files.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Starts a file upload (a downloadable, product media or organization avatar): the answer has the file id and presigned upload URLs for each part. Upload the parts, then call files.completeUpload. Body: organization_id, name (required), mime_type (required), size (required), checksum_sha256_base64, upload (required), service (required), version. Scope: files:write.',
+			"Starts a file upload (a downloadable, product media or organization avatar): the answer has the file id and presigned upload URLs for each part. Upload the parts, then call files.completeUpload. Body: organization_id, name (required), mime_type (required), size (required), checksum_sha256_base64, upload (required), service (required), version. Scope: files:write. The answer holds presigned upload URLs that write the file's parts for whoever has them (the plugin doesn't upload the bytes): PUT each part to its url, then call files.completeUpload.",
 	},
 	'files.delete': {
 		riskLevel: 'destructive',
@@ -636,9 +636,9 @@ export const polarEndpointMeta = {
 		description: 'Update a file. Body: name, version. Scope: files:write.',
 	},
 	'licenseKeys.activate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Activates an instance of a license key (label, conditions, meta) and returns the activation; it fails when the key has no activations left. Body: key (required), organization_id (required), label (required), conditions, meta. Scope: license_keys:write.',
+			"Activates an instance of a license key (label, conditions, meta) and returns the activation; it fails when the key has no activations left. Body: key (required), organization_id (required), label (required), conditions, meta. Scope: license_keys:write. Uses up one of the key's activations: the instance validates from then on.",
 	},
 	'licenseKeys.deactivate': {
 		riskLevel: 'destructive',
@@ -646,9 +646,9 @@ export const polarEndpointMeta = {
 			'Deactivate a license key instance. Body: key (required), organization_id (required), activation_id (required). Scope: license_keys:write. Frees an activation: the instance stops validating.',
 	},
 	'licenseKeys.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Get a license key. Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write. The answer holds the license key itself, which unlocks the software for whoever has it, so the call needs approval.',
+			'Returns a license key with its activations, status, usage and limits, without the key string (display_key, the masked form, stays). Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write.',
 	},
 	'licenseKeys.getActivation': {
 		riskLevel: 'read',
@@ -658,13 +658,13 @@ export const polarEndpointMeta = {
 	'licenseKeys.list': {
 		riskLevel: 'read',
 		description:
-			'Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string: display_key, the masked form, stays; licenseKeys.get returns the full key. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.',
+			'Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string (display_key, the masked form, stays); only licenseKeys.rotate returns a key string. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.',
 	},
 	'licenseKeys.rotate': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Rotate a license key. Generates a new key string for the same license key record. The previous key string immediately stops validating. Status, usage, limits, expiry, and activations are preserved. Scope: license_keys:write. The old key string stops validating at once; the customer needs the new one.',
+			'Rotate a license key. Generates a new key string for the same license key record. The previous key string immediately stops validating. Status, usage, limits, expiry, and activations are preserved. Scope: license_keys:write. The old key string stops validating at once; the customer needs the new one. The answer holds the new key string (the only answer that does), which unlocks the software for whoever has it.',
 	},
 	'licenseKeys.update': {
 		riskLevel: 'destructive',
@@ -823,9 +823,9 @@ export const polarEndpointMeta = {
 			'List organizations. Filters: slug, sorting. Scope: organizations:read or organizations:write.',
 	},
 	'organizations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update an organization. Body: name, avatar_url, email, website, socials, country, feature_settings, subscription_settings, customer_email_settings, customer_portal_settings, and more. Scope: organizations:write.',
+			'Update an organization. Body: name, avatar_url, email, website, socials, country, feature_settings, subscription_settings, customer_email_settings, customer_portal_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed.',
 	},
 	'payments.get': {
 		riskLevel: 'read',

@@ -116,7 +116,9 @@ describe('Polar API', () => {
 		);
 	});
 
-	it('creates a checkout with the exact body and leaves its client secret out', async () => {
+	// The checkout url embeds the client secret (buy.polar.sh/polar_c_<secret>): it is the page the
+	// customer pays on, so it stays, and checkouts.create needs approval for that reason (Y28, Y33).
+	it('creates a checkout with the exact body; drops client_secret and keeps the url that embeds it', async () => {
 		respond([
 			201,
 			{
@@ -203,11 +205,9 @@ describe('Polar API', () => {
 		expect(JSON.stringify(error.body)).not.toContain('dana.reyes');
 	});
 
+	// Polar documents only the Retry-After header on a 429, no body.
 	it('retries a 429 after its Retry-After, and fails at once past a minute', async () => {
-		respond(
-			[429, { detail: 'Rate limit exceeded' }, { 'retry-after': '0' }],
-			[200, DANA],
-		);
+		respond([429, undefined, { 'retry-after': '0' }], [200, DANA]);
 		await expect(
 			createPolarOperation('customers.get')(context(), { id: CUSTOMER }),
 		).resolves.toMatchObject({ id: CUSTOMER });
@@ -215,7 +215,7 @@ describe('Polar API', () => {
 
 		jest.restoreAllMocks();
 		sent = [];
-		respond([429, { detail: 'Rate limit exceeded' }, { 'retry-after': '120' }]);
+		respond([429, undefined, { 'retry-after': '120' }]);
 		const error = (await createPolarOperation('customers.get')(context(), {
 			id: CUSTOMER,
 		}).catch((caught: unknown) => caught)) as ApiError;
@@ -245,7 +245,7 @@ describe('Polar API', () => {
 		expect(result).toMatchObject({ events: ['order.paid'] });
 	});
 
-	it('lists license keys without the key string; licenseKeys.get returns it', async () => {
+	it('leaves the key string out of license key reads; only rotate returns one', async () => {
 		const key = {
 			id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55',
 			organization_id: ORG,
@@ -258,9 +258,15 @@ describe('Polar API', () => {
 			usage: 0,
 			validations: 4,
 		};
+		const rotated = {
+			...key,
+			key: 'LUMEN-0A7D3C1E-6B2F-4D8A-9E5C-1F4B7D2A8C6E',
+			display_key: '****-8C6E',
+		};
 		respond(
 			[200, { items: [key], pagination: { total_count: 1, max_page: 1 } }],
 			[200, { ...key, activations: [] }],
+			[200, rotated],
 		);
 		const list = await createPolarOperation('licenseKeys.list')(context(), {});
 		expect(JSON.stringify(list)).not.toContain('5C1B8F2E');
@@ -268,33 +274,154 @@ describe('Polar API', () => {
 		const one = await createPolarOperation('licenseKeys.get')(context(), {
 			id: key.id,
 		});
-		expect(one).toMatchObject({ key: key.key, display_key: '****-4B9C' });
+		expect(one).not.toHaveProperty('key');
+		expect(one).toMatchObject({ display_key: '****-4B9C' });
+		const fresh = await createPolarOperation('licenseKeys.rotate')(context(), {
+			id: key.id,
+		});
+		expect(fresh).toMatchObject({ key: rotated.key });
 		expect(sent.map((call) => call.url)).toEqual([
 			`${API}/license-keys/`,
 			`${API}/license-keys/${key.id}`,
+			`${API}/license-keys/${key.id}/rotate`,
 		]);
 	});
 
-	it('rates the reads that hand out a key or a presigned link destructive, and only those', () => {
+	it("leaves a license key grant's user_provided_key out of grants and customer state (Y27)", async () => {
+		const grant = {
+			id: '4e6a8c0e-2b4d-4f6a-8c0e-2b4d6f8a0c12',
+			customer_id: CUSTOMER,
+			benefit_id: '7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10',
+			is_granted: true,
+			properties: {
+				user_provided_key: 'LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
+				license_key_id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55',
+				display_key: '****-4B9C',
+			},
+		};
+		respond(
+			[200, { items: [grant], pagination: { total_count: 1, max_page: 1 } }],
+			[
+				200,
+				{
+					...DANA,
+					granted_benefits: [{ ...grant, benefit_type: 'license_keys' }],
+				},
+			],
+		);
+		const grants = await createPolarOperation('benefitGrants.list')(
+			context(),
+			{},
+		);
+		const state = await createPolarOperation('customers.getState')(context(), {
+			id: CUSTOMER,
+		});
+		for (const answer of [grants, state]) {
+			expect(JSON.stringify(answer)).not.toContain('5C1B8F2E');
+			expect(JSON.stringify(answer)).toContain('****-4B9C');
+		}
+	});
+
+	it('returns only the host of every webhook endpoint url (X80, Y27)', async () => {
+		const endpoint = {
+			id: '0c7e2a9d-4b1f-4e6c-8a3d-5f9b1e7c2a40',
+			organization_id: ORG,
+			events: ['order.paid'],
+			enabled: true,
+		};
+		respond([
+			200,
+			{
+				items: [
+					{
+						...endpoint,
+						format: 'slack',
+						url: 'https://hooks.slack.com/services/T0001/B0002/XXXXXXXXXXXXXXXXXXXXXXXX',
+					},
+					{
+						...endpoint,
+						format: 'raw',
+						url: 'https://app.lumenlabs.dev/webhooks/polar?token=f3a9c1',
+					},
+				],
+				pagination: { total_count: 2, max_page: 1 },
+			},
+		]);
+		const result = await createPolarOperation('webhookEndpoints.list')(
+			context(),
+			{},
+		);
+		expect(JSON.stringify(result)).not.toContain('XXXXXXXX');
+		expect(JSON.stringify(result)).not.toContain('f3a9c1');
+		expect(result).toMatchObject({
+			items: [
+				{ format: 'slack', url: 'https://hooks.slack.com/…' },
+				{ format: 'raw', url: 'https://app.lumenlabs.dev/…' },
+			],
+		});
+	});
+
+	it('refuses an unknown key inside a request object before sending (Y36)', async () => {
+		respond([201, DANA]);
+		await expect(
+			createPolarOperation('customers.create')(context(), {
+				email: 'dana.reyes@lumenlabs.dev',
+				billing_address: {
+					country: 'US',
+					postal_code: '94105',
+					vat_number: 'DE123',
+				},
+			} as never),
+		).rejects.toThrow('Invalid input for polar customers.create');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('rates the ops that hand out a credential, a payable link or an access change destructive', () => {
 		const levels = Object.fromEntries(
 			Object.entries(polarEndpointMeta).map(([id, meta]) => [
 				id,
 				meta.riskLevel,
 			]),
 		);
-		expect(levels['licenseKeys.get']).toBe('destructive');
-		expect(levels['orders.getInvoice']).toBe('destructive');
-		expect(levels['orders.getReceipt']).toBe('destructive');
-		expect(levels['licenseKeys.list']).toBe('read');
-		expect(levels['licenseKeys.getActivation']).toBe('read');
-		expect(levels['webhookEndpoints.get']).toBe('read');
-		expect(levels['webhookDeliveries.list']).toBe('read');
+		for (const id of [
+			'orders.getInvoice',
+			'orders.getReceipt',
+			'licenseKeys.rotate',
+			'licenseKeys.activate',
+			'licenseKeys.deactivate',
+			'checkouts.create',
+			'checkouts.update',
+			'checkoutLinks.create',
+			'checkoutLinks.update',
+			'files.create',
+			'organizations.update',
+			'customers.update',
+			'customers.updateByExternalId',
+			'customerSessions.create',
+		]) {
+			expect([id, levels[id]]).toEqual([id, 'destructive']);
+		}
+		for (const id of [
+			'licenseKeys.list',
+			'licenseKeys.get',
+			'licenseKeys.getActivation',
+			'benefitGrants.list',
+			'customers.getState',
+			'webhookEndpoints.get',
+			'webhookDeliveries.list',
+		]) {
+			expect([id, levels[id]]).toEqual([id, 'read']);
+		}
 	});
 
-	it('cleans checkout client secrets out of delivered event payloads', async () => {
+	it('cleans client_secret out of delivered event payloads; the checkout url stays', async () => {
 		const payload = JSON.stringify({
 			type: 'checkout.created',
-			data: { id: 'c1', client_secret: 'polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ' },
+			data: {
+				id: 'c1',
+				client_secret: 'polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
+				url: 'https://buy.polar.sh/polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
+			},
 		});
 		respond([
 			200,
@@ -315,14 +442,16 @@ describe('Polar API', () => {
 			context(),
 			{},
 		);
-		expect(JSON.stringify(result)).not.toContain('polar_c_4kT9');
 		expect(result).toMatchObject({
 			items: [
 				{
 					webhook_event: {
 						payload: JSON.stringify({
 							type: 'checkout.created',
-							data: { id: 'c1' },
+							data: {
+								id: 'c1',
+								url: 'https://buy.polar.sh/polar_c_4kT9wXq2LmNv8RbZ1sYd6HfJ',
+							},
 						}),
 					},
 				},
@@ -342,6 +471,7 @@ describe('credentials', () => {
 			tokenUrl: 'https://api.polar.sh/v1/oauth2/token',
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
+			authParams: { sub_type: 'organization' },
 			scopes: [...POLAR_DEFAULT_SCOPES],
 		});
 		expect(polar({ environment: 'sandbox' }).oauthConfig).toMatchObject({

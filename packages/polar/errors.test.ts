@@ -2,7 +2,9 @@
 // components (ResourceNotFound, NotPermitted, Unauthorized, ProductNotDeletable,
 // AlreadyCanceledSubscription, PaymentFailed: `{ error, detail }`; HTTPValidationError:
 // `{ detail: [{ loc, msg, type, input, ctx }] }`), detail texts from each route's documented
-// response description. Build-only: no live account answered these.
+// response description. The token check answers OAuth-style `{ error, error_description }`: that
+// body is the sandbox's answer to an expired token (review 2). Validation `msg` texts other than
+// pydantic's own are illustrative. Build-only: no live account answered these.
 import { ApiError } from 'corsair/http';
 import {
 	POLAR_API_BASE,
@@ -110,6 +112,21 @@ describe("Polar's documented errors", () => {
 		},
 	);
 
+	it('reads the OAuth-style answer to a bad token (error_description)', async () => {
+		const body = {
+			error: 'invalid_token',
+			error_description:
+				'The access token provided is expired, revoked, malformed, or invalid for other reasons.',
+		};
+		answer(401, body);
+		const error = await failure('customers.get', { id: CUSTOMER });
+		expect(error.status).toBe(401);
+		expect(error.message).toBe(
+			'Polar 401: The access token provided is expired, revoked, malformed, or invalid for other reasons. (invalid_token)',
+		);
+		expect(error.body).toEqual(body);
+	});
+
 	it('keeps loc, msg and type of each validation entry and drops input and ctx', async () => {
 		answer(422, {
 			detail: [
@@ -170,6 +187,28 @@ describe("Polar's documented errors", () => {
 		});
 		expect(error.message).toBe(
 			'Polar 422: metadata.source: Value error, [REDACTED] is not an allowed source',
+		);
+	});
+
+	it("keeps Polar's own words the call sent (an enum value in loc) and scrubs the rest (Y11)", async () => {
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'select', 'slug'],
+					msg: 'Value error, company_size is already used by another field',
+					input: 'company_size',
+				},
+			],
+		});
+		const error = await failure('customFields.create', {
+			type: 'select',
+			slug: 'company_size',
+			name: 'Company size',
+			properties: { options: [{ value: '1-10', label: '1 to 10' }] },
+		});
+		expect(error.message).toBe(
+			'Polar 422: select.slug: Value error, [REDACTED] is already used by another field',
 		);
 	});
 });

@@ -13,10 +13,10 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Polar adds before this plugin is
- * regenerated still reaches it; Polar ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Objects
+ * refuse keys the spec doesn't list, at every depth, so a typo or a field the
+ * route doesn't take fails before anything is sent; free-form objects
+ * (metadata, `additionalProperties`) keep any key.
  *
  * `response` parses what Polar sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -439,10 +439,15 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// A request object refuses keys the spec doesn't list, at every depth
+			// (Y36), unless it is free-form (no properties, or any key allowed by
+			// `additionalProperties`). Answers keep unknown keys (see SchemaMode).
+			const freeForm =
+				Object.keys(properties).length === 0 ||
+				value.additionalProperties === true ||
+				isRecord(value.additionalProperties);
 			let objectSchema =
-				strict && value.additionalProperties === false
+				strict && !freeForm
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one

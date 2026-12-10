@@ -102,10 +102,8 @@ describe('schemas', () => {
 		expect(loose).toEqual([]);
 	});
 
-	it('refuses unknown keys on body-less routes', () => {
-		const bodiless = polarOperations.filter((o) => o.request === 'none');
-		expect(bodiless.length).toBeGreaterThan(0);
-		const open = bodiless
+	it('refuses unknown keys on every route (Y36)', () => {
+		const open = polarOperations
 			.filter(
 				(o) =>
 					!getPolarInputSchema(o.id)

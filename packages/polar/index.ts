@@ -60,10 +60,12 @@ export type PolarPluginOptions = {
 };
 
 /**
- * An organization access token (`api_key`) or OAuth sign-in (`oauth_2`).
- * Each account can store the Polar organization it belongs to
- * (`organization_id`, which routes webhook deliveries to it) and, for
- * tokens, the `environment` the token was made in.
+ * An organization access token (`api_key`) or OAuth sign-in (`oauth_2`, one
+ * organization picked on the consent screen). Each account can store the
+ * Polar organization it belongs to (`organization_id`, which routes webhook
+ * deliveries to it; it isn't learned at connect, and organizations.list
+ * returns the token's one organization) and, for tokens, the `environment`
+ * the token was made in.
  */
 export const polarAuthConfig = {
 	api_key: { account: ['organization_id', 'environment'] },
@@ -212,6 +214,9 @@ export function polar<const T extends PolarPluginOptions>(
 			tokenAuthMethod: 'body',
 			// Polar sends the code only to a redirect URI listed on the OAuth app.
 			requiresRegisteredRedirect: true,
+			// The user picks exactly one organization on the consent screen, so the
+			// token acts for that organization only (an account's organization_id).
+			authParams: { sub_type: 'organization' },
 			scopes: [...POLAR_DEFAULT_SCOPES],
 		},
 		endpointMeta: polarEndpointMeta,

@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { polarDefinitions, polarOperations } from './endpoints/manifest';
 
 /**
  * Polar's HTTP API (https://polar.sh/docs/api-reference/2026-10/introduction). Every route takes an organization access
@@ -217,23 +218,34 @@ export async function makePolarRequest(
 
 /**
  * Fields that work as credentials on their own, left out of every answer: a
- * checkout's `client_secret` (it opens the checkout's client routes) and a
- * Slack shared-channel `invite_url` (it joins the channel). A checkout's `url`
- * stays: it is the page the customer pays on.
+ * checkout's `client_secret` (it opens the checkout's client routes; the
+ * checkout `url` embeds it too and stays, since it is the page the customer
+ * pays on), a Slack shared-channel `invite_url` (it joins the channel) and a
+ * license key benefit grant's `user_provided_key` (the full key).
  */
-const BEARER_FIELDS = new Set(['client_secret', 'invite_url']);
-
-/** License key reads that leave the key string out; licenseKeys.get returns it. */
-const KEYLESS_ROUTES = new Set([
-	'/license-keys/',
-	'/license-keys/{id}/activations/{activation_id}',
+const BEARER_FIELDS = new Set([
+	'client_secret',
+	'invite_url',
+	'user_provided_key',
 ]);
 
+/** The one route whose answer keeps a license key string: the new key after a rotation. */
+const KEY_ROUTE = '/license-keys/{id}/rotate';
+
 /**
- * An answer without its credential fields (BEARER_FIELDS, a webhook
- * endpoint's signing `secret`, and a license key's `key` in list and
- * activation reads, where its masked `display_key` stays). The event payloads
- * webhookDeliveries.list returns are JSON text, so they are cleaned too.
+ * Webhook formats whose URL is a chat or MCP incoming-webhook URL, which
+ * works as a credential wherever it appears.
+ */
+const CREDENTIAL_URL_FORMATS = new Set(['discord', 'slack', 'mcp']);
+
+/**
+ * An answer without its credential fields: BEARER_FIELDS, a webhook
+ * endpoint's signing `secret`, a license key's `key` (in any object that
+ * carries the masked `display_key`, except licenseKeys.rotate's answer) and
+ * the path and query of every webhook endpoint `url` (the host stays): a
+ * Discord, Slack or MCP URL is an incoming-webhook credential, and a raw
+ * endpoint's URL can carry a token too. The event payloads webhookDeliveries.list returns are JSON text, so
+ * they are cleaned too; webhook deliveries go through the same function.
  */
 // `unknown` because the answer is untrusted provider JSON, checked by the output schema next.
 export function withoutBearerFields(
@@ -248,22 +260,39 @@ export function withoutBearerFields(
 	}
 	const endpoint = route.startsWith('/webhooks/endpoints');
 	const deliveries = route.startsWith('/webhooks/deliveries');
-	const keyless = KEYLESS_ROUTES.has(route) && 'display_key' in value;
+	const masked = 'display_key' in value && route !== KEY_ROUTE;
+	const format = (value as { format?: unknown }).format;
+	const credentialUrl =
+		endpoint ||
+		(typeof format === 'string' && CREDENTIAL_URL_FORMATS.has(format));
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
 		if (
 			BEARER_FIELDS.has(key) ||
 			(endpoint && key === 'secret') ||
-			(keyless && key === 'key')
+			(masked && key === 'key')
 		)
 			continue;
+		if (credentialUrl && key === 'url' && typeof inner === 'string') {
+			result[key] = withoutUrlPath(inner);
+			continue;
+		}
 		result[key] =
 			deliveries && key === 'payload' && typeof inner === 'string'
 				? withoutBearerText(inner)
 				: withoutBearerFields(inner, route, depth + 1);
 	}
 	return result;
+}
+
+/** A URL with only its origin left (`https://hooks.slack.com/…`); text that isn't a URL is replaced. */
+function withoutUrlPath(text: string): string {
+	try {
+		return `${new URL(text).origin}/…`;
+	} catch {
+		return '[REDACTED]';
+	}
 }
 
 /** A JSON text without its credential fields; text that isn't JSON stays as it is. */
@@ -416,14 +445,16 @@ export function polarErrorMessage(
 			? // `unknown` because an error body's fields are narrowed one by one below.
 				(body as Record<string, unknown>)
 			: {};
-	// Polar's own errors are `{ error: 'ResourceNotFound', detail: 'Not found' }`.
+	// Polar's own errors are `{ error: 'ResourceNotFound', detail: 'Not found' }`;
+	// its OAuth layer answers `{ error: 'invalid_token', error_description }`.
 	const code =
-		typeof fields.error === 'string' &&
-		/^[A-Z][A-Za-z]{2,63}$/.test(fields.error)
+		typeof fields.error === 'string' && /^[A-Za-z_]{3,64}$/.test(fields.error)
 			? fields.error
 			: undefined;
 	const detail =
-		typeof fields.detail === 'string' ? textOf(fields.detail) : undefined;
+		typeof fields.detail === 'string'
+			? textOf(fields.detail)
+			: textOf(fields.error_description);
 	let reason =
 		(code && detail ? `${detail} (${code})` : undefined) ??
 		textOf(fields.message) ??
@@ -451,6 +482,39 @@ const SECRET_KEY =
 
 type SentString = { text: string; wholeWord: boolean };
 
+let vocabularyCache: ReadonlySet<string> | undefined;
+
+/**
+ * Every enum and const string in the manifest: values the vendor defines
+ * (`percentage`, `month`, `usd`), not customer data, so an error that names
+ * one the call sent keeps it. Read once, on the first error.
+ */
+function vocabulary(): ReadonlySet<string> {
+	if (vocabularyCache) return vocabularyCache;
+	const words = new Set<string>();
+	// `unknown` because manifest schemas are JSON values walked key by key.
+	const visit = (value: unknown, depth: number) => {
+		if (depth > 64 || typeof value !== 'object' || value === null) return;
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1);
+			return;
+		}
+		for (const [key, inner] of Object.entries(value)) {
+			if (key === 'enum' && Array.isArray(inner)) {
+				for (const item of inner) if (typeof item === 'string') words.add(item);
+			} else if (key === 'const' && typeof inner === 'string') {
+				words.add(inner);
+			} else {
+				visit(inner, depth + 1);
+			}
+		}
+	};
+	visit(polarDefinitions, 0);
+	for (const operation of polarOperations) visit(operation.input, 0);
+	vocabularyCache = words;
+	return words;
+}
+
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
@@ -470,7 +534,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			if (value.length >= 1 && !found.has(value) && !vocabulary().has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
