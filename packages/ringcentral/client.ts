@@ -61,6 +61,11 @@ export async function tryGetStoredKey(
 export type RingCentralCallContext = {
 	key: string;
 	options: object;
+	/**
+	 * Names the account behind `key` (set by the keyBuilder): its rate-limit
+	 * penalties outlive a token refresh. Without it the token itself does.
+	 */
+	_ringcentralAccount?: string;
 };
 
 /**
@@ -106,17 +111,24 @@ export type RingCentralRequest = {
 	 */
 	errorRoute?: string;
 	/**
-	 * Values the transport can't see: the fields of an upload's `request.json`
-	 * part (core reads text parts and file names, not file bytes). Scrubbed
-	 * from error bodies like the values sent.
+	 * Values the transport can't see and that have no field name: the parts
+	 * of a `media.download` link. Scrubbed from error bodies like the values
+	 * sent.
 	 */
 	sensitive?: string[];
 	/**
-	 * Values the input only takes from a documented list (enums): never
-	 * scrubbed from an error, since RingCentral's reason names the value it
-	 * refused. Phone numbers are still dropped.
+	 * The fields of an upload's `request.json` part (core reads text parts
+	 * and file names, not the JSON part's bytes), scrubbed by their names like
+	 * a JSON body's.
 	 */
-	documented?: ReadonlySet<string>;
+	formJson?: Record<string, unknown>;
+	/**
+	 * Per input field, the values it only takes from a documented list (its
+	 * enums, constants and default): never scrubbed from an error when sent
+	 * under that field, since RingCentral's reason names the value it refused.
+	 * The same value sent under any other field is scrubbed (Y81).
+	 */
+	documented?: ReadonlyMap<string, ReadonlySet<string>>;
 	/**
 	 * The route's rate-limit group (`Light`, `Medium`, `Heavy`, `Auth`): after
 	 * a 429, every call in the group with the same token waits out the
@@ -243,13 +255,21 @@ const penalties = new Map<string, number>();
 /** How many penalties are kept; ended ones go first, then the oldest. */
 const MAX_PENALTIES = 1024;
 
+/**
+ * A penalty belongs to the account and the group. The account comes from the
+ * keyBuilder (`_ringcentralAccount`), so a token refreshed after a 401 still
+ * waits out the penalty its earlier token earned; a bare access token stands
+ * for its own account.
+ */
 function penaltyBucket(
-	key: string,
+	ctx: RingCentralCallContext,
 	group: string | undefined,
 ): string | undefined {
 	if (!group) return undefined;
-	const token = createHash('sha256').update(key).digest('base64url');
-	return `${token}\n${group}`;
+	const account =
+		ctx._ringcentralAccount ??
+		`token\n${createHash('sha256').update(ctx.key).digest('base64url')}`;
+	return `${account}\n${group}`;
 }
 
 function holdBucket(bucket: string, waitMs: number): void {
@@ -268,11 +288,28 @@ function holdBucket(bucket: string, waitMs: number): void {
 }
 
 /**
- * Retry waits a call has spent. Core runs the same endpoint again (with the
- * same ctx) after a server error on a read, so the budget is kept per ctx and
- * a second run doesn't start a new minute.
+ * Retry waits a call has spent, kept on the call's ctx. Core runs the same
+ * endpoint again with that ctx after a server error on a read, and with a
+ * copy of it (`{ ...ctx, key }`) after a 401 refresh; the copy carries this
+ * property along, so neither run starts a new minute (Y64).
  */
-const spentWaits = new WeakMap<object, { waitedMs: number }>();
+const SPENT_WAITS = Symbol('ringcentral.spentWaits');
+
+function retryBudget(ctx: RingCentralCallContext): { waitedMs: number } {
+	// `unknown` because the budget is a symbol-keyed property core never reads.
+	const holder = ctx as unknown as Record<symbol, unknown>;
+	const existing = holder[SPENT_WAITS];
+	if (
+		typeof existing === 'object' &&
+		existing !== null &&
+		'waitedMs' in existing
+	) {
+		return existing as { waitedMs: number };
+	}
+	const budget = { waitedMs: 0 };
+	holder[SPENT_WAITS] = budget;
+	return budget;
+}
 
 /** Clears the shared penalties (tests). */
 export function resetRingCentralPenalties(): void {
@@ -365,9 +402,8 @@ export async function makeRingCentralRequest(
 		// A 503 keeps its `Retry-After`, so a call that may be sent again waits it.
 		includeServerRetryAfter: true,
 	};
-	const budget = spentWaits.get(ctx) ?? { waitedMs: 0 };
-	spentWaits.set(ctx, budget);
-	const bucket = penaltyBucket(ctx.key, options.rateGroup);
+	const budget = retryBudget(ctx);
+	const bucket = penaltyBucket(ctx, options.rateGroup);
 	for (let attempt = 1; ; attempt++) {
 		if (bucket) await waitOutPenalty(bucket, budget, options, base);
 		try {
@@ -399,6 +435,7 @@ export async function makeRingCentralRequest(
 					options.sensitive,
 					options.documented,
 					options.errorRoute,
+					options.formJson,
 				);
 			}
 			throw error;
@@ -427,26 +464,35 @@ export function withoutRequestData(
 	key?: string,
 	base: string = RINGCENTRAL_API_BASE,
 	sensitive: readonly string[] = [],
-	documented: ReadonlySet<string> = new Set(),
+	documented: ReadonlyMap<string, ReadonlySet<string>> = new Map(),
 	route: string | undefined = error.request.url,
+	formJson?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...[
-			...sensitive
-				// The link ids and upload values the transport can't see; the same
-				// length rule as the values it can (ids carry digits).
-				.filter(
-					(text) =>
-						text.length > 0 &&
-						(text.length >= SHORTEST_SCRUBBED || /\d/.test(text)),
-				)
-				.map((text) => ({
-					text,
-					wholeWord: text.length < WHOLE_WORD_BELOW,
-				})),
-			...sentStrings(error.request),
-		].filter((entry) => !documented.has(entry.text)),
+		// The link parts the transport can't see; the same length rule as the
+		// values it can (ids carry digits). They have no field, so no
+		// documented value exempts them.
+		...sensitive
+			.filter(
+				(text) =>
+					HAS_WORD.test(text) &&
+					(text.length >= SHORTEST_SCRUBBED || /\d/.test(text)),
+			)
+			.map((text) => ({
+				text,
+				wholeWord: text.length < WHOLE_WORD_BELOW,
+			})),
+		// A value stays only when every field it was sent under documents it:
+		// `now` is `creationTimeTo`'s default, never a `pageToken`'s (Y81).
+		...sentStrings(error.request, formJson)
+			.filter(
+				(entry) =>
+					![...entry.fields].every((field) =>
+						documented.get(field)?.has(entry.text),
+					),
+			)
+			.map(({ text, wholeWord }) => ({ text, wholeWord })),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = ringcentralErrorMessage(
@@ -735,29 +781,45 @@ function isIdField(name: string): boolean {
 type SentString = { text: string; wholeWord: boolean };
 
 /**
- * Every string this call sent (JSON body, query values, path values), longest
- * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one, except values of one or two characters outside ids and the path;
- * short ones are matched as whole words, so they can't take out letters or
- * digits inside other words.
+ * A value with no letter or digit (`' '`, `-`, `""`) is never matched: it
+ * appears all over RingCentral's own reason and would garble it (Y91, Y106).
  */
-function sentStrings(request: ApiError['request']): SentString[] {
-	const found = new Map<string, boolean>();
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
+/**
+ * Every string this call sent (JSON body, an upload's `request.json` fields,
+ * query values, path values), longest first, so a message that quotes one
+ * back loses it while keeping its reason. Any of them can be user data (a
+ * note, a name), so length doesn't exempt one, except values of one or two
+ * characters outside ids and the path; short ones are matched as whole
+ * words, so they can't take out letters or digits inside other words. Each
+ * keeps the field names it was sent under, for the documented-value check.
+ */
+function sentStrings(
+	request: ApiError['request'],
+	formJson?: Record<string, unknown>,
+): Array<SentString & { fields: Set<string> }> {
+	const found = new Map<string, { wholeWord: boolean; fields: Set<string> }>();
+	const add = (text: string, wholeWord: boolean, field: string | undefined) => {
+		const entry = found.get(text) ?? { wholeWord, fields: new Set<string>() };
+		// A value sent without a field name is never exempt.
+		entry.fields.add(field ?? '');
+		found.set(text, entry);
+	};
 	// `unknown` because the sent values are any validated JSON.
 	const visit = (
 		value: unknown,
 		depth: number,
 		secret: boolean,
-		sentBody = false,
+		field?: string,
 		idField = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			const kept = value.length < SHORTEST_SCRUBBED && !idField && !secret;
-			if (value.length >= 1 && !kept && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			if (HAS_WORD.test(value) && !kept) {
+				add(value, value.length < WHOLE_WORD_BELOW, field);
 			}
 			return;
 		}
@@ -765,25 +827,24 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// `pin`, `phoneNumber`); durations, amounts and page sizes are not, so
 		// RingCentral's reason keeps "40,000" whole instead of "[REDACTED],000" (Y98).
 		if (typeof value === 'number' && (secret || idField)) {
-			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
+			add(String(value), true, field);
 			return;
 		}
 		if (Array.isArray(value)) {
 			for (const item of value) {
-				visit(item, depth + 1, secret, sentBody, idField);
+				visit(item, depth + 1, secret, field, idField);
 			}
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
 			// Text fields and file names; file contents are never read. The
-			// `request.json` part's values come in through `sensitive`.
+			// `request.json` part's fields come in through `formJson`.
 			value.forEach((entry, name) => {
 				const partSecret = secret || isRingCentralSecretField(name);
 				if (typeof entry === 'string') {
-					visit(entry, depth + 1, partSecret, sentBody, isIdField(name));
+					visit(entry, depth + 1, partSecret, name, isIdField(name));
 				} else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, partSecret, sentBody);
+					visit(entry.name, depth + 1, partSecret);
 				}
 			});
 			return;
@@ -795,19 +856,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					inner,
 					depth + 1,
 					secret || isRingCentralSecretField(key),
-					sentBody,
+					key,
 					isIdField(key),
 				);
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
+	visit(formJson, 0, false);
 	visit(request.query, 0, false);
 	// Path values by their names, like body fields: an id (`messageId`) or a
 	// secret (`pin`) at any length, anything else from three characters.
 	visit(request.path, 0, false);
 	return [...found]
-		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.map(([text, { wholeWord, fields }]) => ({ text, wholeWord, fields }))
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
@@ -861,8 +923,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// An empty string matches at every index and never advances (Y91).
-		if (!item.text) continue;
+		// An empty string matches at every index and never advances (Y91); a
+		// value with no letter or digit would garble RingCentral's reason (Y106).
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

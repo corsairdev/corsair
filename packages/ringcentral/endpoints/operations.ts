@@ -19,7 +19,9 @@ import {
 	getRingCentralResponseBodySchema,
 	maskedIssuePath,
 	ringcentralInputFields,
+	ringcentralOmittedFields,
 	ringcentralOperationFor,
+	withoutRingCentralFields,
 } from './openapi-schema';
 import type {
 	RingCentralOperationId,
@@ -130,7 +132,7 @@ async function buildForm(
 	operation: RingCentralOperationDefinition,
 	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
-): Promise<{ body: FormData; sent: string[] }> {
+): Promise<{ body: FormData; json: Record<string, unknown> }> {
 	const files = fileFields(operation);
 	// `unknown` because each field keeps its validated type in the JSON part.
 	const json: Record<string, unknown> = {};
@@ -162,22 +164,7 @@ async function buildForm(
 		);
 	}
 	for (const part of parts) form.append(part.key, part.file, part.filename);
-	return { body: form, sent: leafValues(json) };
-}
-
-/** The strings and numbers in a value (never its keys), for the error scrubber. */
-// `unknown` because the JSON part holds any validated field values.
-function leafValues(value: unknown, depth = 0): string[] {
-	if (depth > 32 || value === null || value === undefined) return [];
-	if (typeof value === 'string') return value.length > 0 ? [value] : [];
-	if (typeof value === 'number') return [String(value)];
-	if (Array.isArray(value)) {
-		return value.flatMap((item) => leafValues(item, depth + 1));
-	}
-	if (typeof value === 'object') {
-		return Object.values(value).flatMap((item) => leafValues(item, depth + 1));
-	}
-	return [];
+	return { body: form, json };
 }
 
 /** File extensions for the content types downloads come back as. */
@@ -238,24 +225,38 @@ function refuseEmptyFilter(id: string, valid: Record<string, unknown>): void {
 	}
 }
 
-/** Marks a 2xx that came back without a body. */
-const EMPTY = Symbol('empty');
+/** A JSON route's 2xx body, read as bytes and decoded once. */
+export type RingCentralAnswer =
+	| { kind: 'empty' }
+	// `unknown` because the decoded JSON is untrusted until the output schema parses it.
+	| { kind: 'json'; value: unknown }
+	| { kind: 'html' }
+	| { kind: 'text'; text: string };
 
 /**
- * The body of a route the spec documents as JSON or no body at all, read as
- * bytes: nothing (or whitespace) is a bodiless success, anything else must
- * be JSON. A body that isn't is an error, never a made-up success.
+ * Decodes a JSON route's body. Every JSON route is read as bytes: core turns
+ * an empty body and JSON it can't decode both into `undefined`, and would
+ * hand back SCIM's `application/scim+json` as text. Nothing (or whitespace)
+ * is a bodiless success on every route (Y105); otherwise the bytes are
+ * parsed once, so a JSON string body stays a string.
  */
-// `unknown` because the value came from core's binary transport and is parsed by the output schema next.
-export function decodeMaybeEmpty(id: string, value: unknown): unknown {
-	if (!isBinaryResponse(value)) return value;
-	const text = new TextDecoder().decode(value.bytes);
-	if (text.trim().length === 0) return EMPTY;
+// `unknown` because the value comes from core's binary transport.
+export function decodeRingCentralAnswer(value: unknown): RingCentralAnswer {
+	if (value === undefined || value === null) return { kind: 'empty' };
+	const text = isBinaryResponse(value)
+		? new TextDecoder().decode(value.bytes)
+		: typeof value === 'string'
+			? value
+			: undefined;
+	// Core already decoded it (a caller that didn't ask for bytes).
+	if (text === undefined) return { kind: 'json', value };
+	if (text.trim().length === 0) return { kind: 'empty' };
 	try {
-		return JSON.parse(text);
+		return { kind: 'json', value: JSON.parse(text) };
 	} catch {
-		// The body itself stays out of the message: it can hold user data.
-		throw new Error(`RingCentral ${id} answered with a body that is not JSON`);
+		return /^\s*<(!doctype|html)/i.test(text)
+			? { kind: 'html' }
+			: { kind: 'text', text };
 	}
 }
 
@@ -312,49 +313,68 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
-const documentedValueCache = new Map<string, ReadonlySet<string>>();
+const documentedValueCache = new Map<
+	string,
+	ReadonlyMap<string, ReadonlySet<string>>
+>();
 
 /**
- * The values an operation's input only takes from a documented list (its
- * enums and constants: `SMS`, `Inbound`, `ReadMessages`) and its documented
- * defaults, in any location (body, query, path, form). They are not user
- * data, so an error that quotes one back keeps it (RingCentral's reason names
- * the value it refused); everything else the call sent is scrubbed.
+ * Per input field (by name, at any depth), the values it only takes from a
+ * documented list (its enums and constants: `SMS`, `Inbound`,
+ * `ReadMessages`) and its documented default. They are not user data, so an
+ * error that quotes one back keeps it when it was sent under that field
+ * (RingCentral's reason names the value it refused); the same text sent under
+ * any other field (a `pageToken` of `now`) is scrubbed like everything else.
  */
-export function ringcentralDocumentedValues(id: string): ReadonlySet<string> {
+export function ringcentralDocumentedValues(
+	id: string,
+): ReadonlyMap<string, ReadonlySet<string>> {
 	const cached = documentedValueCache.get(id);
 	if (cached) return cached;
-	const found = new Set<string>();
+	const found = new Map<string, Set<string>>();
+	const note = (field: string | undefined, value: unknown) => {
+		if (field === undefined || typeof value !== 'string') return;
+		const values = found.get(field) ?? new Set<string>();
+		values.add(value);
+		found.set(field, values);
+	};
+	// A definition read under a field once gives the same values again.
 	const seen = new Set<string>();
 	// `unknown` because the manifest's JSON Schema nodes are free-form.
-	const visit = (node: unknown, depth: number) => {
+	const visit = (node: unknown, depth: number, field: string | undefined) => {
 		if (depth > 64 || !node || typeof node !== 'object') return;
 		if (Array.isArray(node)) {
-			for (const item of node) visit(item, depth + 1);
+			for (const item of node) visit(item, depth + 1, field);
 			return;
 		}
 		const record = node as Record<string, unknown>;
-		if (typeof record.$ref === 'string') {
-			if (seen.has(record.$ref)) return;
-			seen.add(record.$ref);
-			visit(ringcentralDefinitions[record.$ref], depth + 1);
+		const reference = record.$ref;
+		if (typeof reference === 'string') {
+			const visitKey = `${reference}\n${field ?? ''}`;
+			if (!seen.has(visitKey)) {
+				seen.add(visitKey);
+				visit(ringcentralDefinitions[reference], depth + 1, field);
+			}
 		}
 		if (Array.isArray(record.enum)) {
-			for (const value of record.enum) {
-				if (typeof value === 'string') found.add(value);
-			}
+			for (const value of record.enum) note(field, value);
 		}
-		if (typeof record.const === 'string') found.add(record.const);
+		note(field, record.const);
 		// A documented default (`~` for the current account, `v1.0`) is the
 		// vendor's value, not the caller's.
-		if (typeof record.default === 'string') found.add(record.default);
+		note(field, record.default);
 		for (const [key, value] of Object.entries(record)) {
-			if (key !== 'enum' && key !== 'example' && key !== 'default') {
-				visit(value, depth + 1);
+			if (key === 'enum' || key === 'example' || key === 'default') continue;
+			if (key === 'properties' && value && typeof value === 'object') {
+				for (const [name, inner] of Object.entries(value)) {
+					visit(inner, depth + 1, name);
+				}
+				continue;
 			}
+			visit(value, depth + 1, field);
 		}
 	};
-	visit(ringcentralOperationFor(id).input, 0);
+	visit(ringcentralOperationFor(id).input, 0, undefined);
 	documentedValueCache.set(id, found);
 	return found;
 }
@@ -462,12 +482,10 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			query,
 			headers,
 			documented: ringcentralDocumentedValues(id),
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
+			// Every answer is read as bytes and decoded here
+			// (`decodeRingCentralAnswer`): an empty body and JSON core can't
+			// decode would both come back as `undefined`.
+			responseType: 'binary',
 			// Recordings, greetings, prompts, images and attachments come from the media host.
 			...(RINGCENTRAL_MEDIA_OPERATIONS.has(id) ? { media: true } : {}),
 			retryable:
@@ -519,28 +537,43 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 		} else if (operation.request === 'multipart') {
 			const form = await buildForm(operation, body);
 			request.body = form.body;
-			// The error scrubber reads text parts and file names, not the JSON part's bytes.
-			request.sensitive = form.sent;
+			// The error scrubber reads text parts and file names, not the JSON
+			// part's bytes, so it gets the JSON part's fields by name.
+			request.formJson = form.json;
 		}
 
 		// A write RingCentral answered with a 2xx has landed: an answer of
 		// another shape (a body where none is documented, text, an HTML page,
-		// data the schema doesn't know) comes back as it came instead of an
-		// error that invites a second send (Y90). Reads still refuse it.
+		// data the schema doesn't know) comes back instead of an error that
+		// invites a second send (Y90). Reads still refuse it. The answer loses
+		// the same fields a parsed one does (`x-corsair-omit`: passwords, join
+		// links, PubNub keys) before it is returned (Y110), and comes back as
+		// `{ landed: true, note, answer }`, so it never reads as the documented
+		// result.
 		const landed = operation.method !== 'GET';
-		// `unknown` because the answer is returned as RingCentral sent it.
-		const asLanded = async (answer: unknown) => {
+		// `unknown` because the answer is returned as RingCentral sent it, less the omitted fields.
+		const asLanded = async (why: string, answer?: unknown) => {
 			await logEventFromContext(
 				ctx,
 				'ringcentral.operation',
 				{ operationId: id, unexpectedAnswer: true },
 				'completed',
 			);
-			return answer as RingCentralOperationOutputs[Id];
+			// `unknown` because the wrapper is not the documented output type.
+			const result: unknown = {
+				landed: true,
+				note: `RingCentral answered ${id} with a 2xx, so the change took effect, but ${why}. Don't send it again; read the record to see its state.`,
+				...(answer === undefined
+					? {}
+					: {
+							answer: withoutRingCentralFields(
+								answer,
+								ringcentralOmittedFields(id),
+							),
+						}),
+			};
+			return result as RingCentralOperationOutputs[Id];
 		};
-		// `unknown` because the raw answer is bytes or text from core.
-		const asText = (raw: unknown): unknown =>
-			isBinaryResponse(raw) ? new TextDecoder().decode(raw.bytes) : raw;
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		// A body came back on a route that may answer without one.
@@ -556,63 +589,52 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
 			});
-		} else if (operation.response === 'empty') {
-			// The spec documents no body, so the 2xx status is the answer. A body
-			// is still read: any body there (JSON or not) means the route did
-			// something other than documented, so it throws instead of counting
-			// as a success.
-			const raw = await makeRingCentralRequest(ctx, request);
-			// `unknown` because the body is untrusted until it is decoded.
-			let answer: unknown;
-			try {
-				answer = decodeMaybeEmpty(id, raw);
-			} catch (error) {
-				if (!landed) throw error;
-				return asLanded({ success: true, answer: asText(raw) });
-			}
-			if (answer !== EMPTY) {
-				if (landed) return asLanded({ success: true, answer });
-				throw new Error(
-					`RingCentral ${id} answered with a body; the route is documented without one`,
-				);
-			}
-			response = { success: true };
 		} else {
-			let result = await makeRingCentralRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a RingCentral answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				if (landed) return asLanded(result);
+			const answer = decodeRingCentralAnswer(
+				await makeRingCentralRequest(ctx, request),
+			);
+			if (answer.kind === 'empty') {
+				// A 204 or an empty 200/201/202 is a success on every route (Y105).
+				await logEventFromContext(
+					ctx,
+					'ringcentral.operation',
+					{ operationId: id },
+					'completed',
+				);
+				// `unknown` because the empty marker is not every route's documented output type.
+				const empty: unknown = { success: true };
+				return empty as RingCentralOperationOutputs[Id];
+			}
+			if (answer.kind === 'html') {
+				// A proxy or login page, never a RingCentral answer.
+				if (landed)
+					return asLanded(
+						'its answer was an HTML page (a proxy or login page)',
+					);
 				throw new Error(
 					`RingCentral ${id} answered with an HTML page, not JSON`,
 				);
 			}
-			// Core decodes `application/json` only; SCIM answers
-			// `application/scim+json`, which comes back as text. A JSON route's
-			// text is decoded here, and text that isn't JSON is an error.
-			if (typeof result === 'string') {
-				try {
-					result = JSON.parse(result);
-				} catch {
-					if (landed) return asLanded(result);
-					result = undefined;
-				}
+			if (answer.kind === 'text') {
+				if (landed) return asLanded('its answer was not JSON', answer.text);
+				throw new Error(
+					`RingCentral ${id} answered with a body that is not JSON`,
+				);
 			}
-			if (operation.emptyOk) {
-				const raw = result;
-				try {
-					result = decodeMaybeEmpty(id, raw);
-				} catch (error) {
-					if (!landed) throw error;
-					return asLanded(asText(raw));
-				}
+			if (operation.response === 'empty') {
+				// The spec documents no body, so any body means the route did
+				// something other than documented.
+				if (landed)
+					return asLanded(
+						'it answered with a body where none is documented',
+						answer.value,
+					);
+				throw new Error(
+					`RingCentral ${id} answered with a body; the route is documented without one`,
+				);
 			}
-			if (result === undefined) {
-				if (landed) return asLanded({ success: true });
-				throw new Error(`RingCentral ${id} answered without a valid JSON body`);
-			}
-			bodyOnly = operation.emptyOk === true && result !== EMPTY;
-			response = result === EMPTY ? { success: true } : result;
+			bodyOnly = operation.emptyOk === true;
+			response = answer.value;
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -623,7 +645,11 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 				: getRingCentralOutputSchema(id)
 		).safeParse(response);
 		if (!parsedOutput.success) {
-			if (landed && operation.response !== 'file') return asLanded(response);
+			if (landed && operation.response !== 'file')
+				return asLanded(
+					'its answer did not match the documented response',
+					response,
+				);
 			throw new Error(
 				`RingCentral ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

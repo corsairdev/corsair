@@ -289,6 +289,31 @@ function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
 	);
 }
 
+/**
+ * The spec's string formats, checked on requests only (Y103): `start:
+ * "yesterday"` or a mistyped email is refused before it reaches RingCentral.
+ * Answers are not held to them. A date-time may carry an offset, `Z` or
+ * neither (RingCentral's own examples send `2016-02-23T00:00:00`).
+ */
+const REQUEST_FORMATS: Record<string, { schema: z.ZodType; message: string }> =
+	{
+		'date-time': {
+			schema: z.iso.datetime({ offset: true, local: true }),
+			message:
+				'Invalid date-time: expected ISO 8601, e.g. 2026-04-09T10:00:00Z',
+		},
+		date: {
+			schema: z.iso.date(),
+			message: 'Invalid date: expected YYYY-MM-DD',
+		},
+		email: { schema: z.email(), message: 'Invalid email address' },
+		uri: {
+			schema: z.url(),
+			message: 'Invalid URL: expected an absolute URL',
+		},
+		uuid: { schema: z.guid(), message: 'Invalid UUID' },
+	};
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -450,6 +475,16 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		const format =
+			strict && typeof value.format === 'string'
+				? REQUEST_FORMATS[value.format]
+				: undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(
+				(text) => format.schema.safeParse(text).success,
+				{ message: format.message },
+			);
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
@@ -641,6 +676,74 @@ function buildOutputSchema(
 		(value) => !RingCentralEmptyResponseSchema.safeParse(value).success,
 		'the body is the empty-answer marker { success: true }, not the documented response',
 	);
+}
+
+const omittedFieldCache = new Map<string, readonly string[]>();
+
+/**
+ * Every `x-corsair-omit` name in the definitions an operation's output
+ * reaches (a bridge's `password`, a subscription's PubNub `encryptionKey`,
+ * a webinar's `hostJoinUri`). A write whose answer doesn't parse is returned
+ * as it came (Y90), so these are deleted from it by name first (Y110).
+ */
+export function ringcentralOmittedFields(id: string): readonly string[] {
+	const cached = omittedFieldCache.get(id);
+	if (cached) return cached;
+	const found = new Set<string>();
+	const seen = new Set<string>();
+	// `unknown` because the manifest's JSON Schema nodes are free-form.
+	const visit = (node: unknown, depth: number) => {
+		if (depth > 64) return;
+		if (Array.isArray(node)) {
+			for (const item of node) visit(item, depth + 1);
+			return;
+		}
+		if (!isRecord(node)) return;
+		const reference = node.$ref;
+		if (typeof reference === 'string' && !seen.has(reference)) {
+			seen.add(reference);
+			visit(ringcentralDefinitions[reference], depth + 1);
+		}
+		for (const [key, value] of Object.entries(node)) {
+			if (key === 'example' || key === 'examples' || key === 'enum') continue;
+			if (key === 'x-corsair-omit' && Array.isArray(value)) {
+				for (const name of value) found.add(String(name));
+				continue;
+			}
+			visit(value, depth + 1);
+		}
+	};
+	visit(ringcentralOperationFor(id).output, 0);
+	const names = [...found];
+	omittedFieldCache.set(id, names);
+	return names;
+}
+
+/**
+ * The answer with every named field deleted at any depth, copied rather than
+ * changed in place. Used on a landed write's raw answer, where the output
+ * schema's own drops never ran (Y110).
+ */
+// `unknown` because the raw answer is whatever RingCentral sent.
+export function withoutRingCentralFields(
+	value: unknown,
+	names: readonly string[],
+	depth = 0,
+): unknown {
+	if (names.length === 0 || depth > 64) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) =>
+			withoutRingCentralFields(item, names, depth + 1),
+		);
+	}
+	if (!isRecord(value)) return value;
+	// `unknown` because each kept field keeps its raw value.
+	const copy: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		if (names.includes(key)) continue;
+		copy[key] = withoutRingCentralFields(inner, names, depth + 1);
+	}
+	return copy;
 }
 
 /** The response schema of one manifest definition (what a read of that shape returns). */

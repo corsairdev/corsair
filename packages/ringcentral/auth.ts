@@ -210,6 +210,8 @@ export function createRingCentralTokenResolver() {
 		next: Promise<RingCentralToken>;
 		/** The token, once the exchange answered. */
 		token?: RingCentralToken;
+		/** RingCentral refused the token (`forget`); eviction alone doesn't set it. */
+		forgotten?: boolean;
 	};
 	const cache = new Map<string, Entry>();
 	const resolve = async (
@@ -221,8 +223,11 @@ export function createRingCentralTokenResolver() {
 			if (cached && sameCredential(cached.credential, credential)) {
 				// Rejects with the shared exchange's own error when it fails.
 				const token = await cached.next;
+				// Still good unless RingCentral refused it or it nears expiry. An
+				// entry other accounts pushed out of the cache while this call
+				// waited still holds a fresh token: no second exchange for it.
 				if (
-					cache.get(key) === cached &&
+					!cached.forgotten &&
 					token.expiresAt > Date.now() + REFRESH_MARGIN_MS
 				) {
 					return token;
@@ -257,7 +262,10 @@ export function createRingCentralTokenResolver() {
 	 */
 	const forget = (key: string, accessToken: string): void => {
 		const cached = cache.get(key);
-		if (cached?.token?.accessToken === accessToken) cache.delete(key);
+		if (cached?.token?.accessToken === accessToken) {
+			cached.forgotten = true;
+			cache.delete(key);
+		}
 	};
 	return Object.assign(resolve, { forget });
 }

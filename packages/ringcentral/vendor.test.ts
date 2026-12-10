@@ -6,7 +6,11 @@
 // fields each test reads.
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { RINGCENTRAL_JWT_GRANT, RINGCENTRAL_TOKEN_URL } from './auth';
+import {
+	createRingCentralTokenResolver,
+	RINGCENTRAL_JWT_GRANT,
+	RINGCENTRAL_TOKEN_URL,
+} from './auth';
 import { isRingCentralSecretField, withoutRequestData } from './client';
 import { createRingCentralOperation } from './endpoints';
 import { ringcentralEndpointMeta } from './endpoints/catalog';
@@ -1182,6 +1186,8 @@ describe('RingCentral rate-limit penalties shared by a group', () => {
 	});
 
 	it('fails without sending when the penalty is longer than the call may wait', async () => {
+		// The clock stands still, so the 90 seconds left are exact (no runner pause can make it 89).
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
 		respond([[429, LIMITED, { 'retry-after': '90' }]]);
 		const first = (await createRingCentralOperation('callLog.list')(
 			context(ACCESS_TOKEN),
@@ -1231,6 +1237,176 @@ describe('RingCentral rate-limit penalties shared by a group', () => {
 		// 40 s are spent: another 40 s wait would pass the minute, so the 503 comes back at once.
 		const second = await run();
 		expect(second.status).toBe(503);
+		expect(sent).toHaveLength(3);
+	});
+});
+
+describe('RingCentral token, owner and penalty races (review 6)', () => {
+	const STORED = {
+		api_key: JWT,
+		client_id: CLIENT_ID,
+		client_secret: CLIENT_SECRET,
+	};
+	const THIRD_ACCESS_TOKEN = 'U1BCMDFUMDRKV1MwMXxzLFThirdTokenForRaceTests_w';
+	const LIST = { accountId: '~', extensionId: '~' };
+	const PAGE = { uri: 'x', records: [], paging: { page: 1 }, navigation: {} };
+	const LIMITED = { errorCode: 'CMN-301', message: 'Request rate exceeded' };
+	// `unknown` because the key-builder context is a plain object here.
+	const refreshOf = (ctx: unknown) =>
+		(ctx as { _refreshAuth: () => Promise<string> })._refreshAuth;
+
+	it('a caller that joined an exchange keeps its fresh token when other accounts push it out of the cache', async () => {
+		let release: (() => void) | undefined;
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+			const body = String(init?.body);
+			sent.push({
+				url: RINGCENTRAL_TOKEN_URL,
+				method: 'POST',
+				headers: new Headers(),
+				body,
+			});
+			if (body.includes(JWT) && !release) {
+				await new Promise<void>((done) => {
+					release = done;
+				});
+			}
+			return new Response(JSON.stringify(tokenAnswer()), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		});
+		const resolve = createRingCentralTokenResolver();
+		const credential = {
+			jwt: JWT,
+			clientId: CLIENT_ID,
+			clientSecret: CLIENT_SECRET,
+		};
+		const first = resolve('acme', credential);
+		const joined = resolve('acme', credential);
+		// 256 other accounts fill the cache while acme's exchange is out.
+		for (let index = 0; index < 256; index++) {
+			await resolve(`tenant-${index}`, {
+				jwt: OTHER_JWT,
+				clientId: CLIENT_ID,
+				clientSecret: CLIENT_SECRET,
+			});
+		}
+		release?.();
+		await expect(first).resolves.toMatchObject({ accessToken: ACCESS_TOKEN });
+		await expect(joined).resolves.toMatchObject({ accessToken: ACCESS_TOKEN });
+		expect(sent.filter((call) => String(call.body).includes(JWT))).toHaveLength(
+			1,
+		);
+	});
+
+	it('stores the owner again when it was cleared outside the plugin', async () => {
+		respond([[200, tokenAnswer()]]);
+		const stored: Stored = { ...STORED };
+		const ctx = keysOf(stored, 'acme');
+		const build = keyBuilderOf(ringcentral());
+		await build(ctx, 'endpoint');
+		expect(stored.owner_id).toBe('256440016');
+		await ctx.keys.set_owner_id(null);
+		await build(ctx, 'endpoint');
+		expect(stored.owner_id).toBe('256440016');
+		expect(sent).toHaveLength(1);
+	});
+
+	it("a refresh still holding the old client secret doesn't replace the token minted after a rotation", async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+			[200, tokenAnswer(THIRD_ACCESS_TOKEN)],
+		]);
+		const stored: Stored = { ...STORED };
+		const build = keyBuilderOf(ringcentral());
+		const before = keysOf(stored, 'acme');
+		await expect(build(before, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		stored.client_secret = `${CLIENT_SECRET}rotated`;
+		await expect(build(keysOf(stored, 'acme'), 'endpoint')).resolves.toBe(
+			OTHER_ACCESS_TOKEN,
+		);
+		// A read that started before the rotation got a 401 and refreshes with the old secret.
+		await expect(refreshOf(before)()).resolves.toBe(THIRD_ACCESS_TOKEN);
+		await expect(build(keysOf(stored, 'acme'), 'endpoint')).resolves.toBe(
+			OTHER_ACCESS_TOKEN,
+		);
+		expect(sent).toHaveLength(3);
+	});
+
+	it("a refresh of a JWT the account no longer holds doesn't store that JWT's owner", async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[200, { ...tokenAnswer(OTHER_ACCESS_TOKEN), owner_id: '400131426008' }],
+			[200, tokenAnswer(THIRD_ACCESS_TOKEN)],
+		]);
+		const stored: Stored = { ...STORED };
+		const build = keyBuilderOf(ringcentral());
+		const before = keysOf(stored, 'acme');
+		await build(before, 'endpoint');
+		stored.api_key = OTHER_JWT;
+		await build(keysOf(stored, 'acme'), 'endpoint');
+		expect(stored.owner_id).toBe('400131426008');
+		// A read started with the first JWT gets a 401 and refreshes it.
+		await expect(refreshOf(before)()).resolves.toBe(THIRD_ACCESS_TOKEN);
+		expect(stored.owner_id).toBe('400131426008');
+	});
+
+	it('a token refreshed after a 401 still waits out the penalty its account earned', async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[429, LIMITED, { 'retry-after': '90' }],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+			[200, PAGE],
+		]);
+		const build = keyBuilderOf(ringcentral());
+		const endpointCtx = {
+			...keysOf({ ...STORED }, 'acme'),
+			options: {},
+			db: {},
+			$getAccountId: async () => '',
+		};
+		const key = await build(endpointCtx, 'endpoint');
+		const list = (ctx: object) =>
+			createRingCentralOperation('callLog.list')(
+				ctx as RingCentralContext,
+				LIST,
+			).catch((caught: unknown) => caught) as Promise<ApiError>;
+		expect((await list({ ...endpointCtx, key })).retryAfter).toBe(90_000);
+		const fresh = await refreshOf(endpointCtx)();
+		expect(fresh).toBe(OTHER_ACCESS_TOKEN);
+		const held = await list({ ...endpointCtx, key: fresh });
+		expect(held.status).toBe(429);
+		expect(held.message).toMatch(
+			/^RingCentral 429: not sent; the Heavy rate-limit group/,
+		);
+		// The exchange, the 429 and the refresh: the held call was never sent.
+		expect(sent).toHaveLength(3);
+	});
+
+	it("keeps the minute's budget across core's retry with a refreshed token (Y64)", async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		respond([
+			[429, LIMITED, { 'retry-after': '40' }],
+			[401, { errorCode: 'TokenInvalid', message: 'Token not found' }],
+			[429, LIMITED, { 'retry-after': '30' }],
+			[200, PAGE],
+		]);
+		const ctx = context(ACCESS_TOKEN);
+		const list = (callCtx: RingCentralContext) =>
+			createRingCentralOperation('callLog.list')(callCtx, LIST).catch(
+				(caught: unknown) => caught,
+			) as Promise<ApiError>;
+		const first = list(ctx);
+		await jest.advanceTimersByTimeAsync(40_000);
+		expect((await first).status).toBe(401);
+		// Core retries a read after a 401 with `{ ...ctx, key: freshKey }`.
+		const second = list({ ...ctx, key: OTHER_ACCESS_TOKEN });
+		await jest.advanceTimersByTimeAsync(30_000);
+		const error = await second;
+		// 40 s are spent: a 30 s wait would pass the minute, so the 429 comes back at once.
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(30_000);
 		expect(sent).toHaveLength(3);
 	});
 });
@@ -1515,5 +1691,31 @@ describe('RingCentral scrub keeps its own words (Y49, Y78, Y79)', () => {
 		]) {
 			expect([name, isRingCentralSecretField(name)]).toEqual([name, false]);
 		}
+	});
+});
+
+describe('RingCentral array query values (Y112)', () => {
+	const PAGE = { uri: 'x', records: [], paging: { page: 1 }, navigation: {} };
+
+	it('repeats the name for an exploded array (messages.list messageType)', async () => {
+		respond([[200, PAGE]]);
+		await createRingCentralOperation('messages.list')(context(ACCESS_TOKEN), {
+			accountId: '~',
+			extensionId: '~',
+			messageType: ['SMS', 'Fax'],
+		});
+		expect(new URL(sent[0]?.url ?? '').search).toBe(
+			'?messageType=SMS&messageType=Fax',
+		);
+	});
+
+	it('joins with commas where the spec sets explode: false (tasks.list status)', async () => {
+		respond([[200, { records: [], navigation: {} }]]);
+		await createRingCentralOperation('tasks.list')(context(ACCESS_TOKEN), {
+			chatId: '1586847746',
+			status: ['Pending', 'Completed'],
+		});
+		const query = new URL(sent[0]?.url ?? '').searchParams;
+		expect(query.getAll('status')).toEqual(['Pending,Completed']);
 	});
 });

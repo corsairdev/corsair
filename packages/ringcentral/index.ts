@@ -144,16 +144,12 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 	};
 	const resolveToken = createRingCentralTokenResolver();
 	/**
-	 * The owner each account's stored `owner_id` was last confirmed to hold,
-	 * by the account's key manager. A different owner (a new JWT for another
-	 * user, or back to the first) is checked again.
-	 */
-	const confirmedOwners = new WeakMap<object, string>();
-	/**
 	 * Stores the JWT token's `owner_id` on the account when it is missing or
 	 * names another extension, so webhooks for that account route to it
-	 * without a hand-set value. Best effort: a failed read or write leaves the
-	 * owner unconfirmed, so a later call tries again, and never fails the call.
+	 * without a hand-set value. The stored value is read on every call (one
+	 * read, like the credential's), so an owner cleared or changed outside the
+	 * plugin is put back on the next call. Best effort: a failed read or write
+	 * never fails the call, and the next call tries again.
 	 */
 	const recordOwner = async (
 		ctx: RingCentralKeyBuilderContext,
@@ -161,20 +157,17 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 	) => {
 		if (ctx.authType !== 'api_key' || !ctx.keys) return;
 		const keys = ctx.keys;
-		if (confirmedOwners.get(keys) === ownerId) return;
 		try {
 			// The accessors exist for every `api_key` account; a key manager
 			// without them (a custom one) just doesn't store the owner.
 			const stored = await tryGetStoredKey(
 				async () => (await keys.get_owner_id?.()) ?? null,
 			);
-			if (stored !== ownerId) {
-				if (!keys.set_owner_id) return;
+			if (stored !== ownerId && keys.set_owner_id) {
 				await keys.set_owner_id(ownerId);
 			}
-			confirmedOwners.set(keys, ownerId);
 		} catch {
-			// Left unconfirmed: the next call reads and writes it again.
+			// The next call reads and writes it again.
 		}
 	};
 	return {
@@ -235,6 +228,10 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 			if (source !== 'endpoint') return '';
 			if (local?.key) return local.key;
 			if (ctx.authType === 'oauth_2') {
+				// Rate-limit penalties follow the tenant's sign-in, not one
+				// access token, so a refreshed token still waits them out.
+				(ctx as Record<string, unknown>)._ringcentralAccount =
+					`oauth\n${tenant}`;
 				return getOAuthAccessToken(ctx, {
 					plugin: 'ringcentral',
 					tokenUrl: RINGCENTRAL_TOKEN_URL,
@@ -255,10 +252,15 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 			if (jwt && clientId && clientSecret) {
 				const credential = { jwt, clientId, clientSecret };
 				// One token per account: two accounts of a tenant have their own
-				// JWTs, and alternating calls must not mint again each time.
+				// JWTs, and alternating calls must not mint again each time. The
+				// secret is part of the key, so a refresh still holding the old
+				// secret can't replace a token minted after a rotation.
 				const cacheKey = `${tenant}\n${createHash('sha256')
-					.update(`${clientId}\n${jwt}`)
+					.update(`${clientId}\n${clientSecret}\n${jwt}`)
 					.digest('base64url')}`;
+				// The account's rate-limit penalties outlive its token (client.ts).
+				(ctx as Record<string, unknown>)._ringcentralAccount =
+					`jwt\n${tenant}\n${createHash('sha256').update(`${clientId}\n${jwt}`).digest('base64url')}`;
 				const token = await resolveToken(cacheKey, credential);
 				if (token.ownerId) await recordOwner(ctx, token.ownerId);
 				// After a 401 on a read (a session ended or a token revoked before
@@ -266,7 +268,14 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 				(ctx as Record<string, unknown>)._refreshAuth = async () => {
 					resolveToken.forget(cacheKey, token.accessToken);
 					const fresh = await resolveToken(cacheKey, credential);
-					if (fresh.ownerId) await recordOwner(ctx, fresh.ownerId);
+					// A refresh that started before the account got a new JWT must
+					// not write the old JWT's owner over the new one's.
+					const current = explicit
+						? jwt
+						: await tryGetStoredKey(() => ctx.keys?.get_api_key());
+					if (fresh.ownerId && current === jwt) {
+						await recordOwner(ctx, fresh.ownerId);
+					}
 					return fresh.accessToken;
 				};
 				return token.accessToken;

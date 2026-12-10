@@ -321,33 +321,60 @@ describe('responses', () => {
 		).rejects.toThrow(/did not match its documented schema/);
 	});
 
-	describe('a landed write is never thrown (Y90)', () => {
+	describe('a landed write is never thrown (Y90, Y110)', () => {
 		const run = (id: string) =>
 			endpointFor(id)(ctx(), docs.apiExamples[id]?.args ?? {});
+		const landed = (id: string, why: string) =>
+			`RingCentral answered ${id} with a 2xx, so the change took effect, but ${why}. Don't send it again; read the record to see its state.`;
 
-		it('returns an HTML page or data of another shape as it came', async () => {
+		it('says an HTML page landed, without the page', async () => {
 			reply(200, '<html>proxy</html>', 'text/html');
-			await expect(run('sms.send')).resolves.toBe('<html>proxy</html>');
+			await expect(run('sms.send')).resolves.toEqual({
+				landed: true,
+				note: landed(
+					'sms.send',
+					'its answer was an HTML page (a proxy or login page)',
+				),
+			});
+		});
+
+		it('returns data of another shape inside the wrapper', async () => {
 			reply(200, [1, 2]);
-			await expect(run('sms.send')).resolves.toEqual([1, 2]);
+			await expect(run('sms.send')).resolves.toEqual({
+				landed: true,
+				note: landed(
+					'sms.send',
+					'its answer did not match the documented response',
+				),
+				answer: [1, 2],
+			});
 		});
 
 		it('returns a body on a route documented without one, JSON or text', async () => {
 			reply(200, { note: 'deleted' });
 			await expect(run('answeringRules.delete')).resolves.toEqual({
-				success: true,
+				landed: true,
+				note: landed(
+					'answeringRules.delete',
+					'it answered with a body where none is documented',
+				),
 				answer: { note: 'deleted' },
 			});
 			reply(200, 'deleted', 'text/plain');
 			await expect(run('answeringRules.delete')).resolves.toEqual({
-				success: true,
+				landed: true,
+				note: landed('answeringRules.delete', 'its answer was not JSON'),
 				answer: 'deleted',
 			});
 		});
 
 		it('returns text from a write that may answer without a body', async () => {
 			reply(200, 'updated', 'text/plain');
-			await expect(run('messages.patch')).resolves.toBe('updated');
+			await expect(run('messages.patch')).resolves.toEqual({
+				landed: true,
+				note: landed('messages.patch', 'its answer was not JSON'),
+				answer: 'updated',
+			});
 		});
 	});
 });

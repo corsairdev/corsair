@@ -1563,7 +1563,7 @@ export const ringcentralEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete User Call Records. Deletes filtered call log records. Give `dateTo`: every record older than it is deleted, and without it RingCentral deletes the whole call log. App permission: EditCallLog. Rate limit group: Heavy.',
+			'Delete User Call Records. Deletes filtered call log records. Give `dateTo`: every record older than it is deleted. The plugin refuses a call without it, since RingCentral would then delete the whole call log. App permission: EditCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.get': {
 		riskLevel: 'read',
@@ -2539,9 +2539,9 @@ export const ringcentralEndpointMeta = {
 			'List IVR Prompts. Returns the list of IVR prompts. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.update': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Update IVR Prompt. Updates an IVR prompt by ID. Every IVR menu that plays this prompt plays the new one to every caller from now on. App permission: EditAccounts. Rate limit group: Medium.',
+			"Update IVR Prompt. Updates an IVR prompt by ID: it sends only the prompt's `filename` (its name in the admin portal), so the audio callers hear stays the same; upload a new prompt with `ivrPrompts.upload` to change it. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'ivrPrompts.upload': {
 		riskLevel: 'write',
@@ -2613,7 +2613,7 @@ export const ringcentralEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. Give `conversationId` or `dateTo`: without either RingCentral deletes every message of `type` (default `All`). App permission: EditMessages. Rate limit group: Medium.',
+			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Give `conversationId` or `dateTo`: without either RingCentral deletes every message of `type` (default `All`). App permission: EditMessages. Rate limit group: Medium.',
 	},
 	'messages.downloadAttachment': {
 		riskLevel: 'read',
@@ -2631,9 +2631,9 @@ export const ringcentralEndpointMeta = {
 			'List Messages. Returns a list of messages from an extension mailbox. App permission: ReadMessages. Rate limit group: Light.',
 	},
 	'messages.patch': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Patch Message(s). Patches message(s) by ID(s). Currently, only updating the `readStatus` and restoring deleted messages are supported through this method. For changing status of a message send `readStatus` set to either 'Read' or 'Unread' in request. It is possible to restore a message and its attachments (if message status is 'Deleted') by sending `availability` attribute set to 'Alive' in request body. If a message is already in 'Purged' state then its attachments cannot be restored and the message itself is about to be physically deleted. Bulk syntax (both traditional and alternative one) is supported. App permission: EditMessages. Rate limit group: Medium.",
+			"Patch Message(s). Patches message(s) by ID(s). Currently, only updating the `readStatus` and restoring deleted messages are supported through this method. For changing status of a message send `readStatus` set to either 'Read' or 'Unread' in request. It is possible to restore a message and its attachments (if message status is 'Deleted') by sending `availability` attribute set to 'Alive' in request body. If a message is already in 'Purged' state then its attachments cannot be restored and the message itself is about to be physically deleted. The `availability` field also takes `Deleted` and `Purged`, which delete the message (`Purged` for good), so the call needs approval (Y118). App permission: EditMessages. Rate limit group: Medium.",
 	},
 	'messages.sync': {
 		riskLevel: 'read',
