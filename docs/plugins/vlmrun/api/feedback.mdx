@@ -1,0 +1,112 @@
+---
+title: "VLM Run API: Feedback"
+sidebarTitle: "Feedback"
+description: "VLM Run API reference for Feedback: 2 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`feedback.list`
+
+Get all feedbacks for a specific entity by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.feedback.list({ entity_id: 'pred_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string` | Yes | — |
+| `type` | `string` | No | Type of entity: request, agent_execution, or chat |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null \| null` | No | The unique identifier for the request. |
+| `agent_execution_id` | `string \| null \| null` | No | The unique identifier for the agent execution. |
+| `chat_id` | `string \| null \| null` | No | The unique identifier for the chat. |
+| `items` | `object[] \| null` | No | The list of feedback items for the entity. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  request_id?: string | null | null,
+  agent_execution_id?: string | null | null,
+  chat_id?: string | null | null,
+  created_at?: string | null,
+  response?: {
+  } | null | null,
+  notes?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`feedback.submit`
+
+Submit feedback for a request, execution, or chat by its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.vlmrun.api.feedback.submit({ agent_execution_id: 'exec_example', notes: 'Use the due date from the summary box.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The unique identifier for the request. |
+| `agent_execution_id` | `string \| null` | No | The unique identifier for the agent execution. |
+| `chat_id` | `string \| null` | No | The unique identifier for the chat. |
+| `response` | `object \| null` | No | The updated response for the entity. |
+| `notes` | `string \| null` | No | The notes for the feedback. |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the feedback. |
+| `request_id` | `string \| null \| null` | No | The unique identifier for the request. |
+| `agent_execution_id` | `string \| null \| null` | No | The unique identifier for the agent execution. |
+| `chat_id` | `string \| null \| null` | No | The unique identifier for the chat. |
+| `created_at` | `string \| null` | No | Date and time when the feedback was submitted (in UTC timezone) |
+| `notes` | `string \| null \| null` | No | The notes for the feedback. |
+
+
+
+---
+
