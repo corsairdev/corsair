@@ -44,11 +44,13 @@ import {
 	listTenants,
 	ok,
 	resolveConnect,
+	updateAccount,
 } from './operations';
 import type {
 	CreateConnectLinkInput,
 	DisconnectInput,
 	OAuthCallbackInput,
+	UpdateAccountInput,
 } from './types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -347,6 +349,15 @@ const ROUTES: Route[] = [
 				200,
 				await disconnectConnection(internal, { ...input, tenantId }),
 			);
+		},
+	},
+	{
+		method: 'POST',
+		pattern: '/accounts/update',
+		handler: async ({ internal, body, scopedTenant }) => {
+			const input = (body ?? {}) as UpdateAccountInput;
+			const tenantId = resolveScopedTenant(scopedTenant, input.tenantId);
+			return json(200, await updateAccount(internal, { ...input, tenantId }));
 		},
 	},
 	{
