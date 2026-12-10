@@ -171,7 +171,7 @@ export function createClearoutOperation<Id extends ClearoutOperationId>(
 			echoInput.full_name = echoInput.name;
 			echoInput.name = undefined;
 		}
-		const output = await sendClearout(ctx.key, origin, {
+		const answer = await sendClearout(ctx.key, origin, {
 			method: operation.method,
 			path: operation.path,
 			query,
@@ -180,8 +180,20 @@ export function createClearoutOperation<Id extends ClearoutOperationId>(
 			echoInput,
 			download: operation.response === 'file',
 		});
+		// A write Clearout answered with a 2xx has landed: an answer of another
+		// shape comes back as `{ status, raw }` (links already stripped) instead
+		// of an error that invites a second, billed send (Y90/Y110).
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		const asLanded = () =>
+			({
+				status: answer.status,
+				raw: answer.data,
+			}) as unknown as ClearoutOperationOutputs[Id];
+		if (answer.landed) return asLanded();
+		const output = answer.data;
 		const parsed = getClearoutOutputSchema(id).safeParse(output);
 		if (!parsed.success) {
+			if (operation.method !== 'GET') return asLanded();
 			throw new Error(
 				`Invalid response for Clearout ${id}: ${parsed.error.issues
 					.map(

@@ -168,7 +168,7 @@ export async function sendClearout(
 	key: string,
 	base: string,
 	request: ClearoutRequest,
-): Promise<unknown> {
+): Promise<{ status: number; data: unknown; landed?: true }> {
 	const isAutocomplete = request.path === '/public/companies/autocomplete';
 	if (!isAutocomplete && !key)
 		throw new AuthMissingError('clearout', 'api_key');
@@ -218,7 +218,13 @@ export async function sendClearout(
 			await delay(wait);
 			continue;
 		}
-		const data: unknown = await response.json().catch(() => undefined);
+		const text = await response.text().catch(() => '');
+		let data: unknown;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			data = undefined;
+		}
 		const code = readServiceError(data);
 		const accountedFailure =
 			typeof data === 'object' &&
@@ -228,10 +234,24 @@ export async function sendClearout(
 				data.status === 'failed' ||
 				data.status === 'failure');
 		if (response.ok && !accountedFailure) {
-			if (data === undefined) throw new Error('Clearout returned invalid JSON');
-			return request.download
-				? downloadExport(asErrorRecord(asErrorRecord(data).data).url)
-				: sanitizeClearoutLinks(data);
+			if (data === undefined) {
+				// A write Clearout accepted has landed (a bulk start has already
+				// spent credits): report it instead of an error that invites a
+				// second upload (Y90). Signed links are stripped as usual (Y110).
+				if (request.method !== 'GET')
+					return {
+						status: response.status,
+						data: sanitizeClearoutLinks(text.slice(0, 2000)),
+						landed: true,
+					};
+				throw new Error('Clearout returned invalid JSON');
+			}
+			return {
+				status: response.status,
+				data: request.download
+					? await downloadExport(asErrorRecord(asErrorRecord(data).data).url)
+					: sanitizeClearoutLinks(data),
+			};
 		}
 		const status = response.ok ? (code === 1030 ? 429 : 400) : response.status;
 		const { message, reasons } = providerError(data, key, request.echoInput);

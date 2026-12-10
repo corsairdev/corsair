@@ -369,16 +369,81 @@ it('counts a quoted newline as part of one contact record and sends the original
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
-it('rejects a numeric list identifier in a successful start response', async () => {
+it('returns a landed start with a numeric list identifier as its raw answer', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(
 			Response.json({ status: 'success', data: { list_id: 42 } }),
 		);
+	// The upload was accepted and billed: a throw would invite a second job (Y90).
 	await expect(
 		api.finderLists.start({ csv: 'Name,Domain\nJane Doe,example.test' }),
-	).rejects.toThrow(/Invalid response/);
+	).resolves.toEqual({
+		status: 200,
+		raw: { status: 'success', data: { list_id: 42 } },
+	});
 });
+
+it.each([
+	['an HTML page', '<html><body>Queued</body></html>'],
+	['an empty body', ''],
+])(
+	'returns a landed bulk start that answered with %s',
+	async (_label, body) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(body, { status: 200 }));
+		await expect(
+			api.verificationLists.start({ csv: 'Email\njane@example.test' } as never),
+		).resolves.toEqual({ status: 200, raw: body });
+	},
+);
+
+it('strips a signed link from a landed answer of another shape', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			status: 'success',
+			data: {
+				list_id: 42,
+				url: 'https://exports.example.test/list.csv?signature=secret-sig&id=7',
+			},
+		}),
+	);
+	// `list_id` as a number does not match the documented schema.
+	const result = await api.verificationLists.start({
+		csv: 'Email\njane@example.test',
+	} as never);
+	expect(result).toMatchObject({ status: 200 });
+	expect(JSON.stringify(result)).not.toContain('secret-sig');
+});
+
+it.each([
+	[
+		'an identifier',
+		() => api.verificationLists.getStatus({ list_id: ' ' } as never),
+	],
+	['a person name', () => api.names.validate({ name: ' ' } as never)],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json(
+				{
+					status: 'failed',
+					error: {
+						code: 1000,
+						message: 'Invalid value: "" (empty) - add a value, then retry.',
+					},
+				},
+				{ status: 400 },
+			),
+		);
+		await expect(call()).rejects.toThrow(
+			'Invalid value: "" (empty) - add a value, then retry.',
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
 
 it('preserves Clearout status while redacting an echoed large CSV', async () => {
 	const csv = `Name,Domain\n${'a'.repeat(100_000)},example.test`;
