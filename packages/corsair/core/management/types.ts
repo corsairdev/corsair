@@ -1,4 +1,5 @@
 import type { CorsairPermission } from '../../db';
+import type { RevokeOutcome } from '../auth/revoke';
 import type { AuthTypes } from '../constants';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -114,10 +115,25 @@ export type DisconnectInput = {
 	tenantId?: string;
 	/** Remove only this account (row id, provider id or label); omit for all. */
 	account?: string;
+	/**
+	 * Also end the grant at the provider, where the plugin has a revocation
+	 * endpoint (`oauthConfig.revokeUrl`, or one core knows, as Google's). Skipped
+	 * while another account in the tenant is, or could be, the same login. Only
+	 * the tenant is checked: a caller whose tenants or deployments can share a
+	 * login checks those first. Best effort: the result counts how it went.
+	 */
+	revoke?: boolean;
 };
 
 export type DisconnectResult = {
 	ok: true;
 	/** `true` if a stored connection was removed; `false` if there was none. */
 	disconnected: boolean;
+	/**
+	 * With `revoke: true` on a plugin that can revoke: per removed account,
+	 * whether the provider ended the grant (`revoked`), it was left because
+	 * another account here is signed in as the same login (`shared`), the
+	 * provider refused or didn't answer (`failed`), or no token was stored (`noToken`).
+	 */
+	revoke?: RevokeOutcome;
 };
