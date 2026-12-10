@@ -227,7 +227,8 @@ describe('Snyk REST (JSON:API, pinned version)', () => {
 				errors: [
 					{
 						status: '400',
-						detail: 'Collections named payments-ledger cannot be sorted by issues',
+						detail:
+							'Collections named payments-ledger cannot be sorted by issues',
 						source: { parameter: 'sort' },
 					},
 				],
