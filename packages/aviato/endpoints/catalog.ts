@@ -180,12 +180,12 @@ export const aviatoEndpointMeta = {
 			'Search using the Aviato DSL. There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000. Searches can consume credits. Aviato does not publish a unit rate.',
 	},
 	'exports.downloadChunk': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download one export chunk as a file, up to 16 MiB. Set expiry in minutes. Corsair uses the private URL without exposing it.',
+			'Download one chunk from exports.listChunks as a file up to 25 MiB. The private link defaults to 10 minutes and is used server-side.',
 	},
 	'exports.getLinks': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Inspect export link destinations with credentials removed. Use exports.listChunks and exports.downloadChunk to retrieve the files.',
 	},
@@ -200,7 +200,7 @@ export const aviatoEndpointMeta = {
 	'geocoder.search': {
 		riskLevel: 'read',
 		description:
-			'Allows you to search for a specific location, and returns a list of potential geocoded matches. If you are performing a people/company search, we highly recommend using the Geocoded ID of the location you intend to search for, and filtering by "locationIDList" contains {geocoded_id}.',
+			'Search for geocoded locations. Use the returned location ID as a value in an Aviato people or company location filter.',
 	},
 	'people.enrich': {
 		riskLevel: 'read',

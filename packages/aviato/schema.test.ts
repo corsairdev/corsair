@@ -28,13 +28,12 @@ it('validates the 35 supported routes and initializes their schemas', () => {
 	}
 });
 
-it('marks export links destructive and classifies hash lookups as reads', () => {
+it('marks private export file retrieval as read and classifies hash lookups as reads', () => {
 	const ids: AviatoOperationId[] = [
 		'exports.downloadChunk',
 		'exports.getLinks',
 	];
-	for (const id of ids)
-		expect(aviatoEndpointMeta[id].riskLevel).toBe('destructive');
+	for (const id of ids) expect(aviatoEndpointMeta[id].riskLevel).toBe('read');
 	expect(aviatoEndpointMeta['exports.listChunks'].riskLevel).toBe('read');
 	expect(aviatoEndpointMeta['people.getEmailHash'].riskLevel).toBe('read');
 	expect(aviatoEndpointMeta['people.getAdEmailHashes'].riskLevel).toBe('read');
@@ -46,7 +45,7 @@ it('requires the export ID and accepts expiry in minutes', () => {
 	expect(
 		schema.safeParse({ exportID: 'exportID', chunk: 'chunk', expiry: 9 })
 			.success,
-	).toBe(true);
+	).toBe(false);
 });
 
 it.each(['companies.search', 'people.search'] as const)(

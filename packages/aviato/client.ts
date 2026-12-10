@@ -37,7 +37,7 @@ function sanitizeLinks(value: unknown): unknown {
 	return value;
 }
 
-const MAX_EXPORT_BYTES = 16 * 1024 * 1024;
+const MAX_EXPORT_BYTES = 25 * 1024 * 1024;
 
 async function downloadExport(value: unknown) {
 	const url = typeof value === 'string' ? URL.parse(value) : null;
@@ -47,10 +47,6 @@ async function downloadExport(value: unknown) {
 	const file = await downloadPublicFile(url.href, {
 		maxBytes: MAX_EXPORT_BYTES,
 		timeoutMs: 60_000,
-	}).catch(() => {
-		throw new Error(
-			'Aviato could not download the export within the 16 MiB file limit',
-		);
 	});
 	return toFileOutput(file.bytes, file.contentType, {
 		filename: file.filename,
@@ -80,6 +76,8 @@ export async function sendAviato(
 	});
 	if (body) headers.set('Content-Type', 'application/json');
 
+	let retryWaitRemaining = 60_000;
+
 	for (let attempt = 0; ; attempt++) {
 		const signal = AbortSignal.timeout(60_000);
 		const response = await fetch(url, {
@@ -102,9 +100,10 @@ export async function sendAviato(
 			(response.status === 429 ||
 				(response.status === 503 && retryAdmission)) &&
 			attempt < 2 &&
-			wait <= 60_000
+			wait <= retryWaitRemaining
 		) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -127,11 +126,12 @@ export async function sendAviato(
 		const vendorReason =
 			typeof message === 'string'
 				? message
-				: data === undefined
-					? text
+				: data === undefined &&
+						!response.headers.get('Content-Type')?.includes('text/html')
+					? text.trim().slice(0, 300)
 					: undefined;
 		const detail = vendorReason
-			? redactProviderText(key, input)(vendorReason)
+			? redactProviderText(key, input, 'aviato.co')(vendorReason)
 			: undefined;
 		throw new ApiError(
 			{ method, url: route },

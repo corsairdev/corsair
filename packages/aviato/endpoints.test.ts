@@ -256,12 +256,11 @@ it('downloads export bytes without exposing the signed URL', async () => {
 	const result = await api.exports.downloadChunk({
 		exportID: 'exportID',
 		chunk: 'chunk',
-		expiry: 10,
 	});
 	expect(result).toMatchObject({ contentType: 'text/csv', byteLength: 3 });
 	expect(result).not.toHaveProperty('url');
 	expect(downloadPublicFile).toHaveBeenCalledWith(url, {
-		maxBytes: 16777216,
+		maxBytes: 26214400,
 		timeoutMs: 60000,
 	});
 });
@@ -299,4 +298,42 @@ it('omits signature parameters from the export links listing', async () => {
 		api.exports.getLinks({ exportID: 'exportID', expiry: 10 }),
 	).resolves.toEqual(['https://download.example.com/export.csv']);
 	expect(downloadPublicFile).not.toHaveBeenCalled();
+});
+
+it('keeps DSL operator and support text when short country values are sent', async () => {
+	const dsl = {
+		offset: 0,
+		limit: 5,
+		filters: [{ country: { operation: 'in', value: ['US', 'IN'] } }],
+	} as const;
+	const message =
+		'operation in is not supported. Let us know at support@aviato.co.';
+	fetchMock.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
+	await expect(api.companies.search({ dsl } as never)).rejects.toThrow(message);
+});
+
+it('keeps the plain-text unauthorized reason', async () => {
+	fetchMock.mockResolvedValueOnce(
+		new Response('Unauthorized', {
+			status: 401,
+			headers: { 'Content-Type': 'text/plain' },
+		}),
+	);
+	await expect(api.billing.getBalance({})).rejects.toThrow(
+		'Aviato HTTP 401: Unauthorized',
+	);
+});
+
+it.each([
+	'Could not download the file (403).',
+	'Download timed out.',
+	'File is larger than the 25 MiB limit.',
+])('keeps the asset failure reason %s', async (reason) => {
+	const url =
+		'https://download.example.com/export.csv?X-Amz-Signature=fake-signature';
+	fetchMock.mockResolvedValueOnce(Response.json(url));
+	jest.mocked(downloadPublicFile).mockRejectedValueOnce(new Error(reason));
+	await expect(
+		api.exports.downloadChunk({ exportID: 'exportID', chunk: 'chunk' }),
+	).rejects.toThrow(reason);
 });

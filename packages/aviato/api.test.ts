@@ -6,7 +6,7 @@ const testKey =
 		? process.env.AVIATO_API_KEY
 		: undefined;
 if (!testKey)
-	process.stderr.write('Skipping Aviato live test: AVIATO_API_KEY is unset\n');
+	process.stderr.write('Skipping Aviato live test: set CORSAIR_PLUGIN_LIVE=1 and AVIATO_API_KEY\n');
 (testKey ? it : it.skip)('reads the live team credit balance', async () => {
 	const live = createCorsair({ plugins: [aviato({ key: testKey })] }).aviato;
 	await expect(live.api.billing.getBalance({})).resolves.toHaveProperty(

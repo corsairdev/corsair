@@ -1,6 +1,6 @@
 # @corsair-dev/aviato
 
-Enrich people and companies, search Aviato’s data, and manage access to existing data exports.
+Enrich people and companies, search Aviato’s data, and download existing data exports.
 
 ## Install
 
@@ -28,11 +28,11 @@ pnpm add @corsair-dev/aviato
 | `companies.listInvestments` | `aviato.api.companies.listInvestments` | `read` | Get a list of the investments made into the specified company. |
 | `companies.listOutboundInvestments` | `aviato.api.companies.listOutboundInvestments` | `read` | Gets the outbound investments that a company has made. |
 | `companies.search` | `aviato.api.companies.search` | `read` | Search using the Aviato DSL. There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000. Searches can consume credits. Aviato does not publish a unit rate. |
-| `exports.downloadChunk` | `aviato.api.exports.downloadChunk` | `destructive` | Download one export chunk as a file, up to 16 MiB. Set expiry in minutes. Corsair uses the private URL without exposing it. |
-| `exports.getLinks` | `aviato.api.exports.getLinks` | `destructive` | Inspect export link destinations with credentials removed. Use exports.listChunks and exports.downloadChunk to retrieve the files. |
+| `exports.downloadChunk` | `aviato.api.exports.downloadChunk` | `read` | Download one chunk from exports.listChunks as a file up to 25 MiB. The private link defaults to 10 minutes and is used server-side. |
+| `exports.getLinks` | `aviato.api.exports.getLinks` | `read` | Inspect export link destinations with credentials removed. Use exports.listChunks and exports.downloadChunk to retrieve the files. |
 | `exports.list` | `aviato.api.exports.list` | `read` | Fetch all available exports. |
 | `exports.listChunks` | `aviato.api.exports.listChunks` | `read` | Fetch all chunks in a given export. |
-| `geocoder.search` | `aviato.api.geocoder.search` | `read` | Allows you to search for a specific location, and returns a list of potential geocoded matches. If you are performing a people/company search, we highly recommend using the Geocoded ID of the location you intend to search for, and filtering by "locationIDList" contains {geocoded_id}. |
+| `geocoder.search` | `aviato.api.geocoder.search` | `read` | Search for geocoded locations. Use the returned location ID as a value in an Aviato people or company location filter. |
 | `people.enrich` | `aviato.api.people.enrich` | `read` | Get enriched details on a person. Aviato charges for full lookups that return data and does not publish a unit rate. Preview is free. A lookup that fails the require test returns 404 without charging a credit. |
 | `people.enrichBulk` | `aviato.api.people.enrichBulk` | `read` | Get enriched details on multiple people at once. Max 20 at a time. At most 20 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint. |
 | `people.getAdEmailHashes` | `aviato.api.people.getAdEmailHashes` | `read` | Get a person's personal email addresses hashed for ad-platform audience matching (customer lists, matched audiences, conversion APIs). Returns the same emails as `/person/email-hash`. Each platform expects emails normalized in its own way before hashing, and a hash of a differently normalized address can never match, so this endpoint normalizes each email the way each requested platform specifies and returns the hashes in the encoding that platform expects, ready to upload as-is. Hashes that come out identical after normalization are returned once. One charge per lookup that returns at least one hash, however many platforms are requested. |

@@ -2153,7 +2153,7 @@ export type AviatoOperationInputs = {
 		team?: AviatoDataengineTeamIDInput;
 		chunk: string;
 		/** How long this download link should be valid for, in minutes. */
-		expiry: number;
+		expiry?: number;
 	};
 	'exports.getLinks': {
 		/** The ID of the export you would like to get chunks for */
