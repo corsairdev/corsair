@@ -491,7 +491,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
-				/[\p{L}\p{N}]/u.test(value) &&
+				(/[\p{L}\p{N}]/u.test(value) || (secret && value.length >= 4)) &&
 				(value.length >= 3 || secret) &&
 				!found.has(value)
 			) {
@@ -617,7 +617,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	for (const item of sent) {
 		// A value with no letter or digit (' ', '-', '""') would match all over the message (Y106).
-		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
+		if (!/[\p{L}\p{N}]/u.test(item.text) && item.text.length < 4) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

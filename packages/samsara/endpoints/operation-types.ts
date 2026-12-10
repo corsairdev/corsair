@@ -23814,7 +23814,7 @@ export type SamsaraOperationInputs = {
 		hubIds?: string;
 	};
 	'places.getGeocode': {
-		/** Address string to forward-geocode (URL-encoded). Required; must be non-empty. */
+		/** Address string to forward-geocode, as plain text (the plugin encodes it). Required; must be non-empty. */
 		address: string;
 		/** If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. */
 		after?: string;

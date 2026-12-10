@@ -131,3 +131,20 @@ describe('an ongoing trip is read (review 7)', () => {
 		expect(JSON.stringify(result)).toContain('"distanceMeters":2500');
 	});
 });
+
+describe('a punctuation-only password stays out of errors (CodeRabbit #40)', () => {
+	it('scrubs a password with no letter or digit', async () => {
+		answer(400, {
+			message: 'Password !!!!!!!! is too weak',
+			requestId: '8916e1c1',
+		});
+		const error = await failure(
+			createSamsaraOperation('drivers.create')(context(), {
+				name: 'Susan Jones',
+				username: 'susanjones',
+				password: '!!!!!!!!',
+			}),
+		);
+		expect(error.message).toBe('Samsara 400: Password [REDACTED] is too weak');
+	});
+});
