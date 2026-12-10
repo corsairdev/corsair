@@ -1,5 +1,4 @@
 import { createCorsair } from 'corsair/core';
-import { downloadPublicFile } from 'corsair/http';
 import { getSumbleOutputSchema } from './endpoints';
 import { sumble } from './index';
 import samples from './response-examples.json';
@@ -83,7 +82,11 @@ it('starts a people job and polls with only the accepted request ID', async () =
 					credits_used: 0,
 					credits_remaining: 6571,
 				},
-				input,
+				{
+					...input,
+					filter: { ...input.filter, include_past_employers: false },
+					offset: 0,
+				},
 			),
 		)
 		.mockImplementationOnce(
@@ -141,7 +144,13 @@ it('sends nested organization filters and selection without a body wrapper', asy
 		},
 	};
 	fetchMock.mockImplementationOnce(
-		wire('POST', '/v9/organizations', example('organizations.query'), input),
+		wire('POST', '/v9/organizations', example('organizations.query'), {
+			...input,
+			include_closed: false,
+			limit: 10,
+			match_source: 'any',
+			offset: 0,
+		}),
 	);
 	await expect(api.organizations.query(input)).resolves.toHaveProperty(
 		'organizations',
@@ -206,10 +215,10 @@ it('rejects nested unknown fields and file export options before fetch', async (
 	expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it('keeps conversation file IDs and names without exposing signed links', async () => {
+it('keeps authentic Sumble download pages and drops external capability links', async () => {
 	const conversationId = '019980d2-bc85-7571-9d60-7bc1d3084249';
 	fetchMock.mockImplementationOnce(
-		wire('GET', `/v9/conversations/${conversationId}`, {
+		wire('GET', `/v9/conversations/${conversationId}?message_offset=0`, {
 			id: conversationId,
 			messages: [
 				{
@@ -217,8 +226,13 @@ it('keeps conversation file IDs and names without exposing signed links', async 
 					text: 'Your report is ready.',
 					files: [
 						{
-							file_id: 'file_1',
-							filename: 'results.csv',
+							file_id: 'report',
+							filename: 'report.csv',
+							download_url: 'https://sumble.com/files/report',
+						},
+						{
+							file_id: 'private',
+							filename: 'private.csv',
 							download_url: 'https://files.example.com/signed',
 						},
 					],
@@ -233,70 +247,16 @@ it('keeps conversation file IDs and names without exposing signed links', async 
 		{
 			role: 'assistant',
 			text: 'Your report is ready.',
-			files: [{ file_id: 'file_1', filename: 'results.csv' }],
+			files: [
+				{
+					file_id: 'report',
+					filename: 'report.csv',
+					download_url: 'https://sumble.com/files/report',
+				},
+				{ file_id: 'private', filename: 'private.csv', download_url: null },
+			],
 		},
 	]);
-});
-
-it('downloads a conversation file through the link on its transcript page', async () => {
-	const conversation_id = '019980d2-bc85-7571-9d60-7bc1d3084249';
-	const url = 'https://files.example.com/report.csv?signature=synthetic';
-	fetchMock.mockImplementationOnce(
-		wire('GET', `/v9/conversations/${conversation_id}?message_offset=30`, {
-			messages: [
-				{
-					files: [
-						{ file_id: 'file_1', filename: 'report.csv', download_url: url },
-					],
-				},
-			],
-		}),
-	);
-	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
-		url,
-		bytes: Buffer.from('a,b'),
-		contentType: 'text/csv',
-	});
-	await expect(
-		api.conversations.downloadFile({
-			conversation_id,
-			file_id: 'file_1',
-			message_offset: 30,
-		}),
-	).resolves.toEqual({
-		filename: 'report.csv',
-		contentType: 'text/csv',
-		byteLength: 3,
-		text: 'a,b',
-	});
-	expect(downloadPublicFile).toHaveBeenCalledWith(url, {
-		maxBytes: 16777216,
-		timeoutMs: 60000,
-	});
-});
-
-it('points to Sumble when the file URL serves a sign-in page', async () => {
-	const conversation_id = '019980d2-bc85-7571-9d60-7bc1d3084249';
-	const url = 'https://sumble.com/files/report.csv';
-	fetchMock.mockImplementationOnce(
-		wire('GET', `/v9/conversations/${conversation_id}`, {
-			messages: [
-				{
-					files: [
-						{ file_id: 'file_1', filename: 'report.csv', download_url: url },
-					],
-				},
-			],
-		}),
-	);
-	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
-		url,
-		bytes: Buffer.from('<html>Sign in</html>'),
-		contentType: 'text/html',
-	});
-	await expect(
-		api.conversations.downloadFile({ conversation_id, file_id: 'file_1' }),
-	).rejects.toThrow('Open the conversation in Sumble to download this file');
 });
 
 it(
@@ -307,7 +267,7 @@ it(
 				'The request took longer than 55 seconds and was stopped. No credits were charged. Retry it, or send fewer items per request.',
 			type: 'request_timeout',
 		};
-		const path = '/v9/documentation/search?query=organization+filters';
+		const path = '/v9/documentation/search?query=organization+filters&limit=5';
 		fetchMock
 			.mockImplementationOnce(
 				wire('GET', path, data, undefined, {
@@ -328,7 +288,7 @@ it('preserves validation locations, types and messages without unsafe input echo
 	fetchMock.mockImplementationOnce(
 		wire(
 			'GET',
-			'/v9/documentation/search?query=Acme+Company',
+			'/v9/documentation/search?query=Acme+Company&limit=5',
 			{
 				detail: [
 					{
@@ -459,7 +419,7 @@ it('reads an event with the default 50-person spend cap', async () => {
 				credits_used: 0,
 				credits_remaining: 50,
 			},
-			{ ...body, limit: 50 },
+			{ ...body, limit: 50, offset: 0 },
 		),
 	);
 	await expect(
@@ -484,7 +444,12 @@ it('searches for events with location and sorting filters', async () => {
 				credits_used: 0,
 				credits_remaining: 50,
 			},
-			body,
+			{
+				...body,
+				filter: { ...body.filter, period: 'upcoming' },
+				limit: 20,
+				offset: 0,
+			},
 		),
 	);
 	await expect(api.events.search(body)).resolves.toHaveProperty('events', []);
@@ -537,7 +502,7 @@ it('queries teams using organization and attribute filters', async () => {
 				credits_used: 0,
 				credits_remaining: 50,
 			},
-			body,
+			{ ...body, offset: 0 },
 		),
 	);
 	await expect(api.teams.query(body)).resolves.toHaveProperty(
@@ -549,7 +514,7 @@ it('queries teams using organization and attribute filters', async () => {
 it('sends the 50-result default when searching signals without a limit', async () => {
 	const response = example('signals.search');
 	fetchMock.mockImplementationOnce(
-		wire('POST', '/v9/signals', response, { limit: 50 }),
+		wire('POST', '/v9/signals', response, { limit: 50, offset: 0 }),
 	);
 	await expect(api.signals.search({})).resolves.toEqual(response);
 });
@@ -587,7 +552,13 @@ it('preserves allowed attribute names and validation paths in provider errors', 
 					},
 				],
 			},
-			body,
+			{
+				...body,
+				include_closed: false,
+				limit: 10,
+				match_source: 'any',
+				offset: 0,
+			},
 			{ status: 422 },
 		),
 	);
@@ -740,11 +711,53 @@ it('preserves the 402 reason and does not retry', async () => {
 	// The vendor documents the status and its meaning, without a body example.
 	const body = { detail: 'Insufficient credits' };
 	fetchMock.mockImplementationOnce(
-		wire('POST', '/v9/signals', body, { limit: 50 }, { status: 402 }),
+		wire(
+			'POST',
+			'/v9/signals',
+			body,
+			{ limit: 50, offset: 0 },
+			{ status: 402 },
+		),
 	);
 	await expect(api.signals.search({})).rejects.toMatchObject({
 		status: 402,
 		body,
 	});
 	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('retains plan guidance while hiding the entire echoed list title', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail:
+					'Organization lists require the Enterprise plan. The title Enterprise Targets is already used.',
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(
+		api.organizationLists.rename({ list_id: 42, name: 'Enterprise Targets' }),
+	).rejects.toThrow(
+		'Organization lists require the Enterprise plan. The title [REDACTED] is already used.',
+	);
+});
+
+it('preserves the nested contact-list-full reason and type', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: {
+					message: 'A list can hold at most 10,000 contacts',
+					type: 'contact_list_full',
+				},
+			},
+			{ status: 403 },
+		),
+	);
+	await expect(
+		api.contactLists.addPeople({ list_id: 42, people_ids: [10] }),
+	).rejects.toThrow(
+		'A list can hold at most 10,000 contacts (contact_list_full)',
+	);
 });

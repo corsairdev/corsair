@@ -9,11 +9,11 @@ import {
 	getSumbleOutputSchema,
 } from './endpoints/openapi-schema';
 
-it('initializes the input and output schemas of all 38 operations', () => {
+it('initializes the input and output schemas of all 37 routes', () => {
 	expect(
 		SumbleManifestSchema.safeParse(sumbleManifest).error?.issues ?? [],
 	).toEqual([]);
-	expect(sumbleOperations).toHaveLength(38);
+	expect(sumbleOperations).toHaveLength(37);
 	for (const { id } of sumbleOperations) {
 		expect(getSumbleInputSchema(id)).toBeDefined();
 		expect(getSumbleOutputSchema(id)).toBeDefined();

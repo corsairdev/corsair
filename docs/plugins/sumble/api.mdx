@@ -196,49 +196,11 @@ await corsair.sumble.api.contactLists.list({});
 
 ## Conversations
 
-### downloadFile
-
-`conversations.downloadFile`
-
-Download a generated file up to 16 MiB from a conversation you own. Use the file ID and message offset from conversations.get. When Sumble requires a signed-in browser, open the conversation’s sumble_url and use its file controls.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sumble.api.conversations.downloadFile({ conversation_id: '019980d2-bc85-7571-9d60-7bc1d3084249', file_id: 'file_1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `conversation_id` | `string` | Yes | — |
-| `message_offset` | `number` | No | Offset used when reading the conversation page that lists the file. |
-| `file_id` | `string` | Yes | File ID returned by conversations.get. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
-
-
-
----
-
 ### get
 
 `conversations.get`
 
-Read the durable transcript, file IDs, and its credit usage. Files can be retrieved with conversations.downloadFile or from the Sumble web app. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.
+Read the durable transcript, generated file links, and its credit usage. Open the links while signed in to Sumble. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.
 
 **Risk:** `read`
 
@@ -251,7 +213,7 @@ await corsair.sumble.api.conversations.get({ conversation_id: '019980d2-bc85-757
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `conversation_id` | `string` | Yes | — |
-| `message_offset` | `number` | No | — |
+| `message_offset` | `number` | No | Defaults to 0. |
 
 
 
@@ -278,14 +240,15 @@ await corsair.sumble.api.conversations.get({ conversation_id: '019980d2-bc85-757
   role?: string | null,
   text?: string | null,
   created_at?: string | null,
-  files?: {
-    file_id?: string | null,
-    filename?: string | null
-  }[] | null,
   attachments?: string[] | null,
   credits_charged?: number | null | null,
   credits_refunded?: number | null | null,
-  elapsed_seconds?: number | null | null
+  elapsed_seconds?: number | null | null,
+  files?: {
+    file_id?: string | null,
+    filename?: string | null,
+    download_url?: string | null | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -311,7 +274,7 @@ await corsair.sumble.api.conversations.list({ page: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page` | `number` | No | — |
+| `page` | `number` | No | Defaults to 1. |
 
 
 
@@ -362,7 +325,7 @@ await corsair.sumble.api.documentation.search({ query: 'organization filters' })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `query` | `string` | Yes | Words or a short question to search for. Uses BM25 and bag of words. |
-| `limit` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 5. |
 
 
 
@@ -416,8 +379,8 @@ await corsair.sumble.api.events.get({
 |------|------|----------|-------------|
 | `event_id` | `number` | Yes | — |
 | `filter` | `object` | No | Filters on an event's people and sponsors. Filters combine with AND; values inside one filter combine with OR. An empty list is no filter. `organization_ids` and `account_list_ids` can't be combined with `speaker_organization_ids` or `sponsor_organization_ids`. |
-| `limit` | `number` | No | Maximum number of people to return. 0 returns only the event and its sponsors, at no cost. |
-| `offset` | `number` | No | Number of people to skip. |
+| `limit` | `number` | No | Maximum number of people to return. 0 returns only the event and its sponsors, at no cost. Defaults to 50. |
+| `offset` | `number` | No | Number of people to skip. Defaults to 0. |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -554,10 +517,10 @@ await corsair.sumble.api.events.search({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object` | No | Filters on events. People filters keep an event when any of its people match them, so they leave out an event with no matched people. |
-| `order_by_column` | `relevance \| date` | No | `relevance` puts events with the most people who fit your ICP first. `date` puts the soonest start first. |
+| `order_by_column` | `relevance \| date` | No | `relevance` puts events with the most people who fit your ICP first. `date` puts the soonest start first. Defaults to "relevance". |
 | `order_by_direction` | `ASC \| DESC \| null` | No | Reverses `order_by_column` when it differs from that column's own direction: DESC for `relevance`, ASC for `date`. |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 20. |
+| `offset` | `number` | No | Defaults to 0. |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -573,7 +536,7 @@ await corsair.sumble.api.events.search({
   job_levels?: string[] | null,
   account_status?: (customer | prospect | not_in_crm | yours)[] | null,
   crm?: (champion | new_lead | yours)[] | null,
-  period?: upcoming | previous | all,
+  period: upcoming | previous | all,
   locations?: string[] | null,
   sizes?: (small | medium | large)[] | null,
   person_ids?: number[] | null
@@ -593,7 +556,7 @@ await corsair.sumble.api.events.search({
 | `credits_remaining` | `number \| null` | No | — |
 | `has_icp` | `boolean \| null` | No | Whether your ICP names a persona or a technology. Without one, `relevance` order falls back to start date, soonest first for upcoming events and latest first otherwise, and people's `relevance` is null. |
 | `total` | `number \| null` | No | Events matching the filter, across all pages. |
-| `events` | `object[] \| null` | No | Each with up to 2 of the matching people, best fit to your ICP first, and up to 2 of the matching sponsors. Get the rest from `POST /events/{event_id}`. |
+| `events` | `object[] \| null` | No | Each with up to 2 of the matching people, best fit to your ICP first, and up to 2 of the matching sponsors. Get the rest from events.get. |
 
 <AccordionGroup>
 <Accordion title="events full type">
@@ -763,8 +726,8 @@ await corsair.sumble.api.jobs.query({
 | `jobs` | `object[] \| null` | No | List of jobs to enrich by id. One result row per entry, in input order. Mutually exclusive with `filter`. |
 | `filter` | `object \| null` | No | Query selecting the jobs to return. Mutually exclusive with `jobs`. |
 | `select` | `object` | Yes | — |
-| `limit` | `number` | No | Maximum number of jobs to return (filter mode only; ignored when `jobs` is provided). |
-| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `jobs` is provided). |
+| `limit` | `number` | No | Maximum number of jobs to return (filter mode only; ignored when `jobs` is provided). Defaults to 10. |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `jobs` is provided). Defaults to 0. |
 
 <AccordionGroup>
 <Accordion title="jobs full type">
@@ -803,11 +766,11 @@ await corsair.sumble.api.jobs.query({
   attributes?: (title | description | location | posted_date | organization | technologies | teams | job_functions | job_levels | projects)[] | all,
   related_people?: {
     attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all,
-    limit?: number,
+    limit: number,
     job_levels?: string[],
     job_functions?: string[],
-    sort_order?: score | level,
-    sort_direction?: desc | asc
+    sort_order: score | level,
+    sort_direction: desc | asc
   } | null
 }
 ```
@@ -1096,7 +1059,7 @@ await corsair.sumble.api.organizationLists.get({ list_id: 14 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_id` | `number` | Yes | — |
-| `include_deleted` | `boolean` | No | — |
+| `include_deleted` | `boolean` | No | Defaults to false. |
 
 
 
@@ -1165,7 +1128,7 @@ await corsair.sumble.api.organizationLists.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `include_deleted` | `boolean` | No | — |
+| `include_deleted` | `boolean` | No | Defaults to false. |
 
 
 
@@ -1524,8 +1487,8 @@ await corsair.sumble.api.organizations.query({
 | `filter` | `object \| null` | No | Advanced query selecting the organizations to return. Mutually exclusive with `organizations`. |
 | `include_closed` | `boolean` | No | Filter mode only: include organizations marked permanently closed (`status` = 'closed') in the results — they are excluded by default. Request the `status` / `status_reason` attributes to identify which results are closed. Not valid with `organizations` (direct lookups always resolve closed organizations). |
 | `select` | `object` | Yes | — |
-| `limit` | `number` | No | Maximum number of results to return. |
-| `offset` | `number` | No | Number of results to skip. |
+| `limit` | `number` | No | Maximum number of results to return. Defaults to 10. |
+| `offset` | `number` | No | Number of results to skip. Defaults to 0. |
 | `order_by_column` | `industry \| employee_count \| employee_count_int \| first_activity_time \| last_activity_time \| jobs_count \| teams_count \| people_count \| jobs_count_growth_6mo \| cloud_spend_estimate_millions_usd \| ai_token_spend_usd \| account_score \| people_concentration \| people_count_growth_1y \| job_post_concentration \| null` | No | Column to order by (filter mode only). Parameterized sorts (this endpoint only): `people_concentration` and `people_count_growth_1y` sort by the named job function's people metrics — the all-time fraction of the org's tracked people in it, and its current YoY people growth % (latest month vs. one year earlier; orgs without growth data sort last) respectively — and require `order_by_job_function`. `job_post_concentration` sorts by the all-time fraction of the org's job posts matching `order_by_advanced_query`, which it requires. `source_data_url` is omitted for all three, since the listing page cannot reproduce their ordering. |
 | `order_by_direction` | `ASC \| DESC \| null` | No | Direction to order by (filter mode only). |
 | `order_by_job_function` | `string \| null` | No | Job function whose people metrics drive the sort. Required with (and only valid with) `order_by_column="people_concentration"` or `order_by_column="people_count_growth_1y"`. |
@@ -1810,8 +1773,8 @@ await corsair.sumble.api.people.enrich({
 | `people` | `object[] \| null` | No | List of people to resolve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`. |
 | `filter` | `object \| null` | No | Organization scope and an advanced `query` or plain-language `search` to select people. Scope is optional with `search`. Mutually exclusive with `people`. |
 | `select` | `object` | No | — |
-| `limit` | `number` | No | Maximum number of people to return (filter mode only; ignored when `people` is provided). |
-| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `people` is provided). |
+| `limit` | `number` | No | Maximum number of people to return (filter mode only; ignored when `people` is provided). Defaults to 10. |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `people` is provided). Defaults to 0. |
 | `requested_total` | `number \| null` | No | Maximum people for the whole search, across pages. Only available with `filter.search`; defaults to `limit`. Set this before the first page and keep it unchanged when paging with `limit` and `offset`. |
 | `order_by_column` | `person_score \| start_date \| job_level \| null` | No | Column to order by (filter mode only): `start_date` (current role start), `job_level` (seniority rank), or `person_score`. `person_score` sorts people by how well they match your ideal customer profile (ICP) and includes — and charges for — the `person_score` attribute on every row; it requires the filter to resolve to exactly one organization and an ICP configured for your account, and only supports descending order. With `filter.search`, the sort covers the search's results up to `requested_total`. Default: Sumble's standard people ordering, or relevance with `filter.search`. |
 | `order_by_direction` | `ASC \| DESC \| null` | No | Sort direction; DESC when omitted. |
@@ -1843,7 +1806,7 @@ await corsair.sumble.api.people.enrich({
     query: string
   } | null,
   search?: string | null,
-  include_past_employers?: boolean,
+  include_past_employers: boolean,
   locations?: string[] | null
 } | null
 ```
@@ -1868,7 +1831,7 @@ await corsair.sumble.api.people.enrich({
 | `id` | `string \| null` | No | — |
 | `credits_used` | `number \| null` | No | — |
 | `credits_remaining` | `number \| null` | No | — |
-| `request_id` | `string \| null \| null` | No | ID of the async request. Poll POST /people with this id to retrieve the status and result. |
+| `request_id` | `string \| null \| null` | No | ID of the async request. Poll people.enrich with this id to retrieve the status and result. |
 | `status` | `string \| null \| null` | No | Request status: pending, running, succeeded, or failed. Null on the synchronous (&lt;= v7) endpoint. |
 | `error` | `object \| null` | No | (v8 only) Why the request failed. Set only when status is failed. |
 | `people` | `object[] \| null` | No | People returned by the request. |
@@ -2172,7 +2135,7 @@ await corsair.sumble.api.signals.getConfigHealth({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `weeks` | `number` | No | Number of weeks of delivery and engagement history to include. |
+| `weeks` | `number` | No | Number of weeks of delivery and engagement history to include. Defaults to 12. |
 
 
 
@@ -2327,8 +2290,8 @@ await corsair.sumble.api.signals.search({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object` | No | — |
-| `limit` | `number` | No | Maximum number of signals to return. |
-| `offset` | `number` | No | Number of signals to skip. |
+| `limit` | `number` | No | Maximum number of signals to return. Defaults to 50. |
+| `offset` | `number` | No | Number of signals to skip. Defaults to 0. |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2427,8 +2390,8 @@ await corsair.sumble.api.signals.searchPriority({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object` | No | — |
-| `limit` | `number` | No | Maximum number of priority signals to return. |
-| `offset` | `number` | No | Number of priority signals to skip. |
+| `limit` | `number` | No | Maximum number of priority signals to return. Defaults to 20. |
+| `offset` | `number` | No | Number of priority signals to skip. Defaults to 0. |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2640,8 +2603,8 @@ await corsair.sumble.api.teams.query({
 | `teams` | `number[] \| null` | No | List of Sumble team ids to retrieve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`. |
 | `filter` | `object \| null` | No | Query selecting the teams to return. Mutually exclusive with `teams`. |
 | `select` | `object` | Yes | — |
-| `limit` | `number` | No | Maximum number of teams to return (filter mode only; ignored when `teams` is provided). |
-| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `teams` is provided). |
+| `limit` | `number` | No | Maximum number of teams to return (filter mode only; ignored when `teams` is provided). Defaults to 10. |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `teams` is provided). Defaults to 0. |
 | `order_by_column` | `jobs_count \| first_activity \| last_activity \| score \| null` | No | Column to order by (filter mode only): `jobs_count`, `first_activity` or `last_activity`. Default: jobs_count. |
 | `order_by_direction` | `ASC \| DESC \| null` | No | Sort direction; DESC when omitted. |
 
@@ -2666,11 +2629,11 @@ await corsair.sumble.api.teams.query({
   attributes?: (organization | breadcrumbs | jobs_count | technology_list | job_function_list | location_list | first_activity | last_activity | score)[] | all,
   related_people?: {
     attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all,
-    max_per_team?: number
+    max_per_team: number
   } | null,
   job_posts?: {
     components?: (job_details | technologies | job_functions | job_level)[] | all,
-    max_per_team?: number,
+    max_per_team: number,
     since?: string | null
   } | null
 }

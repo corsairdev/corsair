@@ -1,11 +1,9 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
-import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
+import { ApiError } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.sumble.com';
-const CONVERSATION_ROUTE = '/v9/conversations/{conversation_id}';
-const FILE_LIMIT = 16 * 1024 * 1024;
 
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
@@ -27,72 +25,47 @@ function retryAfterMs(header: string | null) {
 		: undefined;
 }
 
-function conversationFiles(message: unknown) {
-	const { files } = asErrorRecord(message);
-	return Array.isArray(files) ? files.map(asErrorRecord) : [];
+function safeConversationDownload(value: unknown): string | null {
+	const url = typeof value === 'string' ? URL.parse(value) : null;
+	if (
+		!url ||
+		url.protocol !== 'https:' ||
+		url.username ||
+		url.password ||
+		!(url.hostname === 'sumble.com' || url.hostname.endsWith('.sumble.com'))
+	)
+		return null;
+	for (const name of [...url.searchParams.keys()]) {
+		if (/^(?:access_key|token|signature|x-amz-.*)$/i.test(name)) return null;
+	}
+	return url.href;
 }
 
-function sanitizeResponse(value: unknown, keepFileMetadata = false): unknown {
+function sanitizeResponse(value: unknown, conversation = false): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => sanitizeResponse(item, keepFileMetadata));
+		return value.map((item) => sanitizeResponse(item, conversation));
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value).flatMap<[string, unknown]>(([key, item]) => {
-			if (key === 'files' && keepFileMetadata && Array.isArray(item)) {
-				const files = conversationFiles(value).flatMap(
-					({ file_id, filename }) =>
-						typeof file_id === 'string' && typeof filename === 'string'
-							? [{ file_id, filename }]
-							: [],
-				);
-				return [[key, files]];
+			if (key === 'files' && conversation && Array.isArray(item)) {
+				return [
+					[
+						key,
+						item.map((file: unknown) => {
+							const { file_id, filename, download_url } = asErrorRecord(file);
+							return {
+								file_id,
+								filename,
+								download_url: safeConversationDownload(download_url),
+							};
+						}),
+					],
+				];
 			}
 			if (['file', 'files', 'download_url'].includes(key)) return [];
-			return [[key, sanitizeResponse(item, keepFileMetadata)]];
+			return [[key, sanitizeResponse(item, conversation)]];
 		}),
 	);
-}
-
-async function downloadConversationFile(value: unknown, fileId: string) {
-	const { messages } = asErrorRecord(value);
-	const files = Array.isArray(messages)
-		? messages.flatMap(conversationFiles)
-		: [];
-	const file = files.find(({ file_id }) => file_id === fileId);
-	const url =
-		typeof file?.download_url === 'string'
-			? URL.parse(file.download_url)
-			: null;
-	const inBrowser = 'Open the conversation in Sumble to download this file.';
-	if (!url || url.protocol !== 'https:')
-		throw new Error(
-			`Sumble returned no HTTPS download for this file on this transcript page. ${inBrowser}`,
-		);
-	// The DNS-pinned downloader follows public HTTPS links without the Sumble API key.
-	const download = await downloadPublicFile(url.href, {
-		maxBytes: FILE_LIMIT,
-		timeoutMs: 60_000,
-	}).catch(() => {
-		throw new Error(
-			`Sumble could not retrieve this file within the 16 MiB limit. ${inBrowser}`,
-		);
-	});
-	if (download.contentType.toLowerCase() === 'text/html')
-		throw new Error(
-			`Sumble returned a web page instead of a file. ${inBrowser}`,
-		);
-	const filename =
-		typeof file?.filename === 'string'
-			? file.filename
-					.split(/[\\/]/)
-					.at(-1)
-					?.replace(/[\x00-\x1f\x7f]/g, '')
-					.slice(0, 255)
-			: undefined;
-	return toFileOutput(download.bytes, download.contentType, {
-		filename: download.filename ?? filename,
-		maxBytes: FILE_LIMIT,
-	});
 }
 
 function errorDetails(
@@ -101,9 +74,10 @@ function errorDetails(
 	input: Record<string, unknown>,
 ) {
 	const provider = asErrorRecord(data);
-	const scrub = redactProviderText(key, input);
+	const scrub = redactProviderText(key, input, 'sumble.com');
 	const redact = (value: unknown) =>
 		typeof value === 'string' ? scrub(value) : undefined;
+	const nested = asErrorRecord(provider.detail);
 	const detail = Array.isArray(provider.detail)
 		? provider.detail.map((value: unknown) => {
 				const error = asErrorRecord(value);
@@ -121,8 +95,8 @@ function errorDetails(
 					msg: redact(error.msg),
 				};
 			})
-		: redact(provider.detail);
-	const type = redact(provider.type);
+		: (redact(provider.detail ?? provider.message) ?? redact(nested.message));
+	const type = redact(provider.type ?? nested.type);
 	const reason =
 		typeof detail === 'string'
 			? detail
@@ -131,7 +105,12 @@ function errorDetails(
 						[error.loc?.join('.'), error.msg].filter(Boolean).join(': '),
 					)
 					.join('; ');
-	return { body: { detail, type }, reason };
+	return {
+		body: { detail, type },
+		reason: [reason, type && !reason?.includes(type) ? `(${type})` : undefined]
+			.filter(Boolean)
+			.join(' '),
+	};
 }
 
 export async function sendSumble(
@@ -143,7 +122,6 @@ export async function sendSumble(
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
 	retryTimedOut: boolean,
-	conversationFileId?: string,
 ): Promise<{ data: unknown; status: number }> {
 	if (!key) throw new AuthMissingError('sumble', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
@@ -156,6 +134,7 @@ export async function sendSumble(
 		Authorization: `Bearer ${key}`,
 	});
 	if (body) headers.set('Content-Type', 'application/json');
+	let retryWaitRemaining = 60_000;
 	for (let attempt = 0; ; attempt++) {
 		const signal = AbortSignal.timeout(65_000);
 		const response = await fetch(url, {
@@ -170,9 +149,10 @@ export async function sendSumble(
 		if (
 			(response.status === 429 || (response.status === 504 && retryTimedOut)) &&
 			attempt < 2 &&
-			wait <= 60_000
+			wait <= retryWaitRemaining
 		) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -188,10 +168,10 @@ export async function sendSumble(
 				);
 		}
 		if (response.ok) {
-			const cleaned =
-				conversationFileId !== undefined
-					? await downloadConversationFile(data, conversationFileId)
-					: sanitizeResponse(data, route === CONVERSATION_ROUTE);
+			const cleaned = sanitizeResponse(
+				data,
+				route === '/v9/conversations/{conversation_id}',
+			);
 			return {
 				status: response.status,
 				data:

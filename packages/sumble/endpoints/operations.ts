@@ -2,8 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { sendSumble } from '../client';
 import type { SumbleContext } from '../index';
-import { sumbleEndpointMeta } from './catalog';
-import { errorEchoInput } from './error-echo-input';
+import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
 	getSumbleInputSchema,
 	getSumbleOutputSchema,
@@ -29,31 +28,54 @@ type InputIssue = {
 	path: readonly PropertyKey[];
 	message: string;
 	keys?: readonly string[];
+	errors?: readonly (readonly InputIssue[])[];
 };
+
+function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
+			const score = (branch: InputIssue[]) =>
+				branch.reduce(
+					(sum, child) =>
+						sum +
+						(child.message.includes('received undefined')
+							? -10
+							: child.path.length + 1),
+					0,
+				);
+			return score(b) - score(a);
+		});
+		return (ranked[0] ?? [issue]).map((child) => ({
+			...child,
+			path: [...issue.path, ...child.path],
+		}));
+	});
+}
 
 function describeInputIssues(
 	id: string,
 	issues: readonly InputIssue[],
 ): string {
-	return issues
+	const schema = sumbleOperationFor(id).input;
+	return mostSpecificIssues(issues)
 		.slice(0, 3)
 		.map((issue) => {
 			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
 			const unknown = issue.keys?.length ?? 0;
+			if (issue.code === 'unrecognized_keys') {
+				const accepted = inputFieldsAt(schema, issue.path);
+				const fields = accepted.length
+					? '; ' +
+						(issue.path.length ? `${where} takes ` : 'this operation takes ') +
+						accepted.join(', ')
+					: '';
+				return `${where}: ${unknown} unknown field${unknown === 1 ? '' : 's'}${fields}`;
+			}
 			const message =
-				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
-							issue.path.length === 0
-								? `; this operation takes ${
-										sumbleInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
-						}`
-					: issue.message.length > 400
-						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
-						: issue.message;
+				issue.message.length > 400
+					? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -80,10 +102,12 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 		if (modes && modes.filter((field) => values[field] != null).length !== 1) {
 			throw new Error(`Sumble requires exactly one of ${modes.join(', ')}`);
 		}
+		const polling = id === 'people.enrich' && values.request_id != null;
 		if (
-			id === 'people.enrich' &&
-			values.request_id != null &&
-			Object.values(values).filter((value) => value !== undefined).length !== 1
+			polling &&
+			Object.entries(args ?? {}).some(
+				([name, value]) => name !== 'request_id' && value !== undefined,
+			)
 		) {
 			throw new Error('Poll Sumble with request_id by itself');
 		}
@@ -102,6 +126,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 		const query = new URLSearchParams();
 		const body: Record<string, unknown> = {};
 		for (const field of sumbleInputFields(id)) {
+			if (polling && field.name !== 'request_id') continue;
 			const value = values[field.name];
 			if (value === undefined) continue;
 			if (field.in === 'path')
@@ -123,9 +148,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			query,
 			operation.request === 'json' ? body : undefined,
 			errorEchoInput(values, operation.input),
-			sumbleEndpointMeta[id].riskLevel === 'read' ||
-				id === 'conversations.downloadFile',
-			id === 'conversations.downloadFile' ? String(values.file_id) : undefined,
+			operation.retryOnServerError ?? false,
 		);
 		const result = getSumbleOutputSchema(id, status).safeParse(data);
 		if (!result.success) {
