@@ -471,28 +471,26 @@ export type NutrientExtractJsonSchemaObjectPropertyInput = {
 	additionalProperties?: false;
 };
 
-export type NutrientExtractJsonSchemaPrimitivePropertyInput =
-	NutrientJsonValue &
-		NutrientJsonValue & {
-			type:
-				| 'string'
-				| 'number'
-				| 'integer'
-				| 'boolean'
-				| Array<'string' | 'number' | 'integer' | 'boolean' | 'null'>;
-			description?: string;
-			title?: string;
-			/** String fields only; nullable strings may include null. */
-			enum?: Array<string | null>;
-			/** String fields only. */
-			format?: 'date';
-			/** String fields only; at most 4,096 characters. Passed as extraction guidance, not evaluated by DWS. */
-			pattern?: string;
-			/** Number and integer fields only. */
-			minimum?: number;
-			/** Number and integer fields only. */
-			maximum?: number;
-		};
+export type NutrientExtractJsonSchemaPrimitivePropertyInput = {
+	type:
+		| 'string'
+		| 'number'
+		| 'integer'
+		| 'boolean'
+		| Array<'string' | 'number' | 'integer' | 'boolean' | 'null'>;
+	description?: string;
+	title?: string;
+	/** String fields only; nullable strings may include null. */
+	enum?: Array<string | null>;
+	/** String fields only. */
+	format?: 'date';
+	/** String fields only; at most 4,096 characters. Passed as extraction guidance, not evaluated by DWS. */
+	pattern?: string;
+	/** Number and integer fields only. */
+	minimum?: number;
+	/** Number and integer fields only. */
+	maximum?: number;
+};
 
 export type NutrientExtractJsonSchemaPropertyInput =
 	| NutrientExtractJsonSchemaTypedPropertyInput

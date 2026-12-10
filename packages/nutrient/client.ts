@@ -729,6 +729,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		for (const [key, inner] of Object.entries(fields)) {
 			if (callerMap) add(key, false, true);
 			if (
+				depth === 2 &&
+				(operation?.id === 'runs.query' || operation?.id === 'batches.query') &&
+				(key === 'path' || key === 'currencyPath')
+			)
+				continue;
+			if (
 				[
 					'schema',
 					'json_schema',

@@ -480,3 +480,53 @@ it('keeps translation validation paths nested in error', async () => {
 		'Nutrient 400: The request is malformed $.targetLanguage: Unsupported target language',
 	);
 });
+
+it('keeps the documented mixed-currency reason and the reported column path', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 422,
+				requestId: 'req_err_001',
+				errorCode: 'mixed_currencies',
+				errorMessage:
+					'Cannot aggregate `/total` across mixed currencies (GBP, USD).',
+				errorDetails: { source: 'run_query', code: 'mixed_currencies' },
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		api().runs.query({
+			runIds: [runId],
+			aggregates: [
+				{
+					name: 'invoice_total',
+					op: 'sum',
+					path: '/total',
+					currencyPath: '/currency',
+				},
+			],
+		}),
+	).rejects.toThrow(
+		'Cannot aggregate `/total` across mixed currencies (GBP, USD). (mixed_currencies)',
+	);
+});
+
+it('rejects an unknown keyword in a nested extraction schema property', () => {
+	const schema = getNutrientInputSchema('extraction.startExtract');
+	expect(
+		schema.safeParse({ file, instructions: { schema: extractionSchema } })
+			.success,
+	).toBe(true);
+	expect(
+		schema.safeParse({
+			file,
+			instructions: {
+				schema: {
+					type: 'object',
+					properties: { total: { type: 'number', minimumm: 0 } },
+				},
+			},
+		}).success,
+	).toBe(false);
+});
