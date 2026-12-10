@@ -384,8 +384,14 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 			}
 			if (assetFiles && typeof assetFiles === 'object') {
 				const entries = Object.entries(assetFiles);
+				let remaining = NUTRIENT_UPLOAD_MAX_BYTES - document.file.size;
 				for (const [name, value] of entries) {
-					const asset = await bytesOf(value);
+					if (remaining <= 0)
+						throw new Error(
+							'Nutrient HTML and assets exceed the 50 MiB upload limit',
+						);
+					const asset = await bytesOf(value, remaining);
+					remaining -= asset.file.size;
 					form.append(name, asset.file, asset.filename);
 				}
 				data.assets ??= entries.map(([name]) => name);

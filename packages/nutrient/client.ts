@@ -223,13 +223,24 @@ async function requestWithUsage(
 	const multipart = options.body instanceof FormData;
 	if (options.body !== undefined && !multipart)
 		headers.set('Content-Type', 'application/json');
-	const response = await fetch(url.toString(), {
+	const init: RequestInit = {
 		method: options.method,
 		headers,
 		body: multipart ? options.body : JSON.stringify(options.body),
 		signal: AbortSignal.timeout(config.TIMEOUT),
-		redirect: 'error',
-	});
+		redirect: 'manual',
+	};
+	let target = url;
+	let response = await fetch(target.toString(), init);
+	for (let hop = 0; hop < 5 && [307, 308].includes(response.status); hop++) {
+		const location = response.headers.get('Location');
+		if (!location) break;
+		const next = new URL(location, target);
+		if (next.origin !== url.origin || next.username || next.password) break;
+		await response.body?.cancel().catch(() => undefined);
+		target = next;
+		response = await fetch(target.toString(), init);
+	}
 	if (response.ok) {
 		const usage = readNutrientRequestUsage(response.headers);
 		if (usage) onUsage(usage);
@@ -241,7 +252,7 @@ async function requestWithUsage(
 		}
 		return response.json().catch(() => undefined);
 	}
-	const text = await response.text();
+	const text = await response.text().catch(() => '');
 	let body: unknown = text;
 	try {
 		body = JSON.parse(text);
@@ -249,22 +260,26 @@ async function requestWithUsage(
 		/* HTML or plain text error */
 	}
 	const after = response.headers.get('Retry-After');
-	const wait = !after
-		? NaN
-		: /^\d+$/.test(after)
-			? Number(after) * 1000
-			: Math.max(0, Date.parse(after) - Date.now());
+	let retryAfter: number | undefined;
+	if (after && /^\d+$/.test(after)) {
+		const delay = Number(after) * 1000;
+		if (Number.isSafeInteger(delay)) retryAfter = delay;
+	} else if (after && /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(after)) {
+		const timestamp = Date.parse(after.includes(',') ? after : `${after} GMT`);
+		if (Number.isFinite(timestamp))
+			retryAfter = Math.max(0, timestamp - Date.now());
+	}
 	throw new ApiError(
 		options,
 		{
-			url: url.toString(),
+			url: target.toString(),
 			ok: false,
 			status: response.status,
 			statusText: response.statusText,
 			body,
 		},
 		response.statusText || 'Nutrient request failed',
-		Number.isFinite(wait) ? { retryAfter: wait } : {},
+		retryAfter === undefined ? {} : { retryAfter },
 	);
 }
 
@@ -721,21 +736,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'data_extraction_schema',
 					'output_schema',
 				].includes(key) &&
-				recordOf(inner) &&
-				(recordOf(recordOf(inner)?.schema) ||
-					Object.keys(inner as WireSchema).some((name) =>
-						[
-							'type',
-							'properties',
-							'required',
-							'$schema',
-							'$ref',
-							'allOf',
-							'anyOf',
-							'oneOf',
-							'items',
-						].includes(name),
-					))
+				nodes.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
 			) {
 				visitSchema(inner, depth + 1);
 				continue;

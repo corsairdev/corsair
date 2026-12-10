@@ -1663,7 +1663,7 @@ export type NutrientClassifyResponse = {
 		} | null;
 	} | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientRequestUsage | null;
+	usage?: NutrientUsage | null;
 };
 
 export type NutrientConfiguration = {
@@ -2076,7 +2076,7 @@ export type NutrientParseResponse = {
 	runId?: string | null;
 	output?: NutrientParseOutput | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientRequestUsage | null;
+	usage?: NutrientUsage | null;
 	configuration?: NutrientConfiguration | null;
 };
 
@@ -2308,7 +2308,7 @@ export type NutrientSplitResponse = {
 		downloadUrl?: string | null;
 	} | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientRequestUsage | null;
+	usage?: NutrientUsage | null;
 };
 
 /** A detected sub-document as a 1-based inclusive page range. */
@@ -2626,8 +2626,10 @@ export type NutrientOperationInputs = {
 		email_language?: NutrientEmailLanguageInput;
 		email_timezone?: NutrientEmailTimezoneInput;
 	};
-	'processor.htmlToPdf': NutrientProcessorSource & {
-		assetFiles?: Record<string, FileInput>;
+	'processor.htmlToPdf': (
+		| { url: NutrientUrlInput; file?: never; assetFiles?: never }
+		| { file: FileInput; url?: never; assetFiles?: Record<string, FileInput> }
+	) & {
 		assets?: NutrientAssetsInput;
 		layout?: NutrientPageLayoutInput;
 	};

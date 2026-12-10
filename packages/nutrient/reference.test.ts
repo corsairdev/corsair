@@ -422,7 +422,7 @@ it('accepts bare populate-template models and masks their echoed values', async 
 	await expect(
 		api().processor.populateTemplate({
 			document: { ...file, filename: 'invoice.docx' },
-			model: { customer_name: 'mock-customer-name' },
+			model: { schema: { schema: { customer_name: 'mock-customer-name' } } },
 		}),
 	).rejects.toThrow('Invalid field value [REDACTED]');
 });

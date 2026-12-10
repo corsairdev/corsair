@@ -533,8 +533,8 @@ function buildInputSchema(operation: NutrientOperationDefinition): z.ZodType {
 				issue('file', 'Supply exactly one of url or file');
 			}
 			if (operation.id === 'processor.htmlToPdf') {
-				const names = Object.keys(
-					isRecord(input.assetFiles) ? input.assetFiles : {},
+				const names = new Set(
+					Object.keys(isRecord(input.assetFiles) ? input.assetFiles : {}),
 				);
 				if (input.assetFiles !== undefined && input.file === undefined) {
 					issue(
@@ -546,7 +546,7 @@ function buildInputSchema(operation: NutrientOperationDefinition): z.ZodType {
 					input.file !== undefined &&
 					Array.isArray(input.assets) &&
 					input.assets.some(
-						(name) => typeof name !== 'string' || !names.includes(name),
+						(name) => typeof name !== 'string' || !names.has(name),
 					)
 				) {
 					issue(
@@ -555,7 +555,7 @@ function buildInputSchema(operation: NutrientOperationDefinition): z.ZodType {
 					);
 				}
 				if (
-					names.some(
+					[...names].some(
 						(name) =>
 							!name ||
 							name === 'data' ||
