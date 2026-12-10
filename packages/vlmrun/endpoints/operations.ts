@@ -135,7 +135,7 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const resolved = await bytesOf(item);
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -330,17 +330,11 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		const query: Record<string, unknown> =
 			id === 'files.get' ? { generate_public_url: false } : {};
 		const headers: Record<string, string> = {};
-		// `unknown` because a raw body is a validated JSON value or a file.
-		let rawBody: unknown;
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
 			delete valid[field.name];
 			if (value === undefined) continue;
-			if (field.in === 'rawBody') {
-				rawBody = value;
-				continue;
-			}
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
@@ -370,15 +364,13 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
 		if (operation.request === 'json') {
-			request.body = operation.bodyField ? rawBody : body;
+			request.body = body;
 		} else if (operation.request === 'multipart') {
 			request.body = await buildForm(operation, valid, wire);
 		}

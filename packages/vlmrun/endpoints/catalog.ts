@@ -179,7 +179,7 @@ export const vlmrunEndpointMeta = {
 	'agentExecutions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid execution of a selected agent with a prompt and any referenced files.',
+			'Start a paid execution of a selected agent with a prompt and any referenced files. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'agentExecutions.get': {
 		riskLevel: 'read',
@@ -193,7 +193,7 @@ export const vlmrunEndpointMeta = {
 	'agents.create': {
 		riskLevel: 'destructive',
 		description:
-			'Save an agent definition in the organization for use in later executions.',
+			'Save an agent definition in the organization for use in later executions. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'agents.getModel': {
 		riskLevel: 'read',
@@ -226,7 +226,7 @@ export const vlmrunEndpointMeta = {
 	'audio.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a structured prediction for the given audio file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
+			'Generate a structured prediction for the given audio file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'chats.list': {
 		riskLevel: 'read',
@@ -240,7 +240,7 @@ export const vlmrunEndpointMeta = {
 	'decisions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Send state and typed questions to a Decision model and receive typed answers with probabilities.',
+			'Send state and typed questions to a Decision model and receive typed answers with probabilities. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'decisions.listModels': {
 		riskLevel: 'read',
@@ -250,7 +250,7 @@ export const vlmrunEndpointMeta = {
 	'documents.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a structured prediction for the given document. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
+			'Generate a structured prediction for the given document. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'domains.getSchema': {
 		riskLevel: 'read',
@@ -264,7 +264,7 @@ export const vlmrunEndpointMeta = {
 	'embeddings.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate and return embeddings for text or media using a Gateway model.',
+			'Generate and return embeddings for text or media using a Gateway model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
 	},
 	'evaluations.optimize': {
 		riskLevel: 'destructive',
@@ -324,7 +324,7 @@ export const vlmrunEndpointMeta = {
 	'gatewayChat.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a non-streamed chat completion with a Gateway vision or language model.',
+			'Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
 	},
 	'gatewayCompletions.get': {
 		riskLevel: 'read',
@@ -363,7 +363,7 @@ export const vlmrunEndpointMeta = {
 	'images.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a structured prediction for the given image. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
+			'Generate a structured prediction for the given image. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 	'models.list': {
 		riskLevel: 'read',
@@ -413,11 +413,11 @@ export const vlmrunEndpointMeta = {
 	'transcriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Upload a supported audio file and transcribe spoken audio with a Gateway model.',
+			'Upload a supported audio file and transcribe spoken audio with a Gateway model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
+			'Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof vlmrunEndpointsNested>;

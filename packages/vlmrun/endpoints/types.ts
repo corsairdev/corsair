@@ -5,8 +5,7 @@ import type {
 	VlmRunOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`agentExecutions.get.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type VlmRunEndpointInputs = VlmRunOperationInputs;
 export type VlmRunEndpointOutputs = VlmRunOperationOutputs;

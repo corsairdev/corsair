@@ -442,10 +442,11 @@ export function vlmrunErrorMessage(
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
 	const errorFields = recordOf(fields.error) ?? {};
-	const code = textOf(errorFields.type ?? fields.code);
+	const code = textOf(errorFields.type ?? fields.code)?.slice(0, 80);
 	const diagnostics = [code && code !== reason && `(${code})`]
 		.filter(Boolean)
-		.join(' ');
+		.join(' ')
+		.slice(0, 240);
 	const message = reason || statusText || 'request failed';
 	const allowedLength = Math.max(0, 480 - diagnostics.length);
 	const suffix = diagnostics ? ` ${diagnostics}` : '';
@@ -590,12 +591,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
+				const secretField = secret || SECRET_KEY.test(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
 					child,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secretField,
 				);
+				if (typeof entry === 'string' && /^\s*[{\[]/.test(entry)) {
+					try {
+						visit(JSON.parse(entry), child, depth + 1, secretField);
+					} catch {
+						// A plain text field beginning with a brace is valid multipart input.
+					}
+				}
 			});
 			return;
 		}
@@ -611,22 +620,22 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'input_schema',
 					'data_extraction_schema',
 					'output_schema',
-					'parameters',
 				].includes(key) &&
 				recordOf(inner) &&
-				Object.keys(inner as WireSchema).some((name) =>
-					[
-						'type',
-						'properties',
-						'required',
-						'$schema',
-						'$ref',
-						'allOf',
-						'anyOf',
-						'oneOf',
-						'items',
-					].includes(name),
-				)
+				(recordOf(recordOf(inner)?.schema) ||
+					Object.keys(inner as WireSchema).some((name) =>
+						[
+							'type',
+							'properties',
+							'required',
+							'$schema',
+							'$ref',
+							'allOf',
+							'anyOf',
+							'oneOf',
+							'items',
+						].includes(name),
+					))
 			) {
 				visitSchema(inner, depth + 1);
 				continue;
@@ -648,16 +657,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 
 	const root = [{ properties: wireFields }];
-	if (operation?.bodyField && inputFields[operation.bodyField]) {
-		visit(
-			request.body,
-			schemaVariants(inputFields[operation.bodyField]),
-			0,
-			false,
-		);
-	} else {
-		visit(request.body, root, 0, false);
-	}
+	visit(request.body, root, 0, false);
 	visit(request.formData, root, 0, false);
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
