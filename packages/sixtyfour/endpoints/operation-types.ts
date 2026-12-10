@@ -59,6 +59,7 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'intelligence.researchPeople',
 	'intelligence.verifyBusiness',
 	'jobs.cancelJob',
+	'jobs.downloadResult',
 	'jobs.getJob',
 	'jobs.listJobItems',
 	'jobs.listJobs',
@@ -2142,6 +2143,7 @@ export type SixtyfourOperationInputs = {
 	'jobs.cancelJob': {
 		job_id: string;
 	};
+	'jobs.downloadResult': { job_id: string; resultIndex?: number };
 	'jobs.getJob': {
 		/** Job ID, exactly as returned by a start. IDs from older lookups also work. */
 		job_id: string;
@@ -2649,6 +2651,7 @@ export type SixtyfourOperationOutputs = {
 	'intelligence.researchPeople': SixtyfourJob;
 	'intelligence.verifyBusiness': SixtyfourJob;
 	'jobs.cancelJob': SixtyfourCancelledJob;
+	'jobs.downloadResult': FileOutput;
 	'jobs.getJob': SixtyfourJob;
 	'jobs.listJobItems': SixtyfourJobItemPage;
 	'jobs.listJobs': SixtyfourJobHistoryPage;

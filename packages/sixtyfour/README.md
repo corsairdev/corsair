@@ -56,10 +56,11 @@ pnpm add @corsair-dev/sixtyfour
 | `intelligence.researchPeople` | `sixtyfour.api.intelligence.researchPeople` | `destructive` | Start a paid person research job. At most 25 rows. Pricing is 0.3, 1, 20 or 40 credits per row by tier, up to 1,000 credits per request. |
 | `intelligence.verifyBusiness` | `sixtyfour.api.intelligence.verifyBusiness` | `destructive` | Verify the supplied facts against public sources. An Agentic KYB check costs 50 credits per record. |
 | `jobs.cancelJob` | `sixtyfour.api.jobs.cancelJob` | `destructive` | Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged. |
-| `jobs.getJob` | `sixtyfour.api.jobs.getJob` | `read` | Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running. |
+| `jobs.downloadResult` | `sixtyfour.api.jobs.downloadResult` | `destructive` | Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID. |
+| `jobs.getJob` | `sixtyfour.api.jobs.getJob` | `read` | Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running. When the job succeeds, use jobs.downloadResult for a result file. |
 | `jobs.listJobItems` | `sixtyfour.api.jobs.listJobItems` | `read` | Lists the results for each input record. |
 | `jobs.listJobs` | `sixtyfour.api.jobs.listJobs` | `read` | Lists Jobs you can access, from newest to oldest. |
-| `jobs.startExport` | `sixtyfour.api.jobs.startExport` | `destructive` | Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob for the file ID, then use files.download. |
+| `jobs.startExport` | `sixtyfour.api.jobs.startExport` | `destructive` | Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult. |
 | `lists.createList` | `sixtyfour.api.lists.createList` | `write` | Creates a fixed list of people or companies from IDs, a file or search results. |
 | `lists.deleteList` | `sixtyfour.api.lists.deleteList` | `destructive` | Deletes a list. Source files and searches stay unchanged. |
 | `lists.getList` | `sixtyfour.api.lists.getList` | `read` | Returns a list's size and build status. |

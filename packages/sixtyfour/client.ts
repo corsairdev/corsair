@@ -73,7 +73,7 @@ function redactAtlasEventPayloads(data: unknown): unknown {
 	};
 }
 
-async function readFile(response: Response) {
+async function readFile(response: Response, filename?: string) {
 	const reader = response.body?.getReader();
 	if (!reader) throw new Error('Sixtyfour returned an empty download');
 	let bytes = 0;
@@ -95,7 +95,7 @@ async function readFile(response: Response) {
 	return toFileOutput(
 		Buffer.concat(chunks),
 		response.headers.get('content-type'),
-		{ maxBytes: maxFileBytes },
+		{ maxBytes: maxFileBytes, filename },
 	);
 }
 
@@ -150,9 +150,51 @@ type Request = {
 	input: Record<string, unknown>;
 	file: boolean;
 	fileFromMetadata?: boolean;
+	jobResultIndex?: number;
+	filename?: string;
 	currentReport?: boolean;
 	read: boolean;
 };
+
+function downloadFromMetadata(key: string, metadata: Record<string, unknown>) {
+	const size = metadata.bytes ?? metadata.file_size;
+	if (typeof size === 'number' && size > maxFileBytes)
+		throw new Error('Sixtyfour file exceeds the 16 MiB download limit');
+	const downloadUrl =
+		typeof metadata.download_url === 'string'
+			? URL.parse(metadata.download_url)
+			: undefined;
+	if (
+		!downloadUrl ||
+		downloadUrl.origin !== BASE_URL ||
+		downloadUrl.username ||
+		downloadUrl.password ||
+		!/^\/storage\/download\/[\w.-]+$/.test(downloadUrl.pathname)
+	)
+		throw new Error('Sixtyfour file has no trusted download URL');
+	const filename =
+		typeof metadata.filename === 'string'
+			? metadata.filename
+					.split(/[\\/]/)
+					.at(-1)
+					?.replace(/[\x00-\x1f\x7f]/g, '')
+					.slice(0, 255)
+			: undefined;
+	return sendSixtyfour(key, {
+		method: 'GET',
+		route: '/storage/download/{token}',
+		path: downloadUrl.pathname,
+		query: downloadUrl.searchParams,
+		header: new Headers(),
+		input: {
+			token: downloadUrl.pathname.split('/').at(-1),
+			downloadUrl: downloadUrl.href,
+		},
+		file: true,
+		filename,
+		read: true,
+	});
+}
 
 export async function sendSixtyfour(
 	key: string,
@@ -197,7 +239,7 @@ export async function sendSixtyfour(
 			};
 		}
 		if (response.ok && request.file) {
-			const file = await readFile(response);
+			const file = await readFile(response, request.filename);
 			if (!request.currentReport) return file;
 			const reportAsOf = response.headers.get('X-Report-As-Of') ?? undefined;
 			const current = response.headers.get('X-Report-Current');
@@ -222,32 +264,47 @@ export async function sendSixtyfour(
 				);
 		}
 		if (response.ok && request.fileFromMetadata) {
-			const metadata = asErrorRecord(data);
-			if (typeof metadata.bytes === 'number' && metadata.bytes > maxFileBytes)
-				throw new Error('Sixtyfour file exceeds the 16 MiB download limit');
-			const downloadUrl =
-				typeof metadata.download_url === 'string'
-					? URL.parse(metadata.download_url)
-					: undefined;
+			return downloadFromMetadata(key, asErrorRecord(data));
+		}
+		if (response.ok && request.jobResultIndex !== undefined) {
+			const job = asErrorRecord(data);
+			if (job.status !== 'succeeded')
+				throw new Error(
+					'Sixtyfour job must succeed before downloading a result file',
+				);
+			const index = request.jobResultIndex;
+			const result = asErrorRecord(
+				Array.isArray(job.result)
+					? job.result[index]
+					: index === 0
+						? job.result
+						: undefined,
+			);
+			const fileId = result.file_id ?? result.output_file_id;
+			const downloadUrl = result.download_url ?? result.results_download_url;
+			if (typeof downloadUrl === 'string')
+				return downloadFromMetadata(key, {
+					...result,
+					download_url: downloadUrl,
+				});
 			if (
-				!downloadUrl ||
-				downloadUrl.origin !== BASE_URL ||
-				downloadUrl.username ||
-				downloadUrl.password ||
-				!/^\/storage\/download\/[\w.-]+$/.test(downloadUrl.pathname)
+				typeof fileId !== 'string' ||
+				!/^[\w.-]+$/.test(fileId) ||
+				fileId === '.' ||
+				fileId === '..'
 			)
-				throw new Error('Sixtyfour file has no trusted download URL');
+				throw new Error(
+					'Sixtyfour job has no file at the requested result index',
+				);
 			return sendSixtyfour(key, {
 				method: 'GET',
-				route: '/storage/download/{token}',
-				path: downloadUrl.pathname,
-				query: downloadUrl.searchParams,
+				route: '/v1/files/{file_id}',
+				path: `/v1/files/${encodeURIComponent(fileId)}`,
+				query: new URLSearchParams(),
 				header: new Headers(),
-				input: {
-					token: downloadUrl.pathname.split('/').at(-1),
-					downloadUrl: downloadUrl.href,
-				},
-				file: true,
+				input: { file_id: fileId },
+				file: false,
+				fileFromMetadata: true,
 				read: true,
 			});
 		}

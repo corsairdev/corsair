@@ -127,7 +127,14 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			header,
 			body,
 			input: errorEchoInput(values, operation.input),
-			file: operation.response === 'file' && id !== 'files.download',
+			file:
+				operation.response === 'file' &&
+				id !== 'files.download' &&
+				id !== 'jobs.downloadResult',
+			jobResultIndex:
+				id === 'jobs.downloadResult'
+					? Number(values.resultIndex ?? 0)
+					: undefined,
 			fileFromMetadata: id === 'files.download',
 			currentReport: id === 'atlas.getCurrentReportPdf',
 			read: sixtyfourEndpointMeta[id].riskLevel === 'read',

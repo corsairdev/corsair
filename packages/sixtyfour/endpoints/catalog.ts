@@ -68,6 +68,7 @@ export const sixtyfourEndpointsNested = {
 	},
 	jobs: {
 		cancelJob: op('jobs.cancelJob'),
+		downloadResult: op('jobs.downloadResult'),
 		getJob: op('jobs.getJob'),
 		listJobItems: op('jobs.listJobItems'),
 		listJobs: op('jobs.listJobs'),
@@ -208,6 +209,7 @@ export const sixtyfourEndpointSchemas = {
 		'intelligence.verifyBusiness',
 	),
 	'jobs.cancelJob': sixtyfourSchemaEntry('jobs.cancelJob'),
+	'jobs.downloadResult': sixtyfourSchemaEntry('jobs.downloadResult'),
 	'jobs.getJob': sixtyfourSchemaEntry('jobs.getJob'),
 	'jobs.listJobItems': sixtyfourSchemaEntry('jobs.listJobItems'),
 	'jobs.listJobs': sixtyfourSchemaEntry('jobs.listJobs'),
@@ -497,10 +499,15 @@ export const sixtyfourEndpointMeta = {
 		description:
 			'Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged.',
 	},
+	'jobs.downloadResult': {
+		riskLevel: 'destructive',
+		description:
+			'Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID.',
+	},
 	'jobs.getJob': {
 		riskLevel: 'read',
 		description:
-			'Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running.',
+			'Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running. When the job succeeds, use jobs.downloadResult for a result file.',
 	},
 	'jobs.listJobItems': {
 		riskLevel: 'read',
@@ -513,7 +520,7 @@ export const sixtyfourEndpointMeta = {
 	'jobs.startExport': {
 		riskLevel: 'destructive',
 		description:
-			'Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob for the file ID, then use files.download.',
+			'Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult.',
 	},
 	'lists.createList': {
 		riskLevel: 'write',

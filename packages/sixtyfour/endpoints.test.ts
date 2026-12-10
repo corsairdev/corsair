@@ -276,6 +276,65 @@ it('fetches an export file server-side without returning its download URL', asyn
 	expect(fetchMock).toHaveBeenCalledTimes(4);
 });
 
+it('downloads a workflow result with a private URL and no file ID', async () => {
+	const job_id = 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21';
+	const result = [
+		{
+			filename: 'intelligence.csv',
+			download_url: 'https://api.sixtyfour.ai/storage/download/FIRST',
+		},
+		{
+			filename: 'intelligence.ndjson',
+			download_url: 'https://api.sixtyfour.ai/storage/download/SECOND',
+		},
+	];
+	fetchMock
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', `/v1/jobs/${job_id}`);
+			return Response.json({ job_id, status: 'succeeded', result });
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', '/storage/download/SECOND');
+			return new Response('{}', {
+				headers: { 'Content-Type': 'application/x-ndjson' },
+			});
+		});
+	await expect(
+		api.jobs.downloadResult({ job_id, resultIndex: 1 }),
+	).resolves.toEqual({
+		filename: 'intelligence.ndjson',
+		contentType: 'application/x-ndjson',
+		byteLength: 2,
+		text: '{}',
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it('downloads a job result through its output file ID', async () => {
+	const job_id = 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21';
+	const output_file_id = 'file_22222222-2222-4222-8222-222222222222';
+	fetchMock
+		.mockResolvedValueOnce(
+			Response.json({ status: 'succeeded', result: { output_file_id } }),
+		)
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', `/v1/files/${output_file_id}`);
+			return Response.json({
+				filename: 'search.csv',
+				download_url: 'https://api.sixtyfour.ai/storage/download/FILE_ID',
+			});
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', '/storage/download/FILE_ID');
+			return new Response('a,b', { headers: { 'Content-Type': 'text/csv' } });
+		});
+	await expect(api.jobs.downloadResult({ job_id })).resolves.toMatchObject({
+		filename: 'search.csv',
+		contentType: 'text/csv',
+		byteLength: 3,
+	});
+});
+
 it('refuses a file download URL outside the documented API origin', async () => {
 	fetchMock.mockResolvedValueOnce(
 		Response.json({
