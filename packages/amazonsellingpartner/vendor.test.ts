@@ -2034,6 +2034,21 @@ describe('review 6', () => {
 		expect(levelOf('productPricing.getItemOffersBatch')).toBe('read');
 	});
 
+	it('keeps the error when a sent field name ends in a word Object inherits, like constructor', async () => {
+		// `custom_constructor` once reached Object's inherited `constructor` in the
+		// secret-name table, and a TypeError replaced Amazon's 400.
+		reason('reportOptions custom_constructor northwind is not supported');
+		expect(
+			await failure('reports.createReport', {
+				reportType: 'GET_MERCHANT_LISTINGS_ALL_DATA',
+				marketplaceIds: ['ATVPDKIKX0DER'],
+				reportOptions: { custom_constructor: 'northwind' },
+			}),
+		).toBe(
+			'Amazon SP-API 400: reportOptions custom_constructor [REDACTED] is not supported (InvalidInput)',
+		);
+	});
+
 	it("keeps only Amazon's own host out of a sent value that holds one (Y117)", async () => {
 		reason(
 			'Comment Ask sellercentral.amazon.com support is not allowed; sellercentral.amazon.com.evil.net is not a host; see sellercentral.amazon.com',

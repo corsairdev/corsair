@@ -1616,7 +1616,10 @@ function isSecretKey(key: string): boolean {
 	if (words.some((word) => SECRET_WORDS.has(word))) return true;
 	if (ADDRESS_NAMES.has(words.join(' '))) return true;
 	const last = words[words.length - 1] ?? '';
-	const after = SECRET_AFTER[last];
+	// Own keys only: `custom_constructor` must not reach Object's inherited `constructor`.
+	const after = Object.hasOwn(SECRET_AFTER, last)
+		? SECRET_AFTER[last]
+		: undefined;
 	if (!after) return false;
 	if (words.length === 1) return last === 'token' || last === 'key';
 	return after.has(words[words.length - 2] ?? '');
