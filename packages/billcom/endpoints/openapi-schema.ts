@@ -713,6 +713,10 @@ export function billcomFieldsAt(
 	return [...names];
 }
 
+/** Y98: keys that hold an ISO currency or country code. */
+const ISO_CODE_KEY =
+	/(?:^|[a-z_])(?:currency|country)(?:Code|_code)?$|^(?:currency|country)/i;
+
 /** Input fields whose values are field names or sort orders the vendor quotes back. */
 const FIELD_NAME_KEY =
 	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
@@ -753,6 +757,15 @@ export function plainSentValues(
 	if (typeof value !== 'object') return [];
 	const found: string[] = [];
 	for (const [key, inner] of Object.entries(value)) {
+		// Y98: an ISO currency or country code (`USD`, `CA`) is the vendor's word
+		// too ("Currency USD is not supported").
+		if (
+			ISO_CODE_KEY.test(key) &&
+			typeof inner === 'string' &&
+			/^[A-Z]{2,3}$/.test(inner)
+		) {
+			found.push(inner);
+		}
 		const declared = options.find(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);

@@ -180,6 +180,19 @@ function billcomWebhook(
 					parseBillcomSigningKeys(ctx.key),
 					event.metadata.subscriptionId,
 				);
+				// Y96: BILL retries any answer but a 200 (2, 4, 8 and 16 seconds
+				// later), then disables the subscription. No stored key is our gap
+				// (the first event can land before webhookSubscriptions.create has
+				// saved the securityKey), so answer 503 and let BILL retry; a
+				// signature that doesn't match a stored key is a bad delivery: 401.
+				if (keys.length === 0) {
+					return {
+						success: false,
+						statusCode: 503,
+						error:
+							'No BILL signing key is stored for this account yet, so the notification cannot be checked',
+					};
+				}
 				if (
 					raw === undefined ||
 					!billcomSignatureValid(

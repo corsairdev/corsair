@@ -11,6 +11,7 @@ import { billcomEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { BillcomContext } from './index';
 import { billcom } from './index';
+import { BILLCOM_TOO_DEEP, maskBillcomBankDetails } from './mask';
 import {
 	parseBillcomSigningKeys,
 	withBillcomSigningKey,
@@ -507,6 +508,41 @@ describe('masking (rule 15)', () => {
 		expect(account.accountNumber).toBe('****2333');
 		expect(account.routingNumber).toBe('****0010');
 		expect(account.nameOnAccount).toBe('Northwind Office Supply LLC');
+	});
+
+	it("masks the company owner's date of birth and tax ID whole (Y100)", async () => {
+		respond([
+			[
+				200,
+				{
+					id: '00802TQPTZAEQBDS5v84',
+					name: 'Harbor Coffee Roasters',
+					taxId: '987654321',
+					companyOwner: {
+						firstName: 'Dana',
+						lastName: 'Rivera',
+						dateOfBirth: '1984-07-19',
+					},
+				},
+			],
+		]);
+		const organization = await createBillcomOperation('organizations.get')(
+			context(ACCESS_TOKEN),
+			{ organizationId: '00802TQPTZAEQBDS5v84' },
+		);
+		const owner = organization.companyOwner as Record<string, unknown>;
+		expect(owner.dateOfBirth).toBe('****');
+		expect(owner.firstName).toBe('Dana');
+		expect(organization.taxId).toBe('****4321');
+		expect(JSON.stringify(organization)).not.toContain('1984');
+	});
+
+	it('leaves out a value nested past the depth limit instead of passing it through', () => {
+		let nested: Record<string, unknown> = { taxId: '987654321' };
+		for (let level = 0; level < 20; level++) nested = { inner: nested };
+		const masked = JSON.stringify(maskBillcomBankDetails(nested));
+		expect(masked).not.toContain('987654321');
+		expect(masked).toContain(BILLCOM_TOO_DEEP);
 	});
 });
 

@@ -14,6 +14,10 @@
  * A Spend & Expense receipt's `url` is the presigned upload URL the image went
  * up with (BILL's "Add a transaction receipt" reuses it), which still writes to
  * that slot, so receipts keep only their `uuid` and `filename` (Y20, Y32).
+ *
+ * The company owner's date of birth (organizations.get `companyOwner`) is a
+ * personal identifier like the tax ID, and is masked whole (Y100). Past
+ * MAX_DEPTH a value is left out, not passed through unmasked.
  */
 
 /** Fields masked wherever they appear inside a bank account object. */
@@ -25,7 +29,13 @@ const ALWAYS = new Set(['routingNumber', 'taxId', 'iban']);
 /** Objects (by their key) that describe a bank account. */
 const BANK_OBJECTS = /bank-?account/i;
 
+/** Personal values masked whole wherever they appear (Y100). */
+const PERSONAL = new Set(['dateOfBirth']);
+
 const MAX_DEPTH = 12;
+
+/** What a value nested deeper than MAX_DEPTH becomes: left out, never unmasked. */
+export const BILLCOM_TOO_DEEP = '[left out: nested too deep to mask]';
 
 export function maskValue(value: string): string {
 	const trimmed = value.trim();
@@ -43,9 +53,8 @@ export function maskBillcomBankDetails(
 	bankAccount = false,
 	depth = 0,
 ): unknown {
-	if (depth > MAX_DEPTH || value === null || typeof value !== 'object') {
-		return value;
-	}
+	if (value === null || typeof value !== 'object') return value;
+	if (depth > MAX_DEPTH) return BILLCOM_TOO_DEEP;
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			maskBillcomBankDetails(item, bankAccount, depth + 1),
@@ -60,6 +69,10 @@ export function maskBillcomBankDetails(
 		}
 		if (key === 'receipts' && Array.isArray(inner)) {
 			result[key] = inner.map(withoutReceiptUrl);
+			continue;
+		}
+		if (typeof inner === 'string' && PERSONAL.has(key)) {
+			result[key] = '****';
 			continue;
 		}
 		if (

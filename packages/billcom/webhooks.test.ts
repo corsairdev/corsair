@@ -8,8 +8,10 @@ import {
 	matchBillcomWebhook,
 } from './webhooks';
 import {
+	billcomKeysFor,
 	parseBillcomSigningKeys,
 	withBillcomSigningKey,
+	withoutBillcomSigningKey,
 } from './webhooks/keys';
 
 // BILL's "Test with BILL webhook security" page: each subscription has a one-time
@@ -244,6 +246,39 @@ describe('notifications through processWebhook', () => {
 			action: 'subscription.test',
 			response: { success: true },
 		});
+	});
+});
+
+describe('answers BILL can act on (Y96)', () => {
+	const STORED_ONE = withBillcomSigningKey('', SUB_A, KEY_A);
+
+	// BILL retries any answer but a 200, then disables the subscription.
+	it('answers 5xx when no key is stored, so BILL retries', async () => {
+		// Nothing stored: core refuses before the handler runs.
+		const none = await processWebhook(
+			corsair(''),
+			signed(BILL_CREATED, KEY_A),
+			BILL_CREATED,
+		);
+		expect(none.response).toMatchObject({ success: false, statusCode: 500 });
+		// A key set left empty once its last subscription was deleted.
+		const emptied = withoutBillcomSigningKey(STORED_ONE, SUB_A);
+		expect(billcomKeysFor(parseBillcomSigningKeys(emptied), SUB_A)).toEqual([]);
+		const result = await processWebhook(
+			corsair(emptied),
+			signed(BILL_CREATED, KEY_A),
+			BILL_CREATED,
+		);
+		expect(result.response).toMatchObject({ success: false, statusCode: 503 });
+	});
+
+	it('answers 401 when a key is stored and the signature does not match it', async () => {
+		const result = await processWebhook(
+			corsair(),
+			signed(BILL_CREATED, 'not-the-key'),
+			BILL_CREATED,
+		);
+		expect(result.response).toMatchObject({ success: false, statusCode: 401 });
 	});
 });
 
