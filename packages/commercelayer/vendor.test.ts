@@ -9,6 +9,7 @@ import {
 	withoutSecretFields,
 } from './client';
 import { createCommercelayerOperation } from './endpoints';
+import { commercelayerEndpointMeta } from './endpoints/catalog';
 import type { CommercelayerContext } from './index';
 
 const KEY = `eyJhbGciOiJSUzUxMiJ9.${Buffer.from(
@@ -391,5 +392,107 @@ describe('cleanups (Y92)', () => {
 			id_in: ['skuAbCdEfG', 'skuHiJkLmN'],
 			created_at_lt: '2026-01-01',
 		});
+	});
+});
+
+describe('review 7', () => {
+	// An event store as the Event stores page shows one: each changed attribute
+	// with its values before (`from`) and after (`to`).
+	const store = (
+		id: string,
+		resource: string,
+		payload: Record<string, unknown>,
+	) => ({
+		id,
+		type: 'event_stores',
+		attributes: {
+			resource_type: resource,
+			resource_id: 'whkAbCdEfG',
+			event: 'update',
+			payload,
+			who: {},
+			created_at: '2026-12-08T10:00:00.000+00:00',
+			updated_at: '2026-12-08T10:00:00.000+00:00',
+		},
+	});
+
+	it("hides a secret attribute's before and after values in event store changes, listed or included (class 2)", async () => {
+		answers(
+			[
+				200,
+				{
+					data: [
+						store('1765188000000-0', 'webhooks', {
+							shared_secret: {
+								from: '1c0994cc4e996e8c',
+								to: '7f3a9b2e5d1c8a40',
+							},
+							updated_at: {
+								from: '2026-12-01T09:00:00.000Z',
+								to: '2026-12-08T10:00:00.000Z',
+							},
+						}),
+					],
+					meta: {},
+					links: {},
+				},
+			],
+			[
+				200,
+				{
+					data: {
+						id: 'stpAbCdEfG',
+						type: 'stripe_payments',
+						attributes: { publishable_key: 'pk_test_51Abc' },
+					},
+					included: [
+						store('1765188000001-0', 'stripe_payments', {
+							client_secret: { from: null, to: 'pi_3Pz_secret_9Q2' },
+						}),
+						store('1765188000002-0', 'customer_password_resets', {
+							reset_password_token: { from: null, to: 'rpt_6Hb2kQx9' },
+						}),
+					],
+				},
+			],
+		);
+		const listed = await run('webhooks.listEventStores', {
+			webhookId: 'whkAbCdEfG',
+		});
+		expect(listed).toMatchObject({
+			data: [
+				{
+					attributes: {
+						payload: {
+							shared_secret: '[REDACTED]',
+							updated_at: {
+								from: '2026-12-01T09:00:00.000Z',
+								to: '2026-12-08T10:00:00.000Z',
+							},
+						},
+					},
+				},
+			],
+		});
+		const included = JSON.stringify(
+			await run('stripePayments.get', {
+				stripePaymentId: 'stpAbCdEfG',
+				include: 'event_stores',
+			}),
+		);
+		expect(included).not.toContain('pi_3Pz_secret_9Q2');
+		expect(included).not.toContain('rpt_6Hb2kQx9');
+		expect(included).toContain('"client_secret":"[REDACTED]"');
+		expect(included).toContain('pk_test_51Abc');
+	});
+
+	it('rates the updates that cancel a wallet or complete an authorization destructive (class 3)', () => {
+		expect(commercelayerEndpointMeta['paymentWallets.update']).toMatchObject({
+			riskLevel: 'destructive',
+			irreversible: true,
+		});
+		expect(
+			commercelayerEndpointMeta['paymentAuthorizations.update'].riskLevel,
+		).toBe('destructive');
 	});
 });

@@ -1244,6 +1244,45 @@ const SECRET_ATTRIBUTES: Readonly<Record<string, readonly string[]>> = {
 	webhooks: ['shared_secret'],
 };
 
+/** Every secret attribute above, whatever its resource. */
+const SECRET_ATTRIBUTE_NAMES: ReadonlySet<string> = new Set(
+	Object.values(SECRET_ATTRIBUTES).flat(),
+);
+
+/**
+ * An event store's `payload` holds each changed attribute's values before and
+ * after (`{ shared_secret: { from, to } }`): a secret attribute's change keeps
+ * its name and loses both values.
+ */
+function withoutSecretChanges(attributes: unknown): unknown {
+	if (
+		typeof attributes !== 'object' ||
+		attributes === null ||
+		Array.isArray(attributes)
+	) {
+		return attributes;
+	}
+	// `unknown` because each attribute keeps its own type.
+	const fields = attributes as Record<string, unknown>;
+	const payload = fields.payload;
+	if (
+		typeof payload !== 'object' ||
+		payload === null ||
+		Array.isArray(payload)
+	) {
+		return attributes;
+	}
+	return {
+		...fields,
+		payload: Object.fromEntries(
+			Object.entries(payload).map(([name, change]) => [
+				name,
+				SECRET_ATTRIBUTE_NAMES.has(name) ? '[REDACTED]' : change,
+			]),
+		),
+	};
+}
+
 /** Removes SECRET_ATTRIBUTES from every resource object (`data`, `included`, at any depth). */
 // `unknown` because answers are any JSON value.
 export function withoutSecretFields(value: unknown, depth = 0): unknown {
@@ -1274,7 +1313,10 @@ export function withoutSecretFields(value: unknown, depth = 0): unknown {
 			);
 			continue;
 		}
-		result[key] = cleaned;
+		result[key] =
+			fields.type === 'event_stores' && key === 'attributes'
+				? withoutSecretChanges(cleaned)
+				: cleaned;
 	}
 	return result;
 }

@@ -8622,9 +8622,9 @@ export const commercelayerEndpointMeta = {
 			'Retrieve the payment captures associated to the payment authorization. The payment captures of a payment authorization, as payment capture records: page, filter and sort them as paymentCaptures.list does.',
 	},
 	'paymentAuthorizations.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a payment authorization. Attributes: reference, reference_origin, metadata. Actions (send true): _payment_details (send additional details for the payment collected by client, such as 3DS authentication result).',
+			"Update a payment authorization. Attributes: reference, reference_origin, metadata. Actions (send true): _payment_details (send additional details for the payment collected by client, such as 3DS authentication result). _payment_details sends the shopper's payment details (such as the 3DS result) to the gateway to complete the authorization, as paymentAuthorizations.create does.",
 	},
 	'paymentCaptures.create': {
 		riskLevel: 'destructive',
@@ -9685,9 +9685,10 @@ export const commercelayerEndpointMeta = {
 			'Retrieve the payment sessions associated to the payment wallet. The payment sessions of a payment wallet, as payment session records: page, filter and sort them as paymentSessions.list does.',
 	},
 	'paymentWallets.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Update a payment wallet. Attributes: payment_token, expires_at, reference, reference_origin, metadata. Actions (send true): _refresh (update the payment wallet with fresh data from the payment gateway); _cancel (cancel this payment wallet).',
+			"Update a payment wallet. Attributes: payment_token, expires_at, reference, reference_origin, metadata. Actions (send true): _refresh (update the payment wallet with fresh data from the payment gateway); _cancel (cancel this payment wallet). _cancel cancels the payment wallet, as paymentWallets.delete does; Commerce Layer can't restore it.",
 	},
 	'paypalGateways.create': {
 		riskLevel: 'destructive',
