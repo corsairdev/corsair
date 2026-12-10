@@ -1,0 +1,254 @@
+---
+title: "Lovable webhooks"
+sidebarTitle: "Webhooks"
+description: "Lovable incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Lovable plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/lovable/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `projects`
+  - `created` (`projects.created`)
+  - `deleted` (`projects.deleted`)
+  - `published` (`projects.published`)
+  - `transferred` (`projects.transferred`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Projects
+
+### Created
+
+`projects.created`
+
+A project was created in the workspace.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `project.created.v1` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lovable({
+    webhookHooks: {
+        projects: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`projects.deleted`
+
+A project was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `project.deleted.v1` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lovable({
+    webhookHooks: {
+        projects: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`projects.published`
+
+A project deployment finished and the app is published.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `project.published.v1` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  published_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lovable({
+    webhookHooks: {
+        projects: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transferred
+
+`projects.transferred`
+
+A project moved from one workspace to another.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `project.workspace_transferred.v1` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transferred_at: string,
+  source_workspace_id: string,
+  destination_workspace_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+lovable({
+    webhookHooks: {
+        projects: {
+            transferred: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,673 @@
+---
+title: "Lovable API reference"
+sidebarTitle: "API"
+description: "API reference for the Lovable plugin in Corsair: every `lovable.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Deployments
+
+### get
+
+`deployments.get`
+
+Read one publish started by deployments.publish. Poll no more than once every 2 seconds. status unknown means the result is not known yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.deployments.get({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', deployment_id: 'c3d4e5f6-a7b8-9012-cdef-345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `deployment_id` | `string` | Yes | — |
+
+`error_class` says where to look after a failure (`transient`, `code`, `configuration`, `data`, `integration`, `policy`, `internal`). An unknown class should be shown to a person, not retried automatically. `url` stays null until this deployment succeeds.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+| `error_message` | `string \| null` | Yes | — |
+| `error_class` | `string \| null` | Yes | — |
+
+
+
+---
+
+### publish
+
+`deployments.publish`
+
+Build and deploy a project. Returns immediately with status running. Poll deployments.get until status is completed or error. Sending the same publish again can start another deployment.
+
+**Risk:** `write`
+
+```ts
+await corsair.lovable.api.deployments.publish({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', audience: 'workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `audience` | `public \| workspace \| custom` | No | Who can open the published app. Omit to keep the current audience. |
+| `audience_targets` | `object[]` | No | — |
+| `name` | `string` | No | — |
+
+Answers 202 with status `running`. Poll `deployments.get` with the same `project_id` and the returned `id` until status is `completed` or `error`. `unknown` means the outcome is not known yet. Poll at most once every 2 seconds. A second publish can start another deployment. A workspace that blocks critical findings answers 400 `security_critical_findings` before the deployment starts.
+
+<AccordionGroup>
+<Accordion title="audience_targets full type">
+
+```text
+{
+  type: group,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `url` | `string \| null` | Yes | — |
+| `error_message` | `string \| null` | Yes | — |
+| `error_class` | `string \| null` | Yes | — |
+
+
+
+---
+
+### unpublish
+
+`deployments.unpublish`
+
+Take a published app offline. Publishing again brings the latest saved version back online.
+
+**Risk:** `write`
+
+```ts
+await corsair.lovable.api.deployments.unpublish({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+Answers 204 and takes the app offline. Publish again to bring the latest saved version back.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unpublished` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`deployments.update`
+
+Change who can open the published app without rebuilding it. Where a workspace policy requires a publish to make an app public, this returns 409 and deployments.publish must be used instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lovable.api.deployments.update({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', audience: 'custom', audience_targets: [{ type: 'group', id: 'grp_01jw3k9m2xq8r5v0c7d4e6f2gh' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `audience` | `public \| workspace \| custom` | No | — |
+| `audience_targets` | `object[]` | No | — |
+
+Changes who can open the published app without a rebuild. `audience_targets` is only valid when `audience` is `custom`, and only group ids can be set. Where a workspace policy requires a publish to make an app public, Lovable answers 409 `publish_visibility_requires_publish`.
+
+<AccordionGroup>
+<Accordion title="audience_targets full type">
+
+```text
+{
+  type: group,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience` | `string` | Yes | — |
+| `audience_targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="audience_targets full type">
+
+```text
+{
+  type: group | user,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Identity
+
+### get
+
+`identity.get`
+
+Read the API key that authenticated this call, its scopes, and the person it acts as. The secret is not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.identity.get({});
+```
+
+**Input:** _empty object_
+
+Works with an API key only. The response lists scopes and the owner. It does not include the key.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `owner` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type: string,
+  id: string,
+  email: string | null,
+  name: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### createEmbedUrl
+
+`projects.createEmbedUrl`
+
+Create a one-hour preview URL that loads in an iframe on one HTTPS origin. It does not grant editor or published-app access.
+
+**Risk:** `write`
+
+```ts
+await corsair.lovable.api.projects.createEmbedUrl({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', parent_origin: 'https://acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `parent_origin` | `string` | Yes | — |
+
+The URL is valid for one hour and only loads in an iframe on `parent_origin`. `parent_origin` is an `https` origin with a lowercase host and no port, path, query, or fragment. The URL is a credential. It is not written to the event log.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embed_url` | `string` | Yes | — |
+| `expires_at` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a project. Where trash is available it can be restored in the editor. Otherwise the delete is permanent and custom domains disconnect immediately.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lovable.api.projects.delete({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+Answers 204. Where trash is available the project can be restored in the editor. Otherwise the delete is permanent. Deleting a project that is already gone answers 404 `project_not_found`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Read one project, including visibility, publish audience, preview URL, and latest commit.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.projects.get({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+`visibility` and `publish_audience` may gain values later. Unknown values are returned as strings.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `owner_id` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `folder_id` | `string \| null` | Yes | — |
+| `latest_screenshot_url` | `string \| null` | Yes | — |
+| `is_published` | `boolean` | Yes | — |
+| `publish_audience` | `string \| null` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `last_edited_at` | `string \| null` | Yes | — |
+| `latest_commit_sha` | `string \| null` | Yes | — |
+| `is_remix` | `boolean` | Yes | — |
+| `preview_url` | `string \| null` | Yes | — |
+| `publish_audience_targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publish_audience_targets full type">
+
+```text
+{
+  type: group | user,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects in up to 10 workspaces, most recently edited first. The list can lag a recent create or delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.projects.list({ workspace_id: ['workspace_01jw3k9m2xq8r5v0c7d4e6f2gh'], is_published: false, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string[]` | Yes | Up to 10 workspace ids. Repeat selects several workspaces. |
+| `visibility` | `(restricted \| workspace_edit \| workspace_view)[]` | No | — |
+| `is_published` | `boolean` | No | — |
+| `publish_audience` | `(public \| workspace \| custom)[]` | No | — |
+| `folder_id` | `string[]` | No | — |
+| `is_in_folder` | `boolean` | No | — |
+| `query` | `string` | No | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+`workspace_id` is required and accepts up to 10 ids. Projects are sorted by last edit, newest first. `publish_audience` cannot be set when `is_published` is false. `is_in_folder: false` cannot be combined with `folder_id`. Terms in `query` shorter than 3 characters are ignored by Lovable.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  workspace_id: string,
+  owner_id: string | null,
+  name: string | null,
+  description: string | null,
+  visibility: string | null,
+  folder_id: string | null,
+  latest_screenshot_url: string | null,
+  is_published: boolean,
+  publish_audience: string | null,
+  created_at: string | null,
+  last_edited_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCollaborators
+
+`projects.listCollaborators`
+
+List users with an explicit grant on this project and their access level. Group, folder, and workspace-role access is not included.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.projects.listCollaborators({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Lists explicit user grants only. Access through a group, a folder, or a workspace role is omitted. Pending invitations to email addresses without a Lovable account are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id: string,
+  name: string | null,
+  email: string | null,
+  access_level: owner | admin | write | read | none,
+  is_workspace_member: boolean,
+  is_internal: boolean,
+  invited_at: string | null,
+  accepted_at: string | null,
+  invited_by_user_id: string | null,
+  last_accessed_at: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Rename a project or change who can open it in the editor. Omitted fields stay as they are. This does not change who can open the published app.
+
+**Risk:** `write`
+
+```ts
+await corsair.lovable.api.projects.update({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh', visibility: 'workspace_view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | No | Display name. Lovable also rejects links, domains, and characters outside its allowlist. |
+| `visibility` | `restricted \| workspace_edit \| workspace_view` | No | — |
+
+Send only the fields to change. The generated description cannot be edited here. Published-app access is `deployments.update`, not this call.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `workspace_id` | `string` | Yes | — |
+| `owner_id` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `visibility` | `string \| null` | Yes | — |
+| `folder_id` | `string \| null` | Yes | — |
+| `latest_screenshot_url` | `string \| null` | Yes | — |
+| `is_published` | `boolean` | Yes | — |
+| `publish_audience` | `string \| null` | Yes | — |
+| `created_at` | `string \| null` | Yes | — |
+| `last_edited_at` | `string \| null` | Yes | — |
+| `latest_commit_sha` | `string \| null` | Yes | — |
+| `is_remix` | `boolean` | Yes | — |
+| `preview_url` | `string \| null` | Yes | — |
+| `publish_audience_targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publish_audience_targets full type">
+
+```text
+{
+  type: group | user,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workspaces
+
+### get
+
+`workspaces.get`
+
+Read one workspace, including plan, project count, SSO, and publishing policy. Usage fields are null without permission to view usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.get({ workspace_id: 'workspace_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+
+Seat count, billing period, and the default member credit limit are null when the caller cannot view workspace usage.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `image_url` | `string \| null` | Yes | — |
+| `plan` | `string` | Yes | — |
+| `num_projects` | `number` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `default_project_visibility` | `string \| null` | Yes | — |
+| `publishing_policy` | `string \| null` | Yes | — |
+| `enforce_sso` | `boolean` | Yes | — |
+| `enable_pii` | `boolean` | Yes | — |
+| `num_seats` | `number \| null` | Yes | — |
+| `default_monthly_member_credit_limit` | `number \| null` | Yes | — |
+| `billing_period_starts_at` | `string \| null` | Yes | — |
+| `billing_period_ends_at` | `string \| null` | Yes | — |
+
+
+
+---
+
+### list
+
+`workspaces.list`
+
+List workspaces this key can access, oldest membership first. A workspace-scoped key returns only its own workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.lovable.api.workspaces.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Page size from 1 to 100. Lovable defaults to 50. |
+| `cursor` | `string` | No | pagination.next_cursor from the previous page. |
+
+Ordered by join date, oldest first. A workspace-scoped key returns only its workspace. `num_projects` can lag a recent create or delete. Pass `pagination.next_cursor` back as `cursor`. `limit` is 1 to 100 and defaults to 50.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string | null,
+  image_url: string | null,
+  plan: string,
+  num_projects: number,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor: string | null,
+  has_more: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

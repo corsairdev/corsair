@@ -1,0 +1,164 @@
+---
+title: "Lovable plugin"
+sidebarTitle: "Overview"
+description: "List and update Lovable projects, publish and unpublish them, create one-hour preview embed URLs, and receive signed project events."
+---
+
+Use **Lovable** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a workspace API key at Workspace settings, API keys & OAuth, Workspace access tokens (https://lovable.dev/settings/api-keys). Creating a key needs a Business or Enterprise plan and an owner or admin role. The account email must be verified. Keys start with `lov_`.
+
+Every call sends `Lovable-API-Key` and `Lovable-Version: 2026-09-11`. A `402` with type `payment_required` means the workspace plan does not include the API. Use a key from a Business or Enterprise workspace.
+
+The public API manages projects that already exist. Project creation and the AI editor stay in the Lovable app and the Lovable MCP server. Publishing builds and deploys the current project without spending AI build credits.
+
+These routes are not wrapped: project and workspace analytics, security scans and findings, personal data labels, workspace members, groups, and folders. The synchronous message hook is not wrapped either, because it must answer `allow` or `deny` within 5 seconds.
+
+Signed events are `projects.created`, `projects.deleted`, `projects.published`, and `projects.transferred`. Lovable signs the raw body with the destination secret using Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Acknowledge with any 2xx. Retries cover network failures and HTTP 408, 429, and 5xx, at most 8 times in 24 hours. Deduplicate with `webhook-id`. `projects.published` fires when the deployment is observed, not when publish is accepted.
+
+**What you get:**
+
+- 13 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/lovable better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/lovable better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/lovable better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/lovable better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { lovable } from '@corsair-dev/lovable';
+
+export const corsair = createCorsair({
+	plugins: [
+		lovable(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Lovable API key before the first call: `pnpm corsair setup --plugin=lovable --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+lovable()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'lovable',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List projects in a workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lovable.api.projects.list({
+	workspace_id: ['workspace_01jw3k9m2xq8r5v0c7d4e6f2gh'],
+	limit: 20,
+});
+```
+
+
+**Publish a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lovable.api.deployments.publish({ project_id: 'prj_01jw3k9m2xq8r5v0c7d4e6f2gh' });
+```
+
+
+See the full list on the [API](/plugins/lovable/api) page.
+
+## Webhooks
+
+Lovable signs each delivery with the destination secret from Workspace settings, Customization, Events & Hooks. Pass `webhookSecret` (it starts with `whsec_`) or store it with `keys.set_webhook_signature`. The `webhook-id` header is the delivery id. The JSON `id` is the event id. They are not the same value.
+
+```ts
+lovable({
+    webhookHooks: {
+        projects: {
+            published: {
+                after: async (ctx, result) => {
+                    console.log(result.data?.project_id, result.data?.data.published_at);
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/lovable/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/lovable/api">
+    Every `lovable.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/lovable/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
