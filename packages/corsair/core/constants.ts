@@ -678,6 +678,7 @@ export const BaseProviders = [
 	'nasa',
 	'nasdaq',
 	'needle',
+	'neo4j',
 	'neon',
 	'nethunt',
 	'netlify',
@@ -1803,6 +1804,7 @@ export const ProviderDisplayNames = {
 	nasa: 'NASA',
 	nasdaq: 'Nasdaq Data Link',
 	needle: 'Needle',
+	neo4j: 'Neo4j',
 	neon: 'Neon',
 	nethunt: 'NetHunt CRM',
 	netlify: 'Netlify',
@@ -2935,6 +2937,7 @@ export type AllProviders =
 	| 'nasa'
 	| 'nasdaq'
 	| 'needle'
+	| 'neo4j'
 	| 'neon'
 	| 'nethunt'
 	| 'netlify'
