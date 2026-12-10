@@ -1,6 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { pdfvectorEndpointMeta } from './endpoints/catalog';
 import { pdfvectorOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { pdfvector } from './index';
@@ -104,23 +103,5 @@ describe('error handlers', () => {
 		expect(errorHandlers.NOT_FOUND_ERROR.match(apiError(404))).toBe(true);
 		expect(errorHandlers.BAD_REQUEST_ERROR.match(apiError(422))).toBe(true);
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
-	});
-
-	it('retries a 5xx only for reads', async () => {
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
-		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		// A route that changes data, picked by its risk level, never by its method.
-		const write = pdfvectorOperations.find(
-			(o) =>
-				pdfvectorEndpointMeta[o.id as keyof typeof pdfvectorEndpointMeta]
-					?.riskLevel !== 'read',
-		);
-		if (!write) throw new Error('no write route');
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, write.method, write.path),
-			),
-		).resolves.toEqual({ maxRetries: 0 });
 	});
 });

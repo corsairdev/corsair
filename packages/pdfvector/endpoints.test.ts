@@ -174,8 +174,7 @@ describe('every operation', () => {
 					continue;
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
+				const sent = queryValue(value);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,
 					(Array.isArray(sent) ? sent : [sent]).map(String),

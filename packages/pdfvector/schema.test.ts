@@ -69,6 +69,7 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
+		let checked = 0;
 		for (const operation of pdfvectorOperations.filter(
 			(item) => item.response === 'json',
 		)) {
@@ -78,6 +79,7 @@ describe('schemas', () => {
 					? (pdfvectorDefinitions[output.$ref] ?? {})
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
+			checked++;
 			const parsed = getPdfVectorOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
@@ -87,6 +89,7 @@ describe('schemas', () => {
 					__added_later__: { nested: true },
 				});
 		}
+		expect(checked).toBeGreaterThan(0);
 		expect(failed).toEqual([]);
 	});
 });

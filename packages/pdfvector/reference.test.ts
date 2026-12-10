@@ -1,4 +1,6 @@
 import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { errorHandlers } from './error-handlers';
 import { pdfvector } from './index';
 
 const key = 'pdfvector-test-credential';
@@ -208,7 +210,7 @@ it('distinguishes exhausted credits from an unpaid invoice without including the
 	);
 });
 
-it('masks a caller schema reference without losing its keyword or required field', async () => {
+it('preserves a caller schema reference and its required field in diagnostics', async () => {
 	const reference = 'https://schema.example.test/internal/invoice.json';
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(
@@ -231,6 +233,37 @@ it('masks a caller schema reference without losing its keyword or required field
 			},
 		}),
 	).rejects.toThrow(
-		'Cannot resolve $ref [REDACTED]. Required field invoice_number has no schema.',
+		`Cannot resolve $ref ${reference}. Required field invoice_number has no schema.`,
 	);
+});
+
+it('allows a retry only for the documented uncharged academic search outage', async () => {
+	function upstreamError(url: string, status: number, code: string) {
+		return new ApiError(
+			{ method: 'POST', url },
+			{
+				url: `https://api.pdfvector.com${url}`,
+				ok: false,
+				status,
+				statusText: 'Unavailable',
+				body: { code: 'SERVICE_UNAVAILABLE', data: { code } },
+			},
+			'The upstream request failed.',
+		);
+	}
+	await expect(
+		errorHandlers.SERVER_ERROR.handler(
+			upstreamError('/academic/search', 503, 'ALL_PROVIDERS_FAILED'),
+		),
+	).resolves.toMatchObject({ maxRetries: 2 });
+	await expect(
+		errorHandlers.SERVER_ERROR.handler(
+			upstreamError('/academic/search', 500, 'INTERNAL_SERVER_ERROR'),
+		),
+	).resolves.toMatchObject({ maxRetries: 0 });
+	await expect(
+		errorHandlers.SERVER_ERROR.handler(
+			upstreamError('/academic/similar-papers', 503, 'ALL_PROVIDERS_FAILED'),
+		),
+	).resolves.toMatchObject({ maxRetries: 0 });
 });

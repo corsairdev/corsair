@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { pdfvectorEndpointMeta } from './endpoints/catalog';
-import { pdfvectorOperations } from './endpoints/manifest';
 
 // PDF Vector returns HTTP 429 when a rate limit is exceeded.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,23 +12,24 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	pdfvectorOperations
-		.filter(
-			(operation) =>
-				pdfvectorEndpointMeta[
-					operation.id as keyof typeof pdfvectorEndpointMeta
-				]?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+// The academic.search 503 ALL_PROVIDERS_FAILED response documents no charge.
+function canRetryServerFailure(error: Error): boolean {
+	if (
+		!(error instanceof ApiError) ||
+		error.status !== 503 ||
+		error.request.method !== 'POST' ||
+		error.request.url !== '/academic/search'
+	)
+		return false;
+	const body = error.body;
+	if (!body || typeof body !== 'object' || !('data' in body)) return false;
+	const data = body.data;
+	return (
+		!!data &&
+		typeof data === 'object' &&
+		'code' in data &&
+		data.code === 'ALL_PROVIDERS_FAILED'
+	);
 }
 
 export const errorHandlers = {
@@ -91,7 +90,7 @@ export const errorHandlers = {
 		// Only reads are retried: a write may already have happened, and
 		// PdfVector documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			canRetryServerFailure(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

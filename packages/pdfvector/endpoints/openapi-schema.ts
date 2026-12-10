@@ -557,14 +557,8 @@ export const pdfvectorOutputSchemas = lazyRecord(getPdfVectorOutputSchema);
 /**
  * - `path`, `query`, `header`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type PdfVectorFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type PdfVectorFieldLocation = 'path' | 'query' | 'header' | 'body';
 
 export type PdfVectorInputField = {
 	name: string;
@@ -573,8 +567,6 @@ export type PdfVectorInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value. */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly PdfVectorInputField[]>();
@@ -604,9 +596,6 @@ export function pdfvectorInputFields(
 					: name,
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
 				: {}),
 		};
 	});
