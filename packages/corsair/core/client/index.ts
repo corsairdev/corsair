@@ -16,6 +16,7 @@ import {
 	listAccountSummaries,
 	resolveIntegrationAccountIds,
 } from '../account-lookup';
+import type { AccountBinding } from '../auth/key-manager';
 import {
 	createAccountKeyManager,
 	createIntegrationKeyManager,
@@ -305,12 +306,13 @@ function createAccountIdResolver(
 	integrationName: string,
 	tenantId: string,
 	ensureProvisioned?: () => Promise<void>,
-	account?: { ref?: string; kek: string },
+	account?: { ref?: string; kek: string; binding?: AccountBinding },
 ): () => Promise<string> {
 	let cachedAccountId: string | null = null;
 	// The full identity a bound name first resolved to; a short name or label
 	// can fit another login after a reconnect, so later calls check this.
-	let boundRef: string | undefined;
+	// Shared with the plugin's key manager, so whichever binds first binds both.
+	const binding: AccountBinding = account?.binding ?? {};
 
 	return async () => {
 		if (!database) {
@@ -331,7 +333,7 @@ function createAccountIdResolver(
 			if (
 				live &&
 				account?.ref &&
-				(await answersTo(live, boundRef ?? account.ref, account.kek))
+				(await answersTo(live, binding.ref ?? account.ref, account.kek))
 			) {
 				return cachedAccountId;
 			}
@@ -347,13 +349,13 @@ function createAccountIdResolver(
 			tenantId,
 			ensureProvisioned,
 			account: account?.ref
-				? { ...account, ref: boundRef ?? account.ref }
+				? { ...account, ref: binding.ref ?? account.ref }
 				: account,
 		});
 
 		// An unbound scope re-resolves each call so a later second account is seen.
 		if (account && !account.ref) return accountId;
-		if (account?.ref && !boundRef) boundRef = accountRef ?? account.ref;
+		if (account?.ref && !binding.ref) binding.ref = accountRef ?? account.ref;
 		cachedAccountId = accountId;
 		return cachedAccountId;
 	};
@@ -558,6 +560,9 @@ export function buildCorsairClient<
 	for (const plugin of plugins) {
 		const schema = plugin.schema;
 
+		// One binding per plugin of this client: the key manager and the entity
+		// resolver both stay on whatever identity the bound name first resolved to.
+		const binding: AccountBinding = {};
 		// Create a shared account ID resolver for this plugin
 		const getAccountId = createAccountIdResolver(
 			database,
@@ -567,6 +572,7 @@ export function buildCorsairClient<
 			accountScope(plugin.id) && {
 				ref: accounts?.[plugin.id],
 				kek: kek ?? '',
+				binding,
 			},
 		);
 
@@ -669,7 +675,10 @@ export function buildCorsairClient<
 				database,
 				extraAccountFields,
 				ensureProvisioned,
-				account: accountScope(plugin.id),
+				account: accountScope(plugin.id) && {
+					...accountScope(plugin.id),
+					binding,
+				},
 			});
 			apiUnsafe[plugin.id]!.keys = accountKeyManager;
 		}

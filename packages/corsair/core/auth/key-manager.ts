@@ -279,8 +279,18 @@ export type AccountKeyManagerOptions<T extends AuthTypes> = {
 	extraAccountFields?: readonly string[];
 	ensureProvisioned?: () => Promise<void>;
 	/** Scope to one named account. Absent = the default (oldest) account. */
-	account?: { ref?: string };
+	account?: {
+		ref?: string;
+		/**
+		 * The full identity `ref` first resolved to, shared with the client's
+		 * entity resolver so whichever binds first binds both.
+		 */
+		binding?: AccountBinding;
+	};
 };
+
+/** The identity a bound account name first resolved to: set once, read by every consumer of one client. */
+export type AccountBinding = { ref?: string };
 
 /**
  * Creates an account-level key manager for the given auth type.
@@ -323,7 +333,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	let pinnedAccountId: string | undefined;
 	// The full identity the scope's name first resolved to. A short name or a
 	// label can fit another login after a reconnect, so later calls check this.
-	let pinnedRef: string | undefined;
+	// Shared with the client's entity resolver when it passes one.
+	const binding: AccountBinding = scope?.binding ?? {};
 
 	const getIntegration = async () => {
 		if (cachedIntegration) return cachedIntegration;
@@ -384,7 +395,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 					if (
 						!account ||
 						(scope.ref &&
-							!(await answersTo(account, pinnedRef ?? scope.ref, kek)))
+							!(await answersTo(account, binding.ref ?? scope.ref, kek)))
 					) {
 						account = undefined;
 						pinnedAccountId = undefined;
@@ -396,11 +407,11 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						db: database.db,
 						kek,
 						...where,
-						ref: pinnedRef ?? scope.ref,
+						ref: binding.ref ?? scope.ref,
 					});
 					if (account && scope.ref) {
 						pinnedAccountId = account.id;
-						pinnedRef ??= (account as { ref?: string }).ref ?? scope.ref;
+						binding.ref ??= (account as { ref?: string }).ref ?? scope.ref;
 					}
 				}
 			}

@@ -124,8 +124,9 @@ describe('withTenant account scope', () => {
 	it('a client bound by short name stops, for calls and data, when its row passes to another login with that short name', async () => {
 		await addAccount('pranay@corsair.dev', 'Work inbox', 'tok-w');
 		const t = tenants().withTenant('t1', { accounts: { demo: 'pranay' } });
+		// Only the key manager binds before the reconnect: the entity resolver's
+		// first use comes after it, and must keep the same binding.
 		expect(await t.demo.api.token()).toBe('tok-w');
-		await t.demo.db.notes.upsertByEntityId('n1', { title: 'before' });
 		await upsertAccount({
 			database: database(),
 			kek: KEK,

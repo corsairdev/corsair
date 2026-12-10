@@ -255,7 +255,12 @@ export async function readIdentity(
  */
 export function shortAccountName(name: string | undefined): string | undefined {
 	if (!name) return undefined;
-	const email = /<([^<>\s]+@[^<>\s]+)>/.exec(name)?.[1] ?? name.trim();
+	// "Name <email>": the address between the last < and the > after it. Found
+	// with indexOf, not a backtracking pattern, since a label can be any length.
+	const open = name.lastIndexOf('<');
+	const close = open >= 0 ? name.indexOf('>', open) : -1;
+	const inner = close > open ? name.slice(open + 1, close) : '';
+	const email = /^[^<>\s@]+@[^<>\s@]+$/.test(inner) ? inner : name.trim();
 	if (/\s/.test(email)) return undefined;
 	if (email.startsWith('@'))
 		return email.length > 1 ? email.slice(1) : undefined;
