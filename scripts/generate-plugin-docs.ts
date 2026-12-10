@@ -2285,10 +2285,11 @@ function readYamlCategories(repoRoot: string): Record<string, string> {
 	const out: Record<string, string> = {};
 	const packagesDir = join(repoRoot, 'packages');
 	for (const dir of readdirSync(packagesDir)) {
-		const p = join(packagesDir, dir, PLUGIN_DOCS_FILE);
-		if (!existsSync(p)) continue;
-		const m = /^category:\s*['"]?([a-z0-9-]+)/m.exec(readFileSync(p, 'utf8'));
-		if (m?.[1]) out[dir] = m[1];
+		// Same parser as the plugin being generated; an unknown id lands in Other.
+		const { category } = readPluginDocsConfig(join(packagesDir, dir));
+		if (typeof category === 'string' && category.trim()) {
+			out[dir] = category.trim();
+		}
 	}
 	return out;
 }
